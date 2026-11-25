@@ -16,7 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         AgentServer.shared.start()
         RequirementStatus.shared.refresh()
         offerToContinue()
-        AgentSplash.showAtLaunch()
+        // After a crash the Continue question comes first; the splash waits until it is answered, so Return and
+        // VoiceOver start in the question, not behind it.
+        if continueWindow == nil { AgentSplash.showAtLaunch() } else { splashAfterContinue = true }
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { true }
@@ -60,6 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     private var continueWindow: NSWindow?
+    private var splashAfterContinue = false
     private var continueEntry: JournalEntry?
 
     private func ask(_ title: String, _ text: String, buttons: [String], style: NSAlert.Style, entry: JournalEntry?) {
@@ -81,6 +84,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private func continueAnswered(_ index: Int) {
         let entry = continueEntry
         dismissContinue()
+        // The splash follows Start Over; after Continue a talk is on the stage again, and it stays out of the way.
+        if splashAfterContinue { splashAfterContinue = false; if index != 0 { AgentSplash.showAtLaunch() } }
         let controller = PresentationController.shared
         guard let entry, !controller.isPresenting else { return }
         if index == 0 {

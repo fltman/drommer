@@ -287,20 +287,16 @@ final class PresentationController {
                 let c = PresentationController.shared
                 guard c.isPresenting, let key = event.window, key === c.presenterWindow || key === c.stageWindow,
                       event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return false }
-                // A text field in the presenter window keeps its keys.
-                if let responder = key.firstResponder as? NSTextView, responder.isEditable { return false }
-                let command: SessionCommand? = switch event.keyCode {
-                case 124, 125, 49, 121: .next          // →, ↓, space, Page Down
-                case 123, 126, 116: .prev              // ←, ↑, Page Up
-                default: switch event.charactersIgnoringModifiers?.lowercased() {
-                    case "h": .hold
-                    case "b": .blackout
-                    case "1": .glitch
-                    case "k": .video
-                    case "t": .timer
-                    default: nil
-                    }
+                // A focused control keeps the key it needs (PresenterKeys): text fields every key, a button Space, a
+                // segmented control or slider the arrows; a clicker's Page Down/Up always moves the talk.
+                let focus: PresenterKeys.Focus = switch key.firstResponder {
+                case let t as NSTextView where t.isEditable: .text
+                case is NSTextField: .text
+                case is NSSegmentedControl, is NSSlider, is NSStepper: .adjustable
+                case is NSButton, is NSPopUpButton, is NSSwitch: .button
+                default: .none
                 }
+                let command = PresenterKeys.command(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, focus: focus)
                 guard let command else { return false }
                 c.tap(command)
                 return true

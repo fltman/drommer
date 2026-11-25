@@ -301,3 +301,29 @@ func presentedTalk() -> Talk {
         #expect(en.stage.slide?.captions?.first?.text == "Hi")
     }
 }
+
+/// The presenter's keys, and the keys a focused control keeps (Full Keyboard Access, VoiceOver).
+@Suite struct PresenterKeyTests {
+    @Test func theTalksKeysWithNothingFocused() {
+        #expect(PresenterKeys.command(keyCode: 49, characters: " ", focus: .none) == .next)
+        #expect(PresenterKeys.command(keyCode: 124, characters: nil, focus: .none) == .next)
+        #expect(PresenterKeys.command(keyCode: 123, characters: nil, focus: .none) == .prev)
+        #expect(PresenterKeys.command(keyCode: 4, characters: "H", focus: .none) == .hold)
+        #expect(PresenterKeys.command(keyCode: 18, characters: "1", focus: .none) == .glitch)
+        #expect(PresenterKeys.command(keyCode: 0, characters: "a", focus: .none) == nil)
+    }
+
+    @Test func aFocusedControlKeepsItsKey() {
+        #expect(PresenterKeys.command(keyCode: 49, characters: " ", focus: .button) == nil, "Space presses the focused button")
+        #expect(PresenterKeys.command(keyCode: 124, characters: nil, focus: .button) == .next)
+        #expect(PresenterKeys.command(keyCode: 124, characters: nil, focus: .adjustable) == nil, "arrows move the segmented control")
+        #expect(PresenterKeys.command(keyCode: 4, characters: "h", focus: .text) == nil, "a text field keeps every key")
+    }
+
+    @Test func aClickerAlwaysMovesTheTalk() {
+        for focus in [PresenterKeys.Focus.none, .button, .adjustable] {
+            #expect(PresenterKeys.command(keyCode: 121, characters: nil, focus: focus) == .next)
+            #expect(PresenterKeys.command(keyCode: 116, characters: nil, focus: focus) == .prev)
+        }
+    }
+}

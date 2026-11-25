@@ -117,6 +117,7 @@ struct ShareView: View {
     @State private var language: String
     @State private var includeSummary = false
     @State private var result: String?
+    @State private var failed = false
     @State private var working = false
 
     init(document: TalkDocument, close: @escaping () -> Void) {
@@ -141,9 +142,9 @@ struct ShareView: View {
                 Toggle(L10n.t("share.summary"), isOn: $includeSummary)
                 Text(L10n.t("share.summaryHelp")).font(.caption).foregroundStyle(.secondary)
             }
-            if let result { Label(result, systemImage: "checkmark.circle").foregroundStyle(.secondary) }
+            if let result { Label(result, systemImage: failed ? "exclamationmark.triangle" : "checkmark.circle").foregroundStyle(.secondary) }
             HStack {
-                if working { ProgressView().controlSize(.small) }
+                if working { ProgressView().controlSize(.small).accessibilityLabel(L10n.t("share.working")) }
                 Spacer()
                 Button(L10n.t("common.close"), role: .cancel) { close() }.keyboardShortcut(.cancelAction)
                 Button(L10n.t("share.savePDF")) { save(pdf: true) }.disabled(working)
@@ -170,6 +171,7 @@ struct ShareView: View {
                 UserDefaults.standard.set(url.deletingLastPathComponent(), forKey: key)
                 let done = { (ok: Bool) in
                     working = false
+                    failed = !ok
                     result = ok ? (omitted > 0 ? L10n.f("share.savedOmitted", url.lastPathComponent, omitted) : L10n.f("share.saved", url.lastPathComponent))
                         : L10n.t("share.failed")
                 }

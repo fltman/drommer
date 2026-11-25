@@ -1,0 +1,27 @@
+/// The presenter's keys (presenter-2: arrows and Space move, H holds, B blacks out, K plays or pauses the film, T the
+/// timer, 1 the easter egg; a clicker sends Page Down/Up or the arrows), and when a focused control keeps its key
+/// instead: Space presses a focused button (Full Keyboard Access, VoiceOver), the arrows move a focused segmented
+/// control or slider, a text field keeps every key. Page Down/Up always move the talk, so a clicker always works.
+public enum PresenterKeys {
+    public enum Focus: Sendable { case none, text, button, adjustable }
+
+    public static func command(keyCode: UInt16, characters: String?, focus: Focus) -> SessionCommand? {
+        if focus == .text { return nil }
+        switch keyCode {
+        case 121: return .next                                   // Page Down
+        case 116: return .prev                                   // Page Up
+        case 49: return focus == .button ? nil : .next           // Space
+        case 124, 125: return focus == .adjustable ? nil : .next // →, ↓
+        case 123, 126: return focus == .adjustable ? nil : .prev // ←, ↑
+        default: break
+        }
+        switch characters?.lowercased() {
+        case "h": return .hold
+        case "b": return .blackout
+        case "1": return .glitch
+        case "k": return .video
+        case "t": return .timer
+        default: return nil
+        }
+    }
+}

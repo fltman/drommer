@@ -31,12 +31,15 @@ echo "agent without allowUnknownPrice: $(curl -s -o /dev/null -w '%{http_code}' 
 press "Media"; sleep 0.4
 press "Generate Image…"; sleep 0.8
 setfield imagePrompt "A calm invented sky"
-press "paidGenerate"; sleep 1
+# The price question is app-modal (runModal), so the press itself reports an error while it waits; what counts is
+# that the question is then up, with Cancel.
+press "paidGenerate" || true; sleep 1
 shot paid-generate.png "Invented Paid Talk"
-front; swift scripts/axbuttons.swift --pid "$PID"
+front; swift scripts/axbuttons.swift --pid "$PID" | tee "$OUT/generate-buttons.txt"
+grep -q '"Cancel"' "$OUT/generate-buttons.txt" && grep -q '"Generate"' "$OUT/generate-buttons.txt" && echo "the price question is up" || { echo "no price question" >&2; exit 1; }
 press "paidCancel"; sleep 0.8
 # Describe with AI → the price question → Cancel.
-press "Describe with AI"; sleep 1
+press "Describe with AI" || true; sleep 1
 shot paid-describe.png "Invented Paid Talk"
 press "paidCancel"; sleep 0.8
 [[ "$(state)" == "$BEFORE" ]] && echo "Cancel sent nothing and changed nothing ($BEFORE)" || { echo "the talk changed: $(state)" >&2; exit 1; }
