@@ -2,22 +2,50 @@
   "name": "Drömmer",
   "slug": "drommer",
   "tagline": "Talks that follow your thought, on your Mac.",
-  "summary": "Drömmer is a native Mac app for talks: build a talk of slides and subslides, and let an AI agent build and change it with you through a small local API. Presenting on a stage screen with a presenter view and a phone comes next. It's free and open source.",
+  "summary": "Drömmer is a native Mac app for giving talks. Build a talk of slides and subslides, or let an AI agent build it with you. Present it on a stage screen with a presenter view, live insights from what you say, your phone as a remote, and audience polls. It's free and open source, and it runs on your Mac.",
   "kind": "presentation",
   "version": "0.1.0",
   "requires": "macOS 27 or later, Apple silicon",
   "features": [
     {
       "title": "Slides with steps inside them",
-      "text": "A talk is a list of slides, and each slide can unfold in subslides. Add, duplicate, move, skip and delete them from the Slide menu or the list's context menu, and undo every change."
+      "text": "A talk is a list of slides, and each slide can unfold in subslides. Build it in the Studio with an inspector, a slide library and undo for every change."
+    },
+    {
+      "title": "A stage and a presenter view",
+      "text": "The stage on its own screen; your notes, the next step and the timer in the presenter window. Keys and clickers work, and a crash never loses your place: Continue the Talk picks up on the same step."
+    },
+    {
+      "title": "It listens, and helps",
+      "text": "Turn on Listen and Drömmer turns your speech into text on your Mac, shows a short insight in your own words on the stage, gives you private support, and suggests the next step without ever moving by itself."
     },
     {
       "title": "Your agent can build the talk",
-      "text": "Any agent you run yourself (Claude Code, Codex or another) can open a talk, add images and slides, and change them through Drömmer's local API on your Mac. Every change shows in the window and can be undone."
+      "text": "Any agent you run yourself can open a talk, add pictures and slides and change them through Drömmer's local API. Every change shows in the window and can be undone. During a talk, an agent can only help while you allow it."
     },
     {
-      "title": "One file per talk",
-      "text": "A talk is a .drommer document with its images inside, saved wherever you like, with autosave and versions like any Mac document."
+      "title": "A chat that builds with you",
+      "text": "Describe a talk and the chat builds it from your brief and your library with the same operations as the window, as one undoable step. Translate slides, generate pictures and find material in your own LinkedIn posts."
+    },
+    {
+      "title": "Your phone as a remote",
+      "text": "Scan a code and your phone shows your notes and what comes next, and moves the talk, through your own encrypted relay."
+    },
+    {
+      "title": "Polls and questions from the audience",
+      "text": "The audience votes on their own phones with a six-digit code, and texts questions that appear on the stage with a short AI answer."
+    },
+    {
+      "title": "Entrances worth watching",
+      "text": "Morph, Particle Swirl, Dream Light, Glide, Portal, Prism and Cinematic, a typed terminal intro, captions over films, and a hidden easter egg. Try each one in Talk Settings with your own pictures."
+    },
+    {
+      "title": "Works with its siblings",
+      "text": "Edit a slide's picture in Glimmer or its film in Flimmer and the new version comes back to the slide; Jämmer turns Swedish speech into text on your Mac."
+    },
+    {
+      "title": "From presenter-2",
+      "text": "Import presenter-2's talks with their pictures and films, and keep using its phone relay unchanged."
     }
   ]
 }

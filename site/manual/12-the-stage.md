@@ -1,0 +1,28 @@
+# The stage
+
+## Entrances
+
+Each step enters the stage with the talk's entrance (**File › Talk Settings… › Transition**), or the slide's own (inspector, Slide tab):
+
+- **Automatic** follows the story: Morph within a slide and its subslides, a quiet Dream Light around QR codes and web pages, and otherwise a rotation of Cinematic, Glide, Portal, Prism and Dream Light between sections.
+- **Morph**: titles, pictures and QR codes that both steps have glide to their new places.
+- **Particle Swirl**: the picture bursts into a swirl of particles that gathers into the next one. A film or a web page gets Dream Light instead.
+- **Dream Light**: soft focus and a long breath.
+- **Glide**: a sweep with depth, in the direction you are going.
+- **Portal**: the next picture opens from the middle.
+- **Prism**: a diagonal cut with a sweep of light.
+- **Cinematic**: the picture opens like a wide horizon.
+
+**Try** under the Transition menu plays the chosen entrance between two of the talk's own pictures, as the stage will. Every entrance takes under a second. With **Reduce Motion** on (System Settings › Accessibility › Display) steps change without movement.
+
+## The terminal intro
+
+A slide whose media is a **terminal** shows a prompt being typed in green phosphor, 20 letters a second in lines that a room can read, with any part between `<mark>` and `</mark>` highlighted. Then it shows "Thinking" for five seconds (or holds one second when Thinking is off) and moves on to the next step by itself, unless the slide says not to. It waits while the talk is held or the stage is black. Reduce Motion shows whole lines at the same pace.
+
+## Film captions
+
+A film can have captions: what is said in it, with times, and translations. A film slide shows one track over the film (the original or a translation), drawn on top and never burned into the film. In this version captions are set by an agent: `captions_set` gives the film its captions and the slide's `captionTrack` chooses the track (see the agent guide). Transcribing a film with Jämmer, and choosing the track in the inspector, come in a later version.
+
+## The easter egg
+
+Press **1** while presenting (or the egg on the phone): the stage corrupts, a red eye watches for half a minute, and the talk comes back. It has no sound in this version. A second press while it runs does nothing; moving to another step ends it. Reduce Motion keeps the colours and the eye without the flicker.

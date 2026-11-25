@@ -6,8 +6,8 @@ While you present, Drömmer can listen and help: a short **live insight** on the
 
 Press **Listen** in the presenter window. Only you can turn the microphone on; an agent or another app never can. The bar says which engine listens:
 
-- **This Mac** first: Apple's speech recognition. For English it is ready; for Swedish it uses the dictation engine, whose Swedish model has to be installed.
-- **Jämmer** next, when it runs on this Mac: Swedish goes to its KB-Whisper or Pianissimo engine, and the sound never leaves the Mac. If Jämmer's setting for siblings is off, Drömmer says so and goes on without it.
+- **For Swedish, Jämmer first** when it runs on this Mac: its local Pianissimo or KB-Whisper engine, and the sound never leaves the Mac. Measured on an invented talk they made 0–4 % word errors against 5–7 % for the Mac's own dictation. When you press Listen, Drömmer sends Jämmer a second of near-silence so its model starts loading before you speak. If Jämmer isn't running, or its setting for siblings is off, Drömmer says so and uses this Mac.
+- **This Mac**: Apple's speech recognition. It comes first for English; for Swedish it uses the dictation engine, whose Swedish model has to be installed.
 - A cloud service comes last, always asks first, and is never chosen for you.
 
 Settings › Speech shows which engine would listen for each language, and why one isn't there.

@@ -16,11 +16,13 @@ Nothing in this version calls a paid service. When AI features arrive, the ones 
 
 ## What stays on my Mac?
 
-Everything. Your talks are files on your Mac, and the agent API only listens on your Mac (127.0.0.1). Drömmer has no account and sends nothing anywhere.
+Your talks, your library and your voice. Talks are files on your Mac, the agent API only listens on your Mac (127.0.0.1), and speech is turned into text on your Mac (by macOS or by Jämmer). Drömmer has no account.
+
+What leaves the Mac, and only when you use it: AI features send text (and, for Describe, a picture) to OpenRouter with your own key, after you have said yes; the phone remote and polls go through your own relay, which forwards encrypted packets it can't read (polls send only the question, the answers and the counts); SMS is fetched from your own bridge. Your LinkedIn archive is only read where it lies, and only your own posts are ever sent, and only when you ask.
 
 ## Do I need a server?
 
-No. Drömmer runs on its own. When the phone remote and audience polls arrive, they will need a small relay that you run yourself if you want them; everything else works without it.
+No. Drömmer runs on its own. The phone remote and audience polls need a small relay that you run yourself (Settings › Phone), and audience SMS your own SMS bridge; without them everything else works, and the app says why those features are off. Drömmer has no servers of its own and never depends on one.
 
 ## How do agents drive it?
 
@@ -29,3 +31,15 @@ Choose Help › Agents… and give your agent the line shown there. It points th
 ## How do I uninstall it?
 
 Quit Drömmer and move it to the Trash. Its settings and autosaved talks are in ~/Library/Containers/com.brattoo.drommer; remove that folder too if you want them gone. Your saved talks are wherever you saved them.
+
+## Can I use my phone as a remote?
+
+Yes, through your own relay: scan a code in the presenter window and the phone shows your notes and what comes next, and moves the talk. See the manual's Phone and audience chapter. A phone on the same Wi-Fi without a relay isn't possible in this version: a phone's browser can only encrypt on a secure (https) page, which a Mac on a local network can't offer without certificate warnings.
+
+## Can the audience vote or ask questions?
+
+Yes. A poll slide lets the audience vote on their own phones with a six-digit code, and you show the result when you choose. With your own SMS bridge the audience can text questions, shown on the stage with a short AI answer.
+
+## Does Drömmer replace presenter-2?
+
+Yes. It imports presenter-2's talks with their pictures and films (File › Import from presenter-2…), and speaks presenter-2's phone relay protocol, so an existing relay works unchanged.
