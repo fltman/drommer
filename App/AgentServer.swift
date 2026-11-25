@@ -69,13 +69,32 @@ final class AgentServer {
         }
     }
 
+    /// Connections being served; only touched on `queue` (the listener's and every connection's).
+    nonisolated(unsafe) private static var open = 0
+
     nonisolated private static func handle(_ connection: NWConnection, port: UInt16) {
+        guard open < AgentAPI.maxConnections else {
+            connection.start(queue: queue)
+            send(.error(AgentAPI.busy), on: connection)
+            return
+        }
+        open += 1
+        connection.stateUpdateHandler = { state in
+            switch state {
+            case .cancelled: open -= 1
+            case .failed: connection.cancel()
+            default: break
+            }
+        }
         connection.start(queue: queue)
         receive(connection, buffer: Data(), port: port)
     }
 
     nonisolated private static func receive(_ connection: NWConnection, buffer: Data, port: UInt16) {
+        let idle = DispatchWorkItem { connection.cancel() }
+        queue.asyncAfter(deadline: .now() + AgentAPI.idleSeconds, execute: idle)
         connection.receive(minimumIncompleteLength: 1, maximumLength: 8 << 20) { data, _, isComplete, error in
+            idle.cancel()
             var buffer = buffer
             if let data { buffer.append(data) }
             switch AgentAPI.parse(buffer) {

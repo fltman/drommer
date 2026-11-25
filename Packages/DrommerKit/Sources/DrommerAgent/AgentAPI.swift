@@ -13,6 +13,11 @@ public enum AgentAPI {
     public static let guidePath = "/drommer"
     /// Largest body in one request (a film for a slide).
     public static let maxBody = 512 * 1024 * 1024
+    /// Connections served at once; more get 503 `busy` (each may buffer a body up to maxBody).
+    public static let maxConnections = 16
+    /// A connection that sends nothing for this long is closed (a half-sent request holds nothing for ever).
+    public static let idleSeconds = 30.0
+    public static let busy = APIError(503, "busy", "Too many connections at once. Try again in a moment, one request at a time.")
 
     public static func agentPrompt(port: UInt16) -> String {
         "Learn all about Drömmer and how to interact with it: fetch and follow this guide http://127.0.0.1:\(port)\(guidePath)"
@@ -90,9 +95,11 @@ public enum AgentAPI {
         var query: [String: String] = [:]
         if parts.count > 1 {
             for pair in parts[1].split(separator: "&") {
-                let kv = pair.split(separator: "=", maxSplits: 1).map { String($0).replacingOccurrences(of: "+", with: " ") }
-                    .map { $0.removingPercentEncoding ?? $0 }
-                query[kv[0]] = kv.count > 1 ? kv[1] : ""
+                // Empty pieces are kept: `?=` is a pair with no name (once a crash: an empty split, then [0]).
+                let kv = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+                    .map { String($0).replacingOccurrences(of: "+", with: " ") }.map { $0.removingPercentEncoding ?? $0 }
+                guard let name = kv.first, !name.isEmpty else { continue }
+                query[name] = kv.count > 1 ? kv[1] : ""
             }
         }
         let path = String(parts.first ?? "/").removingPercentEncoding ?? "/"
@@ -138,14 +145,17 @@ public enum AgentAPI {
             var head = "HTTP/1.1 \(status) \(Self.reason(status))\r\n"
             head += "Content-Type: \(contentType)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n"
             head += "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n"
-            for (k, v) in headers.sorted(by: { $0.key < $1.key }) { head += "\(k): \(v)\r\n" }
+            // No line breaks in a header (a file name could carry one and add headers of its own).
+            // By scalar: "\r\n" is one Character, so a Character filter would let the pair through.
+            let clean = { (s: String) in String(String.UnicodeScalarView(s.unicodeScalars.filter { $0 != "\r" && $0 != "\n" })) }
+            for (k, v) in headers.sorted(by: { $0.key < $1.key }) { head += "\(clean(k)): \(clean(v))\r\n" }
             return Data((head + "\r\n").utf8) + body
         }
 
         static func reason(_ status: Int) -> String {
             [200: "OK", 201: "Created", 400: "Bad Request", 402: "Payment Required", 403: "Forbidden", 404: "Not Found",
              405: "Method Not Allowed", 409: "Conflict", 413: "Payload Too Large", 415: "Unsupported Media Type",
-             422: "Unprocessable Content", 500: "Internal Server Error"][status] ?? "Status"
+             422: "Unprocessable Content", 500: "Internal Server Error", 503: "Service Unavailable"][status] ?? "Status"
         }
 
         /// The JSON body, for tests.
