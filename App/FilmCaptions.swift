@@ -39,7 +39,7 @@ final class FilmCaptions {
                 var p = SlidePatch()
                 p.captionTrack = .some("original")
                 try? document.apply([.setCaptions(asset: asset, captions: set), .updateSlide(id: slide, patch: p)], actionName: L10n.t("undo.transcribeFilm"), separate: true)
-                document.model.status = L10n.f("captions.done", cues.count, r.engine)
+                document.model.receipt(L10n.f("captions.done", cues.count, r.engine))
             } catch {
                 document.model.status = L10n.f("captions.failed", error.message)
             }

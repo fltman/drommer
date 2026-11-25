@@ -124,7 +124,7 @@ extension TalkDocument {
             case "slide.saveToLibrary":
                 let entry = try Library.entry(from: talk, slide: model.selection!)
                 try LibraryController.shared.save(entry, from: self)
-                model.status = L10n.f("status.savedToLibrary", entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title)
+                model.receipt(L10n.f("status.savedToLibrary", entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title))
             default:
                 break
             }

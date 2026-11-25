@@ -148,7 +148,7 @@ extension TalkDocument {
         let add: [TalkEdit] = model.talk.asset(asset.id) == nil ? [.addAsset(asset)] : []
         do {
             try apply(add + [.updateSlide(id: slide, patch: p)], actionName: L10n.f("undo.fromSibling", sibling), separate: true)
-            model.status = L10n.f("sibling.cameBack", sibling)
+            model.receipt(L10n.f("sibling.cameBack", sibling))
         } catch {
             model.status = L10n.f("status.refused", error.message)
         }

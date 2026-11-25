@@ -23,6 +23,19 @@ final class TalkModel {
     @ObservationIgnored var aiTask: Task<Void, Never>?
 }
 
+extension TalkModel {
+    /// A receipt in the footer ("Saved to the library", "A new version came back"): it goes away by itself after six
+    /// seconds unless something else was said since (COMFORT 55). Errors are set on `status` and stay until the next.
+    @MainActor
+    func receipt(_ text: String) {
+        status = text
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(6))
+            if self?.status == text { self?.status = nil }
+        }
+    }
+}
+
 struct AIWork: Equatable {
     /// Catalog key of what it is doing.
     var label: String
@@ -118,7 +131,7 @@ final class TalkDocument: NSDocument, AgentDocument {
 
     func apply(_ edits: [TalkEdit], actionName: String, requestedBy: String?) throws(EditError) {
         try apply(edits, actionName: actionName, separate: true)
-        model.status = requestedBy.map { L10n.f("status.requestedBy", $0) }
+        if let requestedBy { model.receipt(L10n.f("status.requestedBy", requestedBy)) }
     }
 
     func undoLast() -> String? {

@@ -60,7 +60,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 52 | Nätknapp visar väntan inom 100 ms, inget andra klick | ok (Open Voting, Suggest, chatten stängs av medan de väntar) |
 | 53 | Ändringar mot servern i ordning | ok (mobilens kommandon ett i taget med kvittens) |
 | 54 | Vägrad ändring backar med besked | ok (mobilens kvittens bär felet) |
-| 55 | Kvitton lika överallt och försvinner | fel (Kopierad står kvar; statusraden försvinner inte av sig själv) |
+| 55 | Kvitton lika överallt och försvinner | rättat (kvitton i sidfoten försvinner efter sex sekunder om inget annat sagts; fel står kvar; Kopierad i två sekunder överallt) |
 | 56 | Ändring utom synhåll ger notis med vägen | delvis (Redigera i Glimmer säger i statusraden att versionen kom tillbaka) |
 | 57 | Osparade formulär överlever flikbyte | ? |
 | 58 | Fält användaren skrivit fylls aldrig tyst | ok (översättning skriver bara översättningen, aldrig grundfälten) |
@@ -84,5 +84,5 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 76 | Haptik vid snäpp | – |
 | 77 | Sent resultat tar inte markeringen | ok (analysresultat från en äldre epok släpps; bild och översättning ändrar inte markeringen) |
 
-Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36, 7. Kvar som fel, i den ordning de ska tas: 55 (kvitton), 5 (⌘K), 17 och 65 (styrkereglaget), 33 (Klistra in
+Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36, 7, 55. Kvar som fel, i den ordning de ska tas: 5 (⌘K), 17 och 65 (styrkereglaget), 33 (Klistra in
 här). De med ? tas i nästa GUI-prov.

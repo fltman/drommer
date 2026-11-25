@@ -106,6 +106,8 @@ struct PhoneView: View {
                 HStack {
                     Button(L10n.t(copied ? "agents.copied" : "phone.copyLink")) {
                         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(link, forType: .string); copied = true
+                        // The same receipt as everywhere: "Copied" for two seconds (COMFORT 55).
+                        Task { try? await Task.sleep(for: .seconds(2)); copied = false }
                     }
                     Button(L10n.t("phone.newCode")) { phone.connect() }.help(L10n.t("phone.newCodeHelp"))
                 }

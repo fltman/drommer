@@ -84,7 +84,7 @@ extension TalkDocument {
                 let data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: Self.send)
                 guard !Task.isCancelled else { return }
                 setMedia(data, name: "generated.png", on: id)
-                model.status = L10n.t("ai.generated")
+                model.receipt(L10n.t("ai.generated"))
             } catch {
                 if !Task.isCancelled { model.status = L10n.f("ai.failed", error.message) }
             }
