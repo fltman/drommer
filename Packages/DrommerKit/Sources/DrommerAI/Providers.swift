@@ -11,8 +11,10 @@ public struct Provider: Sendable, Equatable, Identifiable {
     public var triedWithRealCall: Bool
     public var defaultTextModel: String
 
+    // Tried with real calls on 2026-11-25 (Anders's yes; invented material): live analysis, translation, the editor
+    // chat with tools, and one image (scripts/ai-probe.sh).
     public static let openRouter = Provider(id: "openrouter", name: "OpenRouter", keysURL: "https://openrouter.ai/settings/keys",
-                                            termsURL: "https://openrouter.ai/terms", triedWithRealCall: false,
+                                            termsURL: "https://openrouter.ai/terms", triedWithRealCall: true,
                                             // presenter-2's measured fast choice for live analysis (about 1 s, October 2026).
                                             defaultTextModel: "google/gemini-3.5-flash-lite")
     public static let all: [Provider] = [.openRouter]

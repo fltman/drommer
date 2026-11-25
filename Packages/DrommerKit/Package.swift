@@ -14,6 +14,7 @@ let package = Package(
         .library(name: "DrommerVoice", targets: ["DrommerVoice"]),
         .library(name: "DrommerAI", targets: ["DrommerAI"]),
         .executable(name: "speech-bench", targets: ["SpeechBench"]),
+        .executable(name: "ai-probe", targets: ["AIProbe"]),
     ],
     targets: [
         // The talk model, its edits (pure value changes; undo is the previous value) and the .drommer package.
@@ -30,6 +31,8 @@ let package = Package(
         .testTarget(name: "DrommerVoiceTests", dependencies: ["DrommerVoice"]),
         // Measures the speech engines on a recording (WER and time to text per turn); scripts/speech-bench.sh runs it.
         .executableTarget(name: "SpeechBench", dependencies: ["DrommerVoice"]),
+        // Real calls to the AI provider with invented material, only on Anders's yes (scripts/ai-probe.sh).
+        .executableTarget(name: "AIProbe", dependencies: ["DrommerAI", "DrommerAgent", "DrommerCore", "DrommerSession"]),
         // The live analysis: insights with presenter-2's filters, private support, navigation intent, library requests.
         .target(name: "DrommerAI", dependencies: ["DrommerCore", "DrommerSession"]),
         .testTarget(name: "DrommerAITests", dependencies: ["DrommerAI", "DrommerCore", "DrommerSession"]),

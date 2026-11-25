@@ -76,6 +76,9 @@ public struct JammerTranscriber: TurnTranscriber {
             throw .refused("Jämmer doesn't allow siblings to transcribe right now.")
         case 404, 405:
             throw .unavailable("This Jämmer has no turn transcription yet.")
+        case 409 where err?["code"] as? String == "stopped":
+            // The person stopped the turn in Jämmer's window ("Transcribing for Drömmer…" › Stop).
+            throw .refused("The turn was stopped in Jämmer.")
         case 409:
             // One turn at a time, no queue on Jämmer's side (Jämmer 2026-11-25): Drömmer sends turns one by one.
             throw .unavailable("Jämmer is busy with another turn.")
