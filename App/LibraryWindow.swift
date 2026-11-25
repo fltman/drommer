@@ -79,7 +79,7 @@ struct LibraryView: View {
             .padding(12)
         }
         .background(Theme.background)
-        .tint(Theme.accentFill)
+        .tint(Theme.accent)   // Nattblå as the tint: text buttons and picker values are drawn in it (5.7 : 1); segmented controls, which put white text on it, take the fill themselves
         .searchable(text: $query, placement: .toolbar, prompt: Text(L10n.t("library.search")))
         // Opened to find a slide: the cursor starts in the search field (COMFORT 62).
         .searchFocused($searchFocused)

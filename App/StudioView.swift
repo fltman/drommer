@@ -34,7 +34,7 @@ struct StudioView: View {
             }
         }
         .background(Theme.background)
-        .tint(Theme.accentFill)   // prominent buttons carry white text: 4.8 : 1 on the fill
+        .tint(Theme.accent)   // Nattblå as the tint: text buttons and picker values are drawn in it (5.7 : 1); segmented controls, which put white text on it, take the fill themselves
         .navigationTitle(model.talk.settings.title.isEmpty ? document.displayName : model.talk.settings.title)
         .onReceive(NotificationCenter.default.publisher(for: .toggleInspector)) { note in
             if (note.object as? NSWindow) == document.windowControllers.first?.window { showInspector.toggle() }

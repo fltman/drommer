@@ -96,7 +96,7 @@ public struct JammerFileTranscriber: Sendable {
               let id = up["id"] as? String else { throw Self.error(d, h) }
         var offset = 0
         while offset < audio.count {
-            if Task.isCancelled { _ = try? await send(request(port, "DELETE", "/api/v1/uploads/\(id)")); throw .failed("Stopped.") }
+            if Task.isCancelled { await stopInJammer("/api/v1/uploads/\(id)", port: port); throw .failed("Stopped.") }
             let end = min(audio.count, offset + chunkSize)
             let (cd, ch) = try await call(request(port, "PUT", "/api/v1/uploads/\(id)", query: [URLQueryItem(name: "offset", value: String(offset))],
                                                    body: audio.subdata(in: offset..<end), type: "application/octet-stream"))
@@ -107,13 +107,25 @@ public struct JammerFileTranscriber: Sendable {
         return id
     }
 
+    /// Tells Jämmer to stop, from outside the cancelled task: URLSession refuses a request made inside a cancelled
+    /// task, so a DELETE sent from there never left (the live run of 2026-11-25 showed Jämmer still working).
+    func stopInJammer(_ path: String, port: Int) async {
+        let r = request(port, "DELETE", path), send = self.send
+        await Task.detached { _ = try? await send(r) }.value
+    }
+
     func wait(_ job: String, port: Int, language: String, progress: @escaping @Sendable (Double) -> Void) async throws(TranscriptionError) -> Result {
         while true {
             if Task.isCancelled {
-                _ = try? await send(request(port, "DELETE", "/api/v1/jobs/\(job)"))
+                await stopInJammer("/api/v1/jobs/\(job)", port: port)
                 throw .failed("Stopped.")
             }
-            let (d, h) = try await call(request(port, "GET", "/api/v1/jobs/\(job)"))
+            let d: Data, h: HTTPURLResponse
+            do throws(TranscriptionError) { (d, h) = try await call(request(port, "GET", "/api/v1/jobs/\(job)")) } catch {
+                // A poll cut off by Stop is a stop, not a lost Jämmer.
+                if Task.isCancelled { await stopInJammer("/api/v1/jobs/\(job)", port: port); throw .failed("Stopped.") }
+                throw error
+            }
             guard h.statusCode == 200, let obj = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { throw Self.error(d, h) }
             let j = obj["job"] as? [String: Any] ?? obj
             switch j["status"] as? String {

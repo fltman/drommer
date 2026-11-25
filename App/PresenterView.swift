@@ -45,7 +45,7 @@ struct PresenterView: View {
             }
             .frame(minWidth: 900, minHeight: 600)
             .background(Theme.background)
-            .tint(Theme.accentFill)
+            .tint(Theme.accent)   // Nattblå as the tint: text buttons and picker values are drawn in it (5.7 : 1); segmented controls, which put white text on it, take the fill themselves
         } else {
             Color.clear
         }
@@ -322,6 +322,7 @@ struct VoiceBar: View {
                 Text(L10n.t("voice.assisted")).tag(NavigationMode.assisted)
             }
             .pickerStyle(.segmented)
+            .tint(Theme.accentFill)   // white on the chosen segment: 4.8 : 1 on the fill, 3.2 on Nattblå
             .frame(width: 220)
             .help(L10n.t("voice.modeHelp"))
             Toggle(L10n.t("voice.live"), isOn: Binding(get: { voice.liveAnalysis }, set: { voice.setLiveAnalysis($0) }))

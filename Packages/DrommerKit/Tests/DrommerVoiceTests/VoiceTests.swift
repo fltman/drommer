@@ -234,7 +234,12 @@ final class FakeFileJammer: @unchecked Sendable {
 
     @Test func stoppingSendsDeleteToJammer() async throws {
         let j = FakeFileJammer(); j.forever = true
-        let c = client(j)
+        // As URLSession does: a request made inside a cancelled task fails at once and never leaves.
+        var c = JammerFileTranscriber(ownBundleID: "com.brattoo.drommer.debug") { r in
+            if Task.isCancelled { throw CancellationError() }
+            return j.handle(r)
+        }
+        c.pollInterval = .milliseconds(1)
         let task = Task { try await c.transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE") }
         for _ in 0..<200 where !j.lock.withLock({ j.log.contains("GET /api/v1/jobs/j1") }) { try await Task.sleep(for: .milliseconds(5)) }
         task.cancel()

@@ -34,6 +34,16 @@ for name in sorted(os.listdir(app)):
     for m in re.finditer(r'addButton\(withTitle:\s*L10n\.t\("([a-zA-Z.]+)"\)', text):
         if any(w in m.group(1) for w in ("delete", "remove", "generate", "describe", "Accept", "pay")):
             problems.append(f"{name}: \"{m.group(1)}\" deletes, costs or sends: use addRiskyButton")
+# The fill as a tint only where white text sits on it (THEME.md): right after a segmented picker or a prominent button
+# style. As a window's tint it would draw text buttons and picker values at 3.3 : 1 (seen in the theme run).
+for name in sorted(os.listdir(app)):
+    if not name.endswith(".swift"): continue
+    lines = open(os.path.join(app, name), encoding="utf-8").read().split("\n")
+    for i, line in enumerate(lines):
+        if ".tint(Theme.accentFill)" in line.split("//", 1)[0]:
+            before = " ".join(lines[max(0, i - 2):i + 1])
+            if ".pickerStyle(.segmented)" not in before and "borderedProminent" not in before:
+                problems.append(f"{name}:{i+1}: the fill as a tint where text is drawn in it (use Theme.accent)")
 paid = open(os.path.join(app, "AIActions.swift"), encoding="utf-8").read()
 if "a.addRiskyButton(button)" not in paid or "addCancelButton()" not in paid:
     problems.append("AIActions.swift: the price question must have addCancelButton and addRiskyButton for the paid button")

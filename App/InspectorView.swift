@@ -72,6 +72,7 @@ struct InspectorView: View {
                 ForEach(Tab.allCases, id: \.self) { Text(L10n.t("inspector.tab.\($0.rawValue)")).tag($0) }
             }
             .pickerStyle(.segmented)
+            .tint(Theme.accentFill)   // white on the chosen segment: 4.8 : 1 on the fill, 3.2 on Nattblå
             .labelsHidden()
             .padding(10)
             Form {
