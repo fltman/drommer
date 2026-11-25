@@ -1,0 +1,219 @@
+import DrommerCore
+import Foundation
+import Testing
+@testable import DrommerAgent
+
+let tinyPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")!
+
+@MainActor
+final class FakeDocument: AgentDocument {
+    let agentID = UUID().uuidString
+    var agentName: String
+    var talk = Talk()
+    var media: [String: Data] = [:]
+    var undoStack: [(name: String, talk: Talk)] = []
+    var requesters: [String?] = []
+    var hasUnsavedChanges: Bool { !undoStack.isEmpty }
+
+    init(name: String) { agentName = name }
+
+    func apply(_ edits: [TalkEdit], actionName: String, requestedBy: String?) throws(EditError) {
+        let next = try talk.applying(edits)
+        undoStack.append((actionName, talk))
+        talk = next
+        requesters.append(requestedBy)
+    }
+
+    func undoLast() -> String? {
+        guard let last = undoStack.popLast() else { return nil }
+        talk = last.talk
+        return last.name
+    }
+
+    func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset {
+        let asset = try TalkPackage.asset(for: data, name: name)
+        if talk.asset(asset.id) == nil { try apply([.addAsset(asset)], actionName: "Add Media", requestedBy: requestedBy) }
+        media[asset.file] = data
+        return asset
+    }
+}
+
+@MainActor
+final class FakeHost: AgentHost {
+    let appVersion = "0.1.0"
+    let bundleID = "com.brattoo.drommer.debug"
+    let processID: Int32 = 4242
+    var docs: [FakeDocument] = []
+    var openDocuments: [AgentDocument] { docs }
+    var frontmostDocumentID: String? { docs.first?.agentID }
+    func createDocument(name: String?, requestedBy: String?) -> AgentDocument {
+        let d = FakeDocument(name: name ?? "Untitled")
+        docs.insert(d, at: 0)
+        return d
+    }
+    func actionName(for operations: [String]) -> String { operations.count == 1 ? operations[0] : "Changes by Agent" }
+}
+
+@MainActor
+struct Client {
+    let host = FakeHost()
+    let port: UInt16 = 9004
+
+    func call(_ method: String, _ path: String, json: Any? = nil, body: Data? = nil, headers: [String: String] = [:]) -> AgentAPI.Response {
+        var h = ["host": "127.0.0.1:9004", "x-drommer-agent": "1"]
+        h.merge(headers) { $1 }
+        var data = body ?? Data()
+        if let json { data = try! JSONSerialization.data(withJSONObject: json); h["content-type"] = "application/json" }
+        let parts = path.split(separator: "?", maxSplits: 1)
+        var query: [String: String] = [:]
+        if parts.count > 1 { for kv in parts[1].split(separator: "&") { let p = kv.split(separator: "="); query[String(p[0])] = p.count > 1 ? String(p[1]) : "" } }
+        let r = AgentAPI.Request(method: method, path: String(parts[0]), query: query, headers: h, body: data)
+        if let refusal = AgentAPI.check(r, port: port) { return .error(refusal) }
+        return AgentRouter.route(r, port: port, host: host)
+    }
+
+    func newTalk() -> String {
+        call("POST", "/api/v1/documents", json: ["name": "Invented"]).object!["document"].flatMap { ($0 as? [String: Any])?["id"] as? String }!
+    }
+}
+
+@MainActor
+@Suite struct RouterTests {
+    @Test func securityRules() {
+        let ok = AgentAPI.Request(method: "POST", path: "/api/v1/documents", headers: ["host": "127.0.0.1:9004", "x-drommer-agent": "1"])
+        #expect(AgentAPI.check(ok, port: 9004) == nil)
+        var r = ok; r.headers["host"] = "evil.example:9004"
+        #expect(AgentAPI.check(r, port: 9004)?.status == 403)
+        r = ok; r.headers["origin"] = "https://evil.example"
+        #expect(AgentAPI.check(r, port: 9004)?.status == 403)
+        r = ok; r.headers["x-drommer-agent"] = nil
+        #expect(AgentAPI.check(r, port: 9004)?.status == 403)
+        r.method = "GET"
+        #expect(AgentAPI.check(r, port: 9004) == nil)
+    }
+
+    @Test func parsesARequestInPieces() {
+        let raw = "POST /api/v1/documents?name=A%20talk HTTP/1.1\r\nHost: 127.0.0.1:9004\r\nContent-Length: 2\r\n\r\n{}"
+        #expect(AgentAPI.parse(Data(raw.utf8).dropLast(1)) == .incomplete)
+        guard case .request(let r) = AgentAPI.parse(Data(raw.utf8)) else { Issue.record("not parsed"); return }
+        #expect(r.query["name"] == "A talk" && r.body == Data("{}".utf8) && r.headers["host"] == "127.0.0.1:9004")
+    }
+
+    @Test func statusSaysWhoItIs() {
+        let c = Client()
+        let s = c.call("GET", "/api/v1/status").object!
+        let app = s["app"] as! [String: Any]
+        #expect(app["name"] as? String == "Drommer" && app["bundleID"] as? String == "com.brattoo.drommer.debug")
+        #expect(s["port"] as? Int == 9004 && s["pid"] as? Int == 4242)
+    }
+
+    @Test func buildsATalkInOneUndoStep() throws {
+        let c = Client()
+        let id = c.newTalk()
+        let parent = UUID().uuidString
+        let r = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [
+            ["op": "talk_set", "params": ["title": "Invented talk", "duration": 15, "rationale": "the user asked"]],
+            ["op": "slide_add", "params": ["fields": ["title": "Welcome", "notes": ["Say hello."]]]],
+            ["op": "slide_add", "params": ["id": parent, "fields": ["title": "Where we are", "qr": ["url": "https://example.com"]]]],
+            ["op": "slide_add", "params": ["parent": parent, "fields": ["title": "The detail"]]],
+        ]])
+        #expect(r.status == 200, "\(String(decoding: r.body, as: UTF8.self))")
+        let applied = r.object!["applied"] as! [[String: Any]]
+        #expect(applied.count == 4 && applied[2]["id"] as? String == parent)
+        let doc = c.host.docs[0]
+        #expect(doc.talk.settings.title == "Invented talk")
+        #expect(doc.talk.slides.map(\.content.title) == ["Welcome", "Where we are"])
+        #expect(doc.talk.slides[1].subslides.first?.content.title == "The detail")
+        #expect(doc.undoStack.count == 1 && doc.undoStack[0].name == "Changes by Agent")
+        let u = c.call("POST", "/api/v1/documents/\(id)/undo")
+        #expect(u.object?["undone"] as? String == "Changes by Agent")
+        #expect(doc.talk.slides.isEmpty)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/undo").status == 409)
+    }
+
+    @Test func aFailingStepChangesNothing() {
+        let c = Client()
+        let id = c.newTalk()
+        let r = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [
+            ["op": "slide_add", "params": ["fields": ["title": "Kept?"]]],
+            ["op": "slide_remove", "params": ["id": UUID().uuidString]],
+        ]])
+        #expect(r.status == 422)
+        let e = r.object!["error"] as! [String: Any]
+        #expect(e["code"] as? String == "step_failed" && e["step"] as? Int == 1)
+        #expect(c.host.docs[0].talk.slides.isEmpty && c.host.docs[0].undoStack.isEmpty)
+    }
+
+    @Test func unknownNamesAreRefusedByName() {
+        let c = Client()
+        let id = c.newTalk()
+        func message(_ steps: [[String: Any]]) -> String {
+            let r = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": steps])
+            return ((r.object?["error"] as? [String: Any])?["message"] as? String) ?? "status \(r.status)"
+        }
+        #expect(message([["op": "slide_add", "params": ["fields": ["titel": "x"]]]]).contains("fields.titel"))
+        #expect(message([["op": "slide_add", "params": ["colour": "red"]]]).contains("colour"))
+        #expect(message([["op": "slide_add", "parms": [:]]]).contains("parms"))
+        #expect(message([["op": "slide_add", "params": ["fields": ["media": ["kind": "image", "asset": "m-1", "autoplay": true]]]]]).contains("media.autoplay"))
+        #expect(message([["op": "media_add"]]).contains("endpoint of its own"))
+        #expect(message([["op": "fly"]]).contains("unknown op"))
+        #expect(c.call("GET", "/api/v1/status?verbose=1").status == 400)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add"]], "dryRun": true]).status == 400)
+    }
+
+    @Test func valuesAreChecked() {
+        let c = Client()
+        let id = c.newTalk()
+        func status(_ params: [String: Any], op: String = "slide_add") -> Int {
+            c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": op, "params": params]]]).status
+        }
+        #expect(status(["fields": ["showTitle": "yes"]]) == 400)
+        #expect(status(["fields": ["media": ["kind": "web", "url": "javascript:alert(1)"]]]) == 400)
+        #expect(status(["fields": ["media": ["kind": "poll", "question": "Which?", "options": ["One", "one"]]]]) == 400)
+        #expect(status(["fields": ["media": ["kind": "poll", "question": "Which?", "options": ["One"]]]]) == 400)
+        #expect(status(["duration": 0], op: "talk_set") == 400)
+        #expect(status([:], op: "talk_set") == 400)
+        #expect(status(["fields": ["media": ["kind": "image", "asset": "m-missing"]]]) == 422)
+        #expect(status(["fields": ["media": NSNull(), "transition": NSNull(), "qr": NSNull()]]) == 200)
+    }
+
+    @Test func mediaArrivesAsBytes() throws {
+        let c = Client()
+        let id = c.newTalk()
+        let r = c.call("POST", "/api/v1/documents/\(id)/media?name=dot.png", body: tinyPNG, headers: ["content-type": "image/png"])
+        #expect(r.status == 201)
+        let asset = (r.object!["asset"] as! [String: Any])["id"] as! String
+        #expect(c.call("POST", "/api/v1/documents/\(id)/media", body: tinyPNG, headers: ["content-type": "image/png"]).status == 201)
+        #expect(c.host.docs[0].talk.assets.count == 1)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/media", body: Data("hello".utf8)).status == 422)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/media", json: ["data": "x"]).status == 415)
+        let s = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add", "params": ["fields": ["media": ["kind": "image", "asset": asset]]]]]])
+        #expect(s.status == 200)
+        let read = c.call("GET", "/api/v1/documents/\(id)").object!["document"] as! [String: Any]
+        let slides = (read["talk"] as! [String: Any])["slides"] as! [[String: Any]]
+        #expect(((slides[0]["content"] as! [String: Any])["media"] as! [String: Any])["asset"] as? String == asset)
+    }
+
+    @Test func aSiblingIsNamedButGetsNoMore() {
+        let c = Client()
+        let id = c.newTalk()
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add", "params": [:]]]], headers: ["x-sibling": "flimmer"])
+        #expect(c.host.docs[0].requesters == ["Flimmer"])
+        #expect(c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add"]]], headers: ["x-sibling": "flimmer", "x-drommer-agent": "0"]).status == 403)
+    }
+
+    @Test func movingKeepsTheLevelWhenParentIsLeftOut() throws {
+        let c = Client()
+        let id = c.newTalk()
+        let a = UUID().uuidString, a1 = UUID().uuidString, a2 = UUID().uuidString
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [
+            ["op": "slide_add", "params": ["id": a]],
+            ["op": "slide_add", "params": ["id": a1, "parent": a, "fields": ["title": "1"]]],
+            ["op": "slide_add", "params": ["id": a2, "parent": a, "fields": ["title": "2"]]],
+        ]])
+        #expect(c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_move", "params": ["id": a2, "before": a1]]]]).status == 200)
+        #expect(c.host.docs[0].talk.slides[0].subslides.map(\.content.title) == ["2", "1"])
+        #expect(c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_move", "params": ["id": a2, "parent": NSNull()]]]]).status == 200)
+        #expect(c.host.docs[0].talk.slides.count == 2)
+    }
+}

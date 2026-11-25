@@ -1,0 +1,23 @@
+{
+  "name": "Drömmer",
+  "slug": "drommer",
+  "tagline": "Talks that follow your thought, on your Mac.",
+  "summary": "Drömmer is a native Mac app for talks: build a talk of slides and subslides, and let an AI agent build and change it with you through a small local API. Presenting on a stage screen with a presenter view and a phone comes next. It's free and open source.",
+  "kind": "presentation",
+  "version": "0.1.0",
+  "requires": "macOS 27 or later, Apple silicon",
+  "features": [
+    {
+      "title": "Slides with steps inside them",
+      "text": "A talk is a list of slides, and each slide can unfold in subslides. Add, duplicate, move, skip and delete them from the Slide menu or the list's context menu, and undo every change."
+    },
+    {
+      "title": "Your agent can build the talk",
+      "text": "Any agent you run yourself (Claude Code, Codex or another) can open a talk, add images and slides, and change them through Drömmer's local API on your Mac. Every change shows in the window and can be undone."
+    },
+    {
+      "title": "One file per talk",
+      "text": "A talk is a .drommer document with its images inside, saved wherever you like, with autosave and versions like any Mac document."
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+import AppKit
+import DrommerAgent
+import DrommerCore
+import Observation
+
+/// What the talk window shows: the talk and what is selected. The document owns it.
+@MainActor
+@Observable
+final class TalkModel {
+    var talk = Talk()
+    var selection: UUID?
+    /// A line in the window's footer, e.g. "Requested by Flimmer".
+    var status: String?
+}
+
+/// A talk on disk: a `.drommer` package (DrommerCore `TalkPackage`). Every change goes through `apply`, whether it
+/// comes from a menu, the slide list or the agent API, so the same operation follows the same rules (COMFORT 39).
+@MainActor
+final class TalkDocument: NSDocument, AgentDocument {
+    let model = TalkModel()
+    /// The package's media files, by file name.
+    private(set) var media: [String: FileWrapper] = [:]
+    let agentID = UUID().uuidString
+    /// The name an agent gave a new talk, until it is saved.
+    var requestedName: String?
+    /// The empty talk opened at launch: an agent's first new talk replaces it while it is untouched.
+    var openedAtLaunch = false
+
+    override class var autosavesInPlace: Bool { true }
+
+    override func makeWindowControllers() {
+        addWindowController(TalkWindowController(document: self))
+    }
+
+    override func fileWrapper(ofType typeName: String) throws -> FileWrapper {
+        try TalkPackage.wrapper(for: model.talk, media: media)
+    }
+
+    override func read(from fileWrapper: FileWrapper, ofType typeName: String) throws {
+        do {
+            let (talk, media) = try TalkPackage.read(fileWrapper)
+            // Drömmer doesn't read documents concurrently (canConcurrentlyReadDocuments is false), so this is the main
+            // thread, and the wrappers never leave it.
+            nonisolated(unsafe) let wrappers = media
+            MainActor.assumeIsolated {
+                model.talk = talk
+                self.media = wrappers
+            }
+        } catch {
+            throw NSError(domain: NSCocoaErrorDomain, code: NSFileReadCorruptFileError,
+                          userInfo: [NSLocalizedDescriptionKey: L10n.t("error.read"), NSLocalizedFailureReasonErrorKey: error.message])
+        }
+    }
+
+    override var displayName: String! {
+        get { fileURL == nil ? (requestedName ?? super.displayName) : super.displayName }
+        set { super.displayName = newValue }
+    }
+
+    var isUntouchedStart: Bool { openedAtLaunch && fileURL == nil && !isDocumentEdited && model.talk == Talk(id: model.talk.id) }
+
+    // MARK: Changing the talk
+
+    /// Applies edits as one named undo step. `separate` keeps steps that arrive without a user event (the API, a
+    /// sibling) from merging into one another (SIBLINGS §2, Glimmer's `UndoManager.separateStep`).
+    func apply(_ edits: [TalkEdit], actionName: String, separate: Bool) throws(EditError) {
+        let next = try model.talk.applying(edits)
+        guard next != model.talk else { return }
+        if separate, let um = undoManager {
+            um.separateStep { setTalk(next, actionName: actionName) }
+        } else {
+            setTalk(next, actionName: actionName)
+        }
+    }
+
+    private func setTalk(_ talk: Talk, actionName: String) {
+        let old = model.talk
+        model.talk = talk
+        if let s = model.selection, talk.locate(s) == nil { model.selection = nil }
+        undoManager?.registerUndo(withTarget: self) { doc in
+            MainActor.assumeIsolated { doc.setTalk(old, actionName: actionName) }
+        }
+        undoManager?.setActionName(actionName)
+    }
+
+    // MARK: AgentDocument
+
+    var agentName: String { displayName }
+    var talk: Talk { model.talk }
+    var hasUnsavedChanges: Bool { isDocumentEdited }
+
+    func apply(_ edits: [TalkEdit], actionName: String, requestedBy: String?) throws(EditError) {
+        try apply(edits, actionName: actionName, separate: true)
+        model.status = requestedBy.map { L10n.f("status.requestedBy", $0) }
+    }
+
+    func undoLast() -> String? {
+        guard let um = undoManager, um.canUndo else { return nil }
+        let name = um.undoActionName
+        um.undo()
+        return name.isEmpty ? "Change" : name
+    }
+
+    func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset {
+        let asset = try TalkPackage.asset(for: data, name: name)
+        if media[asset.file] == nil { media[asset.file] = FileWrapper(regularFileWithContents: data) }
+        if model.talk.asset(asset.id) == nil {
+            try apply([.addAsset(asset)], actionName: L10n.t("op.media_add"), requestedBy: requestedBy)
+        }
+        return asset
+    }
+
+    func imageData(for assetID: String) -> Data? {
+        guard let asset = model.talk.asset(assetID) else { return nil }
+        return media[asset.file]?.regularFileContents
+    }
+}
+
+extension UndoManager {
+    /// One step of its own, even when no user event closes a group around it.
+    @MainActor
+    func separateStep(_ body: () -> Void) {
+        let grouped = groupsByEvent
+        groupsByEvent = false
+        beginUndoGrouping()
+        body()
+        endUndoGrouping()
+        groupsByEvent = grouped
+    }
+}

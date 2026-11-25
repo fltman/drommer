@@ -1,0 +1,87 @@
+key	en	sv
+menu.app.about	About Drömmer	Om Drömmer
+menu.app.services	Services	Tjänster
+menu.app.hide	Hide Drömmer	Göm Drömmer
+menu.app.hideOthers	Hide Others	Göm övriga
+menu.app.showAll	Show All	Visa alla
+menu.app.quit	Quit Drömmer	Avsluta Drömmer
+menu.file	File	Arkiv
+menu.file.new	New	Nytt
+menu.file.open	Open…	Öppna…
+menu.file.openRecent	Open Recent	Öppna senaste
+menu.file.clearRecent	Clear Menu	Rensa menyn
+menu.file.close	Close	Stäng
+menu.file.save	Save…	Spara…
+menu.file.duplicate	Duplicate	Duplicera
+menu.file.rename	Rename…	Byt namn…
+menu.file.moveTo	Move To…	Flytta till…
+menu.file.revert	Revert To	Återgå till
+menu.edit	Edit	Redigera
+menu.edit.undo	Undo	Ångra
+menu.edit.redo	Redo	Gör om
+menu.edit.cut	Cut	Klipp ut
+menu.edit.copy	Copy	Kopiera
+menu.edit.paste	Paste	Klistra in
+menu.edit.delete	Delete	Radera
+menu.edit.selectAll	Select All	Markera alla
+menu.slide	Slide	Slide
+menu.view	View	Visa
+menu.view.sidebar	Show Sidebar	Visa sidofält
+menu.window	Window	Fönster
+menu.window.minimize	Minimize	Minimera
+menu.window.zoom	Zoom	Zooma
+menu.window.bringAll	Bring All to Front	Lägg alla överst
+menu.help	Help	Hjälp
+menu.help.agents	Agents…	Agenter…
+cmd.slide.add	Add Slide	Ny slide
+cmd.slide.addSubslide	Add Subslide	Ny subslide
+cmd.slide.duplicate	Duplicate Slide	Duplicera slide
+cmd.slide.delete	Delete Slide	Radera slide
+cmd.slide.moveUp	Move Up	Flytta upp
+cmd.slide.moveDown	Move Down	Flytta ned
+cmd.slide.skip	Skip Slide	Hoppa över slide
+op.talk_set	Change Talk Details	Ändra föredragets uppgifter
+op.appearance_set	Change Background and Transition	Ändra bakgrund och övergång
+op.slide_add	Add Slide	Ny slide
+op.slide_update	Change Slide	Ändra slide
+op.slide_remove	Delete Slide	Radera slide
+op.slide_move	Move Slide	Flytta slide
+op.slide_copy	Duplicate Slide	Duplicera slide
+op.translation_set	Change Translation	Ändra översättning
+op.document_create	New Talk	Nytt föredrag
+op.media_add	Add Media	Lägg till media
+op.undo	Undo	Ångra
+undo.agentChanges	Changes by Agent	Ändringar av agent
+undo.addSubslide	Add Subslide	Ny subslide
+undo.skip	Skip Slide	Hoppa över slide
+undo.include	Include Slide	Ta med slide
+reason.selectSlide	Select a slide first.	Markera en slide först.
+reason.first	It's already first.	Den ligger redan först.
+reason.last	It's already last.	Den ligger redan sist.
+reason.unknown	This command isn't available here.	Kommandot finns inte här.
+status.requestedBy	Requested by %@	Begärt av %@
+status.refused	Couldn't change the talk: %@	Kunde inte ändra föredraget: %@
+error.read	The talk couldn't be opened.	Föredraget kunde inte öppnas.
+studio.empty	No slides yet. Choose Slide › Add Slide, or let an agent build the talk (Help › Agents…).	Inga slides än. Välj Slide › Ny slide, eller låt en agent bygga föredraget (Hjälp › Agenter…).
+studio.listEmpty	No slides	Inga slides
+studio.noSelection	Select a slide to see it here.	Markera en slide för att se den här.
+studio.untitledSlide	Untitled slide	Namnlös slide
+studio.skipped	Skipped	Hoppas över
+studio.notes	Speaker Notes	Talaranteckningar
+studio.noNotes	No notes.	Inga anteckningar.
+studio.media.missing	The image can't be shown.	Bilden kan inte visas.
+studio.media.video	Film: %@	Film: %@
+studio.media.web	Web page: %@	Webbsida: %@
+studio.media.link	Link: %@	Länk: %@
+studio.media.terminal	Terminal intro	Terminalintro
+studio.media.poll	Audience poll: %@	Publikfråga: %@
+footer.agents	Agent API: %@	Agent-API: %@
+footer.agentsOff	Agent API off	Agent-API av
+footer.slides	Slides: %1$lld · Subslides: %2$lld	Slides: %1$lld · Subslides: %2$lld
+agents.title	Agents	Agenter
+agents.running	Agents can drive Drömmer at %@.	Agenter kan styra Drömmer på %@.
+agents.prompt	Give your agent this line:	Ge din agent den här raden:
+agents.copy	Copy	Kopiera
+agents.copied	Copied	Kopierad
+agents.starting	Starting the agent API…	Startar agent-API:t…
+agents.failed	Couldn't start the agent API: ports 9004 and 9401–9419 are all in use.	Kunde inte starta agent-API:t: portarna 9004 och 9401–9419 är upptagna.

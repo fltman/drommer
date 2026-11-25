@@ -1,0 +1,85 @@
+# Drömmer: guide for agents
+
+Drömmer 0.1.0 is a native macOS app for talks: build a talk of slides and subslides, and (in coming versions) present it on a stage screen with a presenter view and a phone. This page tells an agent how to drive the running app through its local HTTP API. Everything here works today; nothing else does yet. Any agent the user runs themselves can use it (Claude Code, Codex, or another that can make HTTP requests on this Mac): Drömmer doesn't start agents and never sees an agent's login.
+
+- Base URL: `http://127.0.0.1:9004` (this Mac only; the server listens on loopback). Before you change anything, check that `app.name` in `GET /api/v1/status` is exactly `"Drommer"` (ASCII, no ö); `app.bundleID` is `com.brattoo.drommer`, or `com.brattoo.drommer.debug` for a development build. The window says "Drömmer"; it's the same app. Glimmer, Flimmer and Jämmer run similar APIs on nearby ports.
+- Every request that isn't a GET needs the header **`X-Drommer-Agent: 1`**. Without it you get `403 forbidden`.
+- Don't send an `Origin` header: requests that look like they come from a web page are refused.
+- Images and films travel as request bodies. The API never reads or writes file paths.
+- Changes land in talk windows the user can see, and can be undone. One `steps` request is one undo step.
+- A parameter the call doesn't know is refused by name before anything is done: a `2xx` means every value you sent was used. Every operation also takes `rationale` (why you are making the call), which has no effect.
+- Nothing in this version costs money; there are no paid operations yet.
+
+## Quick start
+
+```sh
+BASE=http://127.0.0.1:9004
+
+# 1. Is Drömmer there? Check "app": {"name": "Drommer", …}.
+curl -s $BASE/api/v1/status
+
+# 2. Open a new talk. The reply has its id.
+curl -s -X POST -H 'X-Drommer-Agent: 1' -H 'Content-Type: application/json' -d '{"name": "Kickoff"}' $BASE/api/v1/documents
+ID=…
+
+# 3. Add an image to the talk. The reply has the asset's id.
+curl -s -X POST -H 'X-Drommer-Agent: 1' -H 'Content-Type: image/png' --data-binary @picture.png "$BASE/api/v1/documents/$ID/media?name=picture.png"
+
+# 4. Title the talk and add two slides, the second with the image and a subslide.
+curl -s -X POST -H 'X-Drommer-Agent: 1' -H 'Content-Type: application/json' -d '{"steps": [
+  {"op": "talk_set", "params": {"title": "Kickoff", "duration": 20}},
+  {"op": "slide_add", "params": {"fields": {"title": "Welcome", "notes": ["Say hello."]}}},
+  {"op": "slide_add", "params": {"id": "6F9619FF-8B86-D011-B42D-00C04FC964FF",
+                                  "fields": {"title": "Where we are", "media": {"kind": "image", "asset": "m-…"}}}},
+  {"op": "slide_add", "params": {"parent": "6F9619FF-8B86-D011-B42D-00C04FC964FF", "fields": {"title": "The detail"}}}
+]}' $BASE/api/v1/documents/$ID/steps
+
+# 5. Read the whole talk back.
+curl -s $BASE/api/v1/documents/$ID
+```
+
+## Endpoints
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/drommer` | This guide (Markdown). |
+| GET | `/api/v1/status` | App name, version and bundle id, API version, port, pid, number of open talks, running jobs (none yet), `providerKeys` (none yet) and `linkJournal`. |
+| GET | `/api/v1/operations` | Everything this API can do, as JSON: each step operation with its parameters as a closed JSON Schema (`additionalProperties: false`; media settings per kind under `x-byType`, keyed by `x-byTypeKey`), and the calls with an endpoint of their own, which carry `"call": {"method", "path"}` and are not valid in `steps`. |
+| GET | `/api/v1/requirements` | What Drömmer may need installed: nothing yet (`{"items": []}`). |
+| GET | `/api/v1/documents` | The open talks: `id`, `name`, `title`, `slides`, `subslides`, `assets`, `edited` (unsaved changes) and `frontmost` (the one the user has in front: "this talk"). |
+| POST | `/api/v1/documents` | Open a new, empty talk in a window: JSON `{"name"}` (optional). Answers `201` with `{"document"}`. If the empty talk Drömmer opened at launch is still untouched, it is used instead of leaving it behind. |
+| GET | `/api/v1/documents/{id}` | The talk: `{"document": {…, "talk": {"settings", "appearance", "assets", "slides": [{"id", "content", "subslides": [{"id", "content"}]}]}}}`. |
+| POST | `/api/v1/documents/{id}/steps` | Run steps in order, all or none, as one undo step. Body: `{"steps": [{"op": "…", "params": {…}}]}`. Answers `{"applied": [{"op", "id"}], "document"}`; `id` is the new slide's for `slide_add` and `slide_copy`. |
+| POST | `/api/v1/documents/{id}/undo` | Undo the last change. Answers `{"undone": "<name of the change>", "document"}`, or `409` when there is nothing to undo. |
+| POST | `/api/v1/documents/{id}/media` | Add an image (PNG, JPEG, HEIC, GIF, WebP, TIFF) or film (MP4, MOV, M4V): the raw bytes, optional `?name=`. The type is read from the bytes. Answers `201` with `{"asset": {"id", "kind", "name", "bytes", …}}`. The same bytes twice give the same asset. |
+
+## Step operations
+
+| Op | What it does | Parameters |
+|---|---|---|
+| `talk_set` | Change the talk's details: title, subtitle, speaker, planned duration in minutes, audience, brief, customer context (private), and its languages. | `title`, `subtitle`, `speaker`, `duration`, `audience`, `brief`, `context`, `language`, `spokenLanguage`, `insightLanguage`, `transcriptionPrompt` |
+| `appearance_set` | Change the talk's background (style, colour strength 0–100, moving or frozen) and its default transition. | `background`, `intensity`, `moving`, `transition` |
+| `slide_add` | Add a slide, or a subslide when parent is a main slide's id. Returns its id. Pass id (a UUID you make) to refer to it in later steps of the same request. | `id`, `parent`, `after`, `before`, `fields` |
+| `slide_update` | Change fields of a slide or subslide. Fields left out stay as they are. | `id`, `fields` |
+| `slide_remove` | Delete a slide (with its subslides) or a subslide. | `id` |
+| `slide_move` | Move a slide or subslide. parent: a main slide's id makes it a subslide there, null makes it a main slide, left out keeps its level. A main slide with subslides can't become a subslide. | `id`, `parent`, `after`, `before` |
+| `slide_copy` | Copy a slide (with its subslides) or a subslide, right after it unless placed. Returns the copy's id. | `id`, `after`, `before` |
+| `translation_set` | Set or remove (fields: null) a slide's version in another language. | `id`, `language`, `fields` |
+
+A slide's `fields`: `title`, `accent` (the title's second line), `showTitle`, `enabled` (false skips it when presenting), `media`, `qr` (`{"url", "position"}`), `fullscreenMedia`, `backgroundFilm` (a video asset id), `videoBackdrop`, `transition` (null follows the talk), and the private fields that never reach the stage: `notes` (a list), `sourceText`, `sourceURL`, `mediaDescription`, `summary`, `points`, `question`, `cue`, `keywords`.
+
+`media` by `kind`: `image` and `video` take `asset` (an id from `…/media`; a video also `autoplay` and `startLabel`), `web` and `link` take `url`, `terminal` takes `prompt` (and `showThinking`, `autoAdvance`), `poll` takes `question` (≤ 180 characters) and `options` (2–6 different, ≤ 80 each). `null` removes media, a QR code or a background film.
+
+## Errors
+
+Errors are JSON: `{"error": {"code", "message"}}`, with `step` (its index) when a step failed and `reason` for why. `400 bad_request` means the call itself was wrong (an unknown parameter, a wrong type: the message names it). `404 not_found` names what wasn't found. `422 step_failed` means the step was well formed but the talk doesn't allow it (for example `reason: "unknown_asset"`, or making a slide with subslides into a subslide). Nothing is changed when a request fails.
+
+## Rules
+
+- Drömmer never starts the microphone and never opens the stage on a screen for an agent.
+- Everything stays on this Mac.
+- Sibling apps call like any agent, with `X-Sibling: <slug>` added; the window shows "Requested by …". It gives no extra rights.
+
+## What Drömmer may need installed
+
+Nothing: everything in this version is part of the app.

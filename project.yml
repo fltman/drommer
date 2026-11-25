@@ -1,0 +1,93 @@
+name: Drommer
+options:
+  bundleIdPrefix: com.brattoo
+  deploymentTarget:
+    macOS: "27.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "27.0"
+    ARCHS: arm64
+    # The site guide test (RegisterTests.siteVersion) follows this.
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+
+packages:
+  DrommerKit:
+    path: Packages/DrommerKit
+
+targets:
+  Drommer:
+    type: application
+    platform: macOS
+    sources:
+      - App
+    dependencies:
+      - package: DrommerKit
+        product: DrommerCore
+      - package: DrommerKit
+        product: DrommerSession
+      - package: DrommerKit
+        product: DrommerAgent
+    settings:
+      base:
+        # ASCII in every technical name; "Drömmer" only in CFBundleDisplayName (PLAN §2.12).
+        PRODUCT_BUNDLE_IDENTIFIER: com.brattoo.drommer
+        PRODUCT_NAME: Drommer
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        COMBINE_HIDPI_IMAGES: YES
+      configs:
+        # Debug builds are a separate app (SIBLINGS §1): own container, settings, saved windows and Keychain
+        # items, so tests never touch the real Drömmer.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.brattoo.drommer.debug
+    entitlements:
+      path: App/Drommer.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # The local agent API, on 127.0.0.1 only (AgentServer).
+        com.apple.security.network.server: true
+        # Calls to siblings on 127.0.0.1 (SIBLINGS §1).
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-write: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Drömmer
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, sv]
+        LSApplicationCategoryType: public.app-category.productivity
+        NSHumanReadableCopyright: © 2026 Brattoo AB. MIT License.
+        NSPrincipalClass: NSApplication
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Drömmer Talk
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSTypeIsPackage: true
+            LSItemContentTypes: [com.brattoo.drommer.talk]
+            NSDocumentClass: $(PRODUCT_MODULE_NAME).TalkDocument
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.brattoo.drommer.talk
+            UTTypeDescription: Drömmer Talk
+            UTTypeConformsTo: [com.apple.package, public.composite-content]
+            UTTypeTagSpecification:
+              public.filename-extension: [drommer]
+
+schemes:
+  Drommer:
+    build:
+      targets:
+        Drommer: all
+    run:
+      config: Debug
+    archive:
+      config: Release

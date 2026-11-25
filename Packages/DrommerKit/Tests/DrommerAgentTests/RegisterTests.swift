@@ -1,0 +1,59 @@
+import Foundation
+import Testing
+@testable import DrommerAgent
+
+@MainActor
+@Suite struct RegisterTests {
+    /// Every object in every schema is closed (SIBLINGS §3 "Okända parametrar vägras").
+    @Test func everySchemaIsClosed() {
+        func walk(_ j: Any, _ path: String) {
+            guard let d = j as? [String: Any] else { return }
+            let type = d["type"]
+            let isObject = (type as? String) == "object" || ((type as? [String])?.contains("object") ?? false)
+            if isObject { #expect(d["additionalProperties"] as? Bool == false, "\(path) is open") }
+            for (k, v) in d {
+                if let sub = v as? [String: Any] { walk(sub, "\(path).\(k)") }
+                if let arr = v as? [Any] { for (i, x) in arr.enumerated() { walk(x, "\(path).\(k)[\(i)]") } }
+            }
+        }
+        for op in AgentRouter.operationsJSON { walk(op["params"]!, op["name"] as! String) }
+    }
+
+    @Test func namesAreValidToolNames() {
+        let names = (Operations.all + Operations.endpoints).map(\.name)
+        #expect(Set(names).count == names.count)
+        for n in names { #expect(n.range(of: "^[a-z][a-z0-9_]{0,50}$", options: .regularExpression) != nil, "\(n)") }
+        #expect(Operations.all.filter { $0.tier == .core }.count >= 5)
+    }
+
+    @Test func theGuideNamesEveryOperation() {
+        let g = Guide.text(port: 9004, appVersion: "0.1.0")
+        for op in Operations.all { #expect(g.contains("`\(op.name)`"), "\(op.name) is missing from the guide") }
+        #expect(g.contains("X-Drommer-Agent"))
+    }
+
+    @Test func commandsRunKnownOperationsAndKeepOffSystemShortcuts() {
+        var seen: Set<String> = []
+        for c in Operations.commands {
+            if let op = c.operation { #expect(Operations.named(op) != nil, "\(c.id) runs an unknown op") }
+            guard let s = Operations.shortcutName(c) else { continue }
+            #expect(!Operations.reservedShortcuts.contains(s), "\(c.id) takes the system shortcut \(s)")
+            #expect(seen.insert(s).inserted, "\(s) is used twice")
+        }
+    }
+
+    /// `site/agents.md` is the guide as the app serves it on 9004. Regenerate: DROMMER_WRITE_GUIDE=1 scripts/test.sh
+    @Test func siteGuideIsCurrent() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let url = root.appending(path: "site/agents.md")
+        let guide = Guide.text(port: 9004, appVersion: siteVersion)
+        if ProcessInfo.processInfo.environment["DROMMER_WRITE_GUIDE"] == "1" {
+            try guide.write(to: url, atomically: true, encoding: .utf8)
+        }
+        #expect((try? String(contentsOf: url, encoding: .utf8)) == guide, "site/agents.md is out of date: DROMMER_WRITE_GUIDE=1 scripts/test.sh")
+    }
+}
+
+/// The version in project.yml (MARKETING_VERSION); the test above fails if they drift.
+let siteVersion = "0.1.0"

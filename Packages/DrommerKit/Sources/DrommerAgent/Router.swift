@@ -1,0 +1,227 @@
+import DrommerCore
+import Foundation
+
+/// A talk window, as the API sees it. The app's document conforms.
+@MainActor
+public protocol AgentDocument: AnyObject {
+    var agentID: String { get }
+    var agentName: String { get }
+    var talk: Talk { get }
+    var hasUnsavedChanges: Bool { get }
+    /// All the edits as one undo step named `actionName`, shown in the window ("Requested by Flimmer" when a sibling asked).
+    func apply(_ edits: [TalkEdit], actionName: String, requestedBy: String?) throws(EditError)
+    /// Undoes the last change; the name of what was undone, or nil when there is nothing to undo.
+    func undoLast() -> String?
+    /// Adds an image or film; the same bytes twice give the same asset.
+    func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset
+}
+
+/// The running app, as the API sees it.
+@MainActor
+public protocol AgentHost: AnyObject {
+    var appVersion: String { get }
+    var bundleID: String { get }
+    var processID: Int32 { get }
+    /// Open talks, frontmost first.
+    var openDocuments: [AgentDocument] { get }
+    var frontmostDocumentID: String? { get }
+    /// Opens a new talk window; replaces the untouched one the app opened at launch rather than leaving it behind.
+    func createDocument(name: String?, requestedBy: String?) -> AgentDocument
+    /// The undo name in the window's language for these operations ("Add Slide", "Changes by Agent").
+    func actionName(for operations: [String]) -> String
+}
+
+@MainActor
+public enum AgentRouter {
+    public typealias Response = AgentAPI.Response
+    public typealias APIError = AgentAPI.APIError
+
+    public static let siblingNames = ["glimmer": "Glimmer", "flimmer": "Flimmer", "jammer": "Jämmer", "drommer": "Drömmer"]
+
+    public static func route(_ r: AgentAPI.Request, port: UInt16, host: AgentHost) -> Response {
+        do {
+            return try dispatch(r, port: port, host: host)
+        } catch {
+            return .error(error)
+        }
+    }
+
+    private static func dispatch(_ r: AgentAPI.Request, port: UInt16, host: AgentHost) throws(APIError) -> Response {
+        let s = r.segments
+        let requester = r.headers["x-sibling"].map { siblingNames[$0.lowercased()] ?? $0 }
+        func only(_ methods: String...) throws(APIError) {
+            guard methods.contains(r.method) else { throw .methodNotAllowed(r.method, methods) }
+        }
+        func noQuery(except allowed: [String] = []) throws(APIError) {
+            if let stray = r.query.keys.sorted().first(where: { !allowed.contains($0) }) {
+                throw .badRequest("This call takes no query parameter \"\(stray)\"\(allowed.isEmpty ? "" : "; it takes \(allowed.joined(separator: ", "))").")
+            }
+        }
+        switch s {
+        case [], ["api"], ["api", "v1"]:
+            try only("GET"); try noQuery()
+            return .json(["guide": "http://127.0.0.1:\(port)\(AgentAPI.guidePath)", "api": "http://127.0.0.1:\(port)/api/v1"])
+        case ["drommer"], ["drommer.md"]:
+            try only("GET"); try noQuery()
+            return .text(Guide.text(port: port, appVersion: host.appVersion))
+        case ["api", "v1", "status"]:
+            try only("GET"); try noQuery()
+            return .json(status(port: port, host: host))
+        case ["api", "v1", "operations"]:
+            try only("GET"); try noQuery()
+            return .json(["operations": operationsJSON])
+        case ["api", "v1", "requirements"]:
+            try only("GET"); try noQuery()
+            return .json(["items": [Any]()])
+        case ["api", "v1", "documents"]:
+            switch r.method {
+            case "GET":
+                try noQuery()
+                return .json(["documents": host.openDocuments.map { summary($0, host: host) }])
+            case "POST":
+                try noQuery(except: ["name"])
+                var name = r.query["name"]
+                if !r.body.isEmpty {
+                    let body = try jsonObject(r.body)
+                    do { try Operations.endpoints[0].params.check(body, topLevel: true) } catch { throw .badRequest(error.description) }
+                    name = body["name"] as? String ?? name
+                }
+                let doc = host.createDocument(name: name, requestedBy: requester)
+                return .json(["document": summary(doc, host: host)], status: 201)
+            default:
+                throw .methodNotAllowed(r.method, ["GET", "POST"])
+            }
+        case let p where p.count >= 4 && p[0] == "api" && p[1] == "v1" && p[2] == "documents":
+            guard let doc = host.openDocuments.first(where: { $0.agentID.caseInsensitiveCompare(p[3]) == .orderedSame }) else {
+                throw .notFound("No open talk with id \(p[3]). GET /api/v1/documents lists them.")
+            }
+            switch Array(p.dropFirst(4)) {
+            case []:
+                try only("GET"); try noQuery()
+                var d = summary(doc, host: host)
+                d["talk"] = talkJSON(doc.talk)
+                return .json(["document": d])
+            case ["steps"]:
+                try only("POST"); try noQuery()
+                return try steps(r.body, doc: doc, host: host, requester: requester)
+            case ["undo"]:
+                try only("POST"); try noQuery()
+                if !r.body.isEmpty, !(try jsonObject(r.body)).filter({ $0.key != Schema.rationale }).isEmpty {
+                    throw .badRequest("Undo takes no body (only \"rationale\").")
+                }
+                guard let name = doc.undoLast() else { throw .conflict("There is nothing to undo in this talk.") }
+                return .json(["undone": name, "document": summary(doc, host: host)])
+            case ["media"]:
+                try only("POST"); try noQuery(except: ["name"])
+                guard !r.body.isEmpty else { throw .badRequest("Send the image or film's bytes as the body.") }
+                let type = r.headers["content-type"]?.lowercased() ?? ""
+                if type.hasPrefix("application/json") || type.hasPrefix("text/") {
+                    throw APIError(415, "unsupported_media_type", "Send the file's raw bytes (Content-Type image/…, video/… or application/octet-stream), not JSON.")
+                }
+                do {
+                    let asset = try doc.addMedia(r.body, name: r.query["name"] ?? "", requestedBy: requester)
+                    return .json(["asset": json(asset) ?? [:]], status: 201)
+                } catch {
+                    throw APIError(422, error.code, error.message)
+                }
+            default:
+                throw .notFound("No such call. GET \(AgentAPI.guidePath) lists them.")
+            }
+        default:
+            throw .notFound("No such call. GET \(AgentAPI.guidePath) lists them.")
+        }
+    }
+
+    // MARK: Steps
+
+    static func steps(_ body: Data, doc: AgentDocument, host: AgentHost, requester: String?) throws(APIError) -> Response {
+        let obj = try jsonObject(body)
+        if let stray = obj.keys.sorted().first(where: { !["steps", "allowPaid", "allowUnknownPrice", Schema.rationale].contains($0) }) {
+            throw .badRequest("A steps request has no field \"\(stray)\". It takes: steps, allowPaid, allowUnknownPrice, rationale.")
+        }
+        for flag in ["allowPaid", "allowUnknownPrice"] {
+            if let v = obj[flag], !((v as? NSNumber)?.isBool ?? false) { throw .badRequest("\"\(flag)\" must be true or false.") }
+        }
+        guard let raw = obj["steps"] as? [Any], !raw.isEmpty else {
+            throw .badRequest("Send {\"steps\": [{\"op\": \"…\", \"params\": {…}}]}. GET /api/v1/operations lists the ops.")
+        }
+        guard raw.count <= 500 else { throw .badRequest("At most 500 steps per request.") }
+        // Every step is checked and turned into edits against the talk as the steps before it left it; nothing
+        // changes until all of them pass, and then they are one undo step.
+        var talk = doc.talk
+        var edits: [TalkEdit] = []
+        var applied: [[String: Any]] = []
+        var names: [String] = []
+        for (i, item) in raw.enumerated() {
+            guard let step = item as? [String: Any], let name = step["op"] as? String else { throw APIError(400, "bad_request", "Step \(i) needs an \"op\".", step: i) }
+            if let stray = step.keys.sorted().first(where: { !["op", "params", Schema.rationale].contains($0) }) {
+                throw APIError(400, "bad_request", "Step \(i) has no field \"\(stray)\" (did you mean it inside \"params\"?). A step takes: op, params.", step: i)
+            }
+            guard let op = Operations.named(name) else {
+                let hint = Operations.endpoints.contains(where: { $0.name == name }) ? " It has an endpoint of its own; see its \"call\" in GET /api/v1/operations." : " GET /api/v1/operations lists them."
+                throw APIError(404, "not_found", "Step \(i): unknown op \"\(name)\".\(hint)", step: i)
+            }
+            guard let params = (step["params"] ?? [String: Any]()) as? [String: Any] else {
+                throw APIError(400, "bad_request", "Step \(i): \"params\" must be an object.", step: i)
+            }
+            let made: (edits: [TalkEdit], created: UUID?)
+            do { made = try Operations.edits(for: op, params: params, talk: talk) } catch {
+                throw APIError(400, "bad_request", "Step \(i) (\(name)): \(error.description)", step: i)
+            }
+            do { talk = try talk.applying(made.edits) } catch {
+                throw APIError(422, "step_failed", "Step \(i) (\(name)): \(error.message)", step: i, reason: error.code)
+            }
+            edits += made.edits
+            names.append(name)
+            var a: [String: Any] = ["op": name]
+            if let id = made.created { a["id"] = id.uuidString }
+            applied.append(a)
+        }
+        do { try doc.apply(edits, actionName: host.actionName(for: names), requestedBy: requester) } catch {
+            throw APIError(422, "step_failed", error.message, reason: error.code)
+        }
+        return .json(["applied": applied, "document": summary(doc, host: host)])
+    }
+
+    // MARK: JSON
+
+    static func jsonObject(_ body: Data) throws(APIError) -> [String: Any] {
+        guard let obj = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] else {
+            throw .badRequest("The body isn't a JSON object.")
+        }
+        return obj
+    }
+
+    public static func status(port: UInt16, host: AgentHost) -> [String: Any] {
+        ["app": ["name": AgentAPI.appName, "displayName": AgentAPI.displayName, "version": host.appVersion, "bundleID": host.bundleID],
+         "api": AgentAPI.version, "port": Int(port), "pid": Int(host.processID),
+         "documents": host.openDocuments.count, "jobs": [Any](),
+         "providerKeys": [String: Any](), "linkJournal": ["entries": 0, "broken": 0]]
+    }
+
+    static func summary(_ doc: AgentDocument, host: AgentHost) -> [String: Any] {
+        let t = doc.talk
+        return ["id": doc.agentID, "name": doc.agentName, "title": t.settings.title, "slides": t.slides.count,
+                "subslides": t.slides.reduce(0) { $0 + $1.subslides.count }, "assets": t.assets.count,
+                "edited": doc.hasUnsavedChanges, "frontmost": doc.agentID == host.frontmostDocumentID]
+    }
+
+    static func json<T: Encodable>(_ value: T) -> [String: Any]? {
+        let encoder = JSONEncoder()
+        guard let data = try? encoder.encode(value) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
+
+    static func talkJSON(_ talk: Talk) -> [String: Any] { json(talk) ?? [:] }
+
+    public static var operationsJSON: [[String: Any]] {
+        (Operations.all + Operations.endpoints).map { op in
+            var d: [String: Any] = ["name": op.name, "title": op.title, "description": op.description, "params": op.params.json,
+                                    "paid": op.paid, "undoable": op.undoable, "startsJob": op.startsJob, "tier": op.tier.rawValue]
+            // A paid operation carries its price with source and date, or null and priceKnown false (SIBLINGS "Okänt pris").
+            if op.paid { d["price"] = NSNull(); d["priceKnown"] = false }
+            if let call = op.call { d["call"] = ["method": call.method, "path": call.path] }
+            return d
+        }
+    }
+}

@@ -1,0 +1,132 @@
+import AppKit
+import DrommerAgent
+import Network
+import Observation
+
+/// The local HTTP server for agents: the guide at `/drommer` and the API under `/api/v1`. Loopback only, on 9004 or
+/// the first free port in 9401–9419 (SIBLINGS §1). The routing is DrommerAgent's, tested without a socket.
+@MainActor
+@Observable
+final class AgentServer {
+    static let shared = AgentServer()
+
+    private(set) var port: UInt16?
+    private(set) var failed = false
+    @ObservationIgnored private var listener: NWListener?
+    nonisolated static let queue = DispatchQueue(label: "drommer.agent-server")
+
+    var agentPrompt: String? { port.map(AgentAPI.agentPrompt) }
+
+    func start() {
+        guard listener == nil else { return }
+        Task {
+            for candidate in AgentAPI.ports {
+                if let l = await Self.listen(on: candidate) {
+                    listener = l
+                    port = candidate
+                    return
+                }
+            }
+            failed = true
+        }
+    }
+
+    nonisolated private static func listen(on port: UInt16) async -> NWListener? {
+        let params = NWParameters.tcp
+        params.allowLocalEndpointReuse = false
+        params.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: port)!)
+        guard let listener = try? NWListener(using: params) else { return nil }
+        listener.newConnectionHandler = { connection in Self.handle(connection, port: port) }
+        final class Once: @unchecked Sendable { var done = false }
+        let once = Once()
+        return await withCheckedContinuation { (continuation: CheckedContinuation<NWListener?, Never>) in
+            listener.stateUpdateHandler = { state in
+                guard !once.done else { return }
+                switch state {
+                case .ready:
+                    once.done = true
+                    continuation.resume(returning: listener)
+                case .failed, .cancelled:
+                    once.done = true
+                    listener.cancel()
+                    continuation.resume(returning: nil)
+                default:
+                    break
+                }
+            }
+            listener.start(queue: queue)
+        }
+    }
+
+    nonisolated private static func handle(_ connection: NWConnection, port: UInt16) {
+        connection.start(queue: queue)
+        receive(connection, buffer: Data(), port: port)
+    }
+
+    nonisolated private static func receive(_ connection: NWConnection, buffer: Data, port: UInt16) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 8 << 20) { data, _, isComplete, error in
+            var buffer = buffer
+            if let data { buffer.append(data) }
+            switch AgentAPI.parse(buffer) {
+            case .incomplete:
+                if isComplete || error != nil { connection.cancel() } else { receive(connection, buffer: buffer, port: port) }
+            case .invalid(let message):
+                let tooLarge = message.contains("too large")
+                send(.error(AgentAPI.APIError(tooLarge ? 413 : 400, tooLarge ? "too_large" : "bad_request", message)), on: connection)
+            case .request(let request):
+                if let refusal = AgentAPI.check(request, port: port) {
+                    send(.error(refusal), on: connection)
+                    return
+                }
+                Task { @MainActor in
+                    send(AgentRouter.route(request, port: port, host: AppAgentHost.shared), on: connection)
+                }
+            }
+        }
+    }
+
+    nonisolated private static func send(_ response: AgentAPI.Response, on connection: NWConnection) {
+        connection.send(content: response.serialized, completion: .contentProcessed { _ in connection.cancel() })
+    }
+}
+
+/// The app as DrommerAgent sees it.
+@MainActor
+final class AppAgentHost: AgentHost {
+    static let shared = AppAgentHost()
+
+    var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }
+    var bundleID: String { Bundle.main.bundleIdentifier ?? "com.brattoo.drommer" }
+    var processID: Int32 { ProcessInfo.processInfo.processIdentifier }
+
+    /// Talk documents, frontmost first.
+    var talks: [TalkDocument] {
+        let ordered = NSApp.orderedDocuments.compactMap { $0 as? TalkDocument }
+        let rest = NSDocumentController.shared.documents.compactMap { $0 as? TalkDocument }.filter { d in !ordered.contains { $0 === d } }
+        return ordered + rest
+    }
+
+    var openDocuments: [AgentDocument] { talks }
+    var frontmostDocumentID: String? { talks.first?.agentID }
+
+    func createDocument(name: String?, requestedBy: String?) -> AgentDocument {
+        let doc: TalkDocument
+        if let start = talks.first(where: \.isUntouchedStart) {
+            doc = start
+            doc.openedAtLaunch = false
+        } else {
+            doc = TalkDocument()
+            NSDocumentController.shared.addDocument(doc)
+            doc.makeWindowControllers()
+        }
+        if let name, !name.isEmpty { doc.requestedName = name }
+        doc.model.status = requestedBy.map { L10n.f("status.requestedBy", $0) }
+        doc.windowControllers.forEach { $0.synchronizeWindowTitleWithDocumentName() }
+        doc.showWindows()
+        return doc
+    }
+
+    func actionName(for operations: [String]) -> String {
+        operations.count == 1 ? L10n.t("op.\(operations[0])") : L10n.t("undo.agentChanges")
+    }
+}

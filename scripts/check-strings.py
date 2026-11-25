@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""The string catalog's check (SIBLINGS "Språk"):
+
+- every key has English and Swedish, both translated, with the same placeholders (numbered %1$@ apart from plain %@);
+- every key the app uses (L10n.t / L10n.f, the register's op.* and cmd.* titles) is in the catalog;
+- every key in the catalog is used;
+- no user-visible text is written straight into a SwiftUI or AppKit call in App/;
+- no logic compares against a catalog text (a condition on a word the user sees breaks in the other language).
+
+Exit 1 with the findings, or print a one-line summary.
+"""
+import json, os, re, sys
+
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+catalog = json.load(open(os.path.join(root, "App/Localizable.xcstrings"), encoding="utf-8"))["strings"]
+problems = []
+placeholder = re.compile(r"%(?:\d+\$)?(?:lld|ld|d|@|f|\.\d+f)")
+
+values = {}
+for key, entry in catalog.items():
+    locs = entry.get("localizations", {})
+    for lang in ("en", "sv"):
+        unit = locs.get(lang, {}).get("stringUnit", {})
+        if unit.get("state") != "translated" or not unit.get("value"):
+            problems.append(f"{key}: no translated {lang}")
+    en = locs.get("en", {}).get("stringUnit", {}).get("value", "")
+    sv = locs.get("sv", {}).get("stringUnit", {}).get("value", "")
+    values[key] = (en, sv)
+    if sorted(placeholder.findall(en)) != sorted(placeholder.findall(sv)):
+        problems.append(f"{key}: placeholders differ: {placeholder.findall(en)} vs {placeholder.findall(sv)}")
+
+swift = {}
+for d, _, files in os.walk(os.path.join(root, "App")):
+    for f in files:
+        if f.endswith(".swift"):
+            p = os.path.join(d, f)
+            swift[os.path.relpath(p, root)] = open(p, encoding="utf-8").read()
+
+used = set()
+for path, text in swift.items():
+    for m in re.finditer(r'L10n\.[tf]\(\s*"([^"\\]+)"', text):
+        used.add(m.group(1))
+    # MainMenu's helper: item("menu.file.new", …).
+    for m in re.finditer(r'\bitem\(\s*"([a-zA-Z.]+)"', text):
+        used.add(m.group(1))
+    # Keys chosen at run time: a literal ternary inside L10n.t(…), and the register's prefixes.
+    for m in re.finditer(r'L10n\.[tf]\([^)]*\?\s*"([^"]+)"\s*:\s*"([^"]+)"', text):
+        used.update(m.groups())
+    for m in re.finditer(r'\.off\("([^"]+)"\)', text):
+        used.add(m.group(1))
+
+register = open(os.path.join(root, "Packages/DrommerKit/Sources/DrommerAgent/Operations.swift"), encoding="utf-8").read()
+for m in re.finditer(r'Operation\(name: "([a-z_]+)"', register):
+    used.add("op." + m.group(1))
+for m in re.finditer(r'Command\(id: "([a-zA-Z.]+)"', register):
+    used.add("cmd." + m.group(1))
+
+for key in sorted(used - catalog.keys()):
+    problems.append(f"{key}: used in the app but missing from the catalog")
+for key in sorted(catalog.keys() - used):
+    problems.append(f"{key}: in the catalog but never used")
+
+# Text written straight into a view or a menu: Text("Word"), Button("Word"), Label("Word", …), .help("Word"), title: "Word".
+literal = re.compile(r'(?:\bText|\bButton|\bLabel|\bToggle|\.help|\.navigationTitle|NSMenuItem\(title:)\(\s*"([^"\\]*[A-Za-zÅÄÖåäö][^"\\]*)"')
+for path, text in swift.items():
+    for m in literal.finditer(text):
+        problems.append(f"{path}: text written in code instead of the catalog: \"{m.group(1)}\"")
+
+# Logic on a word the user sees.
+words = {v for pair in values.values() for v in pair if len(v) > 3}
+for path, text in swift.items():
+    for m in re.finditer(r'(?:==|!=|hasPrefix\(|hasSuffix\(|contains\()\s*"([^"]+)"', text):
+        if m.group(1) in words:
+            problems.append(f"{path}: compares against a text the user sees: \"{m.group(1)}\"")
+
+if problems:
+    print("check-strings: " + str(len(problems)) + " problem(s)")
+    for p in problems:
+        print("  " + p)
+    sys.exit(1)
+print(f"check-strings: {len(catalog)} keys in English and Swedish, all used, none missing")

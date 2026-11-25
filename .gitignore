@@ -5,3 +5,7 @@ DerivedData/
 xcuserdata/
 .env
 .env.*
+Drommer.xcodeproj/
+.build/
+.swiftpm/
+Packages/DrommerKit/.build/

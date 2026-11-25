@@ -1,0 +1,110 @@
+import Foundation
+import Testing
+@testable import DrommerCore
+
+/// A talk with two main slides, the first with two subslides.
+func sampleTalk() -> (Talk, a: UUID, a1: UUID, a2: UUID, b: UUID) {
+    let a = UUID(), a1 = UUID(), a2 = UUID(), b = UUID()
+    let talk = Talk(settings: TalkSettings(title: "Invented talk"), slides: [
+        Slide(id: a, content: SlideContent(title: "A"), subslides: [Subslide(id: a1, content: SlideContent(title: "A1")),
+                                                                    Subslide(id: a2, content: SlideContent(title: "A2"))]),
+        Slide(id: b, content: SlideContent(title: "B")),
+    ])
+    return (talk, a, a1, a2, b)
+}
+
+func patch(_ f: (inout SlidePatch) -> Void) -> SlidePatch {
+    var p = SlidePatch()
+    f(&p)
+    return p
+}
+
+@Suite struct EditTests {
+    @Test func addPlacesSlidesAndSubslides() throws {
+        let (t, a, a1, _, b) = sampleTalk()
+        let x = UUID(), y = UUID(), z = UUID()
+        let t2 = try t.applying([
+            .addSlide(id: x, parent: nil, placement: .before(b), patch: patch { $0.title = "X" }),
+            .addSlide(id: y, parent: a, placement: .after(a1), patch: patch { $0.title = "Y" }),
+            .addSlide(id: z, parent: nil, placement: .end, patch: SlidePatch()),
+        ])
+        #expect(t2.slides.map(\.content.title) == ["A", "X", "B", ""])
+        #expect(t2.slides[0].subslides.map(\.content.title) == ["A1", "Y", "A2"])
+        #expect(t2.slides.last?.id == z)
+        #expect(t2.stepCount == 7)
+    }
+
+    @Test func addRefusesDuplicateIdsAndSubslidesOfSubslides() {
+        let (t, a, a1, _, _) = sampleTalk()
+        #expect(throws: EditError.self) { try t.applying(.addSlide(id: a, parent: nil, placement: .end, patch: SlidePatch())) }
+        #expect(throws: EditError.self) { try t.applying(.addSlide(id: UUID(), parent: a1, placement: .end, patch: SlidePatch())) }
+    }
+
+    @Test func movesBetweenLevels() throws {
+        let (t, a, _, a2, b) = sampleTalk()
+        // A subslide becomes a main slide at the end, then goes back under A first.
+        let t2 = try t.applying(.moveSlide(id: a2, parent: nil, placement: .end))
+        #expect(t2.slides.map(\.content.title) == ["A", "B", "A2"])
+        #expect(t2.slides[0].subslides.count == 1)
+        let t3 = try t2.applying(.moveSlide(id: a2, parent: a, placement: .end))
+        #expect(t3.slides[0].subslides.map(\.content.title) == ["A1", "A2"])
+        // B (no subslides) can become a subslide; A (with subslides) can't.
+        let t4 = try t.applying(.moveSlide(id: b, parent: a, placement: .end))
+        #expect(t4.slides.count == 1 && t4.slides[0].subslides.last?.id == b)
+        #expect(throws: EditError.self) { try t.applying(.moveSlide(id: a, parent: b, placement: .end)) }
+    }
+
+    @Test func moveKeepsTheSlideWithItsSubslides() throws {
+        let (t, a, a1, a2, _) = sampleTalk()
+        let t2 = try t.applying(.moveSlide(id: a, parent: nil, placement: .end))
+        #expect(t2.slides.last?.id == a)
+        #expect(t2.slides.last?.subslides.map(\.id) == [a1, a2])
+    }
+
+    @Test func copyGivesEveryCopiedStepANewID() throws {
+        let (t, a, a1, a2, _) = sampleTalk()
+        let n = UUID()
+        let t2 = try t.applying(.copySlide(id: a, newID: n, placement: nil))
+        #expect(t2.slides.map(\.id)[1] == n)
+        let copied = t2.slides[1].subslides.map(\.id)
+        #expect(copied.count == 2 && !copied.contains(a1) && !copied.contains(a2))
+        #expect(t2.slides[1].subslides.map(\.content.title) == ["A1", "A2"])
+    }
+
+    @Test func allOrNothing() {
+        let (t, _, _, _, _) = sampleTalk()
+        #expect(throws: EditError.self) {
+            try t.applying([.addSlide(id: UUID(), parent: nil, placement: .end, patch: SlidePatch()), .removeSlide(id: UUID())])
+        }
+        // The value is unchanged by a failed call (it is a value), and the first edit didn't leak anywhere.
+        #expect(t.slides.count == 2)
+    }
+
+    @Test func patchClearsWithDoubleOptional() throws {
+        let (t, _, a1, _, _) = sampleTalk()
+        let t2 = try t.applying(.updateSlide(id: a1, patch: patch { $0.media = .some(.web(url: "https://example.com")); $0.qr = .some(QRCode(url: "https://example.com")) }))
+        #expect(t2.content(of: a1)?.media == .web(url: "https://example.com"))
+        let t3 = try t2.applying(.updateSlide(id: a1, patch: patch { $0.media = .some(nil) }))
+        #expect(t3.content(of: a1)?.media == nil)
+        #expect(t3.content(of: a1)?.qr != nil)
+    }
+
+    @Test func mediaMustBeAnAssetOfTheRightKind() throws {
+        let (t, a, _, _, _) = sampleTalk()
+        #expect(throws: EditError.self) { try t.applying(.updateSlide(id: a, patch: patch { $0.media = .some(.image(asset: "m-nope")) })) }
+        let img = MediaAsset(id: "m-1", kind: .image, name: "x.png", file: "x.png", bytes: 1, sha256: "x")
+        let t2 = try t.applying([.addAsset(img), .updateSlide(id: a, patch: patch { $0.media = .some(.image(asset: "m-1")) })])
+        #expect(t2.content(of: a)?.media?.assetID == "m-1")
+        #expect(throws: EditError.self) { try t2.applying(.updateSlide(id: a, patch: patch { $0.media = .some(.video(asset: "m-1", autoplay: true, startLabel: "")) })) }
+        #expect(throws: EditError.self) { try t2.applying(.updateSlide(id: a, patch: patch { $0.backgroundFilm = .some("m-1") })) }
+    }
+
+    @Test func translationsOnlyInKnownLanguages() throws {
+        let (t, _, a1, _, _) = sampleTalk()
+        let t2 = try t.applying(.setTranslation(id: a1, language: "sv", translation: SlideTranslation(title: "A1 på svenska")))
+        #expect(t2.content(of: a1)?.translations["sv"]?.title == "A1 på svenska")
+        #expect(throws: EditError.self) { try t.applying(.setTranslation(id: a1, language: "de", translation: SlideTranslation())) }
+        let t3 = try t2.applying(.setTranslation(id: a1, language: "sv", translation: nil))
+        #expect(t3.content(of: a1)?.translations.isEmpty == true)
+    }
+}
