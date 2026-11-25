@@ -25,9 +25,16 @@ struct PresenterView: View {
                             .environment(\.stageWords, .app)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.edge))
+                            .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
                             .accessibilityLabel(L10n.t("presenter.now"))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .layoutPriority(1)   // the slide is the hero; the notes take what is left, within their card
                         Notes(content: s.currentContent)
+                            .padding(14)
+                            .frame(minHeight: 90, maxHeight: 220)
+                            .background(Theme.raised, in: .rect(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.edge, lineWidth: 1))
                     }
                     .frame(maxWidth: .infinity)
                     VStack(alignment: .leading, spacing: 10) {
