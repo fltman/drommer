@@ -17,7 +17,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 9 | Ett reglagedrag är ett ångrasteg | ok (styrkereglaget committar när draget slutar) |
 | 10 | Avbruten dialog lämnar inga steg | ok (Generate Image och de betalda frågorna gör inget vid Avbryt) |
 | 11 | Visningsläge är aldrig ett ångrasteg | ok (Inspector, Library) |
-| 12 | Upprepade piltangenter är ett steg | ? (Move Up/Down med ⌥⌘↑ blir ett steg per tryck; avsiktligt eller inte, prövas) |
+| 12 | Upprepade piltangenter är ett steg | ok (GUI 2026-11-25: två Flytta ned, ett Ångra tar tillbaka en flytt; ett steg per tryck) |
 | 13 | Sena resultat blir egna steg | ok (API, chatten, översättning, bild: `separateStep`) |
 | 14 | Kortkommandon krockar inte, med test | ok (`reservedShortcuts` och testet i DrommerAgentTests) |
 | 15 | Ett verktyg tar inte ett annats | – |
@@ -32,7 +32,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 24 | Reducera rörelse | ok (övergångar, terminalintro, påskägg, insikter; render-testet) |
 | 25 | Paneler från menyraden | ok (View › Show Inspector, Window › Slide Library) |
 | 26 | Delete gör det man väntar sig | ok i slidelistan (`onDeleteCommand`); biblioteket ? |
-| 27 | Dialoger minns värden; första fältet har fokus | ? |
+| 27 | Dialoger minns värden; första fältet har fokus | ok (GUI: Inställningar för föredraget öppnar med markören i första fältet; bildprompten likaså, d90c8d6) |
 | 28 | Nivåmätare där ljud blandas | – (inget ljud blandas; mikrofonens nivå i Lyssna ?) |
 | 29 | Styrplattan | – |
 | 30 | Namngivna, översatta ångrasteg | ok (alla operationer och kommandon har namn; check-strings fäller ett namnlöst, af5c3f5) |
@@ -62,12 +62,12 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 54 | Vägrad ändring backar med besked | ok (mobilens kvittens bär felet) |
 | 55 | Kvitton lika överallt och försvinner | rättat (kvitton i sidfoten försvinner efter sex sekunder om inget annat sagts; fel står kvar; Kopierad i två sekunder överallt) |
 | 56 | Ändring utom synhåll ger notis med vägen | delvis (Redigera i Glimmer säger i statusraden att versionen kom tillbaka) |
-| 57 | Osparade formulär överlever flikbyte | ? |
+| 57 | Osparade formulär överlever flikbyte | ok (GUI: det som skrivits i rubrikfältet finns kvar efter byte till Anteckningar och tillbaka) |
 | 58 | Fält användaren skrivit fylls aldrig tyst | ok (översättning skriver bara översättningen, aldrig grundfälten) |
 | 59 | Det man betalat för ligger kvar | rättat: en genererad bild ligger kvar i föredragets media (paid) och en AI-beskrivning på sin bild (aiDescription) när steget ångras eller jobbet stoppas; ångra tar bort den från sliden, aldrig ur föredraget (PaidResults, test) |
 | 60 | Return väljer aldrig det som kostar | ok (PaidAsk: Avbryt är förval, Return betalar aldrig; fas 4-provet) |
 | 61 | Innehåll som visas en gång | ok (mobillänken går att kopiera och göra om; inget visas bara en gång) |
-| 62 | Panel via kortkommando sätter markören i fältet | ? (Slide Library med ⇧⌘L) |
+| 62 | Panel via kortkommando sätter markören i fältet | rättat dca7f93: Slidebiblioteket öppnar med markören i sökfältet (GUI-provet såg fokus i listan) |
 | 63 | Samma tangent ny rad och skicka | ok i chatten (Return skickar, ⇧Return ny rad); jämförs med syskonen ? |
 | 64 | Autokomplettering | – |
 | 65 | Reglage återställs med dubbelklick eller ⌥-klick | rättat (styrkereglaget, som ett namngivet steg) |
@@ -94,4 +94,4 @@ Efter genomgången (fas 7, 2026-11-25), det som tillkommit:
 - Jobb som agenter startar (PDF, textning, bilder) syns i varje föredragsfönsters statusrad med Stoppa.
 - Rad 59 rättad, för fönstret och för agentens generate_image och describe_image.
 
-Raderna med ? prövas i ett GUI-prov när Anders har varit borta en stund: 12, 21, 23, 27, 38, 41, 48, 57, 62, 74.
+Prövade i GUI 2026-11-25: 12, 27, 57 ok; 62 rättad. Raderna 21, 23, 38, 41, 48 och 74 behöver en riktig pekare eller ögon: Anders samlade runda.
