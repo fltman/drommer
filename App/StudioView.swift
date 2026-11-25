@@ -58,8 +58,8 @@ struct StudioView: View {
         .background(Theme.background)
         .background(GeometryReader { g in
             Color.clear
-                .onAppear { model.narrow = g.size.width < 1240 }
-                .onChange(of: g.size.width) { model.narrow = g.size.width < 1240 }
+                .onAppear { model.narrow = g.size.width < 1080 }
+                .onChange(of: g.size.width) { model.narrow = g.size.width < 1080 }
         })
         .tint(Theme.accent)   // Nattblå as the tint: text buttons and picker values are drawn in it (5.7 : 1); segmented controls, which put white text on it, take the fill themselves
         .onAppear { updateSubtitle() }
@@ -194,29 +194,37 @@ struct Canvas: View {
     let player: StagePlayer
     @State private var targeted = false
 
+    /// The slide is the hero (the series' shape): 16:9, as large as the free area between the panels allows; the
+    /// speaker notes on a raised card under it, scrolling within it when they are long.
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                StageView(stage: preview, transition: .dissolve, media: document.stageMedia, player: player, compact: true)
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(targeted ? Theme.accent : Theme.edge, lineWidth: targeted ? 3 : 1))
-                    .shadow(radius: 6, y: 2)
-                    .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .onSlide(id)); return true } isTargeted: { targeted = $0 }
-                    .accessibilityLabel(L10n.t("studio.canvas"))
-                    .onAppear { syncFilm() }
-                    .onChange(of: content.media) { syncFilm() }
-                if !content.notes.isEmpty {
+        VStack(spacing: 12) {
+            StageView(stage: preview, transition: .dissolve, media: document.stageMedia, player: player, compact: true)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(targeted ? Theme.accent : Theme.edge, lineWidth: targeted ? 3 : 1))
+                .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+                .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .onSlide(id)); return true } isTargeted: { targeted = $0 }
+                .accessibilityLabel(L10n.t("studio.canvas"))
+                .onAppear { syncFilm() }
+                .onChange(of: content.media) { syncFilm() }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .layoutPriority(1)
+            if !content.notes.isEmpty {
+                ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(L10n.t("studio.notes")).font(.headline)
+                        SmallCaps(L10n.t("studio.notes"))
                         ForEach(Array(content.notes.enumerated()), id: \.offset) { _, note in Text(note).textSelection(.enabled) }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
                 }
+                .frame(maxHeight: 150)
+                .fixedSize(horizontal: false, vertical: true)
+                .background(Theme.raised, in: .rect(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.edge, lineWidth: 1))
             }
-            .padding(24)
-            .frame(maxWidth: 1200)
-            .frame(maxWidth: .infinity)
         }
+        .padding(.top, 4)
     }
 
     /// The slide as the stage would show it, never with private fields (StageSlide).

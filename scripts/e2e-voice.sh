@@ -30,7 +30,7 @@ post /api/v1/documents/$D/steps '{"steps": [
   {"op": "slide_add", "params": {"fields": {"title": "Nästa steg", "accent": "börjar med er."}}}
 ]}' | j '"talk:", d["document"]["slides"], "slides"'
 
-menu "Play" "Present"; sleep 1; press "Present"; sleep 2
+menu "Play" "Present"; sleep 1; press "preflightPresent"; sleep 2
 curl -s "$BASE/api/v1/presentation" | j '"presenting:", d["presenting"], "step", d["step"], d["current"]'
 shot stage.png "Stage"
 

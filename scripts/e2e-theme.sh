@@ -43,7 +43,7 @@ SWIFT
   menu "View" "Command Palette…"; sleep 0.4
   menu "Help" "Agent Access"; sleep 1.2; shot splash.png "Welcome to"; press "Close"; sleep 0.4
   menu "Play" "Present"; sleep 1.5; shotsheet preflight.png
-  press "Present" || true; sleep 2   # the press may report an error while the windows open; the picture tells
+  press "preflightPresent" || true; sleep 2   # the press may report an error while the windows open; the picture tells
   shot presenter.png "Presenter"
   menu "Play" "Stop Presenting"; sleep 1
   quitapp

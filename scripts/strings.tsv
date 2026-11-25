@@ -371,9 +371,9 @@ rehearsal.stayCoach	Take your time; the picture can stay.	Ta den tid du behöver
 rehearsal.libraryReason	You asked for a library slide.	Du bad om en biblioteksslide.
 inspector.part.slide	Inspector	Inspektör
 inspector.part.chat	Chat	Chatt
-chat.empty	Ask the chat to build or change the talk, for example “Build a 20-minute talk from the brief, using slides from my library.” Every change it makes is one step in Edit › Undo.	Be chatten bygga eller ändra föredraget, till exempel ”Bygg ett föredrag på 20 minuter utifrån briefen, med slides ur mitt bibliotek.” Varje ändring den gör är ett steg i Redigera › Ångra.
+chat.empty	Ask the assistant to build or change the talk, for example “Build a 20-minute talk from the brief, using slides from my library.” Every change it makes is one step in Edit › Undo.	Be assistenten bygga eller ändra föredraget, till exempel ”Bygg ett föredrag på 20 minuter utifrån briefen, med slides ur mitt bibliotek.” Varje ändring den gör är ett steg i Redigera › Ångra.
 chat.working	Working on it…	Arbetar…
-chat.prompt	Message the chat	Skriv till chatten
+chat.prompt	Ask the assistant…	Fråga assistenten…
 chat.send	Send	Skicka
 chat.sendHelp	Sends the message (Return). ⇧Return makes a new line.	Skickar meddelandet (Retur). ⇧Retur ger en ny rad.
 chat.stop	Stop	Stoppa

@@ -68,7 +68,7 @@ menu "Window" "Slide Library"; sleep 1; shot library.png "Slide Library"
 menu "File" "Share with Audience…"; sleep 1; shot share.png "Invented"; press "Close"
 
 # The stage window in rehearsal mode has a real size now (phase 1's last finding).
-menu "Play" "Present"; sleep 1; press "Present"; sleep 2
+menu "Play" "Present"; sleep 1; press "preflightPresent"; sleep 2
 shot stage.png "Stage"; shot presenter.png "Presenter"
 menu "Play" "Stop Presenting"; sleep 1
 curl -s "$BASE/api/v1/presentation" | j '"after stop:", d["presenting"]'

@@ -15,7 +15,7 @@ post /api/v1/documents/$D/steps '{"steps": [{"op": "slide_add", "params": {"fiel
 sleep 1
 menuis off "Play" "Stop Presenting"
 menu "Play" "Present"; sleep 1.5
-press "Present"; sleep 2
+press "preflightPresent"; sleep 2
 curl -s "$BASE/api/v1/presentation" | j '"presenting:", d["presenting"]'
 menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Play" "Connect Phone…"
 sleep 3

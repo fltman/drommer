@@ -37,7 +37,7 @@ post /api/v1/documents/$D/steps '{"steps": [
 
 menuis off "Play" "Stop Presenting"
 menu "Play" "Present"; sleep 1.5
-press "Present"; sleep 2
+press "preflightPresent"; sleep 2
 waitfor 'd["presenting"]' 5
 menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Play" "Connect Phone…"
 

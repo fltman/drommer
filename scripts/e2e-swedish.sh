@@ -23,7 +23,7 @@ shot studio-media.png "Påhittat föredrag"
 menu "Arkiv" "Inställningar för föredraget…"; sleep 1.2; shotsheet talk-settings.png; press "Klar"; sleep 0.5
 menu "Fönster" "Slidebibliotek"; sleep 1.2; shot library.png "Slidebibliotek"
 menu "Arkiv" "Stäng"; sleep 0.5
-menu "Spela upp" "Presentera"; sleep 1.5; shotsheet preflight.png; press "Presentera"; sleep 2
+menu "Spela upp" "Presentera"; sleep 1.5; shotsheet preflight.png; press "preflightPresent"; sleep 2
 # On the poll slide (its row under the top bar), the presenter window at its narrowest, where the top bar is fullest.
 press "allowAgentControl"; sleep 0.3
 curl -s -X POST $H -H 'Content-Type: application/json' -d '{"command": "next", "id": "sv-next"}' "$BASE/api/v1/presentation/commands" >/dev/null || true; sleep 1

@@ -274,6 +274,7 @@ struct PreflightView: View {
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(steps.isEmpty)
+                .accessibilityIdentifier("preflightPresent")   // beside the toolbar's Present chip
             }
         }
         .padding(24)

@@ -857,13 +857,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask the chat to build or change the talk, for example “Build a 20-minute talk from the brief, using slides from my library.” Every change it makes is one step in Edit › Undo."
+            "value": "Ask the assistant to build or change the talk, for example “Build a 20-minute talk from the brief, using slides from my library.” Every change it makes is one step in Edit › Undo."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Be chatten bygga eller ändra föredraget, till exempel ”Bygg ett föredrag på 20 minuter utifrån briefen, med slides ur mitt bibliotek.” Varje ändring den gör är ett steg i Redigera › Ångra."
+            "value": "Be assistenten bygga eller ändra föredraget, till exempel ”Bygg ett föredrag på 20 minuter utifrån briefen, med slides ur mitt bibliotek.” Varje ändring den gör är ett steg i Redigera › Ångra."
           }
         }
       }
@@ -942,13 +942,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message the chat"
+            "value": "Ask the assistant…"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skriv till chatten"
+            "value": "Fråga assistenten…"
           }
         }
       }

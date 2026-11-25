@@ -34,7 +34,7 @@ press "tryTransition"; sleep 0.4; shotsheet settings.png; webp settings.png talk
 sleep 1; press "Done"; sleep 0.5
 
 menu "Play" "Present"; sleep 1.5
-press "Present"; sleep 2
+press "preflightPresent"; sleep 2
 shot presenter.png "Presenter"; webp presenter.png presenter.webp
 shot stage.png "Stage"; webp stage.png stage.webp
 press "allowAgentControl"; sleep 0.3
