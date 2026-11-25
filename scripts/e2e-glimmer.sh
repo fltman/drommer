@@ -51,6 +51,8 @@ let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as
 let found = list.contains { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && (($0[kCGWindowName as String] as? String) ?? "").hasPrefix("sky") }
 exit(found ? 0 : 1)
 SWIFT
+# Glimmer's own word on it (its guest's agent API, read only): the open came from Drömmer and is linked.
+curl -s -m 2 "http://127.0.0.1:${GPORT:-9102}/api/v1/documents" | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print("glimmer linkedFile:", [x.get("linkedFile") for x in (d.get("documents") or d if isinstance(d, list) else d.get("documents", []))])' || echo "glimmer's API didn't answer"
 gmenu "Image" "Flip Horizontal" || { quitapp; exit 1; }
 sleep 0.8
 gmenu "File" "Save Back to sky.png" || { quitapp; exit 1; }

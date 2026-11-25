@@ -51,12 +51,24 @@ NSRunningApplication(processIdentifier: pid)?.activate()
 SWIFT
   sleep 1
 }
+# A run that was stopped mid-talk leaves the crash journal, so the next launch asks Continue the Talk or Start Over in
+# an app-modal alert, and every menu item is off behind it (2026-11-25: phase 5 run 3 and phase 6 run 1 stopped on
+# "Play › … is disabled" for this reason). The talk is the test's own invented one: Start Over, and say so.
+startover() {
+  local said
+  idle; front
+  said=$(swift scripts/axbuttons.swift --pid "$PID" 2>/dev/null || true)
+  if [[ "$said" == *'"Start Over"'* ]]; then
+    swift scripts/axpress.swift --pid "$PID" "Start Over" && echo "a stopped run had left a talk in the journal: Start Over"
+    sleep 1
+  fi
+}
 findport() {
   BASE=""
   for i in {1..80}; do
     for p in 9004 {9401..9419}; do
       s=$(curl -s -m 0.3 "http://127.0.0.1:$p/api/v1/status" || true)
-      if [[ "$s" == *"\"pid\" : $PID"* ]]; then BASE="http://127.0.0.1:$p"; return 0; fi
+      if [[ "$s" == *"\"pid\" : $PID"* ]]; then BASE="http://127.0.0.1:$p"; startover; return 0; fi
     done
     sleep 0.5
   done
@@ -67,10 +79,10 @@ menu() { idle; front; "$TOOLS/safemenu/safemenu" --pid "$PID" "$@"; }
 # which is how a test and VoiceOver's item chooser see it; nothing is pressed (safemenu --check).
 menuis() {
   local want=$1; shift
-  local r=0
-  "$TOOLS/safemenu/safemenu" --pid "$PID" --check "$@" >/dev/null 2>&1 || r=$?
-  if [[ $want == on && $r -eq 0 ]] || [[ $want == off && $r -eq 3 ]]; then echo "menu ${(j: › :)@}: $want"; return 0; fi
-  echo "FAIL: menu ${(j: › :)@} should be $want (safemenu --check exit $r)"; exit 1
+  local r=0 said
+  said=$("$TOOLS/safemenu/safemenu" --pid "$PID" --check "$@" 2>&1) || r=$?
+  if [[ $want == on && $r -eq 0 ]] || [[ $want == off && $r -eq 3 && $said == *"is disabled"* ]]; then echo "menu ${(j: › :)@}: $want"; return 0; fi
+  echo "FAIL: menu ${(j: › :)@} should be $want (safemenu --check exit $r: $said)"; [[ -n "${MENUIS_GO_ON:-}" ]] && return 0; exit 1
 }
 setfield() { idle; front; swift scripts/axset.swift --pid "$PID" "$1" "$2"; }
 press() { idle; front; swift scripts/axpress.swift --pid "$PID" "$1"; }

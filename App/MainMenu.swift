@@ -93,18 +93,6 @@ enum MainMenu {
         return main
     }
 
-    /// Validates every menu again now. AppKit validates a menu when it opens, so an item read through accessibility
-    /// without opening its menu (VoiceOver's item chooser, a test's press) keeps the state it had at the last
-    /// opening: Play › Stop Presenting looked disabled while a talk was being presented. Called when presenting
-    /// starts or stops, which is what turns the Play menu's items on and off.
-    static func revalidate() {
-        func update(_ menu: NSMenu) {
-            menu.update()
-            for item in menu.items { if let sub = item.submenu { update(sub) } }
-        }
-        if let main = NSApp.mainMenu { update(main) }
-    }
-
     /// A register command: the talk's own go to its window (and document), the app's to the app delegate.
     private static func command(_ c: Command, target: AppDelegate) -> NSMenuItem {
         let windowLevel = ["present.start", "talk.settings", "file.share", "view.inspector"].contains(c.id)

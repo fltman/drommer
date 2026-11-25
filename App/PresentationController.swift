@@ -57,7 +57,6 @@ final class PresentationController {
         CreditsController.shared.start()
         watchTerminal()
         afterChange()
-        MainMenu.revalidate()
     }
 
     /// Picks up after a crash or restart (the journal), on the stage screen if there is one.
@@ -70,7 +69,6 @@ final class PresentationController {
         allowAgentControl = false
         openWindows(on: Self.defaultStageScreen)
         afterChange()
-        MainMenu.revalidate()
     }
 
     func stop() {
@@ -96,7 +94,6 @@ final class PresentationController {
         presenter?.close()
         try? journal.clear()
         try? FileManager.default.removeItem(at: mediaFolder)
-        MainMenu.revalidate()
     }
 
     /// The screen that isn't the one with the menu bar, when there is one.
