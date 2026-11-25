@@ -121,3 +121,11 @@ Nothing is needed to build or present a talk. Some features need one of these; `
 - Where: on your server, in the folder you copied relay/ to. Remove: stop it and delete the folder.
 
 Audience SMS needs the user's own SMS bridge (a service such as 46elks and a small script that hands out one waiting message per request); it is a service the user signs up for, not software Drömmer installs.
+
+## Changes
+
+- 2026-11-25: `captions_set` gives a film its captions (original or a translation), and a slide's `captionTrack` chooses the track the stage shows.
+- 2026-11-25: `GET /api/v1/presentation` has `audience`: phones connected, the poll's code and counts (as the audience sees them), SMS state and the easter egg. Nothing private.
+- 2026-11-25: `GET /api/v1/requirements` lists Apple's speech models and the user's own phone relay; before, it answered an empty list.
+- 2026-11-25: a talk with slides always has one selected; the first slide an agent adds is selected.
+- 2026-11-25 (0.1.0): the first version of this API.
