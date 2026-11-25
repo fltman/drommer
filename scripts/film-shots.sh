@@ -19,7 +19,9 @@ take captions-jammer build/e2e-jammer/drommer-captions.png
 take glimmer-linked build/e2e-glimmer/glimmer-linked.png
 take stage-particles build/e2e-stage/stage-particles.png
 take palette build/e2e-theme/after/palette.png
+take presenter-listen build/e2e-film/presenter-listen.png
+take continue-window build/e2e-film/continue-window.png
 # The card: the requests an agent sends to build a talk (the exact calls of the agent guide), in Drömmer's colours.
 swift scripts/film-card.swift "$OUT/agent-requests-card.png" >/dev/null
 echo "  agent-requests-card ← rendered"
-echo "still to take (shot scripts, GUI): title-card (made in assembly), presenter-listen, stage-insight, continue-window"
+echo "still to take: title-card (made in assembly), stage-insight (the live analysis on Anders's own key)"
