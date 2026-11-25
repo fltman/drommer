@@ -310,6 +310,8 @@ final class PresentationController {
                 }
                 let command = PresenterKeys.command(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, focus: focus)
                 guard let command else { return false }
+                // A held key moves once (F1): its repeats are taken and dropped.
+                if event.isARepeat, PresenterKeys.ignoresRepeat(command) { return true }
                 c.tap(command)
                 return true
             }
@@ -351,17 +353,23 @@ final class PresenterWindowDelegate: NSObject, NSWindowDelegate {
     }
 }
 
-/// What the stage window shows: the session's stage projection, nothing else.
+/// What the stage window shows: the session's stage projection, nothing else, paced so the audience never sees more
+/// than three changes a second (PacedStage, F1); the presenter window shows every press unpaced.
 struct StageWindowView: View {
     @State private var controller = PresentationController.shared
+    @State private var paced = PacedStage()
 
     var body: some View {
         if let s = controller.session {
-            StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player,
-                      poll: PollController.shared.stage, sms: SMSController.shared.stage)
+            let live = StageFrame(stage: s.stage, transition: controller.transition, poll: PollController.shared.stage)
+            let f = paced.shown ?? live
+            StageView(stage: f.stage, transition: f.transition, media: controller.media, player: controller.player,
+                      poll: f.poll, sms: SMSController.shared.stage)
                 .environment(\.stageWords, .app)
                 .ignoresSafeArea()
                 .onHover { inside in if inside { NSCursor.setHiddenUntilMouseMoves(true) } }
+                .onAppear { paced.offer(live) }
+                .onChange(of: live) { _, new in paced.offer(new) }
         } else {
             Color.black
         }

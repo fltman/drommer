@@ -24,4 +24,14 @@ public enum PresenterKeys {
         default: return nil
         }
     }
+
+    /// A held key gives one step, not the system's key repeat (12–30 a second): Next, Back and Black change the whole
+    /// picture, and the audience must never see it change more than three times a second (FLASH-AND-STOP-REVIEW F1;
+    /// the stage's pacer covers the phone, a clicker and agents). The repeats are taken and dropped, not passed on.
+    public static func ignoresRepeat(_ command: SessionCommand) -> Bool {
+        switch command {
+        case .next, .prev, .blackout: true
+        default: false
+        }
+    }
 }

@@ -329,6 +329,9 @@ func presentedTalk() -> Talk {
         #expect(PresenterKeys.command(keyCode: 49, characters: " ", focus: .none) == .next)
         #expect(PresenterKeys.command(keyCode: 124, characters: nil, focus: .none) == .next)
         #expect(PresenterKeys.command(keyCode: 123, characters: nil, focus: .none) == .prev)
+        // A held key gives one step (F1): the repeats of Next, Back and Black are dropped; the timer and hold aren't pictures.
+        #expect(PresenterKeys.ignoresRepeat(.next) && PresenterKeys.ignoresRepeat(.prev) && PresenterKeys.ignoresRepeat(.blackout))
+        #expect(!PresenterKeys.ignoresRepeat(.timer) && !PresenterKeys.ignoresRepeat(.hold))
         #expect(PresenterKeys.command(keyCode: 4, characters: "H", focus: .none) == .hold)
         #expect(PresenterKeys.command(keyCode: 18, characters: "1", focus: .none) == .glitch)
         #expect(PresenterKeys.command(keyCode: 0, characters: "a", focus: .none) == nil)
