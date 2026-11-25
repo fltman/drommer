@@ -147,5 +147,13 @@ func patch(_ f: (inout SlidePatch) -> Void) -> SlidePatch {
         let long = SafeName.file(String(repeating: "a", count: 300) + ".pdf", fallback: "x")
         #expect(long.count == SafeName.limit && long.hasSuffix(".pdf"))
         #expect(SafeName.file(String(repeating: "b", count: 300), fallback: "x").count == SafeName.limit)
+        // Emoji: four bytes each (a family is several scalars, one character); the byte cap cuts first, never inside one.
+        let emoji = SafeName.file(String(repeating: "🎤", count: 100) + ".pdf", fallback: "x")
+        #expect(emoji.utf8.count <= SafeName.byteLimit && emoji.hasSuffix(".pdf") && emoji.dropLast(4).allSatisfy { $0 == "🎤" })
+        let family = SafeName.file(String(repeating: "👨‍👩‍👧", count: 40) + ".html", fallback: "x")
+        #expect(family.utf8.count <= SafeName.byteLimit && family.dropLast(5).allSatisfy { $0 == "👨‍👩‍👧" }, "a family emoji stays whole")
+        #expect(SafeName.file("invoice\u{202E}gpj.exe", fallback: "x") == "invoicegpj.exe", "no bidi override")
+        let mixed = SafeName.file("Föredrag 🎤 om AI: " + String(repeating: "ö", count: 200) + ".pdf", fallback: "x")
+        #expect(mixed.count <= SafeName.limit && mixed.utf8.count <= SafeName.byteLimit && mixed.hasPrefix("Föredrag 🎤 om AI ") && mixed.hasSuffix(".pdf"))
     }
 }

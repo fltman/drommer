@@ -405,7 +405,7 @@ public enum AgentRouter {
                 let options = Handout.Options(language: body["language"] as? String ?? doc.talk.settings.language,
                                               includeSummary: body["includeSummary"] as? Bool ?? false)
                 if body["format"] as? String == "pdf" {
-                    let name = (doc.talk.settings.title.isEmpty ? doc.agentName : doc.talk.settings.title) + ".pdf"
+                    let name = SafeName.file((doc.talk.settings.title.isEmpty ? doc.agentName : doc.talk.settings.title) + ".pdf", fallback: "Talk.pdf")
                     let id = host.jobs.start(kind: "handout_pdf", label: "job.handoutPDF") { [weak host] (_: JobBoard.Handle) async throws(EditError) -> JobBoard.Result in
                         guard let host else { throw EditError("gone", "Drömmer is closing.") }
                         return .file(try await host.handoutPDF(doc, options: options), contentType: "application/pdf", name: name)
