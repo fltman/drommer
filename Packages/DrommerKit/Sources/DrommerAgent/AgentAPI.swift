@@ -122,6 +122,11 @@ public enum AgentAPI {
             Response(status: 200, contentType: contentType, body: Data(string.utf8))
         }
 
+        /// A file's bytes as they are (a picture or film read back).
+        public static func data(_ data: Data, contentType: String) -> Response {
+            Response(status: 200, contentType: contentType, body: data)
+        }
+
         public static func error(_ error: APIError) -> Response {
             var body: [String: Any] = ["code": error.code, "message": error.message]
             if let step = error.step { body["step"] = step }

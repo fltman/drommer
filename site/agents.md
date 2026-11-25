@@ -51,11 +51,15 @@ curl -s $BASE/api/v1/documents/$ID
 | GET | `/api/v1/documents/{id}` | The talk: `{"document": {…, "talk": {"settings", "appearance", "assets", "slides": [{"id", "content", "subslides": [{"id", "content"}]}]}}}`. |
 | POST | `/api/v1/documents/{id}/steps` | Run steps in order, all or none, as one undo step. Body: `{"steps": [{"op": "…", "params": {…}}]}`. Answers `{"applied": [{"op", "id"}], "document"}`; `id` is the new slide's for `slide_add` and `slide_copy`. |
 | POST | `/api/v1/documents/{id}/undo` | Undo the last change. Answers `{"undone": "<name of the change>", "document"}`, or `409` when there is nothing to undo. |
+| POST | `/api/v1/documents/{id}/redo` | Redo what undo took back last. Answers `{"redone": "<name of the change>", "document"}`, or `409` when there is nothing to redo. |
+| GET | `/api/v1/documents/{id}/media/{asset}` | A picture's or film's bytes, with its media type. To edit one in Glimmer or Flimmer: read it here, edit it through that app's own API, add the result with `media` below, and point the slide at it with `slide_update`. |
 | GET | `/api/v1/presentation` | The talk being presented: `{"presenting": true, "document", "step", "count", "held", "blackout", "timer" (seconds), "current" and "next" (titles), "videoWaiting", "videoPlaying", "allowAgentControl", "epoch", "version"}`, or `{"presenting": false}`. Never notes or other private fields. |
 | POST | `/api/v1/presentation/commands` | Move the live talk: `{"command": "next"\|"prev"\|"goto"\|"hold"\|"blackout"\|"timer"\|"video"\|"clear_insight", "step" (goto only), "id"}`. Only while a talk is being presented **and** the presenter has turned on Allow Agent Control in the presenter window; otherwise `409` with `reason` `not_presenting` or `agent_control_off`. `next` on a film that waits for its start starts the film. Pass a unique `id`: a retried command with the same id answers `"applied": false` and moves nothing. |
 | GET | `/api/v1/library` | The user's slide library, optionally `?q=` (forgives typos and accents; looks in titles, notes and sources): `{"slides": [{"id", "title", "subslides", "assets", "savedAt", "revision", "excerpt"}]}`. |
 | GET | `/api/v1/library/{id}` | One library slide with its subslides and content: `{"librarySlide": {…, "slide", "assets"}}`. |
-| POST | `/api/v1/library` | Save a copy of a talk's slide in the library: `{"document", "slide", "subslides": true}`. The talk is unchanged. Answers `201`. Nothing in the API deletes from the library. |
+| POST | `/api/v1/library` | Save a copy of a talk's slide in the library: `{"document", "slide", "subslides": true}`. The talk is unchanged. Answers `201`. |
+| DELETE | `/api/v1/library/{id}` | Take a slide out of the library; talks that used it keep their copies. Answers `{"removed", "restore"}`. Its media is kept until Drömmer quits, so it can be put back until then. |
+| POST | `/api/v1/library/{id}/restore` | Put back a slide taken out of the library since Drömmer started. Answers `201` with `{"restored"}`. |
 | POST | `/api/v1/documents/{id}/library-slides` | Place a library slide in the talk as its own copy: `{"library", "after" or "before"}`. New ids, the media copied in, `origin` pointing back; changing it never changes the library. One undo step. Answers `{"applied": [{"op", "id"}], "document"}`. |
 | POST | `/api/v1/documents/{id}/handout` | The audience handout as one self-contained HTML page (`text/html`): `{"language", "includeSummary"}`, both optional. Never notes, the brief, customer context, sources or media descriptions. The header `X-Drommer-Omitted-Media` says how many media couldn't be read. |
 | POST | `/api/v1/documents/{id}/media` | Add an image (PNG, JPEG, HEIC, GIF, WebP, TIFF) or film (MP4, MOV, M4V): the raw bytes, optional `?name=`. The type is read from the bytes. Answers `201` with `{"asset": {"id", "kind", "name", "bytes", …}}`. The same bytes twice give the same asset. |
@@ -124,6 +128,7 @@ Audience SMS needs the user's own SMS bridge (a service such as 46elks and a sma
 
 ## Changes
 
+- 2026-11-25: `redo`; `media_read` (`GET …/media/{asset}`) reads a picture or film back, which is also how an agent edits one in Glimmer or Flimmer; `library_remove` and `library_restore`.
 - 2026-11-25: `captions_set` gives a film its captions (original or a translation), and a slide's `captionTrack` chooses the track the stage shows.
 - 2026-11-25: `GET /api/v1/presentation` has `audience`: phones connected, the poll's code and counts (as the audience sees them), SMS state and the easter egg. Nothing private.
 - 2026-11-25: `GET /api/v1/requirements` lists Apple's speech models and the user's own phone relay; before, it answered an empty list.

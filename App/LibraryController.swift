@@ -20,7 +20,11 @@ final class LibraryController {
     init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         store = LibraryStore(folder: base.appending(path: "Library"))
-        do { library = try store.load() } catch { failure = error.message }
+        do {
+            library = try store.load()
+            // Media of slides an agent took out last time (kept for library_restore until Drömmer quit) goes now.
+            try? store.sweep(library)
+        } catch { failure = error.message }
     }
 
     /// Saves a copy of a talk's slide, with its media.
@@ -53,17 +57,52 @@ final class LibraryController {
         document.model.selection = newID
     }
 
-    /// Removes a slide from the library: only from the window, after the person says so.
+    /// Slides an agent took out since Drömmer started (`library_remove`): their media stays until Drömmer quits, so
+    /// `library_restore` can put them back.
+    @ObservationIgnored private var removedByAgent: [LibrarySlide] = []
+
+    /// Removes a slide from the library, from the window after the person says so.
     func remove(_ id: UUID) {
         var next = library
         next.slides.removeAll { $0.id == id }
         do {
             try store.save(next)
             library = next
-            try store.sweep(next)
+            try store.sweep(keeping(next))
         } catch {
             NSSound.beep()
         }
+    }
+
+    /// The library plus what an agent may still put back, so a sweep keeps that media.
+    private func keeping(_ lib: Library) -> Library {
+        var all = lib
+        all.slides += removedByAgent
+        return all
+    }
+
+    /// An agent's removal (`DELETE /api/v1/library/{id}`): the media is kept for `restore` until Drömmer quits.
+    func removeForAgent(_ id: UUID) throws(EditError) -> LibrarySlide {
+        guard failure == nil else { throw EditError("library_unreadable", failure ?? "") }
+        guard let entry = library.slide(id) else { throw EditError("not_found", "No library slide with id \(id.uuidString).") }
+        var next = library
+        next.slides.removeAll { $0.id == id }
+        do { try store.save(next) } catch { throw EditError("library_write", "The library couldn't be saved: \(error.localizedDescription)") }
+        library = next
+        removedByAgent.append(entry)
+        return entry
+    }
+
+    func restoreForAgent(_ id: UUID) throws(EditError) -> LibrarySlide {
+        guard let entry = removedByAgent.first(where: { $0.id == id }) else {
+            throw EditError("not_found", "Nothing with id \(id.uuidString) was taken out of the library since Drömmer started.")
+        }
+        var next = library
+        next.slides.append(entry)
+        do { try store.save(next) } catch { throw EditError("library_write", "The library couldn't be saved: \(error.localizedDescription)") }
+        library = next
+        removedByAgent.removeAll { $0.id == id }
+        return entry
     }
 
     func imageURL(for entry: LibrarySlide) -> URL? {

@@ -141,6 +141,15 @@ final class TalkDocument: NSDocument, AgentDocument {
         return name.isEmpty ? "Change" : name
     }
 
+    func redoLast() -> String? {
+        guard let um = undoManager, um.canRedo else { return nil }
+        let name = um.redoActionName
+        um.redo()
+        return name.isEmpty ? "Change" : name
+    }
+
+    func mediaBytes(_ assetID: String) -> Data? { model.talk.asset(assetID).flatMap { mediaData(file: $0.file) } }
+
     func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset {
         let asset = try TalkPackage.asset(for: data, name: name)
         if media[asset.file] == nil { media[asset.file] = FileWrapper(regularFileWithContents: data) }

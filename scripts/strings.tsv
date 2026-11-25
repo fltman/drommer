@@ -551,3 +551,7 @@ splash.copied	Copied	Kopierat
 splash.showAtLaunch	Show at launch	Visa vid start
 splash.close	Close	Stäng
 splash.stopJob	Stop the transcription in Jämmer	Stoppa transkriberingen i Jämmer
+op.redo	Redo	Gör om
+op.media_read	Read Media	Läs media
+op.library_remove	Remove from Library	Ta bort ur biblioteket
+op.library_restore	Put Back in Library	Lägg tillbaka i biblioteket

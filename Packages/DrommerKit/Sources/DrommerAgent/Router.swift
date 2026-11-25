@@ -77,6 +77,10 @@ public protocol AgentDocument: AnyObject {
     func apply(_ edits: [TalkEdit], actionName: String, requestedBy: String?) throws(EditError)
     /// Undoes the last change; the name of what was undone, or nil when there is nothing to undo.
     func undoLast() -> String?
+    /// Redoes the last undone change; its name, or nil when there is nothing to redo.
+    func redoLast() -> String?
+    /// A picture's or film's bytes, by asset id (what the window shows; the agent may not have sent it).
+    func mediaBytes(_ assetID: String) -> Data?
     /// Adds an image or film; the same bytes twice give the same asset.
     func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset
 }
@@ -105,6 +109,10 @@ public protocol AgentHost: AnyObject {
     var library: Library { get }
     /// Saves a copy of a talk's slide in the library.
     func saveToLibrary(_ entry: LibrarySlide, from document: AgentDocument) throws(EditError)
+    /// Takes a slide out of the library. Its media stays until Drömmer quits, so `restoreToLibrary` can put it back.
+    func removeFromLibrary(_ id: UUID) throws(EditError) -> LibrarySlide
+    /// Puts back a slide taken out of the library since Drömmer started.
+    func restoreToLibrary(_ id: UUID) throws(EditError) -> LibrarySlide
     /// Places a library slide in a talk (copying its media into the talk) as one undo step.
     func placeFromLibrary(_ id: UUID, in document: AgentDocument, placement: Placement, newID: UUID, requestedBy: String?) throws(EditError)
     /// The audience handout of a talk.
@@ -183,13 +191,35 @@ public enum AgentRouter {
             default:
                 throw .methodNotAllowed(r.method, ["GET", "POST"])
             }
+        case let p where p.count == 5 && p[0] == "api" && p[1] == "v1" && p[2] == "library" && p[4] == "restore":
+            try only("POST"); try noQuery()
+            guard let id = UUID(uuidString: p[3]) else { throw .badRequest("\(p[3]) isn't an id.") }
+            do {
+                let entry = try host.restoreToLibrary(id)
+                return .json(["restored": librarySummary(entry)], status: 201)
+            } catch {
+                throw APIError(error.code == "not_found" ? 404 : 422, error.code, error.message)
+            }
         case let p where p.count == 4 && p[0] == "api" && p[1] == "v1" && p[2] == "library":
-            try only("GET"); try noQuery()
-            guard let id = UUID(uuidString: p[3]), let entry = host.library.slide(id) else { throw .notFound("No library slide with id \(p[3]).") }
-            var d = librarySummary(entry)
-            d["slide"] = json(entry.slide) ?? [:]
-            d["assets"] = entry.assets.compactMap { json($0) }
-            return .json(["librarySlide": d])
+            try noQuery()
+            guard let id = UUID(uuidString: p[3]) else { throw .notFound("No library slide with id \(p[3]).") }
+            switch r.method {
+            case "GET":
+                guard let entry = host.library.slide(id) else { throw .notFound("No library slide with id \(p[3]).") }
+                var d = librarySummary(entry)
+                d["slide"] = json(entry.slide) ?? [:]
+                d["assets"] = entry.assets.compactMap { json($0) }
+                return .json(["librarySlide": d])
+            case "DELETE":
+                do {
+                    let entry = try host.removeFromLibrary(id)
+                    return .json(["removed": librarySummary(entry), "restore": "POST /api/v1/library/\(id.uuidString)/restore (until Drömmer quits)"])
+                } catch {
+                    throw APIError(error.code == "not_found" ? 404 : 422, error.code, error.message)
+                }
+            default:
+                throw .methodNotAllowed(r.method, ["GET", "DELETE"])
+            }
         case ["api", "v1", "documents"]:
             switch r.method {
             case "GET":
@@ -228,6 +258,19 @@ public enum AgentRouter {
                 }
                 guard let name = doc.undoLast() else { throw .conflict("There is nothing to undo in this talk.") }
                 return .json(["undone": name, "document": summary(doc, host: host)])
+            case ["redo"]:
+                try only("POST"); try noQuery()
+                if !r.body.isEmpty, !(try jsonObject(r.body)).filter({ $0.key != Schema.rationale }).isEmpty {
+                    throw .badRequest("Redo takes no body (only \"rationale\").")
+                }
+                guard let name = doc.redoLast() else { throw .conflict("There is nothing to redo in this talk.") }
+                return .json(["redone": name, "document": summary(doc, host: host)])
+            case let rest where rest.count == 2 && rest[0] == "media":
+                try only("GET"); try noQuery()
+                guard let asset = doc.talk.asset(rest[1]), let data = doc.mediaBytes(asset.id) else {
+                    throw .notFound("No media \(rest[1]) in this talk. GET /api/v1/documents/\(doc.agentID) lists its assets.")
+                }
+                return .data(data, contentType: AgentRouter.contentType(of: asset))
             case ["library-slides"]:
                 try only("POST"); try noQuery()
                 let body = try jsonObject(r.body)
@@ -274,6 +317,22 @@ public enum AgentRouter {
             }
         default:
             throw .notFound("No such call. GET \(AgentAPI.guidePath) lists them.")
+        }
+    }
+
+    /// The media type a file is served with, from its name (the package keeps the extension the bytes were read as).
+    static func contentType(of asset: MediaAsset) -> String {
+        switch (asset.file as NSString).pathExtension.lowercased() {
+        case "png": "image/png"
+        case "jpg", "jpeg": "image/jpeg"
+        case "heic": "image/heic"
+        case "gif": "image/gif"
+        case "webp": "image/webp"
+        case "tif", "tiff": "image/tiff"
+        case "mp4": "video/mp4"
+        case "mov": "video/quicktime"
+        case "m4v": "video/x-m4v"
+        default: "application/octet-stream"
         }
     }
 

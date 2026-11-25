@@ -150,6 +150,9 @@ final class AppAgentHost: AgentHost {
         try LibraryController.shared.save(entry, from: doc)
     }
 
+    func removeFromLibrary(_ id: UUID) throws(EditError) -> LibrarySlide { try LibraryController.shared.removeForAgent(id) }
+    func restoreToLibrary(_ id: UUID) throws(EditError) -> LibrarySlide { try LibraryController.shared.restoreForAgent(id) }
+
     func placeFromLibrary(_ id: UUID, in document: AgentDocument, placement: Placement, newID: UUID, requestedBy: String?) throws(EditError) {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
         try LibraryController.shared.place(id, in: doc, placement: placement, newID: newID, separate: true)

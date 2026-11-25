@@ -13,6 +13,7 @@ final class FakeDocument: AgentDocument {
     var talk = Talk()
     var media: [String: Data] = [:]
     var undoStack: [(name: String, talk: Talk)] = []
+    var redoStack: [(name: String, talk: Talk)] = []
     var requesters: [String?] = []
     var hasUnsavedChanges: Bool { !undoStack.isEmpty }
 
@@ -21,15 +22,26 @@ final class FakeDocument: AgentDocument {
     func apply(_ edits: [TalkEdit], actionName: String, requestedBy: String?) throws(EditError) {
         let next = try talk.applying(edits)
         undoStack.append((actionName, talk))
+        redoStack = []
         talk = next
         requesters.append(requestedBy)
     }
 
     func undoLast() -> String? {
         guard let last = undoStack.popLast() else { return nil }
+        redoStack.append((last.name, talk))
         talk = last.talk
         return last.name
     }
+
+    func redoLast() -> String? {
+        guard let next = redoStack.popLast() else { return nil }
+        undoStack.append((next.name, talk))
+        talk = next.talk
+        return next.name
+    }
+
+    func mediaBytes(_ assetID: String) -> Data? { talk.asset(assetID).flatMap { media[$0.file] } }
 
     func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset {
         let asset = try TalkPackage.asset(for: data, name: name)
@@ -74,6 +86,19 @@ final class FakeHost: AgentHost {
     func saveToLibrary(_ entry: LibrarySlide, from document: AgentDocument) throws(EditError) {
         for a in entry.assets { libraryMedia[a.file] = (document as? FakeDocument)?.media[a.file] }
         library.slides.append(entry)
+    }
+    var removed: [LibrarySlide] = []
+    func removeFromLibrary(_ id: UUID) throws(EditError) -> LibrarySlide {
+        guard let e = library.slide(id) else { throw EditError("not_found", "No library slide with id \(id).") }
+        library.slides.removeAll { $0.id == id }
+        removed.append(e)
+        return e
+    }
+    func restoreToLibrary(_ id: UUID) throws(EditError) -> LibrarySlide {
+        guard let e = removed.first(where: { $0.id == id }) else { throw EditError("not_found", "Nothing removed with id \(id) since Drömmer started.") }
+        removed.removeAll { $0.id == id }
+        library.slides.append(e)
+        return e
     }
     func placeFromLibrary(_ id: UUID, in document: AgentDocument, placement: Placement, newID: UUID, requestedBy: String?) throws(EditError) {
         let (edits, newAssets) = try library.placing(id, in: document.talk, placement: placement, newID: newID)
@@ -160,6 +185,10 @@ struct Client {
         #expect(u.object?["undone"] as? String == "Changes by Agent")
         #expect(doc.talk.slides.isEmpty)
         #expect(c.call("POST", "/api/v1/documents/\(id)/undo").status == 409)
+        let again = c.call("POST", "/api/v1/documents/\(id)/redo")
+        #expect(again.object?["redone"] as? String == "Changes by Agent" && doc.talk.slides.count == 2)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/redo").status == 409)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/redo", json: ["steps": []]).status == 400)
     }
 
     @Test func aFailingStepChangesNothing() {
@@ -323,7 +352,27 @@ struct Client {
         #expect(doc.talk.slides[0].origin?.librarySlide.uuidString == libID)
         #expect(c.call("POST", "/api/v1/documents/\(other)/library-slides", json: ["library": UUID().uuidString]).status == 404)
         #expect(c.call("POST", "/api/v1/documents/\(other)/library-slides", json: ["library": libID, "colour": "red"]).status == 400)
-        #expect(c.call("DELETE", "/api/v1/library/\(libID)").status == 405, "the API never deletes from the library")
+
+        // Taken out of the library, and put back while Drömmer runs; the talk that placed it keeps its copy.
+        let removed = c.call("DELETE", "/api/v1/library/\(libID)")
+        #expect(removed.status == 200 && (removed.object!["restore"] as? String)?.contains("/restore") == true)
+        #expect(c.call("GET", "/api/v1/library/\(libID)").status == 404 && doc.talk.slides.count == 1)
+        #expect(c.call("DELETE", "/api/v1/library/\(libID)").status == 404)
+        #expect(c.call("POST", "/api/v1/library/\(libID)/restore").status == 201)
+        #expect(c.call("GET", "/api/v1/library/\(libID)").status == 200)
+        #expect(c.call("POST", "/api/v1/library/\(libID)/restore").status == 404, "only what was removed comes back")
+        #expect(c.call("PUT", "/api/v1/library/\(libID)").status == 405)
+    }
+
+    @Test func mediaIsReadBackAsItIs() {
+        let c = Client()
+        let id = c.newTalk()
+        let png = c.call("POST", "/api/v1/documents/\(id)/media?name=dot.png", body: tinyPNG, headers: ["content-type": "image/png"])
+        let asset = (png.object!["asset"] as! [String: Any])["id"] as! String
+        let r = c.call("GET", "/api/v1/documents/\(id)/media/\(asset)")
+        #expect(r.status == 200 && r.body == tinyPNG && r.contentType == "image/png")
+        #expect(c.call("GET", "/api/v1/documents/\(id)/media/m-nothing").status == 404)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/media/\(asset)").status == 405)
     }
 
     @Test func handoutLeavesPrivateFieldsOut() {

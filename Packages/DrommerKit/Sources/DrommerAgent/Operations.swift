@@ -186,6 +186,12 @@ public enum Operations {
                                         .init("name", .string("The file's name, for people.", max: Limits.shortText), in: "query")],
                                   required: ["id"]),
                   call: ("POST", "/api/v1/documents/{id}/media")),
+        Operation(name: "media_read", title: "Read media",
+                  description: "A picture's or film's bytes from a talk, by asset id, with its media type. This is also how an agent edits a slide's picture in Glimmer or film in Flimmer: read it, edit it through that app's own API, add the result with media_add and point the slide at it with slide_update.",
+                  params: .object(nil, [.init("id", .string("The document's id.", max: 64), in: "path"),
+                                        .init("asset", .string("The asset's id (from the talk's assets).", max: 64), in: "path")],
+                                  required: ["id", "asset"]),
+                  undoable: false, call: ("GET", "/api/v1/documents/{id}/media/{asset}")),
         Operation(name: "presentation_read", title: "Read the presentation",
                   description: "Whether a talk is being presented, and where: step, count, hold, black stage, timer, the current and next titles, and whether the presenter allows agent control.",
                   params: .object(nil, []), undoable: false, call: ("GET", "/api/v1/presentation")),
@@ -211,6 +217,14 @@ public enum Operations {
                                         .init("slide", .string("The slide's id in that talk.", max: 36, min: 36)),
                                         .init("subslides", .bool("Bring a main slide's subslides (default true)."))], required: ["document", "slide"]),
                   undoable: false, call: ("POST", "/api/v1/library")),
+        Operation(name: "library_remove", title: "Remove slide from library",
+                  description: "Take a slide out of the slide library (the talks that used it keep their own copies). Its media is kept until Drömmer quits, so library_restore can put it back until then; after that it is gone.",
+                  params: .object(nil, [.init("id", .string("The library slide's id.", max: 36, min: 36), in: "path")], required: ["id"]),
+                  undoable: false, call: ("DELETE", "/api/v1/library/{id}")),
+        Operation(name: "library_restore", title: "Put slide back in library",
+                  description: "Put back a slide that was taken out of the library since Drömmer started.",
+                  params: .object(nil, [.init("id", .string("The library slide's id.", max: 36, min: 36), in: "path")], required: ["id"]),
+                  undoable: false, call: ("POST", "/api/v1/library/{id}/restore")),
         Operation(name: "slide_from_library", title: "Add slide from library",
                   description: "Place a library slide in a talk as the talk's own copy (new ids, its media copied in, a link to where it came from); changing it never changes the library or another talk. One undo step. Returns the new slide's id.",
                   params: .object(nil, [.init("id", .string("The document's id.", max: 64), in: "path"),
@@ -228,6 +242,10 @@ public enum Operations {
                   description: "Undo the last change in a talk (a whole steps request is one).",
                   params: .object(nil, [.init("id", .string("The document's id.", max: 64), in: "path")], required: ["id"]),
                   undoable: false, call: ("POST", "/api/v1/documents/{id}/undo")),
+        Operation(name: "redo", title: "Redo",
+                  description: "Redo the change undo took back last in a talk.",
+                  params: .object(nil, [.init("id", .string("The document's id.", max: 64), in: "path")], required: ["id"]),
+                  undoable: false, call: ("POST", "/api/v1/documents/{id}/redo")),
     ]
 
     public static func named(_ name: String) -> Operation? { all.first { $0.name == name } }
@@ -263,12 +281,12 @@ public enum Operations {
         Command(id: "present.phone", menu: "play", operation: nil, key: nil, modifiers: []),
         // The presenter's keys, also in the menu bar (COMFORT 36). The keys themselves (→ ← H B T K 1) work in the
         // presenter and stage windows; the menu shows no single-letter shortcut, which would take letters from fields.
-        Command(id: "present.next", menu: "play", operation: nil, key: nil, modifiers: []),
-        Command(id: "present.prev", menu: "play", operation: nil, key: nil, modifiers: []),
-        Command(id: "present.hold", menu: "play", operation: nil, key: nil, modifiers: []),
-        Command(id: "present.blackout", menu: "play", operation: nil, key: nil, modifiers: []),
-        Command(id: "present.timer", menu: "play", operation: nil, key: nil, modifiers: []),
-        Command(id: "present.film", menu: "play", operation: nil, key: nil, modifiers: []),
+        Command(id: "present.next", menu: "play", operation: "presentation_command", key: nil, modifiers: []),
+        Command(id: "present.prev", menu: "play", operation: "presentation_command", key: nil, modifiers: []),
+        Command(id: "present.hold", menu: "play", operation: "presentation_command", key: nil, modifiers: []),
+        Command(id: "present.blackout", menu: "play", operation: "presentation_command", key: nil, modifiers: []),
+        Command(id: "present.timer", menu: "play", operation: "presentation_command", key: nil, modifiers: []),
+        Command(id: "present.film", menu: "play", operation: "presentation_command", key: nil, modifiers: []),
         Command(id: "present.listen", menu: "play", operation: nil, key: nil, modifiers: []),
     ]
 
