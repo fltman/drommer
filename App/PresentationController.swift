@@ -55,6 +55,7 @@ final class PresentationController {
         transition = .dissolve
         openWindows(on: screen)
         CreditsController.shared.start()
+        watchTerminal()
         afterChange()
     }
 
@@ -77,6 +78,8 @@ final class PresentationController {
         PollController.shared.stop()
         SMSController.shared.stop()
         CreditsController.shared.stop()
+        terminalWatch?.cancel()
+        terminalWatch = nil
         // Clear everything first: closing the presenter window calls back here (its delegate), and must find nothing to do.
         let stage = stageWindow, presenter = presenterWindow
         stageWindow = nil
@@ -137,6 +140,19 @@ final class PresentationController {
         }
         afterChange()
         return true
+    }
+
+    /// A terminal intro moves on by itself when it has typed, thought and held (presenter-2 `terminalShouldAdvance`).
+    @ObservationIgnored private var terminalWatch: Task<Void, Never>?
+    private func watchTerminal() {
+        terminalWatch?.cancel()
+        terminalWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard let self, let s = self.session else { continue }
+                if s.terminalShouldAdvance(at: Date()) { try? self.command(.next, id: "terminal-\(s.state.epoch)-\(s.state.step)") }
+            }
+        }
     }
 
     /// The window's own commands never fail in a way worth more than a beep.
@@ -202,6 +218,10 @@ final class PresentationController {
         let film: URL? = if case .video(let asset, _, _) = s.currentContent?.media { media.url(asset) } else { nil }
         player.sync(url: film, playing: s.videoPlaying)
         try? journal.write(JournalEntry(documentName: documentName, talk: s.talk, state: s.state))
+        // A terminal step starts typing when it is on the stage (not under black), once per visit.
+        if case .terminal? = s.currentContent?.media, s.state.terminalStartedAt == nil, !s.state.blackout {
+            DispatchQueue.main.async { try? self.command(.terminalStart) }
+        }
         PollController.shared.select(s)
         SMSController.shared.sync(s)
         PhoneController.shared.update()
@@ -330,6 +350,7 @@ struct StageWindowView: View {
         if let s = controller.session {
             StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player,
                       poll: PollController.shared.stage, sms: SMSController.shared.stage)
+                .environment(\.stageWords, .app)
                 .ignoresSafeArea()
                 .onHover { inside in if inside { NSCursor.setHiddenUntilMouseMoves(true) } }
         } else {
@@ -340,4 +361,9 @@ struct StageWindowView: View {
 
 extension StageWindowView {
     static let minimumSize = NSSize(width: 480, height: 270)
+}
+
+extension StageWords {
+    /// The stage's few words, in the app's language.
+    static var app: StageWords { StageWords(thinking: L10n.t("stage.thinking")) }
 }

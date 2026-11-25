@@ -497,3 +497,4 @@ credits.keyLimitHelp	What the app's key may still spend. The account has $%.2f.	
 settings.tryTransition	Try	Prova
 settings.tryBetween	Between “%@” and “%@”, as the stage plays it.	Mellan ”%@” och ”%@”, som scenen spelar den.
 settings.tryNeedsTwo	Add two slides to try the entrance.	Lägg till två slides för att prova övergången.
+stage.thinking	Thinking	Thinking

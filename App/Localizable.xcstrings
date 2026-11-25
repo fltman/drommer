@@ -6937,6 +6937,23 @@
         }
       }
     },
+    "stage.thinking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thinking"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thinking"
+          }
+        }
+      }
+    },
     "stage.windowTitle": {
       "extractionState": "manual",
       "localizations": {

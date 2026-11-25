@@ -55,7 +55,7 @@ public struct StageView: View {
                 if morphing || reduceMotion {
                     if let slide = stage.slide {
                         SlideScene(slide: slide, step: stage.step, media: media, player: player, compact: compact,
-                                   videoPlaying: stage.videoPlaying, scale: scale, morph: morphing ? morph : nil)
+                                   videoPlaying: stage.videoPlaying, scale: scale, morph: morphing ? morph : nil, terminalStartedAt: stage.terminalStartedAt)
                             .id(stage.step)
                             .transition(reduceMotion ? .identity : .opacity)
                     }
@@ -70,7 +70,7 @@ public struct StageView: View {
                     }
                     if let slide = stage.slide {
                         SlideScene(slide: slide, step: stage.step, media: media, player: player, compact: compact,
-                                   videoPlaying: stage.videoPlaying, scale: scale, morph: nil)
+                                   videoPlaying: stage.videoPlaying, scale: scale, morph: nil, terminalStartedAt: stage.terminalStartedAt)
                             .modifier(StageEntrance(effect: outgoing == nil ? .dissolve : running, progress: outgoing == nil ? 1 : progress,
                                                     direction: direction, size: geo.size, scale: scale))
                             .id(stage.step)
@@ -169,6 +169,7 @@ struct SlideScene: View {
     let videoPlaying: Bool
     let scale: CGFloat
     let morph: Namespace.ID?
+    var terminalStartedAt: Date? = nil
 
     var hasVisual: Bool {
         switch slide.media {
@@ -244,14 +245,8 @@ struct SlideScene: View {
             } else {
                 WebSlide(url: URL(string: address)!).clipShape(RoundedRectangle(cornerRadius: 12 * scale))
             }
-        case .terminal(let prompt, _, _):
-            Text(prompt)
-                .font(.system(size: 54 * scale, weight: .medium, design: .monospaced))
-                .foregroundStyle(Color(red: 0.35, green: 1, blue: 0.55))
-                .shadow(color: Color(red: 0.2, green: 1, blue: 0.4).opacity(0.6), radius: 10 * scale)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(40 * scale)
-                .background(Color.black.opacity(0.85))
+        case .terminal(let prompt, let thinking, _):
+            TerminalScene(prompt: prompt, thinking: thinking, startedAt: terminalStartedAt, preview: compact && terminalStartedAt == nil, scale: scale)
         case .poll(let question, let options):
             VStack(alignment: .leading, spacing: 24 * scale) {
                 Text(question).font(.system(size: 64 * scale, weight: .semibold))
@@ -479,5 +474,93 @@ struct GlitchOverlay: View {
             g.fill(eye, with: .radialGradient(Gradient(colors: [Color(red: 1, green: 0.85, blue: 0.6).opacity(fade), .red.opacity(fade), Color(red: 0.3, green: 0, blue: 0).opacity(fade)]),
                                               center: c, startRadius: 0, endRadius: r))
         }
+    }
+}
+
+/// The words the stage itself may show, from the app's catalog (the stage has no words of its own).
+public struct StageWords: Sendable, Equatable {
+    public var thinking: String
+    public init(thinking: String) { self.thinking = thinking }
+}
+
+extension EnvironmentValues {
+    @Entry public var stageWords = StageWords(thinking: "")
+}
+
+/// The terminal intro (presenter-2 `TerminalIntro`): green phosphor, a chevron, the prompt typed 50 ms a letter with
+/// its highlights, a blinking cursor, then "Thinking" with counting dots. Reduce Motion shows whole lines on the same
+/// timeline, without the blink or the sweep. Before it starts it waits empty with its cursor.
+struct TerminalScene: View {
+    let prompt: String
+    let thinking: Bool
+    let startedAt: Date?
+    let preview: Bool
+    let scale: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.stageWords) private var words
+
+    static let green = Color(red: 0.55, green: 1, blue: 0.68)
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: startedAt == nil)) { context in
+            let elapsed = startedAt.map { context.date.timeIntervalSince($0) } ?? 0
+            let formatted = Terminal.formatted(prompt)
+            let frame = Terminal.frame(prompt, elapsed: elapsed, thinking: thinking)
+            let all = Array(formatted.text)
+            let shown: Int = {
+                if preview { return all.count }
+                guard reduceMotion else { return frame.typed }
+                // Whole lines: up to the end of the line being typed.
+                if let end = all[min(frame.typed, all.count)...].firstIndex(of: "\n") { return end }
+                return all.count
+            }()
+            let cursorOn = !frame.thinking && (reduceMotion || Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0)
+            ZStack(alignment: .topLeading) {
+                Color.black
+                VStack(alignment: .leading, spacing: 18 * scale) {
+                    let cursor = Text(verbatim: cursorOn ? "█" : " ").foregroundColor(Self.green)
+                    Text("\(text(formatted.segments, shown: shown))\(cursor)")
+                    Text(words.thinking + String(repeating: ".", count: Int(elapsed / 0.5) % 4))
+                        .foregroundStyle(Self.green.opacity(0.8))
+                        .opacity(frame.thinking ? 1 : 0)
+                }
+                .font(.system(size: 64 * scale, weight: .medium, design: .monospaced))
+                .shadow(color: Self.green.opacity(0.5), radius: 8 * scale)
+                .padding(.horizontal, 160 * scale)
+                .padding(.vertical, 140 * scale)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                // Scanlines.
+                Canvas { g, size in
+                    var y: CGFloat = 0
+                    while y < size.height {
+                        g.fill(Path(CGRect(x: 0, y: y + 3 * scale, width: size.width, height: max(1, scale))), with: .color(.black.opacity(0.35)))
+                        y += 4 * max(scale, 0.25)
+                    }
+                }
+                .allowsHitTesting(false)
+                if !reduceMotion {
+                    let sweep = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 12) / 12
+                    LinearGradient(colors: [.clear, Self.green.opacity(0.06), .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 300 * scale)
+                        .offset(y: (sweep * 1.4 - 0.2) * 1080 * scale)
+                        .allowsHitTesting(false)
+                }
+            }
+            .clipped()
+        }
+    }
+
+    func text(_ segments: [Terminal.Segment], shown: Int) -> Text {
+        var left = shown
+        var out = Text(verbatim: "> ").foregroundColor(Color(red: 0.71, green: 1, blue: 0.8))
+        for seg in segments where left > 0 {
+            let part = String(seg.text.prefix(left))
+            left -= part.count
+            let next = (seg.highlighted
+                ? Text(verbatim: part).foregroundColor(Color(red: 1, green: 0.94, blue: 0.66)).underline(color: Color(red: 1, green: 0.84, blue: 0.37).opacity(0.5))
+                : Text(verbatim: part).foregroundColor(Self.green))
+            out = Text("\(out)\(next)")
+        }
+        return out
     }
 }

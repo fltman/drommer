@@ -58,6 +58,8 @@ public struct SessionState: Codable, Equatable, Sendable {
     public var slideSearch: String?
     /// The easter egg running since then (presenter-2 `glitchStartedAt`); a new picture or a film ends it.
     public var glitchStartedAt: Date?
+    /// When the current terminal step began typing (presenter-2 `openingStartedAt`); nil on other steps.
+    public var terminalStartedAt: Date?
 
     public init(talkID: UUID) {
         id = UUID()
@@ -114,6 +116,8 @@ public enum SessionCommand: Equatable, Sendable {
     /// The easter egg (key 1, or the phone): starts once; another press while it runs does nothing.
     case glitch
     case glitchStop
+    /// The stage is showing a terminal step: it starts typing now (once per visit).
+    case terminalStart
 }
 
 /// The easter egg's timing, shared by the stage and the presenter (presenter-2 `shared/glitch.ts`).
@@ -304,6 +308,9 @@ public struct Session: Equatable, Sendable {
             }
         case .glitchStop:
             state.glitchStartedAt = nil
+        case .terminalStart:
+            guard case .terminal? = currentContent?.media, state.terminalStartedAt == nil else { return false }
+            state.terminalStartedAt = now
         case .mode(let m):
             state.mode = m
             state.suggestion = nil
@@ -322,6 +329,7 @@ public struct Session: Equatable, Sendable {
         state.step = step
         state.detour = nil
         state.glitchStartedAt = nil
+        state.terminalStartedAt = nil
         resetForNewPicture()
     }
 
@@ -432,7 +440,7 @@ public struct Session: Equatable, Sendable {
         StageState(step: state.step, count: steps.count, epoch: state.epoch, version: state.version, blackout: state.blackout,
                    insight: state.insight, slide: currentContent.map(StageSlide.init), videoPlaying: videoPlaying,
                    videoWaiting: videoWaiting, background: talk.appearance.background, transition: talk.appearance.transition,
-                   glitchStartedAt: state.glitchStartedAt)
+                   glitchStartedAt: state.glitchStartedAt, terminalStartedAt: state.terminalStartedAt)
     }
 }
 
@@ -452,10 +460,14 @@ public struct StageState: Codable, Equatable, Sendable {
     public var transition: TransitionStyle
     /// The easter egg, when running: the stage plays it from this moment.
     public var glitchStartedAt: Date?
+    /// A terminal step types from this moment (nil: not started yet, shown empty with its cursor).
+    public var terminalStartedAt: Date?
 
     public init(step: Int, count: Int, epoch: Int, version: Int, blackout: Bool, insight: String, slide: StageSlide?,
-                videoPlaying: Bool, videoWaiting: Bool, background: Background, transition: TransitionStyle, glitchStartedAt: Date? = nil) {
+                videoPlaying: Bool, videoWaiting: Bool, background: Background, transition: TransitionStyle, glitchStartedAt: Date? = nil,
+                terminalStartedAt: Date? = nil) {
         self.glitchStartedAt = glitchStartedAt
+        self.terminalStartedAt = terminalStartedAt
         self.step = step
         self.count = count
         self.epoch = epoch
@@ -492,5 +504,14 @@ public struct StageSlide: Codable, Equatable, Sendable {
         backgroundFilm = c.backgroundFilm
         videoBackdrop = c.videoBackdrop
         transition = c.transition
+    }
+}
+
+extension Session {
+    /// A terminal step that has typed, thought and held, and may move on by itself (not held, not black, not told to stay).
+    public func terminalShouldAdvance(at now: Date) -> Bool {
+        guard case .terminal(let prompt, let thinking, let auto)? = currentContent?.media, auto, let start = state.terminalStartedAt,
+              !state.held, !state.blackout, state.detour == nil else { return false }
+        return Terminal.frame(prompt, elapsed: now.timeIntervalSince(start), thinking: thinking).done
     }
 }

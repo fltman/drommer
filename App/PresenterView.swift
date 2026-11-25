@@ -21,6 +21,7 @@ struct PresenterView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player, compact: true,
                                   poll: PollController.shared.stage, sms: SMSController.shared.stage)
+                            .environment(\.stageWords, .app)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))

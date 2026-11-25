@@ -234,3 +234,41 @@ func presentedTalk() -> Talk {
         #expect(Glitch.phase(0) == .subtle && Glitch.phase(14) == .orb && Glitch.phase(51) == .recovery && Glitch.phase(57) == .done)
     }
 }
+
+@Suite struct TerminalTests {
+    @Test func typedInReadableLinesWithMarks() {
+        let f = Terminal.formatted("What if the <mark>assistant</mark> could do the work for us, all of it, this week?")
+        #expect(f.text.split(separator: "\n").allSatisfy { $0.count <= Terminal.lineLength })
+        #expect(f.segments.contains { $0.highlighted && $0.text == "assistant" })
+        #expect(!f.text.contains("<mark>"))
+        let long = Terminal.formatted(String(repeating: "x", count: 70))
+        #expect(long.text.split(separator: "\n").map(\.count) == [32, 32, 6])
+        #expect(Terminal.formatted("<b>not a mark</b>").text == "<b>not a mark</b>", "only paired <mark> means anything")
+    }
+
+    @Test func timingAsInPresenter2() {
+        let p = "Hello there"   // 11 characters
+        #expect(abs(Terminal.duration(p, thinking: true) - (0.55 + 5)) < 1e-9)
+        #expect(abs(Terminal.duration(p, thinking: false) - (0.55 + 1)) < 1e-9)
+        #expect(Terminal.frame(p, elapsed: 0.2, thinking: true) == .init(typed: 4, thinking: false, done: false))
+        #expect(Terminal.frame(p, elapsed: 1, thinking: true) == .init(typed: 11, thinking: true, done: false))
+        #expect(Terminal.frame(p, elapsed: 6, thinking: true).done)
+    }
+
+    @Test func startsOnceAndMovesOnByItselfUnlessHeld() throws {
+        var s = Session(presenting: Talk(slides: [Slide(content: SlideContent(title: "Intro", media: .terminal(prompt: "Hi", showThinking: false, autoAdvance: true))),
+                                                  Slide(content: SlideContent(title: "Next"))]))
+        let t0 = Date(timeIntervalSince1970: 50)
+        #expect(!s.terminalShouldAdvance(at: t0 + 100), "not before it has started")
+        #expect(try s.apply(.terminalStart, at: t0))
+        #expect(try !s.apply(.terminalStart, at: t0 + 1), "once per visit")
+        #expect(s.stage.terminalStartedAt == t0)
+        #expect(!s.terminalShouldAdvance(at: t0 + 1))
+        #expect(s.terminalShouldAdvance(at: t0 + 1.2))
+        try s.apply(.hold)
+        #expect(!s.terminalShouldAdvance(at: t0 + 5))
+        try s.apply(.hold); try s.apply(.next)
+        #expect(s.state.terminalStartedAt == nil && !s.terminalShouldAdvance(at: t0 + 9))
+        #expect(try !s.apply(.terminalStart), "a slide without a terminal doesn't start one")
+    }
+}
