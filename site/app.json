@@ -6,10 +6,12 @@
   "kind": "presentation",
   "version": "0.1.0",
   "requires": "macOS 27 or later, Apple silicon",
+  "hero": "screens/hero.webp",
   "features": [
     {
       "title": "Slides with steps inside them",
-      "text": "A talk is a list of slides, and each slide can unfold in subslides. Build it in the Studio with an inspector, a slide library and undo for every change."
+      "text": "A talk is a list of slides, and each slide can unfold in subslides. Build it in the Studio with an inspector, a slide library and undo for every change.",
+      "screen": "screens/studio.webp"
     },
     {
       "title": "A stage and a presenter view",
@@ -21,7 +23,7 @@
     },
     {
       "title": "Your agent can build the talk",
-      "text": "Any agent you run yourself can open a talk, add pictures and slides and change them through Drömmer's local API. Every change shows in the window and can be undone. During a talk, an agent can only help while you allow it."
+      "text": "Copy one line from the window Drömmer shows at launch and give it to the agent you run yourself. Through Drömmer's local API it can do what the window does: build and change slides, use the library, make the handout, get a film's captions from Jämmer, and more. Every change shows in the window and can be undone; anything that costs money asks first, and during a talk an agent only helps while you allow it."
     },
     {
       "title": "A chat that builds with you",
@@ -37,11 +39,12 @@
     },
     {
       "title": "Entrances worth watching",
-      "text": "Morph, Particle Swirl, Dream Light, Glide, Portal, Prism and Cinematic, a typed terminal intro, captions over films, and a hidden easter egg. Try each one in Talk Settings with your own pictures."
+      "text": "Morph, Particle Swirl, Dream Light, Glide, Portal, Prism and Cinematic, a typed terminal intro, captions over films, and a hidden easter egg. Try each one in Talk Settings with your own pictures.",
+      "screen": "screens/talk-settings.webp"
     },
     {
       "title": "Works with its siblings",
-      "text": "Edit a slide's picture in Glimmer or its film in Flimmer and the new version comes back to the slide; Jämmer turns Swedish speech into text on your Mac."
+      "text": "Edit a slide's picture in Glimmer or its film in Flimmer and the new version comes back to the slide. Jämmer turns Swedish speech into text on your Mac while you rehearse, and gives a film its captions in one go."
     },
     {
       "title": "From presenter-2",
