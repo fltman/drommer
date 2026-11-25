@@ -20,6 +20,43 @@ let tinyPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
         #expect(media[asset.file]?.regularFileContents == tinyPNG)
     }
 
+    /// A save over the package the talk was read from keeps its media files as they are (linked, not read and
+    /// written again), three saves in a row, with a new picture in the second; and the same wrappers still write a
+    /// whole copy somewhere else (Save As, Duplicate).
+    @Test func savesOverItselfWithoutRewritingMedia() throws {
+        var (t, a, _, _, _) = sampleTalk()
+        let first = try TalkPackage.asset(for: tinyPNG, name: "dot.png")
+        t = try t.applying([.addAsset(first), .updateSlide(id: a, patch: patch { $0.media = .some(.image(asset: first.id)) })])
+        let dir = FileManager.default.temporaryDirectory.appending(path: "drommer-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appending(path: "Talk.drommer")
+        try TalkPackage.wrapper(for: t, media: [first.file: FileWrapper(regularFileWithContents: tinyPNG)])
+            .write(to: url, options: .atomic, originalContentsURL: nil)
+        func inode(_ file: String) throws -> Int {
+            try FileManager.default.attributesOfItem(atPath: url.appending(path: "media/\(file)").path)[.systemFileNumber] as! Int
+        }
+        let before = try inode(first.file)
+        var (talk, media) = try TalkPackage.read(FileWrapper(url: url, options: []))
+        let second = try TalkPackage.asset(for: tinyPNG + Data([0]), name: "dot2.png")
+        for round in 1...3 {
+            talk.settings.title = "Round \(round)"
+            if round == 2 { talk.assets.append(second); media[second.file] = FileWrapper(regularFileWithContents: tinyPNG + Data([0])) }
+            try TalkPackage.wrapper(for: talk, media: media).write(to: url, options: .atomic, originalContentsURL: url)
+            #expect(try inode(first.file) == before, "round \(round): the unchanged picture was written again")
+            let back = try TalkPackage.read(FileWrapper(url: url, options: .immediate))
+            #expect(back.talk == talk)
+            #expect(back.media[first.file]?.regularFileContents == tinyPNG)
+            if round >= 2 { #expect(back.media[second.file]?.regularFileContents == tinyPNG + Data([0])) }
+            (talk, media) = try TalkPackage.read(FileWrapper(url: url, options: []))
+        }
+        let elsewhere = dir.appending(path: "Copy.drommer")
+        try TalkPackage.wrapper(for: talk, media: media).write(to: elsewhere, options: .atomic, originalContentsURL: nil)
+        let copy = try TalkPackage.read(FileWrapper(url: elsewhere, options: .immediate))
+        #expect(copy.talk == talk)
+        #expect(copy.media[first.file]?.regularFileContents == tinyPNG)
+    }
+
     @Test func dropsMediaNoAssetNames() throws {
         let (t, _, _, _, _) = sampleTalk()
         let wrapper = try TalkPackage.wrapper(for: t, media: ["orphan.png": FileWrapper(regularFileWithContents: tinyPNG)])

@@ -51,21 +51,26 @@ public enum TalkPackage {
 
     /// The package as a file wrapper. `media` maps file names inside `media/` to their wrappers; only files the
     /// talk's assets name are written, so media that no slide or asset uses any more is left behind on save.
+    ///
+    /// The media wrappers are handed on as they are, never copied: a wrapper read from the package that is being
+    /// saved over (AppKit passes it as `originalContentsURL`) is then linked into the new package rather than read and
+    /// written again, so a save after a small edit writes the manifest and new media only (PerfTests, 250 photos).
+    /// Copying each file's bytes into a new wrapper, as phase 0 did, defeated that (6.1 s a save).
     public static func wrapper(for talk: Talk, media: [String: FileWrapper]) throws -> FileWrapper {
         var mediaChildren: [String: FileWrapper] = [:]
         for asset in talk.assets {
             guard let file = media[asset.file] else { continue }
-            if let data = file.regularFileContents {
-                mediaChildren[asset.file] = FileWrapper(regularFileWithContents: data)
-            } else {
-                mediaChildren[asset.file] = file
-            }
-            mediaChildren[asset.file]?.preferredFilename = asset.file
+            if file.preferredFilename != asset.file { file.preferredFilename = asset.file }
+            mediaChildren[asset.file] = file
         }
         let manifestWrapper = FileWrapper(regularFileWithContents: try manifest(for: talk))
         manifestWrapper.preferredFilename = manifestName
         let mediaWrapper = FileWrapper(directoryWithFileWrappers: mediaChildren)
         mediaWrapper.preferredFilename = mediaFolder
+        // FileWrapper finds an unchanged file in the old package by the file names along its path, and a new
+        // directory wrapper has none, so without this every picture is written again (3.4 s for 250 photos; with
+        // it, they are linked: see PerfTests).
+        mediaWrapper.filename = mediaFolder
         return FileWrapper(directoryWithFileWrappers: [manifestName: manifestWrapper, mediaFolder: mediaWrapper])
     }
 
