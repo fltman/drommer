@@ -87,6 +87,8 @@ extension TalkDocument {
         runAI("ai.generating", paid: true) { [self] in
             do throws(AIError) {
                 let data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: Self.send)
+                // Paid for: kept in the talk even if this is stopped now or undone later (COMFORT 59).
+                if let asset = try? TalkPackage.asset(for: data, name: "generated.png") { keepPaid(data, asset: asset) }
                 guard !Task.isCancelled else { return }
                 setMedia(data, name: "generated.png", on: id)
                 model.receipt(L10n.t("ai.generated"))
@@ -105,6 +107,7 @@ extension TalkDocument {
         runAI("ai.describing", paid: true) { [self] in
             do throws(AIError) {
                 let text = try await ImageAI.describe(data, language: language, model: UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel, key: key, send: Self.send)
+                if let assetID = model.talk.content(of: id)?.media?.assetID { keepPaid(description: text, for: assetID) }
                 guard !Task.isCancelled else { return }
                 var p = SlidePatch()
                 p.mediaDescription = text

@@ -180,10 +180,11 @@ final class AppAgentHost: AgentHost {
         let data: Data
         do throws(AIError) { data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: TalkDocument.send) }
         catch { throw EditError("service_failed", error.message) }
-        guard !handle.isCanceled else { throw EditError("canceled", "Stopped; what came back isn't used.") }
-        // What was paid for goes on the slide as one step (undo takes it off; redo brings it back while the talk is open).
+        // Paid for: kept in the talk even if the job is stopped now or the step undone later (COMFORT 59).
         let asset = try TalkPackage.asset(for: data, name: "generated.png")
-        doc.storeMedia(data, file: asset.file)
+        doc.keepPaid(data, asset: asset)
+        guard !handle.isCanceled else { throw EditError("canceled", "Stopped; the picture is kept in the talk's media but not put on the slide.") }
+        // On the slide as one step: undo takes it off the slide, never out of the talk.
         var patch = SlidePatch()
         patch.media = .some(.image(asset: asset.id))
         let add: [TalkEdit] = doc.model.talk.asset(asset.id) == nil ? [.addAsset(asset)] : []
@@ -200,6 +201,7 @@ final class AppAgentHost: AgentHost {
         let text: String
         do throws(AIError) { text = try await ImageAI.describe(data, language: doc.model.talk.settings.language, model: model, key: key, send: TalkDocument.send) }
         catch { throw EditError("service_failed", error.message) }
+        if let assetID = doc.model.talk.content(of: slide)?.media?.assetID { doc.keepPaid(description: text, for: assetID) }
         guard !handle.isCanceled else { throw EditError("canceled", "Stopped; what came back isn't used.") }
         var patch = SlidePatch()
         patch.mediaDescription = text

@@ -64,7 +64,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 56 | Ändring utom synhåll ger notis med vägen | delvis (Redigera i Glimmer säger i statusraden att versionen kom tillbaka) |
 | 57 | Osparade formulär överlever flikbyte | ? |
 | 58 | Fält användaren skrivit fylls aldrig tyst | ok (översättning skriver bara översättningen, aldrig grundfälten) |
-| 59 | Det man betalat för ligger kvar | delvis (en genererad bild finns i dokumentets media så länge det är öppet och Gör om tar tillbaka den; ingen "Lägg till igen") |
+| 59 | Det man betalat för ligger kvar | rättat: en genererad bild ligger kvar i föredragets media (paid) och en AI-beskrivning på sin bild (aiDescription) när steget ångras eller jobbet stoppas; ångra tar bort den från sliden, aldrig ur föredraget (PaidResults, test) |
 | 60 | Return väljer aldrig det som kostar | ok (PaidAsk: Avbryt är förval, Return betalar aldrig; fas 4-provet) |
 | 61 | Innehåll som visas en gång | ok (mobillänken går att kopiera och göra om; inget visas bara en gång) |
 | 62 | Panel via kortkommando sätter markören i fältet | ? (Slide Library med ⇧⌘L) |
@@ -92,6 +92,6 @@ Efter genomgången (fas 7, 2026-11-25), det som tillkommit:
 - ⌘K: Esc stänger, Retur kör, ett klick utanför stänger; ett kommando som inte kan köras säger varför.
 - Fortsätt föredraget: ett eget fönster i stället för en appmodal fråga, så menyerna (Avsluta, Hjälp) fungerar medan den står öppen; Retur fortsätter, ingen Esc (den skulle behöva välja).
 - Jobb som agenter startar (PDF, textning, bilder) syns i varje föredragsfönsters statusrad med Stoppa.
-- Rad 59 gäller också agentens generate_image: ångra tar bort bilden från sliden, gör om tar tillbaka den medan föredraget är öppet.
+- Rad 59 rättad, för fönstret och för agentens generate_image och describe_image.
 
 Raderna med ? prövas i ett GUI-prov när Anders har varit borta en stund: 12, 21, 23, 27, 38, 41, 48, 57, 62, 74.

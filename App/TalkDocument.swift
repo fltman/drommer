@@ -57,6 +57,8 @@ final class TalkDocument: NSDocument, AgentDocument {
     var requestedName: String?
     /// The empty talk opened at launch: an agent's first new talk replaces it while it is untouched.
     var openedAtLaunch = false
+    /// Paid work kept whatever undo does (COMFORT 59): generated pictures and AI descriptions.
+    private(set) var paid = PaidResults()
 
     override class var autosavesInPlace: Bool { true }
 
@@ -82,6 +84,7 @@ final class TalkDocument: NSDocument, AgentDocument {
             MainActor.assumeIsolated {
                 model.talk = talk
                 self.media = wrappers
+                paid = PaidResults(from: talk)
             }
         } catch {
             throw NSError(domain: NSCocoaErrorDomain, code: NSFileReadCorruptFileError,
@@ -110,7 +113,9 @@ final class TalkDocument: NSDocument, AgentDocument {
         }
     }
 
-    private func setTalk(_ talk: Talk, actionName: String) {
+    private func setTalk(_ new: Talk, actionName: String) {
+        // Undo restores whole earlier talks; paid work goes back in, so undo takes it off a slide, never out of the talk.
+        let talk = new.keeping(paid)
         let old = model.talk
         model.talk = talk
         model.selected = model.selected.filter { talk.locate($0) != nil }
@@ -157,6 +162,21 @@ final class TalkDocument: NSDocument, AgentDocument {
             try apply([.addAsset(asset)], actionName: L10n.t("op.media_add"), requestedBy: requestedBy)
         }
         return asset
+    }
+
+    /// Keeps a paid picture in the talk from now on (its bytes, and the asset even when no slide uses it).
+    func keepPaid(_ data: Data, asset: MediaAsset) {
+        storeMedia(data, file: asset.file)
+        paid.keep(asset)
+        model.talk = model.talk.keeping(paid)
+        updateChangeCount(.changeDone)
+    }
+
+    /// Keeps what a paid vision call said with its picture.
+    func keepPaid(description: String, for assetID: String) {
+        paid.keep(description: description, for: assetID)
+        model.talk = model.talk.keeping(paid)
+        updateChangeCount(.changeDone)
     }
 
     /// A talk made elsewhere (the presenter-2 import), with its media; it counts as a change, so it is saved.

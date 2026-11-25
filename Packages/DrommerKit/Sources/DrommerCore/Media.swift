@@ -98,6 +98,12 @@ public struct MediaAsset: Codable, Equatable, Sendable, Identifiable {
     public var sha256: String
     /// A film's captions, once transcribed (nil: none yet).
     public var captions: CaptionSet?
+    /// Made by a paid service (Generate Image): kept in the talk even when no slide uses it any more, so undo never
+    /// loses paid work (COMFORT 59).
+    public var paid: Bool?
+    /// What a paid vision call said the picture shows, kept with the picture even when the slide's description is
+    /// undone or changed.
+    public var aiDescription: String?
 
     public init(id: String, kind: Kind, name: String, file: String, bytes: Int64, sha256: String) {
         self.id = id
