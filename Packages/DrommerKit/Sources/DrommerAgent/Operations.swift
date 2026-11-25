@@ -140,6 +140,18 @@ public enum Operations {
                       .init("id", .string("Optional UUID for the new slide.", max: 36, min: 36)),
                       .init("parent", .string("A main slide's id: the new slide becomes its subslide.", max: 36, min: 36)),
                   ] + placement + [.init("fields", slideFields)])),
+        Operation(name: "captions_set", title: "Set film captions",
+                  description: "Set a film's captions (an asset of kind video): its original track in `language`, or with `translation` a translated track beside an existing original. Times in milliseconds from the film's start, sorted, not overlapping. An empty `cues` without `translation` removes the film's captions. A film slide shows them when its captionTrack is \"original\" or the translation's language.",
+                  params: .object(nil, [
+                      .init("asset", .string("The film's asset id.", max: 64, min: 1)),
+                      .init("language", .string("The spoken language of the film, e.g. sv or en.", max: 16, min: 2)),
+                      .init("translation", .string("Set this translated track instead of the original.", max: 16, min: 2)),
+                      .init("cues", .array(description: "The captions.", items: .object(nil, [
+                          .init("start", .integer("Milliseconds.", min: 0, max: 86_400_000)),
+                          .init("end", .integer("Milliseconds.", min: 0, max: 86_400_000)),
+                          .init("text", .string(nil, max: 300, min: 1)),
+                      ], required: ["start", "end", "text"]), minItems: 0, maxItems: 5_000)),
+                  ], required: ["asset", "cues"])),
         Operation(name: "slide_update", title: "Change slide",
                   description: "Change fields of a slide or subslide. Fields left out stay as they are.",
                   params: .object(nil, [.init("id", id), .init("fields", slideFields)], required: ["id", "fields"])),
@@ -288,6 +300,26 @@ public enum Operations {
             let newID = try p.uuid("id") ?? UUID()
             let patch = try slidePatch(p.object("fields") ?? [:], path: "fields")
             return ([.addSlide(id: newID, parent: try p.uuid("parent"), placement: try placement(p), patch: patch)], newID)
+        case "captions_set":
+            let asset = p.string("asset") ?? ""
+            guard let film = talk.asset(asset) else { throw Schema.Failure(path: "asset", message: "no asset with this id") }
+            guard film.kind == .video else { throw Schema.Failure(path: "asset", message: "captions belong to films; this is an image") }
+            var cues: [Cue] = []
+            for (i, c) in ((p.d["cues"] as? [[String: Any]]) ?? []).enumerated() {
+                let q = Params(c)
+                let start = Double(q.int("start") ?? 0) / 1000, end = Double(q.int("end") ?? 0) / 1000
+                guard end > start else { throw Schema.Failure(path: "cues[\(i)].end", message: "must be after start") }
+                if let last = cues.last, start < last.end { throw Schema.Failure(path: "cues[\(i)].start", message: "overlaps the cue before it; cues are sorted and don't overlap") }
+                cues.append(Cue(start: start, end: end, text: q.string("text") ?? ""))
+            }
+            if let lang = p.string("translation") {
+                guard var set = film.captions else { throw Schema.Failure(path: "translation", message: "the film has no original captions yet") }
+                set.translations[lang] = cues.isEmpty ? nil : cues
+                return ([.setCaptions(asset: asset, captions: set)], nil)
+            }
+            if cues.isEmpty { return ([.setCaptions(asset: asset, captions: nil)], nil) }
+            guard let lang = p.string("language") else { throw Schema.Failure(path: "language", message: "is required for the original track") }
+            return ([.setCaptions(asset: asset, captions: CaptionSet(language: lang, engine: "agent", cues: cues, translations: film.captions?.translations ?? [:]))], nil)
         case "slide_update":
             guard let id = try p.uuid("id") else { throw Schema.Failure(path: "id", message: "is required") }
             return ([.updateSlide(id: id, patch: try slidePatch(p.object("fields") ?? [:], path: "fields"))], nil)

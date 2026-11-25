@@ -507,3 +507,4 @@ sibling.opened	Opened in %@. Save there (⌘S) and the new version comes back to
 sibling.couldntOpen	%@ couldn't be opened.	%@ gick inte att öppna.
 sibling.cameBack	A new version came back from %@. Undo takes the old one back.	En ny version kom tillbaka från %@. Ångra tar tillbaka den gamla.
 undo.fromSibling	Version from %@	Version från %@
+op.captions_set	Set Film Captions	Sätt filmens undertexter

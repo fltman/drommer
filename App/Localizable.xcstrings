@@ -3639,6 +3639,23 @@
         }
       }
     },
+    "op.captions_set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Film Captions"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sätt filmens undertexter"
+          }
+        }
+      }
+    },
     "op.document_create": {
       "extractionState": "manual",
       "localizations": {

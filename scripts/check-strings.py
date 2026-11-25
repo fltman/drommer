@@ -54,6 +54,12 @@ for m in re.finditer(r'Operation\(name: "([a-z_]+)"', register):
     used.add("op." + m.group(1))
 for m in re.finditer(r'Command\(id: "([a-zA-Z0-9.]+)"', register):
     used.add("cmd." + m.group(1))
+# Every operation and command has its name in the catalog (an undo step or a menu item would show the bare key).
+catalog_keys = set(line.split("\t", 1)[0] for line in open(os.path.join(root, "scripts/strings.tsv"), encoding="utf-8") if "\t" in line)
+for m in re.finditer(r'Operation\(name: "([a-z_]+)"', register):
+    if "op." + m.group(1) not in catalog_keys: problems.append(f"op.{m.group(1)}: an operation without a name in scripts/strings.tsv")
+for m in re.finditer(r'Command\(id: "([a-zA-Z0-9.]+)"', register):
+    if "cmd." + m.group(1) not in catalog_keys: problems.append(f"cmd.{m.group(1)}: a command without a name in scripts/strings.tsv")
 
 # A family of keys chosen at run time: L10n.t("transition.\(…)") uses every key that starts with "transition.".
 for text in swift.values():
