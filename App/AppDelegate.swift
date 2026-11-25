@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AgentServer.shared.start()
+        RequirementStatus.shared.refresh()
         offerToContinue()
     }
 

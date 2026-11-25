@@ -96,6 +96,8 @@ public protocol AgentHost: AnyObject {
     func actionName(for operations: [String]) -> String
     /// The talk being presented, or nil.
     var presentation: PresentationInfo? { get }
+    /// What the app knows is installed, by requirement id (nil: can't tell).
+    var installedRequirements: [String: Bool] { get }
     /// Runs a live command. The host refuses unless Allow Agent Control is on (the router checks first too).
     /// Returns false when a command with the same id already ran.
     func presentationCommand(_ command: SessionCommand, id: String?, requestedBy: String?) throws(SessionError) -> Bool
@@ -150,7 +152,7 @@ public enum AgentRouter {
             return .json(["operations": operationsJSON])
         case ["api", "v1", "requirements"]:
             try only("GET"); try noQuery()
-            return .json(["items": [Any]()])
+            return .json(["items": Requirements.all.map { $0.json(installed: host.installedRequirements[$0.id]) }])
         case ["api", "v1", "presentation"]:
             try only("GET"); try noQuery()
             return .json(host.presentation?.json ?? ["presenting": false])

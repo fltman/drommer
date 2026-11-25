@@ -41,6 +41,7 @@ final class FakeDocument: AgentDocument {
 
 @MainActor
 final class FakeHost: AgentHost {
+    var installedRequirements: [String: Bool] = ["apple-speech-en-US": true]
     let appVersion = "0.1.0"
     let bundleID = "com.brattoo.drommer.debug"
     let processID: Int32 = 4242
@@ -337,5 +338,19 @@ struct Client {
         #expect(r.status == 200 && r.contentType.hasPrefix("text/html") && html.contains("Shown") && !html.contains("SECRET") && !html.contains("The gist"))
         #expect(String(decoding: c.call("POST", "/api/v1/documents/\(id)/handout", json: ["includeSummary": true]).body, as: UTF8.self).contains("The gist"))
         #expect(c.call("POST", "/api/v1/documents/\(id)/handout", json: ["notes": true]).status == 400)
+    }
+}
+
+@Suite struct RequirementTests {
+    @Test func everyEntryHasSourceLicenceAndAWayToInstall() {
+        for r in Requirements.all {
+            #expect(!r.publisher.isEmpty && !r.url.isEmpty && !r.version.isEmpty, "\(r.id): source")
+            #expect(!r.license.spdx.isEmpty && r.license.url.hasPrefix("https://"), "\(r.id): licence")
+            #expect(r.checksum != nil || r.checksumNote != nil, "\(r.id): a checksum or why there is none")
+            if case .byUser(let steps, _) = r.install {
+                #expect(!steps.isEmpty && steps.allSatisfy { !$0.contains("sudo") && !$0.contains("| sh") }, "\(r.id): plain steps")
+            }
+        }
+        #expect(Set(Requirements.all.map(\.id)).count == Requirements.all.count)
     }
 }

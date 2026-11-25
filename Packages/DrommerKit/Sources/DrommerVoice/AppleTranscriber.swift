@@ -37,6 +37,19 @@ public struct AppleTranscriber: TurnTranscriber {
         }
     }
 
+    /// Asks macOS to download and install its speech model for a language. Only from the person's click in Settings ›
+    /// Speech (requirement `apple-speech-<language>`); the API never calls this.
+    public func install(language: String) async throws {
+        let l = Self.locale(language)
+        let modules: [any SpeechModule] = switch await module(for: language) {
+        case .transcriber: [SpeechTranscriber(locale: l, preset: .transcription)]
+        case .dictation: [DictationTranscriber(locale: l, preset: .longDictation)]
+        case nil: []
+        }
+        guard !modules.isEmpty else { return }
+        if let request = try await AssetInventory.assetInstallationRequest(supporting: modules) { try await request.downloadAndInstall() }
+    }
+
     public func transcribe(_ turn: AudioTurn) async throws(TranscriptionError) -> TurnText {
         let l = Self.locale(turn.language)
         guard let kind = await module(for: turn.language) else { throw .unavailable("This Mac's speech recognition doesn't do \(turn.language).") }

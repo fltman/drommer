@@ -96,9 +96,24 @@ public enum Guide {
 
         ## What Drömmer may need installed
 
-        Nothing: everything in this version is part of the app.
+        Nothing is needed to build or present a talk. Some features need one of these; `GET /api/v1/requirements` lists them with `installed` (true, false, or null when Drömmer can't tell). The API never downloads or installs anything: explain, and let the user do it.
 
         """
+        for r in Requirements.all {
+            s += "### `\(r.id)`: \(r.name)\n\n"
+            s += "- Needed by: \(r.neededBy.joined(separator: ", ")) (\(r.required ? "required" : "optional")).\n"
+            s += "- Source: \(r.publisher), \(r.url), \(r.version). Licence: \(r.license.spdx) (\(r.license.url)).\n"
+            if let note = r.checksumNote { s += "- Checksum: \(r.checksum ?? "none") (\(note)).\n" }
+            switch r.install {
+            case .inApp(let w): s += "- Install: the user clicks \(w) in Drömmer; macOS fetches it.\n"
+            case .byUser(let steps, let check):
+                s += "- Install (the user does this; show the steps and run nothing without their yes):\n"
+                for (i, step) in steps.enumerated() { s += "  \(i + 1). \(step)\n" }
+                if let check { s += "- Check: `\(check)`\n" }
+            }
+            s += "- Where: \(r.whereItLives). Remove: \(r.remove).\n\n"
+        }
+        s += "Audience SMS needs the user's own SMS bridge (a service such as 46elks and a small script that hands out one waiting message per request); it is a service the user signs up for, not software Drömmer installs.\n"
         return s
     }
 }

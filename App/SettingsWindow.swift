@@ -111,11 +111,22 @@ struct MaterialTab: View {
 /// Which engine listens for each language, and why one isn't there (local first; PLAN §2.5).
 struct VoiceTab: View {
     @State private var rows: [(String, String)] = []
+    @State private var missing: [(code: String, name: String)] = []
+    @State private var downloading: String?
+    @State private var failed: String?
 
     var body: some View {
         Form {
             Section(L10n.t("settings.enginesTitle")) {
                 ForEach(rows, id: \.0) { r in LabeledContent(r.0, value: r.1) }
+                // Apple's model is fetched by macOS, only on this click (requirement apple-speech-<language>).
+                ForEach(missing, id: \.code) { m in
+                    HStack {
+                        Button(L10n.f("settings.downloadApple", m.name)) { download(m.code) }.disabled(downloading != nil)
+                        if downloading == m.code { ProgressView().controlSize(.small) }
+                    }
+                }
+                if let failed { Label(failed, systemImage: "exclamationmark.triangle").font(.caption) }
                 Text(L10n.t("settings.enginesHelp")).font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -123,10 +134,23 @@ struct VoiceTab: View {
         .task { await refresh() }
     }
 
+    func download(_ code: String) {
+        downloading = code
+        failed = nil
+        Task {
+            do { try await AppleTranscriber().install(language: code) } catch { failed = L10n.f("settings.downloadFailed", error.localizedDescription) }
+            downloading = nil
+            await refresh()
+        }
+    }
+
     func refresh() async {
         var out: [(String, String)] = []
+        var lacking: [(code: String, name: String)] = []
         for (code, name) in [("sv-SE", L10n.t("language.sv")), ("en-US", L10n.t("language.en"))] {
             let apple = await AppleTranscriber().status(for: code)
+            RequirementStatus.shared.installed["apple-speech-\(code)"] = apple?.installed
+            if let apple, !apple.installed { lacking.append((code, name)) }
             let mac: String = switch apple {
             case .some(let s) where s.installed: L10n.f("settings.engineMac", s.engine)
             case .some(let s): L10n.f("settings.engineMacMissing", s.engine)
@@ -141,5 +165,19 @@ struct VoiceTab: View {
         }
         out.append((L10n.t("settings.engineJammer"), await jammer.findPort() == nil ? L10n.t("settings.jammerNotRunning") : L10n.t("settings.jammerRunning")))
         rows = out
+        missing = lacking
+    }
+}
+
+/// What the agent API's requirements say is installed, refreshed at launch and whenever Settings › Speech looks.
+@MainActor
+final class RequirementStatus {
+    static let shared = RequirementStatus()
+    var installed: [String: Bool] = [:]
+
+    func refresh() {
+        Task {
+            for code in ["sv-SE", "en-US"] { installed["apple-speech-\(code)"] = await AppleTranscriber().status(for: code)?.installed }
+        }
     }
 }

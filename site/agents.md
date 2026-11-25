@@ -90,4 +90,34 @@ Errors are JSON: `{"error": {"code", "message"}}`, with `step` (its index) when 
 
 ## What Drömmer may need installed
 
-Nothing: everything in this version is part of the app.
+Nothing is needed to build or present a talk. Some features need one of these; `GET /api/v1/requirements` lists them with `installed` (true, false, or null when Drömmer can't tell). The API never downloads or installs anything: explain, and let the user do it.
+### `apple-speech-en-US`: Apple on-device speech model (English)
+
+- Needed by: Listen (voice) in English talks (optional).
+- Source: Apple, part of macOS, https://developer.apple.com/documentation/speech/speechanalyzer, macOS 27. Licence: LicenseRef-Apple-macOS (https://www.apple.com/legal/sla/).
+- Checksum: none (not published by the source; macOS downloads and checks its own speech assets).
+- Install: the user clicks Settings › Speech › Download in Drömmer; macOS fetches it.
+- Where: managed by macOS (shared with the system's own speech features). Remove: macOS removes speech assets it no longer needs.
+
+### `apple-speech-sv-SE`: Apple on-device speech model (Swedish)
+
+- Needed by: Listen (voice) in Swedish talks (optional).
+- Source: Apple, part of macOS, https://developer.apple.com/documentation/speech/speechanalyzer, macOS 27. Licence: LicenseRef-Apple-macOS (https://www.apple.com/legal/sla/).
+- Checksum: none (not published by the source; macOS downloads and checks its own speech assets).
+- Install: the user clicks Settings › Speech › Download in Drömmer; macOS fetches it.
+- Where: managed by macOS (shared with the system's own speech features). Remove: macOS removes speech assets it no longer needs.
+
+### `relay`: Your own phone relay
+
+- Needed by: Connect Phone…, audience polls (Open Voting) (optional).
+- Source: Drömmer (relay/ in Drömmer's source), relay/README.md in Drömmer's source, the relay of the same Drömmer version. Licence: MIT (https://opensource.org/license/mit).
+- Checksum: none (the relay is built from Drömmer's own source at the same commit; its dependencies are pinned in relay/package-lock.json).
+- Install (the user does this; show the steps and run nothing without their yes):
+  1. On a server you run, with HTTPS in front: install Node.js 22 LTS or later from nodejs.org.
+  2. Copy relay/ from Drömmer's source at the same version, then run `npm ci` in it (the lock file pins every dependency).
+  3. Start it with a server key of at least 32 characters: `RELAY_SECRET=<key> PORT=4320 npm start` (it listens on 127.0.0.1; put HTTPS in front).
+  4. In Drömmer › Settings › Phone, enter the relay's https address and the same key.
+- Check: `curl -s https://<your relay>/health   →   {"ok":true}`
+- Where: on your server, in the folder you copied relay/ to. Remove: stop it and delete the folder.
+
+Audience SMS needs the user's own SMS bridge (a service such as 46elks and a small script that hands out one waiting message per request); it is a service the user signs up for, not software Drömmer installs.

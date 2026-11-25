@@ -133,6 +133,7 @@ final class AppAgentHost: AgentHost {
     }
 
     var presentation: PresentationInfo? { PresentationController.shared.info }
+    var installedRequirements: [String: Bool] { RequirementStatus.shared.installed }
 
     func presentationCommand(_ command: SessionCommand, id: String?, requestedBy: String?) throws(SessionError) -> Bool {
         let c = PresentationController.shared

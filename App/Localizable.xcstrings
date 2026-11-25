@@ -5764,6 +5764,40 @@
         }
       }
     },
+    "settings.downloadApple": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Apple's %@ Speech Model"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladda ner Apples talmodell för %@"
+          }
+        }
+      }
+    },
+    "settings.downloadFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model couldn't be downloaded: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modellen gick inte att ladda ner: %@"
+          }
+        }
+      }
+    },
     "settings.duration": {
       "extractionState": "manual",
       "localizations": {

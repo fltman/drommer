@@ -9,7 +9,7 @@ import Speech
 let args = CommandLine.arguments
 
 // speech-bench install-apple <language>: installs Apple's speech model for the dictation engine (Anders said yes to the
-// Swedish one on 2026-11-25). Only run on a person's yes; the app itself never downloads it.
+// Swedish one on 2026-11-25). Only run on a person's yes; in the app it's the person's click in Settings › Speech.
 if args.count == 3, args[1] == "install-apple" {
     let locale = Locale(identifier: args[2].replacingOccurrences(of: "-", with: "_"))
     let module = DictationTranscriber(locale: locale, preset: .shortDictation)
