@@ -44,8 +44,10 @@ menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Pla
 # The phone: Connect Phone… shows the QR code; the link is copied, a stand-in phone moves the talk.
 menu "Play" "Connect Phone…"; sleep 2
 shot phone-sheet.png "Presenter"
-press "Copy Link"; sleep 0.3
-pbpaste > "$OUT/link"; [[ "$(cat "$OUT/link")" == http://127.0.0.1:$RPORT/remote#room=* ]] || { echo "no phone link on the pasteboard" >&2; exit 1; }
+# The link is read from the QR code in the picture (the clipboard is the person's, never the test's).
+swift scripts/qrread.swift "$OUT/phone-sheet.png" > "$OUT/link" || true
+[[ "$(cat "$OUT/link")" == http://127.0.0.1:$RPORT/remote#room=* ]] || { echo "no phone link in the QR code" >&2; exit 1; }
+echo "the QR code holds the phone link"
 press "Done"; sleep 0.5
 (cd $P2 && node --import tsx "$OLDPWD/scripts/relay/phone-do.mts" "$OUT/link" next) | tee "$OUT/phone-next.log"
 waitfor 'd["step"] == 1 and d["current"] == "A quick poll"' 5

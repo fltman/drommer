@@ -54,6 +54,7 @@ struct TopBar: View {
     @Bindable var controller: PresentationController
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: 16) {
             Text(L10n.f("presenter.step", session.state.step + 1, session.steps.count)).font(.title3.monospacedDigit())
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -71,8 +72,6 @@ struct TopBar: View {
             }
             Spacer()
             CreditsBadge()
-            PollControls()
-            SMSControls()
             if let r = controller.lastRequest { Text(r).foregroundStyle(.secondary).lineLimit(1) }
             Toggle(isOn: $controller.allowAgentControl) {
                 Label(L10n.t("presenter.allowAgents"), systemImage: "point.3.connected.trianglepath.dotted")
@@ -88,6 +87,19 @@ struct TopBar: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+        // The poll's and the SMS controls get a row of their own when there is one: in the top bar they pushed it past
+        // the window's edge at its narrowest (900 pt), and controls cut off there were gone for VoiceOver too
+        // (2026-11-25, phase 5: "Open Voting" not found).
+        if PollController.shared.current != nil || SMSController.shared.configured {
+            HStack(spacing: 16) {
+                PollControls()
+                SMSControls()
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 10)
+        }
+        }
     }
 }
 

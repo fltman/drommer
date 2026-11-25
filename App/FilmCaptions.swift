@@ -15,12 +15,21 @@ final class FilmCaptions {
 
     func transcribe(_ document: TalkDocument, slide: UUID, asset: String) {
         guard working == nil, let file = document.model.talk.asset(asset)?.file, let data = document.mediaData(file: file) else { NSSound.beep(); return }
+        guard document.model.aiWork == nil else { document.model.status = L10n.t("ai.busy"); NSSound.beep(); return }
         let language = document.model.talk.settings.spokenLanguage == "en" ? "en-US" : "sv-SE"
         working = asset
         progress = 0
         document.model.status = L10n.t("captions.exporting")
+        // The window's visible job: the footer says it with Stop, whatever is selected (as Generate Image). Stop
+        // cancels this task, and the client then stops the job in Jämmer (DELETE).
+        let work = AIWork(label: "captions.working", paid: false)
+        document.model.aiWork = work
         task = Task {
-            defer { working = nil; task = nil }
+            defer {
+                working = nil
+                task = nil
+                if document.model.aiWork == work { document.model.aiWork = nil; document.model.aiTask = nil }
+            }
             guard let audio = await Self.sound(of: data) else { document.model.status = L10n.t("captions.noSound"); return }
             document.model.status = L10n.t("captions.working")
             let jammer = JammerFileTranscriber(ownBundleID: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer") { r in
@@ -41,9 +50,10 @@ final class FilmCaptions {
                 try? document.apply([.setCaptions(asset: asset, captions: set), .updateSlide(id: slide, patch: p)], actionName: L10n.t("undo.transcribeFilm"), separate: true)
                 document.model.receipt(L10n.f("captions.done", cues.count, r.engine))
             } catch {
-                document.model.status = L10n.f("captions.failed", error.message)
+                if !Task.isCancelled { document.model.status = L10n.f("captions.failed", error.message) }
             }
         }
+        document.model.aiTask = task
     }
 
     func stop() { task?.cancel() }

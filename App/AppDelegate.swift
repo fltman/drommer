@@ -59,33 +59,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
     }
 
-    private var continueAlert: NSAlert?
+    private var continueWindow: NSWindow?
     private var continueEntry: JournalEntry?
 
     private func ask(_ title: String, _ text: String, buttons: [String], style: NSAlert.Style, entry: JournalEntry?) {
-        let a = NSAlert()
-        a.alertStyle = style
-        a.messageText = title
-        a.informativeText = text
-        for b in buttons { a.addButton(withTitle: L10n.t(b)) }
-        a.layout()
-        for (i, b) in a.buttons.enumerated() {
-            b.tag = i
-            b.target = self
-            b.action = #selector(continueAnswered(_:))
-        }
-        continueAlert = a
         continueEntry = entry
-        a.window.center()
-        a.window.makeKeyAndOrderFront(nil)
+        let w = NSPanel(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+        w.title = title
+        w.isReleasedWhenClosed = false
+        w.hidesOnDeactivate = false
+        w.contentView = NSHostingView(rootView: ContinueQuestion(title: title, text: text, warning: style == .warning,
+                                                                 buttons: buttons.map { L10n.t($0) }) { [weak self] i in
+            self?.continueAnswered(i)
+        })
+        w.setContentSize(w.contentView!.fittingSize)
+        w.center()
+        w.makeKeyAndOrderFront(nil)
+        continueWindow = w
     }
 
-    @objc private func continueAnswered(_ sender: NSButton) {
+    private func continueAnswered(_ index: Int) {
         let entry = continueEntry
         dismissContinue()
         let controller = PresentationController.shared
         guard let entry, !controller.isPresenting else { return }
-        if sender.tag == 0 {
+        if index == 0 {
             controller.resume(entry)
         } else {
             try? controller.journal.clear()
@@ -94,8 +92,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     /// Puts the question away without touching the journal (another talk is starting; it writes its own).
     func dismissContinue() {
-        continueAlert?.window.orderOut(nil)
-        continueAlert = nil
+        continueWindow?.orderOut(nil)
+        continueWindow = nil
         continueEntry = nil
     }
 
@@ -246,3 +244,37 @@ struct ImportView: View {
     }
 }
 
+/// Continue the Talk or Start Over, in a window of its own (not app-modal). The first button is the default (Return);
+/// there is no Esc, which would have to pick one of the two.
+private struct ContinueQuestion: View {
+    let title: String
+    let text: String
+    let warning: Bool
+    let buttons: [String]
+    let answer: (Int) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 14) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Label { Text(title).font(.headline) } icon: { if warning { Image(systemName: "exclamationmark.triangle.fill") } }
+                        .labelStyle(.titleAndIcon)
+                    Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            HStack {
+                Spacer()
+                ForEach(Array(buttons.enumerated()).reversed(), id: \.offset) { i, b in
+                    if i == 0 {
+                        Button(b) { answer(i) }.keyboardShortcut(.defaultAction)
+                    } else {
+                        Button(b) { answer(i) }
+                    }
+                }
+            }
+        }
+        .padding(20)
+        .frame(width: 420)
+    }
+}

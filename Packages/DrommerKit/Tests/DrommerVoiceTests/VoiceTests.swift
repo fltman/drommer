@@ -154,6 +154,8 @@ final class FakeFileJammer: @unchecked Sendable {
     var polls = 0
     var uploaded = Data()
     var fail: (Int, String)?
+    /// The finished job read for the second time (Jämmer gives the words once).
+    var gone: String?
     func handle(_ r: URLRequest) -> (Data, HTTPURLResponse) {
         let path = r.url!.path, q = r.url!.query ?? ""
         lock.withLock { log.append("\(r.httpMethod ?? "GET") \(path)\(q.isEmpty ? "" : "?" + q)") }
@@ -174,6 +176,7 @@ final class FakeFileJammer: @unchecked Sendable {
         case ("GET", "/api/v1/jobs/j1"):
             let n = lock.withLock { polls += 1; return polls }
             if n < 3 { return ok(200, ["job": ["id": "j1", "status": "running", "progress": 0.5]]) }
+            if let gone { return ok(200, ["job": ["id": "j1", "status": "done", "progress": 1, "result": ["gone": true, "why": gone]]]) }
             return ok(200, ["job": ["id": "j1", "status": "done", "progress": 1, "result": [
                 "words": [["text": "Hej", "start": 0.0, "end": 0.4, "confidence": 0.9], ["text": "alla.", "start": 0.4, "end": 0.9, "confidence": 0.9]],
                 "text": "Hej alla.", "engine": "pianissimo", "model": "pianissimo-sv", "language": "sv-SE"]]])
@@ -217,5 +220,13 @@ final class FakeFileJammer: @unchecked Sendable {
         j.fail = (422, "model_missing")
         do { _ = try await client(j).transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE"); Issue.record("should throw") }
         catch { if case .modelMissing(let req, _) = error { #expect(req == "kb-whisper-small") } else { Issue.record("\(error)") } }
+    }
+
+    @Test func wordsAlreadyFetchedOrExpiredAreAnErrorNotEmptyCaptions() async {
+        for why in ["fetched", "expired"] {
+            let j = FakeFileJammer(); j.gone = why
+            do { _ = try await client(j).transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE"); Issue.record("should throw") }
+            catch { if case .failed(let m) = error { #expect(m.contains("Transcribe again")) } else { Issue.record("\(error)") } }
+        }
     }
 }

@@ -5,7 +5,10 @@ import Foundation
 ///
 ///     POST /api/v1/transcribe/file?language=sv-SE&engine=auto      body: the audio (m4a or WAV), or {"upload": id}
 ///     → 202 {"job": {...}};  GET /api/v1/jobs/{id} until done;  DELETE /api/v1/jobs/{id} stops it
-///     result: {"words": [{text, start, end, confidence}], "text", "engine", "model", "language"}
+///     result: {"words": [{text, start, end, confidence}], "text", "engine", "model", "language"} on the FIRST read of
+///     the finished job only; after that {"gone": true, "why": "fetched"|"expired"} (expires 10 min after it ends)
+///     Jämmer 9e16384; errors 400 bad_request, 403 sibling_transcription_off, 404 unknown upload, 409 busy, 413 too_large,
+///     422 model_missing / unsupported_language; a job may end failed {error} or canceled (Stop in Jämmer's window)
 ///
 /// No document and no window; the audio is never sent as a path. Big files go in chunks through /api/v1/uploads.
 /// One job at a time (409 busy). Local engines only, free.
@@ -52,6 +55,7 @@ public struct JammerFileTranscriber: Sendable {
         case (404, _), (405, _): return .unavailable("This Jämmer can't transcribe a whole file yet.")
         case (409, _): return .unavailable("Jämmer is busy with another transcription; try again in a moment.")
         case (413, _): return .failed("The film is longer than Jämmer takes (about two hours).")
+        case (422, "unsupported_language"?): return .unavailable("Jämmer's engine doesn't take this language; try again with engine auto.")
         case (422, "model_missing"?): return .modelMissing(requirement: err?["requirement"] as? String ?? "", message: message)
         case (507, _): return .failed("Jämmer's disk is full.")
         default: return .failed(message)
@@ -114,6 +118,11 @@ public struct JammerFileTranscriber: Sendable {
                 progress(0.2 + 0.8 * min(1, max(0, (j["progress"] as? Double) ?? 0)))
             case "done"?:
                 let r = j["result"] as? [String: Any] ?? [:]
+                // The words come on the first read of the finished job only; later Jämmer says they are gone.
+                if r["gone"] as? Bool == true {
+                    throw .failed(r["why"] as? String == "expired" ? "Jämmer's words for this film expired before Drömmer read them. Transcribe again."
+                                                                  : "Jämmer had already handed these words over. Transcribe again.")
+                }
                 let words = ((r["words"] as? [[String: Any]]) ?? []).compactMap { w -> Captions.Word? in
                     guard let t = w["text"] as? String, let s = (w["start"] as? NSNumber)?.doubleValue, let e = (w["end"] as? NSNumber)?.doubleValue else { return nil }
                     return Captions.Word(text: t, start: s, end: e)

@@ -103,6 +103,7 @@ struct PhoneView: View {
                     .accessibilityLabel(L10n.t("phone.qr"))
                 Text(L10n.f("phone.connected", phone.status.phones)).foregroundStyle(.secondary)
                 Text(L10n.t("phone.privateLink")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 360)
                 HStack {
                     Button(L10n.t(copied ? "splash.copied" : "phone.copyLink")) {
                         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(link, forType: .string); copied = true
