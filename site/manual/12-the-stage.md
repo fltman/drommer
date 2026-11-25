@@ -21,7 +21,7 @@ A slide whose media is a **terminal** shows a prompt being typed in green phosph
 
 ## Film captions
 
-A film can have captions: what is said in it, with times, and translations. A film slide shows one track over the film (the original or a translation), drawn on top and never burned into the film. In this version captions are set by an agent: `captions_set` gives the film its captions and the slide's `captionTrack` chooses the track (see the agent guide). Transcribing a film with Jämmer, and choosing the track in the inspector, come in a later version.
+A film can have captions: what is said in it, with times, and translations. A film slide shows one track over the film (the original or a translation), drawn on top and never burned into the film. In the inspector's Media tab, a film slide has **Captions** (Off, Original or a translation) and **Transcribe with Jämmer**: Drömmer takes the film's sound and Jämmer turns its speech into captions on this Mac, once, in the talk's spoken language; **Stop** cancels it. It needs a Jämmer that transcribes whole files (it says so if yours doesn't yet). An agent can also give a film its captions with `captions_set` and choose the track with the slide's `captionTrack` (see the agent guide).
 
 ## The easter egg
 

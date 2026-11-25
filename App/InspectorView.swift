@@ -147,6 +147,7 @@ struct InspectorView: View {
                     Button(L10n.t("ai.generateImage")) { generate(hasImage: true) }.help(L10n.t("ai.generateHelp"))
                     Button(L10n.t("ai.describe")) { document.describeImage(for: id) }.help(L10n.t("ai.describeHelp"))
                 }
+                Button(L10n.t("cmd.media.editInGlimmer")) { LinkedEdits.shared.edit(document, slide: id, in: "glimmer") }
                 Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
             case .video(let a, let autoplay, let startLabel):
                 LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)
@@ -156,6 +157,8 @@ struct InspectorView: View {
                 }))
                 Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
                 Toggle(L10n.t("inspector.backdrop"), isOn: bool(\.videoBackdrop, "undo.backdrop") { p, v in p.videoBackdrop = v })
+                CaptionControls(document: document, slide: id, asset: a, track: content.captionTrack)
+                Button(L10n.t("cmd.media.editInFlimmer")) { LinkedEdits.shared.edit(document, slide: id, in: "flimmer") }
             case .web(let u):
                 CommitURL(label: L10n.t("inspector.url"), value: u) { v in if !v.isEmpty { document.update(id, "undo.url") { $0.media = .some(.web(url: v)) } } }
             case .link(let u):
