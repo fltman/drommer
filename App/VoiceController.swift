@@ -34,14 +34,18 @@ final class VoiceController {
 
     var controller: PresentationController { PresentationController.shared }
 
-    /// The engines in order for this talk's spoken language.
-    func chain() -> EngineChain {
-        let jammer = JammerTranscriber(engine: "auto", ownBundleID: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer") { r in
+    func jammer() -> JammerTranscriber {
+        JammerTranscriber(engine: "auto", ownBundleID: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer") { r in
             let (d, resp) = try await URLSession.shared.data(for: r)
             guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
             return (d, http)
         }
-        return EngineChain([AppleTranscriber(), jammer])
+    }
+
+    /// The engines in order for this talk's spoken language. Swedish asks Jämmer first when it runs with sibling
+    /// transcription on (KB-Whisper 0–2.7 %, Pianissimo 1.3–4 % against Apple's 5–7 %; docs/SPEECH.md); otherwise Apple.
+    func chain() -> EngineChain {
+        spokenLanguage == "sv-SE" ? EngineChain([jammer(), AppleTranscriber()]) : EngineChain([AppleTranscriber(), jammer()])
     }
 
     var spokenLanguage: String {
@@ -101,9 +105,28 @@ final class VoiceController {
             try e.start()
             engineAudio = e
             listening = .listening
+            warmUp(language)
         } catch {
             input.removeTap(onBus: 0)
             listening = .failed(L10n.f("voice.couldntStart", error.localizedDescription))
+        }
+    }
+
+    /// Jämmer's first turn starts loading its model (16 s for Pianissimo, Jämmer measured): a second of near-silence
+    /// first, through the same one-at-a-time queue, so the load starts before the talk's first turn. Its text is dropped.
+    private func warmUp(_ language: String) {
+        guard language == "sv-SE", !working else { return }
+        working = true
+        let j = jammer()
+        Task {
+            if await j.supports(language: language) {
+                // Very quiet noise (about −60 dBFS), not exact zeros, which a decoder may refuse (Jämmer's advice).
+                // With engine=auto KB-Whisper answers at once and Pianissimo loads behind it; any answer counts.
+                let hush = (0..<Int(AudioTurn.sampleRate)).map { _ in Float.random(in: -0.001...0.001) }
+                _ = try? await j.transcribe(AudioTurn(samples: hush, language: language, endedAt: Date()))
+            }
+            working = false
+            nextTurn()
         }
     }
 

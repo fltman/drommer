@@ -1,0 +1,7 @@
+Vi har vant oss vid att skriva en fråga och få ett svar.
+Men tänk om assistenten också kunde göra jobbet åt oss.
+Det är steget från assistent till agent.
+En agent kan planera stegen, använda verktygen och kontrollera sitt eget resultat.
+Den behöver fortfarande tydliga mål och någon som kan säga stopp.
+Låt oss ta ett litet exempel från er egen vecka, att förbereda ett kundmöte.
+Välj en uppgift och prova den före fredag.

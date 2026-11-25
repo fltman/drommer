@@ -77,8 +77,9 @@ for start in stride(from: 0, to: samples.count, by: 1600) {
 }
 for _ in 0..<10 { if case .turn(let t) = detector.push([Float](repeating: 0, count: 1600)) { turns.append(t) } }
 
-let engine: any TurnTranscriber = engineName == "jammer"
-    ? JammerTranscriber(ownBundleID: "com.brattoo.drommer.debug") { r in
+// "jammer" asks Jämmer for engine=auto; "jammer:whisper" or "jammer:pianissimo" for that engine.
+let engine: any TurnTranscriber = engineName.hasPrefix("jammer")
+    ? JammerTranscriber(engine: engineName.split(separator: ":").dropFirst().first.map(String.init) ?? "auto", ownBundleID: "com.brattoo.drommer.debug") { r in
         let (d, resp) = try await URLSession.shared.data(for: r); return (d, resp as! HTTPURLResponse) }
     : AppleTranscriber()
 

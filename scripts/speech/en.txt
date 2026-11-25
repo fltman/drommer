@@ -1,0 +1,7 @@
+We have got used to typing a question and getting an answer back.
+But what if the assistant could also do the work for us?
+That is the step from an assistant to an agent.
+An agent can plan the steps, use the tools, and check its own result.
+It still needs clear goals and someone who can say stop.
+Let us take a small example from your own week, preparing a customer meeting.
+Choose one task and try it before Friday.

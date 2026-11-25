@@ -49,6 +49,20 @@ A turn without a pause is cut at 8 s. The alternative cuts at the quietest stret
 
 Time to text didn't change with the cut (medians 120–270 ms, varying run to run more than between settings). A 30 ms window sometimes lands in the closure inside a word ("sitt", "låt | oss") and splits it; 80–120 ms finds pauses between words. **The default is now the quietest 120 ms** (no case worse than the hard cut). The sample is small (75–82 words, synthetic voices); measure again with Anders's own recorded voice before calling it settled.
 
+### Swedish through Jämmer (`POST /api/v1/transcribe`, Debug build), 2026-11-25
+
+Jämmer's Debug build started and held by its own session (pid 71549, port 9003), the bench sending one turn at a time with `X-Sibling: drommer`; the same invented text and voice. Time to text includes the HTTP round trip and the WAV. The models were already warm (Jämmer measured a 16.5 s first turn for Pianissimo while Core ML loads it).
+
+| Engine | Cut | Alva 180 wpm: WER, median, p95 | Alva 230 wpm: WER, median, p95 |
+|---|---|---|---|
+| Pianissimo sv | quietest 120 ms | 1.3 % (1/75), 174 ms, 478 ms | 1.3 % (1/75), 188 ms, 297 ms |
+| KB-Whisper small (`engine=whisper`) | quietest 120 ms | 0.0 % (0/75), 326 ms, 404 ms | 0.0 % (0/75), 412 ms, 521 ms |
+| Pianissimo sv | hard 8 s | 4.0 % (3/75), 253 ms, 880 ms | 1.3 % (1/75), 210 ms, 231 ms |
+| KB-Whisper small | hard 8 s | 2.7 % (2/75), 448 ms, 585 ms | 2.7 % (2/75), 503 ms, 607 ms |
+| `engine=auto` (KB-Whisper then) | hard 8 s | 2.7 % (2/75), 444 ms, 567 ms | 2.7 % (2/75), 471 ms, 749 ms |
+
+Both of Jämmer's Swedish engines beat Apple's dictation here (5.3–6.7 %); Pianissimo at about half KB-Whisper's time, KB-Whisper with the fewest errors. Pianissimo's misses were word endings at a cut ("stå" for "stopp"). So for Swedish Drömmer asks Jämmer first and Apple only when Jämmer isn't there or refuses; Jämmer's `auto` now picks Pianissimo once loaded (KB-Whisper until then), and Drömmer sends a second of near-silence when Listen starts so the load begins before the first real turn. Still a small synthetic sample: to be measured again with Anders's own voice.
+
 ### Earlier notes
 
 Apple's Swedish dictation model turned out to be installed already (the first check read SpeechTranscriber's installed list by mistake; Anders said yes to the download, and `speech-bench install-apple sv-SE` found nothing to fetch). Jämmer's turn route isn't built yet; KB-Whisper and Pianissimo aren't installed in Jämmer on this Mac (a download needs Anders's yes). KB-Whisper small measured 1.7 % WER on Swedish in Jämmer (file transcription, `jammer-native/docs/TRANSCRIPTION.md`).
