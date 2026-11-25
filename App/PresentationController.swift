@@ -202,9 +202,6 @@ final class PresentationController {
     // MARK: Windows
 
     private func openWindows(on screen: NSScreen?) {
-        let stage = NSHostingController(rootView: StageWindowView())
-        // The stage has no size of its own (it fills what it gets); the window decides, never the content.
-        stage.sizingOptions = []
         let w: NSWindow
         if let screen {
             // A screen of its own: borderless, over its menu bar, the pointer hidden.
@@ -221,9 +218,8 @@ final class PresentationController {
             w.contentMinSize = StageWindowView.minimumSize
             w.center()
         }
-        let frame = w.frame
-        w.contentViewController = stage
-        w.setFrame(frame, display: false)
+        // The stage has no size of its own (it fills what it gets); the window decides, never the content.
+        w.host(StageWindowView())
         w.isReleasedWhenClosed = false
         w.backgroundColor = .black
         w.orderFront(nil)
@@ -232,7 +228,8 @@ final class PresentationController {
         let p = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable],
                          backing: .buffered, defer: false)
         p.title = L10n.f("presenter.windowTitle", documentName)
-        p.contentViewController = NSHostingController(rootView: PresenterView())
+        p.host(PresenterView())
+        p.contentMinSize = NSSize(width: 900, height: 600)
         p.isReleasedWhenClosed = false
         p.setFrameAutosaveName("PresenterWindow")
         if p.frame.origin == .zero { p.center() }

@@ -13,6 +13,7 @@ let package = Package(
         .library(name: "DrommerStage", targets: ["DrommerStage"]),
         .library(name: "DrommerVoice", targets: ["DrommerVoice"]),
         .library(name: "DrommerAI", targets: ["DrommerAI"]),
+        .executable(name: "speech-bench", targets: ["SpeechBench"]),
     ],
     targets: [
         // The talk model, its edits (pure value changes; undo is the previous value) and the .drommer package.
@@ -27,6 +28,8 @@ let package = Package(
         // Speech: turns of live audio, the engines behind one interface (Apple on the Mac, Jämmer via the sibling route).
         .target(name: "DrommerVoice", dependencies: ["DrommerCore"], linkerSettings: [.linkedFramework("Speech"), .linkedFramework("AVFoundation")]),
         .testTarget(name: "DrommerVoiceTests", dependencies: ["DrommerVoice"]),
+        // Measures the speech engines on a recording (WER and time to text per turn); scripts/speech-bench.sh runs it.
+        .executableTarget(name: "SpeechBench", dependencies: ["DrommerVoice"]),
         // The live analysis: insights with presenter-2's filters, private support, navigation intent, library requests.
         .target(name: "DrommerAI", dependencies: ["DrommerCore", "DrommerSession"]),
         .testTarget(name: "DrommerAITests", dependencies: ["DrommerAI", "DrommerCore", "DrommerSession"]),

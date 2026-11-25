@@ -55,8 +55,8 @@ findport() {
   return 1
 }
 menu() { idle; front; "$TOOLS/safemenu/safemenu" --pid "$PID" "$@"; }
-setfield() { idle; swift scripts/axset.swift --pid "$PID" "$1" "$2"; }
-press() { idle; swift scripts/axpress.swift --pid "$PID" "$1"; }
+setfield() { idle; front; swift scripts/axset.swift --pid "$PID" "$1" "$2"; }
+press() { idle; front; swift scripts/axpress.swift --pid "$PID" "$1"; }
 shot() {  # shot <file> <window title prefix>: the largest on-screen window of this pid with that title
   local wid
   wid=$(swift - "$PID" "$2" <<'SWIFT'

@@ -217,14 +217,18 @@ struct Footer: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            if let port = server.port {
-                Label(L10n.f("footer.agents", "127.0.0.1:\(port)"), systemImage: "point.3.connected.trianglepath.dotted")
-            } else {
-                Label(L10n.t("footer.agentsOff"), systemImage: "point.3.connected.trianglepath.dotted")
+            Group {
+                if let port = server.port {
+                    Label(L10n.f("footer.agents", "127.0.0.1:\(port)"), systemImage: "point.3.connected.trianglepath.dotted")
+                } else {
+                    Label(L10n.t("footer.agentsOff"), systemImage: "point.3.connected.trianglepath.dotted")
+                }
             }
-            if let status = model.status { Text(status).lineLimit(1) }
-            Spacer()
+            .fixedSize()
+            if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail) }
+            Spacer(minLength: 8)
             Text(L10n.f("footer.slides", model.talk.slides.count, model.talk.slides.reduce(0) { $0 + $1.subslides.count }))
+                .lineLimit(1).layoutPriority(-1)
         }
         .font(.caption)
         .foregroundStyle(.secondary)

@@ -25,6 +25,10 @@ final class VoiceController {
     private(set) var lastTurnMilliseconds: Int?
 
     @ObservationIgnored private var engineAudio: AVAudioEngine?
+    /// Turns wait here and go to the engine one at a time (Jämmer takes one turn at a time); at most two wait, the
+    /// oldest is dropped (a turn that old would only bring a stale suggestion).
+    @ObservationIgnored private var waiting: [(AudioTurn, Int)] = []
+    @ObservationIgnored private var working = false
     @ObservationIgnored private var analysisNumber = 0
     @ObservationIgnored private let audioQueue = DispatchQueue(label: "drommer.voice")
 
@@ -104,6 +108,7 @@ final class VoiceController {
     }
 
     func stop() {
+        waiting.removeAll()
         engineAudio?.inputNode.removeTap(onBus: 0)
         engineAudio?.stop()
         engineAudio = nil
@@ -114,17 +119,27 @@ final class VoiceController {
 
     private func heard(_ turn: AudioTurn) {
         guard controller.isPresenting else { return }
-        let epoch = controller.session?.state.epoch ?? 0
+        waiting.append((turn, controller.session?.state.epoch ?? 0))
+        if waiting.count > 2 { waiting.removeFirst(waiting.count - 2) }
+        nextTurn()
+    }
+
+    private func nextTurn() {
+        guard !working, !waiting.isEmpty, case .listening = listening else { return }
+        let (turn, epoch) = waiting.removeFirst()
+        working = true
         Task {
             let outcome = await chain().transcribe(turn)
+            working = false
             skipped = outcome.skipped.map { "\($0.engine): \($0.error.message)" }
-            guard let text = outcome.text, !text.text.isEmpty else {
-                if outcome.text == nil { engine = nil }
-                return
+            if let text = outcome.text, !text.text.isEmpty {
+                engine = text.engine
+                lastTurnMilliseconds = text.milliseconds
+                utterance(text.text, source: .live, epoch: epoch)
+            } else if outcome.text == nil {
+                engine = nil
             }
-            engine = text.engine
-            lastTurnMilliseconds = text.milliseconds
-            utterance(text.text, source: .live, epoch: epoch)
+            nextTurn()
         }
     }
 

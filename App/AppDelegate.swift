@@ -121,10 +121,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 460), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         w.title = L10n.t("import.windowTitle")
         w.isReleasedWhenClosed = false
-        w.contentViewController = NSHostingController(rootView: ImportView(source: source) { [weak self, weak w] entry in
+        w.host(ImportView(source: source) { [weak self, weak w] entry in
             w?.close()
             self?.importTalk(entry, from: source)
         })
+        w.contentMinSize = NSSize(width: 440, height: 320)
         w.center()
         w.makeKeyAndOrderFront(nil)
         importWindow = w

@@ -54,14 +54,14 @@ curl -s -X POST $H "$BASE/api/v1/documents/$A/handout" -o "$OUT/handout.html"
 grep -q SECRET "$OUT/handout.html" && echo "handout LEAKS a private field" || echo "handout: no private fields ($(wc -c < "$OUT/handout.html") bytes)"
 
 # Pictures: the Studio with the placed slide selected and the inspector; Talk Settings; the library; sharing.
-"$TOOLS/safemenu/safemenu" --pid "$PID" --check "Edit" "Undo Changes by Agent" && echo "undo is named for the agent's change"
+idle; front; "$TOOLS/safemenu/safemenu" --pid "$PID" --check "Edit" "Undo Changes by Agent" && echo "undo is named for the agent's change"
 sleep 1; shot studio.png "Invented Customer Talk"
 
 # The inspector, without synthetic keys: set the title field's value through accessibility and confirm it (Return).
 setfield inspectorTitle "The sky, set through accessibility"
 sleep 0.5
 curl -s "$BASE/api/v1/documents/$B" | j '"title after AXValue:", [s["content"]["title"] for s in d["document"]["talk"]["slides"]][0]'
-"$TOOLS/safemenu/safemenu" --pid "$PID" --check "Edit" "Undo Change Title" && echo "undo is named Change Title"
+front; "$TOOLS/safemenu/safemenu" --pid "$PID" --check "Edit" "Undo Change Title" && echo "undo is named Change Title"
 sleep 0.5; shot studio-edited.png "Invented Customer Talk"
 menu "File" "Talk Settings…"; sleep 1; shot talk-settings.png "Invented Customer Talk"; press "Done"
 menu "Window" "Slide Library"; sleep 1; shot library.png "Slide Library"

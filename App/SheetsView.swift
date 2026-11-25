@@ -77,7 +77,7 @@ struct TalkSettingsView: View {
             }
             .padding(16)
         }
-        .frame(width: 560, height: 640)
+        .frame(width: 560, height: 520)
     }
 
     func languagePicker(_ key: String, _ value: String, _ field: WritableKeyPath<SettingsPatch, String?>) -> some View {
@@ -170,11 +170,24 @@ final class PDFMaker: NSObject, WKNavigationDelegate {
     private var web: WKWebView?
     private var job: (url: URL, done: (Bool) -> Void)?
 
+    /// The PDF is printed to a hidden name beside the target and moved into place only when it is whole (COMFORT,
+    /// Jämmer's lesson): an interrupted export never leaves half a file under the real name.
     func make(html: String, to url: URL, done: @escaping (Bool) -> Void) {
         let w = WKWebView(frame: NSRect(x: 0, y: 0, width: 1152, height: 648))
         w.navigationDelegate = self
         web = w
-        job = (url, done)
+        let partial = url.deletingLastPathComponent().appending(path: ".\(url.lastPathComponent).partial")
+        job = (partial, { ok in
+            guard ok else { try? FileManager.default.removeItem(at: partial); done(false); return }
+            do {
+                if FileManager.default.fileExists(atPath: url.path) { _ = try FileManager.default.replaceItemAt(url, withItemAt: partial) }
+                else { try FileManager.default.moveItem(at: partial, to: url) }
+                done(true)
+            } catch {
+                try? FileManager.default.removeItem(at: partial)
+                done(false)
+            }
+        })
         w.loadHTMLString(html, baseURL: nil)
     }
 

@@ -10,7 +10,7 @@ final class TalkWindowController: NSWindowController, NSMenuItemValidation {
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
         window.minSize = NSSize(width: 760, height: 480)
-        window.contentViewController = NSHostingController(rootView: StudioView(model: document.model, document: document))
+        window.host(StudioView(model: document.model, document: document))
         window.setFrameAutosaveName("TalkWindow")
         window.tabbingMode = .preferred
         super.init(window: window)

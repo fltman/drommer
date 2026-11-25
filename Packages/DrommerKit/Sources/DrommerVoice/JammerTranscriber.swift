@@ -6,7 +6,7 @@ import Foundation
 ///     POST /api/v1/transcribe?language=sv-SE&engine=auto|whisper|pianissimo     (X-Jammer-Agent: 1, X-Sibling: drommer)
 ///     body: WAV, 16 kHz mono PCM16, one turn ≤ 15 s
 ///     → 200 {"text", "words", "engine", "model", "ms"}
-///     403 sibling_transcription_off · 413 · 422 model_missing (requirement) · 503 model_unavailable
+///     403 sibling_transcription_off · 409 busy · 413 · 422 model_missing (requirement) · 503 model_unavailable
 ///
 /// No document, no window; the audio stays on the Mac. Only a Jämmer of the same kind is used (§5).
 public struct JammerTranscriber: TurnTranscriber {
@@ -76,6 +76,9 @@ public struct JammerTranscriber: TurnTranscriber {
             throw .refused("Jämmer doesn't allow siblings to transcribe right now.")
         case 404, 405:
             throw .unavailable("This Jämmer has no turn transcription yet.")
+        case 409:
+            // One turn at a time, no queue on Jämmer's side (Jämmer 2026-11-25): Drömmer sends turns one by one.
+            throw .unavailable("Jämmer is busy with another turn.")
         case 422 where err?["code"] as? String == "model_missing":
             throw .modelMissing(requirement: err?["requirement"] as? String ?? "", message: message)
         case 503:
