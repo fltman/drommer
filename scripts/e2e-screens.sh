@@ -1,0 +1,45 @@
+#!/bin/zsh
+# The site's pictures (site/screens/*.webp, 1600 px wide): Drömmer's own windows only, invented material, no key.
+# The Studio (hero), the presenter window, the stage, Talk Settings with Try. Under the GUI lock, Anders idle 90 s:
+#   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-screens.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+OUT="$PWD/build/e2e-screens"
+SCREENS="$PWD/site/screens"
+source scripts/e2e-common.zsh
+idle
+mkdir -p "$SCREENS"
+magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' -fill '#ffd75e' -draw "circle 1180,280 1260,280" -fill '#07122a' -draw "polygon 0,900 520,430 960,900" -draw "polygon 640,900 1120,500 1600,900" "$OUT/peaks.png"
+magick -size 1600x900 gradient:'#2a0b3a'-'#ff8a5b' -fill '#fff3d6' -draw "circle 400,620 470,620" "$OUT/dusk.png"
+webp() { magick "$OUT/$1" -resize 1600x "$SCREENS/$2"; echo "screen: site/screens/$2"; }
+cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/api/v1/presentation/commands"; }
+
+launch; findport || { echo "no agent API" >&2; exit 1; }
+D=$(post /api/v1/documents '{"name": "Agents at Work"}' | j 'd["document"]["id"]')
+A=$(curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$OUT/peaks.png" "$BASE/api/v1/documents/$D/media?name=peaks.png" | j 'd["asset"]["id"]')
+B=$(curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$OUT/dusk.png" "$BASE/api/v1/documents/$D/media?name=dusk.png" | j 'd["asset"]["id"]')
+post /api/v1/documents/$D/steps '{"steps": [
+  {"op": "talk_set", "params": {"title": "Agents at Work", "speaker": "A. Speaker", "duration": 20}},
+  {"op": "slide_add", "params": {"fields": {"title": "Agents at work", "accent": "what changes on Monday", "media": {"kind": "image", "asset": "'$A'"}, "notes": ["Open with the question from the hallway", "Pause before the first example"], "cue": "Let me start with a question"}}},
+  {"op": "slide_add", "params": {"fields": {"title": "From answers to actions", "accent": "the assistant does the work", "notes": ["Plan, use tools, check the result"]}}},
+  {"op": "slide_add", "params": {"fields": {"title": "Someone who can say stop", "media": {"kind": "image", "asset": "'$B'"}, "notes": ["Clear goals and a person in charge"]}}},
+  {"op": "slide_add", "params": {"fields": {"title": "Which one first?", "media": {"kind": "poll", "question": "Which task would you hand over first?", "options": ["Meeting notes", "Customer follow-up", "Reports"]}}}},
+  {"op": "slide_add", "params": {"fields": {"title": "Try it before Friday", "qr": {"url": "https://example.com/start"}}}}]}' >/dev/null
+sleep 1.5
+shot studio.png "Agents at Work"; webp studio.png hero.webp; cp "$SCREENS/hero.webp" "$SCREENS/studio.webp"
+
+menu "File" "Talk Settings…"; sleep 1.2
+post /api/v1/documents/$D/steps '{"steps": [{"op": "appearance_set", "params": {"transition": "prism"}}]}' >/dev/null; sleep 0.4
+press "tryTransition"; sleep 0.4; shotsheet settings.png; webp settings.png talk-settings.webp
+sleep 1; press "Done"; sleep 0.5
+
+menu "Play" "Present"; sleep 1.5
+press "Present"; sleep 2
+shot presenter.png "Presenter"; webp presenter.png presenter.webp
+shot stage.png "Stage"; webp stage.png stage.webp
+press "allowAgentControl"; sleep 0.3
+cmd '{"command": "goto", "step": 3, "id": "screens-goto-3"}' >/dev/null; sleep 1.5
+shot presenter-poll.png "Presenter"; webp presenter-poll.png polls.webp
+menu "Play" "Stop Presenting"; sleep 1
+quitapp
+echo "e2e-screens: done"
