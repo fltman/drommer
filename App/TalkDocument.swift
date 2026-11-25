@@ -45,12 +45,9 @@ extension TalkModel {
     }
 }
 
-struct AIWork: Equatable {
-    /// Catalog key of what it is doing.
-    var label: String
-    /// A paid step: stopping it after the request left may still be charged (SIBLINGS §2 mayHaveBeenCharged).
-    var paid: Bool
-}
+/// The window's one AI step (DrommerAgent `WindowStep`: each step is itself, so a stopped one ending late leaves a
+/// newer one alone).
+typealias AIWork = WindowStep
 
 /// A talk on disk: a `.drommer` package (DrommerCore `TalkPackage`). Every change goes through `apply`, whether it
 /// comes from a menu, the slide list or the agent API, so the same operation follows the same rules (COMFORT 39).

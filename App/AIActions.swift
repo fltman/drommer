@@ -1,4 +1,5 @@
 import AppKit
+import DrommerAgent
 import DrommerAI
 import DrommerCore
 import SwiftUI
@@ -59,12 +60,15 @@ extension TalkDocument {
     /// captions, not another window. A plain Task, never detached, so the cancel reaches URLSession's request.
     func runAI(_ label: String, paid: Bool, _ work: @escaping @MainActor () async -> Void) {
         guard model.aiWork == nil else { model.status = L10n.t("ai.busy"); NSSound.beep(); return }
-        model.aiWork = AIWork(label: label, paid: paid)
+        let step = AIWork(label: label, paid: paid)
+        model.aiWork = step
         model.status = L10n.t(label)
         model.aiTask = Task { [weak self] in
             await work()
-            self?.model.aiWork = nil
-            self?.model.aiTask = nil
+            // Only this step's own end clears the footer: after Stop, a newer step may already be running (S1).
+            guard let self else { return }
+            model.aiWork = WindowStep.after(step, current: model.aiWork)
+            if model.aiWork == nil { model.aiTask = nil }
         }
     }
 
