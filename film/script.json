@@ -1,0 +1,21 @@
+{
+  "title": "Drömmer",
+  "draft": true,
+  "shots": [
+    {"id": "01", "image": "title-card", "text": "The voice you hear is an AI copy of Anders Bjarby's. This is Drömmer, a Mac app for giving talks, the fourth app in the Brattoo series."},
+    {"id": "02", "image": "agent-splash", "text": "When Drömmer starts, it shows one line to give an AI agent. Copy it, paste it into the agent you run yourself, and the agent reads Drömmer's guide on your Mac."},
+    {"id": "03", "image": "agent-requests-card", "crop": "", "text": "These are the agent's real requests: a new talk, a picture, three slides and a subslide, in one step. Drömmer answers on your Mac only, on port 9004."},
+    {"id": "04", "image": "studio-built", "text": "Everything the agent does shows in the window as it happens, and one undo takes the whole step back."},
+    {"id": "05", "image": "presenter-listen", "text": "Turn on Listen while you rehearse. Your speech becomes text on the Mac, and Drömmer picks out a short insight in your own words."},
+    {"id": "06", "image": "stage-insight", "text": "The insight appears on the stage. Your private support stays in the presenter window, and a suggested next step waits for you; Drömmer never moves by itself."},
+    {"id": "07", "image": "phone-qr", "text": "Scan the code and your phone becomes the remote, with your notes and what comes next, over your own encrypted relay."},
+    {"id": "08", "image": "stage-poll-open", "text": "A poll slide opens voting with a six-digit code. The audience votes on their own phones, and the votes are counted on your Mac."},
+    {"id": "09", "image": "stage-poll-result", "text": "Show Result puts the answers on the stage as bars, only when you choose."},
+    {"id": "10", "image": "captions-jammer", "text": "A film needs captions? Jämmer, the series' audio app, listens to the film once on your Mac and gives it captions in seconds."},
+    {"id": "11", "image": "glimmer-linked", "text": "Edit a slide's picture in Glimmer, save there, and the new version comes back to the slide as one step you can undo."},
+    {"id": "12", "image": "stage-particles", "text": "On the stage, entrances worth watching: Morph, Particle Swirl, Prism, Cinematic, and a typed terminal intro."},
+    {"id": "13", "image": "palette", "text": "Every command is a keystroke away: Command K finds it, typos and all, and says why when something can't run."},
+    {"id": "14", "image": "continue-window", "text": "If the Mac restarts mid-talk, Drömmer offers to continue on the same step, with the same timer."},
+    {"id": "15", "image": "title-card", "text": "Drömmer is free and open source, in English and Swedish, and it runs on your Mac."}
+  ]
+}
