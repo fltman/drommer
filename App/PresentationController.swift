@@ -239,6 +239,7 @@ final class PresentationController {
     func showPhone() {
         guard let window = presenterWindow, window.attachedSheet == nil else { return }
         let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+        sheet.followsSystemAppearance()
         sheet.contentViewController = NSHostingController(rootView: PhoneView { [weak window, weak sheet] in
             if let sheet { window?.endSheet(sheet) }
         })
@@ -276,6 +277,7 @@ final class PresentationController {
         let p = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable],
                          backing: .buffered, defer: false)
         p.title = L10n.f("presenter.windowTitle", documentName)
+        p.darkChrome()   // the presenter follows the theme; the stage keeps the talk's own design
         p.host(PresenterView())
         p.isReleasedWhenClosed = false
         p.restoreFrame("PresenterWindow", minimum: NSSize(width: 900, height: 600), otherwise: NSSize(width: 1100, height: 720))

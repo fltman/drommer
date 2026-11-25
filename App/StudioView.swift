@@ -33,6 +33,8 @@ struct StudioView: View {
                     .inspectorColumnWidth(min: 280, ideal: 340, max: 520)
             }
         }
+        .background(Theme.background)
+        .tint(Theme.accentFill)   // prominent buttons carry white text: 4.8 : 1 on the fill
         .navigationTitle(model.talk.settings.title.isEmpty ? document.displayName : model.talk.settings.title)
         .onReceive(NotificationCenter.default.publisher(for: .toggleInspector)) { note in
             if (note.object as? NSWindow) == document.windowControllers.first?.window { showInspector.toggle() }
@@ -48,12 +50,14 @@ struct InspectorPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker(L10n.t("inspector.parts"), selection: $showChat) {
-                Text(L10n.t("inspector.part.slide")).tag(false)
-                Text(L10n.t("inspector.part.chat")).tag(true)
+            // The series' chips (THEME.md): which part the pane shows; the on one is marked selected for VoiceOver.
+            HStack(spacing: 8) {
+                ChromeChip(title: L10n.t("inspector.part.slide"), systemImage: "slider.horizontal.3", isOn: !showChat) { showChat = false }
+                ChromeChip(title: L10n.t("inspector.part.chat"), systemImage: "bubble.left.and.text.bubble.right", isOn: showChat) { showChat = true }
+                Spacer(minLength: 0)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(L10n.t("inspector.parts"))
             .padding([.horizontal, .top], 10)
             if showChat {
                 ChatView(chat: document.chat)
@@ -85,7 +89,7 @@ struct Canvas: View {
                 StageView(stage: preview, transition: .dissolve, media: document.stageMedia, player: player, compact: true)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(targeted ? Color.accentColor : .clear, lineWidth: 3))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(targeted ? Theme.accent : Theme.edge, lineWidth: targeted ? 3 : 1))
                     .shadow(radius: 6, y: 2)
                     .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .onSlide(id)); return true } isTargeted: { targeted = $0 }
                     .accessibilityLabel(L10n.t("studio.canvas"))
@@ -291,6 +295,7 @@ struct Footer: View {
         .foregroundStyle(.secondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(.bar)
+        .background(Theme.panel)
+        .overlay(alignment: .top) { Theme.edge.frame(height: 1) }
     }
 }

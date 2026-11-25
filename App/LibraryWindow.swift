@@ -13,6 +13,7 @@ enum LibraryWindow {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 520), styleMask: [.titled, .closable, .resizable, .miniaturizable],
                              backing: .buffered, defer: false)
             w.title = L10n.t("library.title")
+            w.darkChrome()
             w.isReleasedWhenClosed = false
             w.host(LibraryView())
             w.restoreFrame("LibraryWindow", minimum: NSSize(width: 600, height: 380), otherwise: NSSize(width: 720, height: 520))
@@ -32,7 +33,7 @@ struct LibraryView: View {
         let found = library.library.search(query)
         VStack(spacing: 0) {
             if let failure = library.failure {
-                Label(failure, systemImage: "xmark.square.fill").padding()
+                StatusLine(.error, failure).padding()
             }
             HSplitView {
                 List(found, selection: $selection) { e in
@@ -76,6 +77,8 @@ struct LibraryView: View {
             }
             .padding(12)
         }
+        .background(Theme.background)
+        .tint(Theme.accentFill)
         .searchable(text: $query, placement: .toolbar, prompt: Text(L10n.t("library.search")))
     }
 
@@ -139,7 +142,7 @@ struct LibraryDetail: View {
                         .accessibilityLabel(entry.slide.content.mediaDescription.isEmpty ? L10n.t("kind.image") : entry.slide.content.mediaDescription)
                 }
                 Text(entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                if !entry.slide.content.accent.isEmpty { Text(entry.slide.content.accent).font(.title3).foregroundStyle(Color.accentColor) }
+                if !entry.slide.content.accent.isEmpty { Text(entry.slide.content.accent).font(.title3).foregroundStyle(Theme.accent) }
                 ForEach(Array(entry.slide.subslides.enumerated()), id: \.offset) { i, s in
                     Text(L10n.f("library.subslideRow", i + 1, s.content.title.isEmpty ? L10n.t("studio.untitledSlide") : s.content.title)).foregroundStyle(.secondary)
                 }
@@ -170,7 +173,7 @@ struct SuggestionsBar: View {
                 Button(L10n.t("suggest.button")) { suggest() }.disabled(frontTalk == nil || working)
                     .help(L10n.t("suggest.help"))
                 if working { ProgressView().controlSize(.small) }
-                if let error { Label(error, systemImage: "xmark.square.fill").font(.caption).lineLimit(2) }
+                if let error { StatusLine(.error, error).font(.caption).lineLimit(2) }
             }
             ForEach(suggestions) { s in
                 HStack(alignment: .top) {

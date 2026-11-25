@@ -70,7 +70,7 @@ struct ServicesTab: View {
                     SecureField(L10n.t("settings.key"), text: $draft)
                         .onSubmit { save() }
                     Button(L10n.t("settings.saveKey")) { save() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
-                    if let problem { Label(problem, systemImage: "exclamationmark.triangle").font(.caption) }
+                    if let problem { StatusLine(.error, problem).font(.caption) }
                 }
                 if !p.triedWithRealCall {
                     Label(L10n.t("settings.notTried"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
@@ -143,7 +143,7 @@ struct VoiceTab: View {
                         if downloading == m.code { ProgressView().controlSize(.small).accessibilityLabel(L10n.f("settings.downloadApple", m.name)) }
                     }
                 }
-                if let failed { Label(failed, systemImage: "exclamationmark.triangle").font(.caption) }
+                if let failed { StatusLine(.error, failed).font(.caption) }
                 Text(L10n.t("settings.enginesHelp")).font(.caption).foregroundStyle(.secondary)
             }
         }

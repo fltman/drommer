@@ -27,7 +27,7 @@ struct ChatView: View {
                 .onChange(of: chat.turns.count) { if let last = chat.turns.last { proxy.scrollTo(last.id, anchor: .bottom) } }
             }
             if let e = chat.error {
-                Label(e, systemImage: "xmark.square.fill").font(.caption).padding(.horizontal, 12).frame(maxWidth: .infinity, alignment: .leading)
+                StatusLine(.error, e).font(.caption).padding(.horizontal, 12).frame(maxWidth: .infinity, alignment: .leading)
             }
             Divider()
             HStack(alignment: .bottom, spacing: 8) {
@@ -68,7 +68,8 @@ struct TurnView: View {
             Text(turn.text)
                 .textSelection(.enabled)
                 .padding(8)
-                .background(RoundedRectangle(cornerRadius: 8).fill(turn.role == .user ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.1)))
+                .foregroundStyle(turn.role == .user ? Color.white : Theme.ink)
+                .background(RoundedRectangle(cornerRadius: 8).fill(turn.role == .user ? Theme.accentFill : Theme.raised))
                 .frame(maxWidth: .infinity, alignment: turn.role == .user ? .trailing : .leading)
             if !turn.done.isEmpty {
                 Text(L10n.f("chat.done", turn.done.joined(separator: ", "))).font(.caption).foregroundStyle(.secondary)

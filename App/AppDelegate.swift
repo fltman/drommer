@@ -10,6 +10,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build(target: self)
+        #if DEBUG
+        // A test copy can see the light pair of Settings, sheets and alerts without touching the Mac's own setting:
+        // -DrommerTestAppearance aqua (the dark windows stay dark).
+        if UserDefaults.standard.string(forKey: "DrommerTestAppearance") == "aqua" { NSApp.appearance = NSAppearance(named: .aqua) }
+        #endif
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

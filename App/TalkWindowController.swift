@@ -9,6 +9,7 @@ final class TalkWindowController: NSWindowController, NSMenuItemValidation {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 760),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
+        window.darkChrome()   // the series' editor is always dark (THEME.md)
         window.host(StudioView(model: document.model, document: document))
         // The list, the canvas and the inspector side by side need about 1000 points; at 780 the inspector was cut off
         // on the right (its tabs, the chat's Send; found in the phase 4 test with a frame saved at the old minimum).

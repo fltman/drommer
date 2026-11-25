@@ -41,8 +41,11 @@ struct PresenterView: View {
                 .padding(20)
                 Divider()
                 Controls(session: s, controller: controller)
+                    .background(Theme.panel)
             }
             .frame(minWidth: 900, minHeight: 600)
+            .background(Theme.background)
+            .tint(Theme.accentFill)
         } else {
             Color.clear
         }
@@ -191,7 +194,7 @@ struct Controls: View {
     func toggle(_ key: String, _ symbol: String, _ shortcut: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) { Label(L10n.t(key), systemImage: symbol).frame(minHeight: 28) }
             .controlSize(.large)
-            .tint(on ? .accentColor : nil)
+            .tint(on ? Theme.accentFill : nil)
             .buttonStyle(.bordered)
             .help(L10n.f("help.withKey", L10n.t(key), shortcut))
             .accessibilityValue(on ? L10n.t("a11y.on") : L10n.t("a11y.off"))
@@ -310,7 +313,7 @@ struct VoiceBar: View {
                 Text(voice.engine.map { L10n.f("voice.engine", $0) } ?? L10n.t("voice.waiting")).foregroundStyle(.secondary).lineLimit(1)
                     .help(voice.skipped.joined(separator: "\n"))
             case .starting: ProgressView().controlSize(.small).accessibilityLabel(L10n.t("voice.starting"))
-            case .failed(let m): Label(m, systemImage: "xmark.square.fill").lineLimit(1)
+            case .failed(let m): StatusLine(.error, m).lineLimit(1)
             case .off: EmptyView()
             }
             Spacer()
@@ -353,11 +356,11 @@ struct SupportCard: View {
                     }
                 }
                 .padding(10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.12)))
+                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.accent.opacity(0.16)))
             }
             if session.state.analyzing { HStack { ProgressView().controlSize(.small); Text(L10n.t("voice.analyzing")) } }
             if let q = session.state.slideSearch { HStack { ProgressView().controlSize(.small); Text(L10n.f("voice.searching", q)) } }
-            if let e = session.state.aiError { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary) }
+            if let e = session.state.aiError { StatusLine(.warning, e) }
             if session.state.detour != nil {
                 Button(L10n.t("voice.backToTalk")) { PresentationController.shared.tap(.prev) }
             }

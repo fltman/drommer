@@ -9,6 +9,10 @@ import SwiftUI
 /// Morph moves the title, media and QR code that both steps have to their new places; Dream Light fades through
 /// soft focus. The other effects come in phase 6 and use Dream Light until then.
 public struct StageView: View {
+    /// The stage's accent, Nattblå, part of the talk's design (not the app's chrome, whose AccentColor asset is the
+    /// darker fill for system controls).
+    public static let accent = Color(.sRGB, red: 0x5B / 255.0, green: 0x8C / 255.0, blue: 0xFF / 255.0)
+
     public var stage: StageState
     public var transition: TransitionStyle
     public var media: StageMediaFiles
@@ -255,7 +259,7 @@ struct SlideScene: View {
                 Text(question).font(.system(size: 64 * scale, weight: .semibold))
                 ForEach(Array(options.enumerated()), id: \.offset) { i, o in
                     HStack(spacing: 24 * scale) {
-                        Text(String(UnicodeScalar(UInt8(65 + i)))).font(.system(size: 44 * scale, weight: .bold)).foregroundStyle(Color.accentColor)
+                        Text(String(UnicodeScalar(UInt8(65 + i)))).font(.system(size: 44 * scale, weight: .bold)).foregroundStyle(StageView.accent)
                         Text(o).font(.system(size: 48 * scale))
                     }
                 }
@@ -276,7 +280,7 @@ struct TitleBlock: View {
     var body: some View {
         VStack(spacing: size * 0.08) {
             if !title.isEmpty { Text(title) }
-            if !accent.isEmpty { Text(accent).foregroundStyle(Color.accentColor) }
+            if !accent.isEmpty { Text(accent).foregroundStyle(StageView.accent) }
         }
         .font(.system(size: size, weight: .semibold))
         .foregroundStyle(.white)
@@ -342,7 +346,7 @@ struct PollOverlay: View {
                                     .font(.system(size: 40 * scale, weight: .bold).monospacedDigit())
                             }
                             GeometryReader { g in
-                                Capsule().fill(Color.accentColor)
+                                Capsule().fill(StageView.accent)
                                     .frame(width: max(8 * scale, g.size.width * CGFloat(counts[i]) / CGFloat(most)))
                             }
                             .frame(height: 22 * scale)

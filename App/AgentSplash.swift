@@ -1,5 +1,6 @@
 import AppKit
 import DrommerAgent
+import DrommerCore
 import SwiftUI
 
 /// Shown at launch, and under Help › Agent Access: the line to hand to an AI agent so it learns Drömmer's local API
@@ -58,7 +59,7 @@ struct AgentSplashView: View {
                                 .padding(10)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(Color.white.opacity(0.05), in: .rect(cornerRadius: 8))
-                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SplashTheme.neon.opacity(0.55)))
+                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SplashTheme.neon.opacity(0.8)))
                         }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(Text(verbatim: L10n.f("splash.ax", prompt)))
@@ -72,12 +73,12 @@ struct AgentSplashView: View {
                             Label(copied ? L10n.t("splash.copied") : L10n.t("splash.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
                                 .frame(minWidth: 70)
                         }
-                        // Dark text on the accent, as the siblings: white on it reads poorly.
-                        .buttonStyle(NeonButtonStyle())
+                        // The secondary button: only Close, the default, is filled.
+                        .buttonStyle(OutlineButtonStyle())
                         .keyboardShortcut("c", modifiers: [.command, .shift])
                     }
                 } else if server.failed {
-                    Label(L10n.t("agents.failed"), systemImage: "exclamationmark.triangle.fill")
+                    StatusLine(.error, L10n.t("agents.failed"))
                 } else {
                     HStack { ProgressView().controlSize(.small); Text(L10n.t("agents.starting")).foregroundStyle(.secondary) }
                         .accessibilityElement(children: .combine)
@@ -99,23 +100,38 @@ struct AgentSplashView: View {
     }
 }
 
-/// Drömmer's accent (Nattblå) and the dark ground of the series' splash.
+/// The splash on the series' tokens (Theme): Nattblå for the glow, the frame and the name's light; the fill with white
+/// text for its buttons (4.8 : 1; white on Nattblå itself would be 3.2 : 1).
 enum SplashTheme {
-    static let neonNS = NSColor(srgbRed: 0x5b / 255, green: 0x8c / 255, blue: 0xff / 255, alpha: 1)
-    static let inkNS = NSColor(srgbRed: 0x0b / 255, green: 0x10 / 255, blue: 0x20 / 255, alpha: 1)
-    static let neon = Color(nsColor: neonNS)
-    static let ink = Color(nsColor: inkNS)
+    static let neonNS = Theme.nsColor(ThemeColors.accent)
+    static let inkNS = Theme.backgroundNS
+    static let neon = Theme.accent
+    static let ink = Theme.background
 }
 
-/// A filled accent button with near-black text (the system prominent style draws white).
+/// A filled accent button with white text, the series' prominent button.
 struct NeonButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .foregroundStyle(SplashTheme.ink)
+            .foregroundStyle(.white)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background(SplashTheme.neon.opacity(configuration.isPressed ? 0.75 : 1), in: .rect(cornerRadius: 7))
+            .background(Theme.accentFill.opacity(configuration.isPressed ? 0.8 : 1), in: .rect(cornerRadius: 7))
+            .contentShape(.rect(cornerRadius: 7))
+    }
+}
+
+/// The secondary button beside it: Nattblå text in a Nattblå frame, so only the default one is filled.
+struct OutlineButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Theme.accent)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Theme.panel.opacity(configuration.isPressed ? 0.6 : 1), in: .rect(cornerRadius: 7))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Theme.accent, lineWidth: 1))
             .contentShape(.rect(cornerRadius: 7))
     }
 }

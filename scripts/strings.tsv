@@ -601,3 +601,7 @@ settings.keyNotSaved	The key couldn't be saved in the Keychain.	Nyckeln kunde in
 settings.intensityReset	Reset to Default	Återställ till standard
 continue.warningTitle	Warning: %@	Varning: %@
 sms.arrived	A text from the audience: %@	Ett SMS från publiken: %@
+status.kindError	Error	Fel
+status.kindWarning	Warning	Varning
+status.kindSuccess	Done	Klart
+status.kindLine	%1$@: %2$@	%1$@: %2$@

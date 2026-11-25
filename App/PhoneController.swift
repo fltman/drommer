@@ -119,7 +119,7 @@ struct PhoneView: View {
             } else if phone.pairing {
                 ProgressView(); Text(L10n.t("phone.pairing")).foregroundStyle(.secondary)
             } else if let e = phone.error {
-                Label(e, systemImage: "xmark.square.fill")
+                StatusLine(.error, e)
                 Button(L10n.t("phone.tryAgain")) { phone.connect() }
             }
             HStack {

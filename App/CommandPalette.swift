@@ -19,6 +19,7 @@ enum CommandPalette {
         p.titlebarAppearsTransparent = true
         p.titleVisibility = .hidden
         p.title = L10n.t("cmd.app.palette")   // not drawn; what VoiceOver and the Window menu call it
+        p.darkChrome()
         p.isReleasedWhenClosed = false
         p.isMovableByWindowBackground = true
         p.contentViewController = NSHostingController(rootView: PaletteView(entries: items.map(\.entry)) { id in
@@ -119,7 +120,7 @@ private struct PaletteView: View {
                             // VoiceOver can run a row, and hears which one ↑↓ chose.
                             .accessibilityAddTraits(i == chosen ? [.isButton, .isSelected] : .isButton)
                             .accessibilityAction { chosen = i; runChosen() }
-                            .listRowBackground(i == chosen ? Color.accentColor.opacity(0.18) : Color.clear)
+                            .listRowBackground(i == chosen ? Theme.accent.opacity(0.28) : Color.clear)
                     }
                     .listStyle(.plain)
                     .onChange(of: chosen) { if list.indices.contains(chosen) { proxy.scrollTo(list[chosen].id) } }
