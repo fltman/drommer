@@ -84,6 +84,7 @@ struct InspectorView: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)   // on the panel, not grey grouped rows
             // Picker values here are drawn as text: Nattblå (5.0 : 1 on these rows), not the fill (3.3).
             .tint(Theme.accent)
         }
@@ -99,7 +100,7 @@ struct InspectorView: View {
             Toggle(L10n.t("inspector.showTitle"), isOn: Binding(get: { content.showTitle }, set: { v in document.update(id, "undo.showTitle") { $0.showTitle = v } }))
             Toggle(L10n.t("inspector.skip"), isOn: Binding(get: { !content.enabled }, set: { v in document.update(id, v ? "undo.skip" : "undo.include") { $0.enabled = !v } }))
         }
-        Section(L10n.t("inspector.transition")) {
+        Section(header: SmallCaps(L10n.t("inspector.transition"))) {
             Picker(L10n.t("inspector.entrance"), selection: Binding(get: { content.transition?.rawValue ?? "" }, set: { v in
                 document.update(id, "undo.transition") { $0.transition = .some(TransitionStyle(rawValue: v)) }
             })) {
@@ -107,7 +108,7 @@ struct InspectorView: View {
                 ForEach(TransitionStyle.allCases, id: \.self) { Text(L10n.t("transition.\($0.rawValue)")).tag($0.rawValue) }
             }
         }
-        Section(L10n.t("inspector.qr")) {
+        Section(header: SmallCaps(L10n.t("inspector.qr"))) {
             CommitURL(label: L10n.t("inspector.qrURL"), value: content.qr?.url ?? "") { v in
                 document.update(id, "undo.qr") { $0.qr = .some(v.isEmpty ? nil : QRCode(url: v, position: content.qr?.position ?? .bottomRight)) }
             }
@@ -189,7 +190,7 @@ struct InspectorView: View {
                 Button(L10n.t("ai.generateImage")) { generate(hasImage: false) }.help(L10n.t("ai.generateHelp"))
             }
         }
-        Section(L10n.t("inspector.backgroundFilm")) {
+        Section(header: SmallCaps(L10n.t("inspector.backgroundFilm"))) {
             LabeledContent(L10n.t("inspector.file"), value: content.backgroundFilm.flatMap { talk.asset($0)?.name } ?? L10n.t("inspector.none"))
             HStack {
                 Button(L10n.t("inspector.chooseFilm")) { document.chooseMedia(for: id, films: true, asBackground: true) }
@@ -244,7 +245,7 @@ struct InspectorView: View {
                 document.update(id, "undo.keywords") { $0.keywords = v.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
             }
         }
-        Section(L10n.t("inspector.source")) {
+        Section(header: SmallCaps(L10n.t("inspector.source"))) {
             CommitField(label: L10n.t("inspector.sourceText"), value: content.sourceText, axis: .vertical) { v in document.update(id, "undo.source") { $0.sourceText = v } }
             CommitURL(label: L10n.t("inspector.sourceURL"), value: content.sourceURL) { v in document.update(id, "undo.source") { $0.sourceURL = v } }
             CommitField(label: L10n.t("inspector.mediaDescription"), value: content.mediaDescription, axis: .vertical) { v in document.update(id, "undo.mediaDescription") { $0.mediaDescription = v } }

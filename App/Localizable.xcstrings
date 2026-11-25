@@ -902,6 +902,23 @@
         }
       }
     },
+    "chat.noKeyShort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No key"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen nyckel"
+          }
+        }
+      }
+    },
     "chat.nothingChanged": {
       "extractionState": "manual",
       "localizations": {
@@ -932,6 +949,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skriv till chatten"
+          }
+        }
+      }
+    },
+    "chat.runsOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter · %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter · %@"
           }
         }
       }
@@ -4451,6 +4485,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Liveanalys skickar text till OpenRouter"
+          }
+        }
+      }
+    },
+    "omnibar.hints": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↩ run · ⌘↩ ask AI · ⌘K palette"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↩ kör · ⌘↩ fråga AI · ⌘K palett"
+          }
+        }
+      }
+    },
+    "omnibar.prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe a change, or type a command…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriv en ändring, eller skriv ett kommando…"
           }
         }
       }
@@ -8722,6 +8790,40 @@
         }
       }
     },
+    "studio.chipLibrary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliotek"
+          }
+        }
+      }
+    },
+    "studio.chipSlides": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slides"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slides"
+          }
+        }
+      }
+    },
     "studio.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -8854,6 +8956,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoppas över"
+          }
+        }
+      }
+    },
+    "studio.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld slides · %2$lld min"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld slides · %2$lld min"
           }
         }
       }

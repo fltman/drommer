@@ -14,6 +14,8 @@ enum LibraryWindow {
                              backing: .buffered, defer: false)
             w.title = L10n.t("library.title")
             w.darkChrome()
+            w.titlebarAppearsTransparent = true   // the series' shape: no title band
+            w.toolbarStyle = .unifiedCompact
             w.isReleasedWhenClosed = false
             w.host(LibraryView())
             w.restoreFrame("LibraryWindow", minimum: NSSize(width: 600, height: 380), otherwise: NSSize(width: 720, height: 520))
@@ -53,6 +55,8 @@ struct LibraryView: View {
                     }
                 }
                 .frame(minWidth: 260)
+                .scrollContentBackground(.hidden)
+                .background(Theme.panel)   // the list on the panel, the chosen slide on the background
                 .overlay {
                     if found.isEmpty {
                         Text(L10n.t(library.library.slides.isEmpty ? "library.empty" : "library.noMatch")).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()

@@ -1,72 +1,183 @@
 import AppKit
 import DrommerAgent
+import DrommerAI
 import DrommerCore
 import DrommerSession
 import DrommerStage
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The Studio (PLAN §2.10): the slide tree on the left, the slide as the audience will see it in the middle (the
-/// stage's own view, so what you see is what is shown), and the inspector on the right.
+/// The Studio (PLAN §2.10), in the series' shape (the-apps THEME.md, as Glimmer and Jämmer): the slide is the hero on
+/// the dark background, the slide list and the inspector float over it as panels the toolbar's chips turn on and off,
+/// the assistant takes the inspector's place on the right, the omnibar sits under the slide, and the readouts run in a
+/// slim monospaced band at the bottom.
 struct StudioView: View {
     @Bindable var model: TalkModel
     let document: TalkDocument
-    @State private var showInspector = true
     @State private var player = StagePlayer()
 
     var body: some View {
-        NavigationSplitView {
-            SlideList(model: model, document: document)
-                .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 380)
-        } detail: {
-            VStack(spacing: 0) {
-                if let id = model.selection, let content = model.talk.content(of: id) {
-                    Canvas(content: content, id: id, talk: model.talk, document: document, player: player)
-                } else {
-                    EmptyState(text: L10n.t(model.talk.slides.isEmpty ? "studio.empty" : (model.selected.count > 1 ? "studio.manySelected" : "studio.noSelection")))
-                        .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true }
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                if model.showSlides {
+                    // A real List (reorder, drag and drop, VoiceOver's list navigation), drawn as a floating panel.
+                    SlideList(model: model, document: document)
+                        .frame(width: 250)
+                        .frame(maxHeight: .infinity)
+                        .panelSurface()
                 }
-                Footer(model: model, document: document)
+                VStack(spacing: 10) {
+                    if let id = model.selection, let content = model.talk.content(of: id) {
+                        Canvas(content: content, id: id, talk: model.talk, document: document, player: player)
+                    } else {
+                        EmptyState(text: L10n.t(model.talk.slides.isEmpty ? "studio.empty" : (model.selected.count > 1 ? "studio.manySelected" : "studio.noSelection")))
+                            .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true }
+                    }
+                    Omnibar(model: model, document: document)
+                        .frame(maxWidth: 760)
+                        .padding(.bottom, 4)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if model.showChat {
+                    AssistantColumn(chat: document.chat)
+                        .frame(width: 340)
+                        .frame(maxHeight: .infinity)
+                        .panelSurface()
+                } else if model.showInspector {
+                    InspectorPane(model: model, document: document)
+                        .frame(width: 340)
+                        .frame(maxHeight: .infinity)
+                        .panelSurface()
+                }
             }
-            .inspector(isPresented: $showInspector) {
-                InspectorPane(model: model, document: document)
-                    .inspectorColumnWidth(min: 280, ideal: 340, max: 520)
-            }
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
+            Footer(model: model, document: document)
         }
         .background(Theme.background)
+        .background(GeometryReader { g in
+            Color.clear
+                .onAppear { model.narrow = g.size.width < 1240 }
+                .onChange(of: g.size.width) { model.narrow = g.size.width < 1240 }
+        })
         .tint(Theme.accent)   // Nattblå as the tint: text buttons and picker values are drawn in it (5.7 : 1); segmented controls, which put white text on it, take the fill themselves
-        .navigationTitle(model.talk.settings.title.isEmpty ? document.displayName : model.talk.settings.title)
+        .onAppear { updateSubtitle() }
+        .onChange(of: model.talk) { updateSubtitle() }
         .onReceive(NotificationCenter.default.publisher(for: .toggleInspector)) { note in
-            if (note.object as? NSWindow) == document.windowControllers.first?.window { showInspector.toggle() }
+            if (note.object as? NSWindow) == document.windowControllers.first?.window { model.showInspector.toggle(); if model.showInspector { model.showChat = false } }
+        }
+    }
+
+    /// "5 slides · 20 min", small beside the talk's name at the top left (Glimmer: the size and zoom beside its name).
+    func updateSubtitle() {
+        let t = model.talk
+        document.windowControllers.first?.window?.subtitle = L10n.f("studio.subtitle", t.slides.count, t.settings.duration)
+    }
+}
+
+/// The toolbar's chips, top right (Glimmer's AI, Tools, Layers, Export, ⌘): the panels, the library, Present and ⌘K.
+/// In a narrow window they show their icons only; their names stay for VoiceOver.
+struct StudioChips: View {
+    @Bindable var model: TalkModel
+    let document: TalkDocument
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ChromeChip(title: L10n.t("studio.chipSlides"), systemImage: "sidebar.left", isOn: model.showSlides, showsTitle: !model.narrow) { model.showSlides.toggle() }
+            ChromeChip(title: L10n.t("inspector.part.slide"), systemImage: "slider.horizontal.3", isOn: model.showInspector && !model.showChat, showsTitle: !model.narrow) {
+                if model.showChat { model.showChat = false; model.showInspector = true } else { model.showInspector.toggle() }
+            }
+            ChromeChip(title: L10n.t("inspector.part.chat"), systemImage: "sparkles", isOn: model.showChat, showsTitle: !model.narrow) { model.showChat.toggle() }
+            ChromeChip(title: L10n.t("studio.chipLibrary"), systemImage: "rectangle.stack", showsTitle: !model.narrow) { LibraryWindow.show() }
+            ChromeChip(title: L10n.t("cmd.present.start"), systemImage: "play.fill", showsTitle: !model.narrow) { document.perform("present.start") }
+                .disabled(!document.availability("present.start").enabled)
+            ChromeChip(title: L10n.t("cmd.app.palette"), systemImage: "command", showsTitle: false) { CommandPalette.show() }
+        }
+        .padding(.trailing, 6)
+    }
+}
+
+/// The selected slide's inspector, on its floating panel.
+struct InspectorPane: View {
+    @Bindable var model: TalkModel
+    let document: TalkDocument
+
+    var body: some View {
+        if let id = model.selection, let content = model.talk.content(of: id) {
+            InspectorView(document: document, id: id, content: content, talk: model.talk)
+        } else {
+            EmptyState(text: L10n.t("inspector.nothing"))
         }
     }
 }
 
-/// The inspector's two parts: the selected slide, and the chat, which works with or without a selection.
-struct InspectorPane: View {
-    @Bindable var model: TalkModel
-    let document: TalkDocument
-    @State private var showChat = false
+/// The assistant as a right-hand column (Jämmer's shape): its name, where it runs, the conversation, and the field at
+/// the bottom.
+struct AssistantColumn: View {
+    @Bindable var chat: ChatController
 
     var body: some View {
         VStack(spacing: 0) {
-            // The series' chips (THEME.md): which part the pane shows; the on one is marked selected for VoiceOver.
-            HStack(spacing: 8) {
-                ChromeChip(title: L10n.t("inspector.part.slide"), systemImage: "slider.horizontal.3", isOn: !showChat) { showChat = false }
-                ChromeChip(title: L10n.t("inspector.part.chat"), systemImage: "bubble.left.and.text.bubble.right", isOn: showChat) { showChat = true }
-                Spacer(minLength: 0)
+            HStack {
+                Text(L10n.t("chat.assistant")).font(.headline).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text(Keys.has(Provider.openRouter.id) ? L10n.f("chat.runsOn", UserDefaults.standard.string(forKey: "ChatModel") ?? Provider.openRouter.defaultTextModel) : L10n.t("chat.noKeyShort"))
+                    .font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                Button { SettingsWindow.show(.services) } label: { Image(systemName: "gearshape") }
+                    .buttonStyle(.plain).foregroundStyle(Theme.muted).hoverHighlight()
+                    .accessibilityLabel(L10n.t("menu.app.settings"))
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(L10n.t("inspector.parts"))
-            .padding([.horizontal, .top], 10)
-            if showChat {
-                ChatView(chat: document.chat)
-            } else if let id = model.selection, let content = model.talk.content(of: id) {
-                InspectorView(document: document, id: id, content: content, talk: model.talk)
-            } else {
-                EmptyState(text: L10n.t("inspector.nothing"))
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            Theme.edge.frame(height: 1)
+            ChatView(chat: chat)
+        }
+    }
+}
+
+/// The omnibar (Glimmer's and Jämmer's): Return runs the command that best matches (⌘K's search over the menus),
+/// ⌘Return asks the assistant (the editor chat, under the text notice). An agent never uses it: it is the assistant.
+struct Omnibar: View {
+    @Bindable var model: TalkModel
+    let document: TalkDocument
+    @State private var text = ""
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "sparkles").foregroundStyle(Theme.accent).accessibilityHidden(true)
+            TextField(L10n.t("omnibar.prompt"), text: $text)
+                .textFieldStyle(.plain)
+                .accessibilityIdentifier("omnibar")
+                .onKeyPress(.return, phases: .down) { press in
+                    guard press.modifiers.contains(.command) else { return .ignored }
+                    ask(); return .handled
+                }
+                .onSubmit { run() }
+            if !model.narrow {   // in a narrow window the hints step aside for the field (they stay in its tooltip)
+                Text(L10n.t("omnibar.hints")).font(.caption.monospaced()).foregroundStyle(Theme.muted).lineLimit(1)
+                    .fixedSize()
+                    .accessibilityHidden(true)
             }
         }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 40)
+        .panelSurface(cornerRadius: 10)
+        .help(L10n.t("omnibar.hints"))
+    }
+
+    func run() {
+        let q = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return }
+        if CommandPalette.runBest(q) { text = "" } else { NSSound.beep(); model.receipt(L10n.t("palette.none")) }
+    }
+
+    func ask() {
+        let q = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return }
+        model.showChat = true
+        document.chat.draft = q
+        document.chat.send()
+        text = ""
     }
 }
 
@@ -152,7 +263,8 @@ struct SlideList: View {
             }
             .onMove { from, to in document.moveRows(from, to: to, rows: rows) }
         }
-        .listStyle(.sidebar)
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
         // A row: the slide commands for it (or the selection it is in). The empty part of the list: Paste Here and
         // Add Slide, at the end of the talk (COMFORT 33).
         .contextMenu(forSelectionType: UUID.self) { ids in
@@ -291,10 +403,10 @@ struct Footer: View {
             Text(L10n.f("footer.slides", model.talk.slides.count, model.talk.slides.reduce(0) { $0 + $1.subslides.count }))
                 .lineLimit(1).layoutPriority(-1)
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .font(.caption.monospaced())
+        .foregroundStyle(Theme.muted)
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.vertical, 5)
         .background(Theme.panel)
         .overlay(alignment: .top) { Theme.edge.frame(height: 1) }
     }

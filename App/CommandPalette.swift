@@ -36,6 +36,15 @@ enum CommandPalette {
         p.makeKeyAndOrderFront(nil)
     }
 
+    /// The omnibar's Return: the command that best matches, if it can run now (the same search as ⌘K).
+    static func runBest(_ query: String) -> Bool {
+        let items = snapshot()
+        guard let best = CommandSearch.rank(query, in: items.map(\.entry), limit: 5).first(where: \.enabled),
+              let item = items.first(where: { $0.entry.id == best.id })?.item, let action = item.action else { return false }
+        DispatchQueue.main.async { NSApp.sendAction(action, to: item.target, from: item) }
+        return true
+    }
+
     private static func run(_ item: NSMenuItem?) {
         panel?.close()
         guard let item, let action = item.action else { return }

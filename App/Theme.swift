@@ -77,13 +77,15 @@ struct ChromeChip: View {
     let title: String
     let systemImage: String?
     var isOn = false
+    /// False in a narrow window: the icon only (the name stays as its accessibility label and tooltip).
+    var showsTitle = true
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage).font(.callout.weight(.medium)).imageScale(.small) }
-                Text(title).font(.callout)
+                if showsTitle || systemImage == nil { Text(title).font(.callout).lineLimit(1) }
             }
             .foregroundStyle(isOn ? Theme.ink : Theme.muted)
             .padding(.horizontal, 10)
@@ -94,6 +96,7 @@ struct ChromeChip: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .help(title)
         .accessibilityLabel(Text(title))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
@@ -144,5 +147,16 @@ struct StatusLine: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(kindName.isEmpty ? text : L10n.f("status.kindLine", kindName, text))
+    }
+}
+
+/// A section's name in the series' small caps (Glimmer's "BRUSH"): muted, small, spaced.
+struct SmallCaps: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text.uppercased()).font(.caption2.weight(.semibold)).kerning(0.6).foregroundStyle(Theme.muted)
+            .accessibilityLabel(text)
+            .accessibilityAddTraits(.isHeader)
     }
 }

@@ -21,6 +21,13 @@ final class TalkModel {
     /// The AI step this window is waiting for (Generate Image, Describe, Translate), with Stop in the footer.
     var aiWork: AIWork?
     @ObservationIgnored var aiTask: Task<Void, Never>?
+    /// The floating panels the toolbar's chips turn on and off (the series' shape): the slide list, the inspector, and
+    /// the assistant, which takes the inspector's place on the right.
+    var showSlides = true
+    var showInspector = true
+    var showChat = false
+    /// A narrow window: the chips show their icons only (their names stay for VoiceOver).
+    var narrow = false
 }
 
 extension TalkModel {

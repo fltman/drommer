@@ -14,6 +14,7 @@ struct PresenterView: View {
         if let s = controller.session {
             VStack(spacing: 0) {
                 TopBar(session: s, controller: controller)
+                    .background(Theme.panel)
                 Divider()
                 VoiceBar(session: s)
                 Divider()
@@ -59,12 +60,12 @@ struct TopBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: 16) {
-            Text(L10n.f("presenter.step", session.state.step + 1, session.steps.count)).font(.title3.monospacedDigit())
+            Text(L10n.f("presenter.step", session.state.step + 1, session.steps.count)).font(.title3.monospaced())
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
                 let t = Int(session.state.timer(at: ctx.date))
                 let planned = session.talk.settings.duration
                 Text(L10n.f("presenter.time", t / 60, t % 60, planned))
-                    .font(.title3.monospacedDigit())
+                    .font(.system(.title, design: .monospaced).weight(.medium))
                     .foregroundStyle(session.state.runningSince == nil ? .secondary : .primary)
                     .accessibilityValue(L10n.t(session.state.runningSince == nil ? "presenter.timerStopped" : "presenter.timerRunning"))
             }
@@ -167,35 +168,34 @@ struct Controls: View {
     let session: Session
     let controller: PresentationController
 
+    /// The series' shape: Back, Hold, Black stage, the timer and the film as chips (on when they are on), and Next as
+    /// the one large filled button, on the right where the hand goes.
     var body: some View {
-        HStack(spacing: 12) {
-            big("presenter.prev", "chevron.left", "←") { controller.tap(.prev) }
+        HStack(spacing: 10) {
+            chip("presenter.prev", "chevron.left", "←", on: false) { controller.tap(.prev) }
                 .disabled(session.state.step == 0)
-            big(session.videoWaiting ? "presenter.startFilm" : "presenter.nextButton", "chevron.right", "→") { controller.tap(.next) }
-                .disabled(session.state.step >= session.steps.count - 1 && !session.videoWaiting)
-            Divider().frame(height: 30)
-            toggle("presenter.hold", "pause.circle", "H", on: session.state.held) { controller.tap(.hold) }
-            toggle("presenter.blackout", "moon", "B", on: session.state.blackout) { controller.tap(.blackout) }
-            toggle(session.state.runningSince == nil ? "presenter.timerStart" : "presenter.timerStop", "timer", "T", on: session.state.runningSince != nil) { controller.tap(.timer) }
+            chip("presenter.hold", "pause.circle", "H", on: session.state.held) { controller.tap(.hold) }
+            chip("presenter.blackout", "moon", "B", on: session.state.blackout) { controller.tap(.blackout) }
+            chip(session.state.runningSince == nil ? "presenter.timerStart" : "presenter.timerStop", "timer", "T", on: session.state.runningSince != nil) { controller.tap(.timer) }
             if case .video = session.currentContent?.media {
-                toggle(session.videoPlaying ? "presenter.pauseFilm" : "presenter.playFilm", "playpause", "K", on: session.videoPlaying) { controller.tap(.video) }
+                chip(session.videoPlaying ? "presenter.pauseFilm" : "presenter.playFilm", "playpause", "K", on: session.videoPlaying) { controller.tap(.video) }
             }
             Spacer()
+            let nextKey = session.videoWaiting ? "presenter.startFilm" : "presenter.nextButton"
+            Button { controller.tap(.next) } label: {
+                Label(L10n.t(nextKey), systemImage: "chevron.right").font(.title3.weight(.semibold)).frame(minWidth: 180, minHeight: 36)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.accentFill)   // white on the fill: 4.8 : 1
+            .controlSize(.large)
+            .disabled(session.state.step >= session.steps.count - 1 && !session.videoWaiting)
+            .help(L10n.f("help.withKey", L10n.t(nextKey), "→"))
         }
-        .padding(16)
+        .padding(14)
     }
 
-    func big(_ key: String, _ symbol: String, _ shortcut: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Label(L10n.t(key), systemImage: symbol).frame(minWidth: 130, minHeight: 34) }
-            .controlSize(.large)
-            .help(L10n.f("help.withKey", L10n.t(key), shortcut))
-    }
-
-    func toggle(_ key: String, _ symbol: String, _ shortcut: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Label(L10n.t(key), systemImage: symbol).frame(minHeight: 28) }
-            .controlSize(.large)
-            .tint(on ? Theme.accentFill : nil)
-            .buttonStyle(.bordered)
+    func chip(_ key: String, _ symbol: String, _ shortcut: String, on: Bool, action: @escaping () -> Void) -> some View {
+        ChromeChip(title: L10n.t(key), systemImage: symbol, isOn: on, action: action)
             .help(L10n.f("help.withKey", L10n.t(key), shortcut))
             .accessibilityValue(on ? L10n.t("a11y.on") : L10n.t("a11y.off"))
     }

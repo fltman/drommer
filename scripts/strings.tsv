@@ -606,3 +606,10 @@ status.kindWarning	Warning	Varning
 status.kindSuccess	Done	Klart
 status.kindLine	%1$@: %2$@	%1$@: %2$@
 import.reportListLabel	What was left out or changed	Det som utelämnades eller ändrades
+studio.subtitle	%1$lld slides · %2$lld min	%1$lld slides · %2$lld min
+studio.chipSlides	Slides	Slides
+studio.chipLibrary	Library	Bibliotek
+omnibar.prompt	Describe a change, or type a command…	Beskriv en ändring, eller skriv ett kommando…
+omnibar.hints	↩ run · ⌘↩ ask AI · ⌘K palette	↩ kör · ⌘↩ fråga AI · ⌘K palett
+chat.runsOn	OpenRouter · %@	OpenRouter · %@
+chat.noKeyShort	No key	Ingen nyckel
