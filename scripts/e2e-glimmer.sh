@@ -12,11 +12,22 @@ APP=$(scripts/guest-copy.sh)
 OUT="$PWD/build/e2e-glimmer"
 source scripts/e2e-common.zsh
 idle
-gmenu() { idle; swift - "$GPID" <<'SWIFT'
+# Every menu item in Glimmer's guest is pressed only while the linked document's window ("sky…") is its focused window,
+# read through AX; otherwise nothing is pressed and the run stops (coordinator 2026-11-25).
+gmenu() { idle; swift - "$GPID" "sky" <<'SWIFT' || { echo "Glimmer's front window isn't the linked document; nothing pressed" >&2; return 1; }
 import AppKit
-NSRunningApplication(processIdentifier: Int32(CommandLine.arguments[1])!)?.activate()
+import ApplicationServices
+let pid = Int32(CommandLine.arguments[1])!, prefix = CommandLine.arguments[2]
+NSRunningApplication(processIdentifier: pid)?.activate()
+Thread.sleep(forTimeInterval: 0.8)
+guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { exit(1) }
+var window: CFTypeRef?, title: CFTypeRef?
+AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXFocusedWindowAttribute as CFString, &window)
+guard let w = window else { exit(1) }
+AXUIElementCopyAttributeValue(w as! AXUIElement, kAXTitleAttribute as CFString, &title)
+exit(((title as? String) ?? "").hasPrefix(prefix) ? 0 : 1)
 SWIFT
-  sleep 0.8; "$TOOLS/safemenu/safemenu" --pid "$GPID" "$@"; }
+  "$TOOLS/safemenu/safemenu" --pid "$GPID" "$@"; }
 gshot() {  # the Glimmer guest's largest window whose title starts so
   local keep=$PID; PID=$GPID; shot "$1" "$2"; PID=$keep; }
 magick -size 1200x800 gradient:'#0b1a3a'-'#5b8cff' -fill '#ffd75e' -draw "circle 300,250 380,250" "$OUT/sky.png"
@@ -40,12 +51,14 @@ let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as
 let found = list.contains { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && (($0[kCGWindowName as String] as? String) ?? "").hasPrefix("sky") }
 exit(found ? 0 : 1)
 SWIFT
-gmenu "Image" "Flip Horizontal"; sleep 0.8
-gmenu "File" "Save Back to sky.png"; sleep 2.5
+gmenu "Image" "Flip Horizontal" || { quitapp; exit 1; }
+sleep 0.8
+gmenu "File" "Save Back to sky.png" || { quitapp; exit 1; }
+sleep 2.5
 gshot glimmer-saved.png "sky"
 for i in {1..20}; do [[ "$(media)" != "$A" ]] && break; sleep 0.5; done
 AFTER=$(media)
-[[ "$AFTER" != "$A" ]] && echo "a new version came back: $AFTER (was $A)" || { echo "no version came back" >&2; gmenu "File" "Close" || true; exit 1; }
+[[ "$AFTER" != "$A" ]] && echo "a new version came back: $AFTER (was $A)" || { echo "no version came back" >&2; gmenu "File" "Close" || true; quitapp; exit 1; }
 curl -s "$BASE/api/v1/documents/$D" | j '"assets:", len(d["document"]["talk"]["assets"])'
 front; "$TOOLS/safemenu/safemenu" --pid "$PID" --check "Edit" "Undo Version from Glimmer" && echo "undo is named Version from Glimmer"
 shot drommer-after.png "Invented Glimmer Talk"
