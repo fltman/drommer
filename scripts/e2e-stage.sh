@@ -55,6 +55,7 @@ menu "View" "Command Palette…"; sleep 0.5
 post /api/v1/documents/$D/steps '{"steps": [{"op": "appearance_set", "params": {"transition": "particles"}}]}' >/dev/null
 menuis off "Play" "Stop Presenting"
 menu "Play" "Present"; sleep 1.5
+waitfor 'd["presenting"]' 6   # the film's media is written first
 menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Play" "Connect Phone…"
 press "Present"; sleep 1
 shot stage-terminal.png "Stage"

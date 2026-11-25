@@ -156,6 +156,7 @@ private struct PaletteRowView: View {
             if let key = entry.shortcut { Text(key).font(.callout.monospaced()).foregroundStyle(.secondary) }
         }
         .padding(.vertical, 2)
+        .padding(.horizontal, 8)
         .accessibilityElement(children: .combine)
     }
 }
