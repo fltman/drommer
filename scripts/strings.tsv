@@ -522,6 +522,7 @@ captions.working	Jämmer is transcribing the film…	Jämmer transkriberar filme
 captions.noSound	The film has no sound to transcribe.	Filmen har inget ljud att transkribera.
 captions.noWords	Jämmer heard no words in the film.	Jämmer hörde inga ord i filmen.
 captions.done	%d captions from %@. The stage shows them over the film.	%d undertexter från %@. Scenen visar dem över filmen.
+captions.alreadyFinished	Jämmer had already finished when you pressed Stop, so its %lld captions are on the film; Edit › Undo takes them off.	Jämmer var redan klar när du tryckte Stoppa, så dess %lld undertexter ligger på filmen; Redigera › Ångra tar bort dem.
 captions.failed	The film couldn't be transcribed: %@	Filmen gick inte att transkribera: %@
 undo.transcribeFilm	Transcribe Film	transkribera film
 undo.captionTrack	Change Captions	ändra undertexter

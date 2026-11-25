@@ -596,6 +596,23 @@
         }
       }
     },
+    "captions.alreadyFinished": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jämmer had already finished when you pressed Stop, so its %lld captions are on the film; Edit › Undo takes them off."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jämmer var redan klar när du tryckte Stoppa, så dess %lld undertexter ligger på filmen; Redigera › Ångra tar bort dem."
+          }
+        }
+      }
+    },
     "captions.done": {
       "extractionState": "manual",
       "localizations": {

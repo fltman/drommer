@@ -44,7 +44,9 @@ final class FilmCaptions {
                 var p = SlidePatch()
                 p.captionTrack = .some("original")
                 try? document.apply([.setCaptions(asset: asset, captions: set), .updateSlide(id: slide, patch: p)], actionName: L10n.t("undo.transcribeFilm"), separate: true)
-                document.model.receipt(L10n.f("captions.done", cues.count, r.engine))
+                // Stop came after Jämmer had finished (S5): the words come only once, so they are used, and said so.
+                if r.stoppedAfterFinishing { document.model.status = L10n.f("captions.alreadyFinished", cues.count) }
+                else { document.model.receipt(L10n.f("captions.done", cues.count, r.engine)) }
             } catch {
                 if !Task.isCancelled { document.model.status = L10n.f("captions.failed", error.message) }
             }

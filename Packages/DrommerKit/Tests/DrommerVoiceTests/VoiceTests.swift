@@ -248,6 +248,33 @@ final class FakeFileJammer: @unchecked Sendable {
     }
 }
 
+/// FLASH-AND-STOP-REVIEW S5: Stop pressed while Jämmer's "done" was on its way. The job is finished and Jämmer gives
+/// the words only once: they come back marked, and nothing is sent to stop a job that is over.
+@Suite struct JammerStopAfterDoneTests {
+    final class Holder: @unchecked Sendable {
+        let lock = NSLock()
+        var task: Task<JammerFileTranscriber.Result, Error>?
+    }
+
+    @Test func wordsThatCameBeforeStopAreKeptAndSaidSo() async throws {
+        let j = FakeFileJammer()
+        let holder = Holder()
+        var c = JammerFileTranscriber(ownBundleID: "com.brattoo.drommer.debug") { r in
+            let answer = j.handle(r)
+            // The finished job's answer has come; Stop is pressed now.
+            if String(decoding: answer.0, as: UTF8.self).contains("\"done\"") { holder.lock.withLock { holder.task }?.cancel() }
+            return answer
+        }
+        c.pollInterval = .milliseconds(1)
+        let task = Task { try await c.transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE") }
+        holder.lock.withLock { holder.task = task }
+        let r = try await task.value
+        #expect(r.stoppedAfterFinishing)
+        #expect(r.words.map(\.text) == ["Hej", "alla."])
+        #expect(!j.lock.withLock { j.log.contains("DELETE /api/v1/jobs/j1") })
+    }
+}
+
 /// FLASH-AND-STOP-REVIEW S4: a turn heard before Stop Listening can't start an analysis or reach the stage after it.
 @Suite struct ListenGateTests {
     @Test func aTurnFromBeforeStopIsTooLate() {

@@ -31,6 +31,9 @@ public struct JammerFileTranscriber: Sendable {
         public var words: [Captions.Word]
         public var engine: String
         public var language: String
+        /// Stop came after Jämmer had finished (FLASH-AND-STOP-REVIEW S5): the job is done, and Jämmer gives its words
+        /// only once, so they are used, and the window says it was already finished (Undo takes them back).
+        public var stoppedAfterFinishing = false
     }
 
     func request(_ port: Int, _ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, type: String? = nil) -> URLRequest {
@@ -142,7 +145,8 @@ public struct JammerFileTranscriber: Sendable {
                     guard let t = w["text"] as? String, let s = (w["start"] as? NSNumber)?.doubleValue, let e = (w["end"] as? NSNumber)?.doubleValue else { return nil }
                     return Captions.Word(text: t, start: s, end: e)
                 }
-                return Result(words: words, engine: (r["model"] as? String) ?? (r["engine"] as? String) ?? "jammer", language: (r["language"] as? String) ?? language)
+                return Result(words: words, engine: (r["model"] as? String) ?? (r["engine"] as? String) ?? "jammer", language: (r["language"] as? String) ?? language,
+                              stoppedAfterFinishing: Task.isCancelled)
             case "failed"?:
                 let e = j["error"] as? [String: Any]
                 if e?["code"] as? String == "model_missing" { throw .modelMissing(requirement: e?["requirement"] as? String ?? "", message: (e?["message"] as? String) ?? "Jämmer needs a model installed.") }
