@@ -22,6 +22,21 @@ pictures() {  # pictures <label> [launch arguments…]
     {"op": "slide_add", "params": {"fields": {"title": "Thanks"}}}]}' >/dev/null
   sleep 1.5
   shot studio.png "Invented Theme Talk"
+  if [[ "$label" != before ]]; then
+    # The assistant column (its chip), and the window at its smallest: the chips fold to icons, nothing is cut off.
+    press "Chat"; sleep 0.8; shot studio-chat.png "Invented Theme Talk"; press "Chat"; sleep 0.4
+    swift - "$PID" <<'SWIFT'
+import AppKit
+import ApplicationServices
+let pid = Int32(CommandLine.arguments[1])!
+func attr(_ e: AXUIElement, _ n: String) -> AnyObject? { var v: AnyObject?; AXUIElementCopyAttributeValue(e, n as CFString, &v); return v }
+for w in attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement] ?? [] where (attr(w, kAXTitleAttribute) as? String ?? "").hasPrefix("Invented Theme Talk") {
+    var size = CGSize(width: 1000, height: 560)
+    AXUIElementSetAttributeValue(w, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
+}
+SWIFT
+    sleep 0.8; shot studio-narrow.png "Invented Theme Talk"
+  fi
   menu "Window" "Slide Library"; sleep 1; shot library.png "Slide Library"
   menu "File" "Close"; sleep 0.5   # the library is key; Present needs the talk window
   menu "View" "Command Palette…"; sleep 1; shot palette.png "Command Palette"

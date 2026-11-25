@@ -6,15 +6,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DEST=${1:-/Volumes/disk/tmp/drommer-theme}
+SUFFIX=${2:-}   # "2" for the second round (the siblings' shape): <window>-fore-efter2.png beside the first round's
 mkdir -p "$DEST"
 B=build/e2e-theme/before A=build/e2e-theme/after L=build/e2e-theme/light
 made=()
 for w in studio library palette splash preflight presenter; do
   if [[ -f $B/$w.png && -f $A/$w.png ]]; then
-    magick $B/$w.png $A/$w.png -resize x900 -background '#808080' -splice 24x0 +append -resize 2400x\> "$DEST/$w-fore-efter.png"
+    magick $B/$w.png $A/$w.png -resize x900 -background '#808080' -splice 24x0 +append -resize 2400x\> "$DEST/$w-fore-efter$SUFFIX.png"
     made+=$w
   fi
 done
+for f in studio-chat studio-narrow; do [[ -f $A/$f.png ]] && magick $A/$f.png -resize 1600x\> "$DEST/$f$SUFFIX.png" && made+=$f; done
 for f in settings-light talk-settings-light; do [[ -f $L/$f.png ]] && magick $L/$f.png -resize 1400x\> "$DEST/$f.png" && made+=$f; done
 [[ -f /Volumes/disk/Projekt/glimmer-native/site/screens/main-window.webp ]] && magick /Volumes/disk/Projekt/glimmer-native/site/screens/main-window.webp -resize 1600x\> "$DEST/jamfor-glimmer.png" && made+=glimmer
 [[ -f ~/Projekt/jammer-native/site/screens/hero.webp ]] && magick ~/Projekt/jammer-native/site/screens/hero.webp -resize 1600x\> "$DEST/jamfor-jammer.png" && made+=jammer
