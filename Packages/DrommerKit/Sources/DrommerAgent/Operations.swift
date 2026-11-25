@@ -230,6 +230,9 @@ public enum Operations {
         Command(id: "slide.moveDown", menu: "slide", operation: "slide_move", key: "\u{F701}", modifiers: [.command, .option]),
         Command(id: "slide.skip", menu: "slide", operation: "slide_update", key: "h", modifiers: [.command, .shift]),
         Command(id: "slide.saveToLibrary", menu: "slide", operation: "library_save", key: nil, modifiers: []),
+        // The person's own choice to open a sibling with the slide's picture or film (SIBLINGS §6); never from the API.
+        Command(id: "media.editInGlimmer", menu: "slide", operation: nil, key: nil, modifiers: []),
+        Command(id: "media.editInFlimmer", menu: "slide", operation: nil, key: nil, modifiers: []),
         Command(id: "library.show", menu: "window", operation: nil, key: "l", modifiers: [.command, .shift]),
         // Keynote's Show Inspector is ⌥⌘I. A view, never an undo step (COMFORT 11).
         Command(id: "view.inspector", menu: "view", operation: nil, key: "i", modifiers: [.command, .option]),

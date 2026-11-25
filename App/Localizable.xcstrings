@@ -800,6 +800,40 @@
         }
       }
     },
+    "cmd.media.editInFlimmer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit in Flimmer"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redigera i Flimmer"
+          }
+        }
+      }
+    },
+    "cmd.media.editInGlimmer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit in Glimmer"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redigera i Glimmer"
+          }
+        }
+      }
+    },
     "cmd.present.phone": {
       "extractionState": "manual",
       "localizations": {
@@ -5322,6 +5356,40 @@
         }
       }
     },
+    "reason.needFilm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a slide with a film"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en slide med en film"
+          }
+        }
+      }
+    },
+    "reason.needImage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a slide with a picture"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en slide med en bild"
+          }
+        }
+      }
+    },
     "reason.notPresenting": {
       "extractionState": "manual",
       "localizations": {
@@ -6597,6 +6665,74 @@
         }
       }
     },
+    "sibling.cameBack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new version came back from %@. Undo takes the old one back."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ny version kom tillbaka från %@. Ångra tar tillbaka den gamla."
+          }
+        }
+      }
+    },
+    "sibling.couldntOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ couldn't be opened."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gick inte att öppna."
+          }
+        }
+      }
+    },
+    "sibling.notInstalled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ isn't installed on this Mac."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ finns inte på den här Macen."
+          }
+        }
+      }
+    },
+    "sibling.opened": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opened in %@. Save there (⌘S) and the new version comes back to this slide."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnad i %@. Spara där (⌘S) så kommer den nya versionen tillbaka till den här sliden."
+          }
+        }
+      }
+    },
     "sms.bridge": {
       "extractionState": "manual",
       "localizations": {
@@ -7613,6 +7749,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slide från inlägg"
+          }
+        }
+      }
+    },
+    "undo.fromSibling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version from %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version från %@"
           }
         }
       }

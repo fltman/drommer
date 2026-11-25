@@ -34,6 +34,11 @@ extension TalkDocument {
         case "slide.addSubslide", "slide.saveToLibrary":
             if chosen.count > 1 { return .off("reason.oneSlide") }
             return location == nil ? .off("reason.selectSlide") : .on
+        case "media.editInGlimmer", "media.editInFlimmer":
+            guard let one, let media = talk.content(of: one)?.media else { return .off(chosen.count > 1 ? "reason.oneSlide" : "reason.selectSlide") }
+            let image: Bool = if case .image = media { true } else { false }
+            let film: Bool = if case .video = media { true } else { false }
+            return (id == "media.editInGlimmer" ? image : film) ? .on : .off(id == "media.editInGlimmer" ? "reason.needImage" : "reason.needFilm")
         case "slide.skip":
             guard !chosen.isEmpty else { return .off("reason.selectSlide") }
             return Availability(enabled: true, checked: chosen.allSatisfy { talk.content(of: $0)?.enabled == false })
@@ -62,6 +67,8 @@ extension TalkDocument {
                 showTalkSettings()
             case "file.share":
                 showShare()
+            case "media.editInGlimmer", "media.editInFlimmer":
+                if let one = model.selection { LinkedEdits.shared.edit(self, slide: one, in: id == "media.editInGlimmer" ? "glimmer" : "flimmer") }
             case "view.inspector":
                 NotificationCenter.default.post(name: .toggleInspector, object: windowControllers.first?.window)
             case "slide.add":

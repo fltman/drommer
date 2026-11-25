@@ -498,3 +498,12 @@ settings.tryTransition	Try	Prova
 settings.tryBetween	Between “%@” and “%@”, as the stage plays it.	Mellan ”%@” och ”%@”, som scenen spelar den.
 settings.tryNeedsTwo	Add two slides to try the entrance.	Lägg till två slides för att prova övergången.
 stage.thinking	Thinking	Thinking
+cmd.media.editInGlimmer	Edit in Glimmer	Redigera i Glimmer
+cmd.media.editInFlimmer	Edit in Flimmer	Redigera i Flimmer
+reason.needImage	Select a slide with a picture	Välj en slide med en bild
+reason.needFilm	Select a slide with a film	Välj en slide med en film
+sibling.notInstalled	%@ isn't installed on this Mac.	%@ finns inte på den här Macen.
+sibling.opened	Opened in %@. Save there (⌘S) and the new version comes back to this slide.	Öppnad i %@. Spara där (⌘S) så kommer den nya versionen tillbaka till den här sliden.
+sibling.couldntOpen	%@ couldn't be opened.	%@ gick inte att öppna.
+sibling.cameBack	A new version came back from %@. Undo takes the old one back.	En ny version kom tillbaka från %@. Ångra tar tillbaka den gamla.
+undo.fromSibling	Version from %@	Version från %@

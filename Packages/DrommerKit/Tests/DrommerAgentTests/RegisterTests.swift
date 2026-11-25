@@ -57,3 +57,23 @@ import Testing
 
 /// The version in project.yml (MARKETING_VERSION); the test above fails if they drift.
 let siteVersion = "0.1.0"
+
+@Suite struct SiblingTests {
+    @Test func sameKindOnly() {
+        #expect(Siblings.bundleID("glimmer", sameKindAs: "com.brattoo.drommer") == "com.brattoo.glimmer")
+        #expect(Siblings.bundleID("glimmer", sameKindAs: "com.brattoo.drommer.debug") == "com.brattoo.glimmer.debug")
+        #expect(Siblings.bundleID("flimmer", sameKindAs: "com.brattoo.drommer.debug.guest") == "com.brattoo.flimmer.debug.guest")
+    }
+
+    @Test func theNewestVersionWinsThenApplicationsThenTheLatestBuild() {
+        let old = Siblings.Candidate(url: URL(fileURLWithPath: "/Applications/Glimmer.app"), version: "9", inApplications: true, built: .distantPast)
+        let new = Siblings.Candidate(url: URL(fileURLWithPath: "/tmp/b/Glimmer.app"), version: "10", inApplications: false, built: .distantPast)
+        #expect(Siblings.choose([old, new]) == new, "10 is after 9")
+        var same = new; same.version = "9"
+        #expect(Siblings.choose([same, old]) == old, "at the same version, /Applications")
+        var a = same, b = same
+        a.built = Date(timeIntervalSince1970: 1); b.built = Date(timeIntervalSince1970: 2); b.url = URL(fileURLWithPath: "/tmp/c/Glimmer.app")
+        #expect(Siblings.choose([a, b]) == b, "then the latest build")
+        #expect(Siblings.newer("1.2.10", than: "1.2.9") && !Siblings.newer("1.2", than: "1.2.0"))
+    }
+}
