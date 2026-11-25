@@ -526,3 +526,10 @@ captions.done	%d captions from %@. The stage shows them over the film.	%d undert
 captions.failed	The film couldn't be transcribed: %@	Filmen gick inte att transkribera: %@
 undo.transcribeFilm	Transcribe Film	Transkribera film
 undo.captionTrack	Change Captions	Ändra undertexter
+cmd.present.next	Next Step	Nästa steg
+cmd.present.prev	Previous Step	Föregående steg
+cmd.present.hold	Hold	Håll
+cmd.present.blackout	Black Stage	Svart scen
+cmd.present.timer	Start or Stop Timer	Starta eller stoppa tiden
+cmd.present.film	Play or Pause Film	Spela eller pausa filmen
+cmd.present.listen	Listen	Lyssna

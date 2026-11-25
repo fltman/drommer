@@ -41,7 +41,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 33 | Klipp ut, Kopiera, Klistra in | ok för slides (egen pastebordstyp); "Klistra in här" på tom yta fel |
 | 34 | Listor med tangentbordet; Quick Look | delvis (↑↓ och ⇧ i listan; mellanslag ger ingen Quick Look) |
 | 35 | Piltangenter knuffar objekt | – (ingen fri yta) |
-| 36 | Lägets kommandon i menyraden | fel (under presentationen finns Håll, Svart, Tid, Film och påskägget bara som tangenter och knappar, inte i Spela upp-menyn) |
+| 36 | Lägets kommandon i menyraden | rättat (Spela upp-menyn har Nästa steg, Föregående steg, Håll, Svart scen, Tid, Film och Lyssna under presentationen; påskägget är bara tangenten 1, avsiktligt dolt) |
 | 37 | En kontextmeny per objekt | ok |
 | 38 | Klick markerar, dubbelklick öppnar | ? |
 | 39 | Samma operation samma väg | ok (allt går genom `TalkEdit` och `TalkDocument.apply`) |
@@ -84,6 +84,6 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 76 | Haptik vid snäpp | – |
 | 77 | Sent resultat tar inte markeringen | ok (analysresultat från en äldre epok släpps; bild och översättning ändrar inte markeringen) |
 
-Rättat i denna genomgång: 42 och 68 (commit nedan). Kvar som fel, i den ordning de ska tas: 36 (Spela upp-menyn),
+Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36. Kvar som fel, i den ordning de ska tas:
 7 (Stopp för bild, beskrivning och översättning), 55 (kvitton), 5 (⌘K), 17 och 65 (styrkereglaget), 33 (Klistra in
 här). De med ? tas i nästa GUI-prov.

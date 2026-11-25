@@ -1072,6 +1072,91 @@
         }
       }
     },
+    "cmd.present.blackout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Stage"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svart scen"
+          }
+        }
+      }
+    },
+    "cmd.present.film": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play or Pause Film"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela eller pausa filmen"
+          }
+        }
+      }
+    },
+    "cmd.present.hold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Håll"
+          }
+        }
+      }
+    },
+    "cmd.present.listen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyssna"
+          }
+        }
+      }
+    },
+    "cmd.present.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Step"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa steg"
+          }
+        }
+      }
+    },
     "cmd.present.phone": {
       "extractionState": "manual",
       "localizations": {
@@ -1085,6 +1170,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anslut mobil…"
+          }
+        }
+      }
+    },
+    "cmd.present.prev": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous Step"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Föregående steg"
           }
         }
       }
@@ -1119,6 +1221,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sluta presentera"
+          }
+        }
+      }
+    },
+    "cmd.present.timer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start or Stop Timer"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starta eller stoppa tiden"
           }
         }
       }

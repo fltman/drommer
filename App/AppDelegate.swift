@@ -77,6 +77,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         switch sender.representedObject as? String {
         case "present.stop": PresentationController.shared.stop()
         case "present.phone": PresentationController.shared.showPhone()
+        case "present.next": PresentationController.shared.tap(.next)
+        case "present.prev": PresentationController.shared.tap(.prev)
+        case "present.hold": PresentationController.shared.tap(.hold)
+        case "present.blackout": PresentationController.shared.tap(.blackout)
+        case "present.timer": PresentationController.shared.tap(.timer)
+        case "present.film": PresentationController.shared.tap(.video)
+        case "present.listen": VoiceController.shared.toggleListening()
         case "file.importPresenter2": importPresenter2()
         case "library.show": LibraryWindow.show()
         default: NSSound.beep()
@@ -86,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         guard item.action == #selector(performAppCommand(_:)) else { return true }
         switch item.representedObject as? String {
-        case "present.stop", "present.phone":
+        case "present.stop", "present.phone", "present.next", "present.prev", "present.hold", "present.blackout", "present.timer", "present.film", "present.listen":
             let on = PresentationController.shared.isPresenting
             item.toolTip = on ? nil : L10n.t("reason.notPresenting")
             return on

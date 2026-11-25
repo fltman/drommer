@@ -256,6 +256,15 @@ public enum Operations {
         Command(id: "present.stop", menu: "play", operation: nil, key: ".", modifiers: [.command]),
         // The phone as a remote over the person's own relay; never from the API.
         Command(id: "present.phone", menu: "play", operation: nil, key: nil, modifiers: []),
+        // The presenter's keys, also in the menu bar (COMFORT 36). The keys themselves (→ ← H B T K 1) work in the
+        // presenter and stage windows; the menu shows no single-letter shortcut, which would take letters from fields.
+        Command(id: "present.next", menu: "play", operation: nil, key: nil, modifiers: []),
+        Command(id: "present.prev", menu: "play", operation: nil, key: nil, modifiers: []),
+        Command(id: "present.hold", menu: "play", operation: nil, key: nil, modifiers: []),
+        Command(id: "present.blackout", menu: "play", operation: nil, key: nil, modifiers: []),
+        Command(id: "present.timer", menu: "play", operation: nil, key: nil, modifiers: []),
+        Command(id: "present.film", menu: "play", operation: nil, key: nil, modifiers: []),
+        Command(id: "present.listen", menu: "play", operation: nil, key: nil, modifiers: []),
     ]
 
     /// Shortcuts macOS or every Mac app reserves (COMFORT 14): a command may never take one.
