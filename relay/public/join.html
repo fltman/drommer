@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Vote</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<form id="codeForm" hidden><p id="codeLabel"></p><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off"><p><button class="primary" id="go"></button></p></form>
+<div id="poll" hidden><h1 id="question"></h1><div id="options"></div><p class="dim" id="total"></p></div>
+<p class="status" id="status"></p>
+<script type="module" src="/join.js"></script>
+</body></html>

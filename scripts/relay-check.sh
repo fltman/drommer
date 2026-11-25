@@ -10,7 +10,14 @@ port=$(python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0))
 secret=$(openssl rand -hex 32)
 out=build/relay-check; mkdir -p $out; rm -f $out/link $out/link.audience
 (cd Packages/DrommerKit && swift build --product relay-probe >/dev/null)
-(cd $P2 && exec node --import tsx "$OLDPWD/scripts/relay/relay.mts" $port $secret) > $out/relay.log 2>&1 &
+# RELAY=own runs Drömmer's own relay/ (with presenter-2's installed ws, read only: nothing is downloaded); else presenter-2's.
+if [[ "${RELAY:-p2}" == own ]]; then
+  rm -rf build/relay-own; mkdir -p build/relay-own; cp -R relay/server.mjs relay/package.json relay/public build/relay-own/
+  ln -s $P2/node_modules build/relay-own/node_modules
+  (cd build/relay-own && RELAY_SECRET=$secret PORT=$port exec node server.mjs) > $out/relay.log 2>&1 &
+else
+  (cd $P2 && exec node --import tsx "$OLDPWD/scripts/relay/relay.mts" $port $secret) > $out/relay.log 2>&1 &
+fi
 relay=$!
 host=""
 smsport=$(python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')
@@ -32,5 +39,15 @@ voter=$!
 wait $voter || result=1
 wait $host || result=1
 echo "--- host"; cat $out/host.log
+if [[ "${RELAY:-p2}" == own ]]; then
+  # The phone page and its crypto: served, and reading presenter-2's own test packet.
+  curl -sf http://127.0.0.1:$port/remote | grep -q remote.js && curl -sf http://127.0.0.1:$port/join | grep -q join.js || { echo "FAIL: the pages weren't served"; result=1; }
+  node --input-type=module -e "
+    import { relayKey, decryptRelay } from '$PWD/relay/public/crypto.js';
+    const k = await relayKey('00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff');
+    const m = await decryptRelay(k, 'a'.repeat(64), 'phone', { iv: '4dd4b6f04c9aa20e8234317e', data: 'e1247e7128cb59ff2da973bcc5c6e13d0eb8b1f073f751bd547145ef532fb524d044c4b7e8a7f22d8961bea2a225e59b60938427ecbb484a91e0086c1ed8921eef981592250667e2dbbe9cac1f6318a21769863b5556' });
+    if (m.command !== 'next' || m.id !== 'test-command-0001') process.exit(1);
+    console.log('the phone page reads presenter-2\'s packet');" || { echo "FAIL: the page's crypto"; result=1; }
+fi
 grep -q 'sms: showing, card "What does the relay see? (invented)", saved \["ready"\]' $out/host.log || { echo "FAIL: the SMS wasn't fetched and shown"; result=1; }
 exit $result

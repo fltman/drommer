@@ -1,0 +1,11 @@
+{
+  "name": "drommer-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Drömmer's phone and poll relay: forwards encrypted packets it can't read. Run it behind HTTPS.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "ws": "8.21.3" }
+}

@@ -91,6 +91,9 @@ final class TalkDocument: NSDocument, AgentDocument {
         let old = model.talk
         model.talk = talk
         model.selected = model.selected.filter { talk.locate($0) != nil }
+        // A talk with slides always has one selected (as in Keynote): the first slide an agent adds, or what remains
+        // after the selected slide is deleted, so the inspector and the Slide menu have something to work on.
+        if model.selected.isEmpty, let first = talk.slides.first { model.selected = [first.id] }
         undoManager?.registerUndo(withTarget: self) { doc in
             MainActor.assumeIsolated { doc.setTalk(old, actionName: actionName) }
         }

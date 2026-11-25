@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Drömmer remote</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<p class="status" id="status"></p>
+<h1 id="title"></h1><div class="dim" id="where"></div>
+<div class="card"><div class="dim" id="nowLabel"></div><div id="current"></div><ul class="notes" id="notes"></ul></div>
+<div class="card"><span class="dim" id="nextLabel"></span> <span id="next"></span></div>
+<div class="card" id="support" hidden></div>
+<div class="row"><button class="big" id="prev"></button><button class="big primary" id="nextButton"></button></div>
+<div class="card" id="suggestion" hidden><div id="reason"></div><div class="row"><button id="confirm"></button><button id="dismiss"></button></div></div>
+<div class="row" style="margin-top:12px"><button id="hold"></button><button id="blackout"></button><button id="timer"></button></div>
+<div class="card"><span class="timer" id="clock">0:00</span></div>
+<div class="row"><button id="pollOpen"></button><button id="pollClose"></button><button id="pollReveal"></button><button id="pollHide"></button></div>
+<div class="row" style="margin-top:12px"><button id="glitch">1</button></div>
+<script type="module" src="/remote.js"></script>
+</body></html>
