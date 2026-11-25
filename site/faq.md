@@ -12,7 +12,7 @@ Yes. Drömmer is free and open source under the MIT License. The source code wil
 
 ## Does it cost anything to use AI?
 
-Nothing in this version calls a paid service. When AI features arrive, the ones that cost money use your own key (for example OpenRouter), ask before every paid step with its price, and say so when a price isn't known in advance.
+The AI features use your own OpenRouter key and are billed there: the editor chat, Translate and material suggestions (text), and Generate Image and Describe Image, which ask every time and say the price isn't known in advance. Of these, an agent can ask Drömmer only for the two image steps, and only when it says it may spend money and accepts the unknown price on every call. Transcription with Jämmer, the handout and the stage stay on your Mac and cost nothing.
 
 ## What stays on my Mac?
 

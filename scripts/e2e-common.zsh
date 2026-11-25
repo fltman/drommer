@@ -5,8 +5,9 @@
 APP="${APP:-$PWD/build/dd/Build/Products/Debug/Drommer.app}"
 # Each run starts its own copy of the app, taken when no build is writing it (scripts/build.sh's marker), so a
 # rebuild during the run can't change the program under it.
-for i in {1..150}; do [[ -d build/.building ]] || break; sleep 2; done
-[[ -d build/.building ]] && { echo "a build is still running; try later" >&2; exit 75; }
+# A build running now: step back at once (75) rather than hold the GUI lock while it runs (series lock order,
+# the-apps 435a372: build, release, then GUI).
+[[ -d build/.building ]] && { echo "a build is running; build first, then run" >&2; exit 75; }
 if [[ "$APP" == "$PWD/build/dd/Build/Products/Debug/Drommer.app" ]]; then
   RUNCOPY="$PWD/build/run-copy/$(basename "${OUT:-run}")/Drommer.app"
   rm -rf "$RUNCOPY"; mkdir -p "${RUNCOPY:h}"; cp -R "$APP" "$RUNCOPY"; APP="$RUNCOPY"

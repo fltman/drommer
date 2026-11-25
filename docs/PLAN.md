@@ -207,6 +207,10 @@ Kept out of the first version unless Anders says otherwise: the live agents demo
 - No keys in the environment for tests (`env -u OPENROUTER_API_KEY`); injected providers in documented form; no paid calls without Anders.
 - GUI only under the series GUI lock after `user-idle.sh --atleast 90`, in a guest copy, screenshots only of Drömmer's own windows; sample talks invented.
 
+**Still to run by automation, Anders's gathered round only as a fallback** (coordinator 2026-11-25):
+- `scripts/e2e-jammer.sh <jämmer guest pid> <port>` (≤4 min, against a Jämmer guest Jämmer's session starts): an agent's `captions_transcribe` job and its captions set with `captions_set`, then the window's Transcribe Again stopped from the footer while Jämmer works (a 4-minute invented `say` clip). Guest 2 at 15:35 went unused: Anders was at the Mac; next try when he has been away a while, with the paid check below. Captions from the window already passed live at 15:12; Stop → DELETE is unit-tested.
+- Generate Image / Describe Image: only the price question and Cancel (nothing paid without Anders's yes in the window).
+
 ## 5. Risks
 
 - **Transitions as good as the web's.** The particle swirl and morph are what people remember; Metal makes them cheaper, but matching the look takes iteration on the real projector.

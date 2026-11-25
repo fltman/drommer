@@ -8,7 +8,7 @@ Drömmer 0.1.0 is a native macOS app for talks: build a talk of slides and subsl
 - Images and films travel as request bodies. The API never reads or writes file paths.
 - Changes land in talk windows the user can see, and can be undone. One `steps` request is one undo step.
 - A parameter the call doesn't know is refused by name before anything is done: a `2xx` means every value you sent was used. Every operation also takes `rationale` (why you are making the call), which has no effect.
-- Nothing in this version costs money; there are no paid operations yet.
+- Two calls cost money on the person's own OpenRouter key: `generate_image` and `describe_image`. They are refused unless you pass `"allowPaid": true` (402 `paid_not_allowed`, also when no key is saved) and `"allowUnknownPrice": true` (422, reason `unknown_price`): Drömmer never knows the price in advance (`GET /api/v1/operations` says `"price": null, "priceKnown": false`). Ask the person before you send one. Everything else is free and stays on the Mac (`captions_transcribe` goes to Jämmer on the same Mac).
 
 ## Quick start
 
@@ -63,6 +63,8 @@ curl -s $BASE/api/v1/documents/$ID
 | POST | `/api/v1/documents/{id}/library-slides` | Place a library slide in the talk as its own copy: `{"library", "after" or "before"}`. New ids, the media copied in, `origin` pointing back; changing it never changes the library. One undo step. Answers `{"applied": [{"op", "id"}], "document"}`. |
 | POST | `/api/v1/documents/{id}/handout` | The audience handout. `{"format": "html"}` (default) answers with one self-contained HTML page (`text/html`); `{"format": "pdf"}` (16:9, one slide per page, free) starts a job: `202 {"job"}`, then fetch the PDF once from `GET /api/v1/jobs/{id}/result`. Also `"language"` and `"includeSummary"`, both optional. Never notes, the brief, customer context, sources or media descriptions. The header `X-Drommer-Omitted-Media` says how many media couldn't be read. |
 | POST | `/api/v1/documents/{id}/captions-transcription` | Jämmer listens to a slide's film once: `{"slide", "language"?, "engine"?: "auto"\|"whisper"\|"pianissimo"}`. A job (`202 {"job"}`); the finished job's result is `{"captions": {"asset", "language", "engine", "cues": [{"start", "end", "text"}]}}` with times in ms, ready for `captions_set`. Nothing in the talk changes until you call that. Free and local; needs Jämmer running with sibling transcription on. Its refusals come back as the job's `error.code`: `busy`, `sibling_transcription_off`, `model_missing`, `unavailable` (Jämmer not running). `422 not_a_film` when the slide shows no film. |
+| POST | `/api/v1/documents/{id}/image-generation` | **Paid.** `{"slide", "prompt", "fromCurrent"?, "allowPaid": true, "allowUnknownPrice": true}`: an image from the prompt (and the slide's picture with `fromCurrent`) on the person's OpenRouter key, put on the slide as one undo step; what was paid for stays in the talk even if undone. A job; its result is `{"asset", "slide"}`. Stopping it after the request left may still be charged (`mayHaveBeenCharged`). |
+| POST | `/api/v1/documents/{id}/image-description` | **Paid.** `{"slide", "allowPaid": true, "allowUnknownPrice": true}`: the slide's picture goes to the vision model, and what it shows becomes the slide's media description (private: never on the stage), one undo step. A job; its result is `{"description", "slide"}`. `422 not_an_image` when the slide shows no picture. |
 | GET | `/api/v1/jobs/{id}` | A job: `{"job": {"id", "kind", "status" (queued, running, done, failed, canceled), "progress" (0…1), "error"?, "result"?}}`. A JSON result comes with the first read that says `done` and is then gone (`"result": {"gone": true, "why": "fetched"}`); a file result names its URL. An unread result expires 10 minutes after the job ends; jobs are kept an hour. A canceled paid job says `mayHaveBeenCharged`. Talk windows show running jobs with a Stop. |
 | GET | `/api/v1/jobs/{id}/result` | The file a finished job made (a PDF), once. `409` when there is none (not done, not a file, or already fetched). |
 | DELETE | `/api/v1/jobs/{id}` | Stop a running job; what it was making is not used. `409` when it had already ended. |
@@ -132,6 +134,7 @@ Audience SMS needs the user's own SMS bridge (a service such as 46elks and a sma
 
 ## Changes
 
+- 2026-11-25: `generate_image` and `describe_image`, paid, with `allowPaid` and `allowUnknownPrice`, as jobs.
 - 2026-11-25: `captions_transcribe`: a film's captions from Jämmer, as a job, for `captions_set`.
 - 2026-11-25: jobs (`GET`/`DELETE /api/v1/jobs/{id}`, `…/result`); the handout as a PDF (`format: pdf`) is the first.
 - 2026-11-25: `redo`; `media_read` (`GET …/media/{asset}`) reads a picture or film back, which is also how an agent edits one in Glimmer or Flimmer; `library_remove` and `library_restore`.

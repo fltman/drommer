@@ -1,5 +1,6 @@
 import AppKit
 import DrommerAgent
+import DrommerAI
 import DrommerCore
 import DrommerSession
 import Network
@@ -168,6 +169,43 @@ final class AppAgentHost: AgentHost {
     }
 
     var jobs: JobBoard { AgentServer.shared.jobs }
+
+    var hasPaidImageKey: Bool { Keys.has(Provider.openRouter.id) }
+
+    func generateImage(_ document: AgentDocument, slide: UUID, prompt: String, fromCurrent: Bool, handle: JobBoard.Handle) async throws(EditError) -> MediaAsset {
+        guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
+        guard let key = doc.openRouterKey else { throw EditError("paid_not_allowed", "No OpenRouter key is saved in Drömmer.") }
+        let base: Data? = fromCurrent ? doc.model.talk.content(of: slide)?.media?.assetID.flatMap(doc.imageData(for:)) : nil
+        handle.requestLeft()
+        let data: Data
+        do throws(AIError) { data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: TalkDocument.send) }
+        catch { throw EditError("service_failed", error.message) }
+        guard !handle.isCanceled else { throw EditError("canceled", "Stopped; what came back isn't used.") }
+        // What was paid for goes on the slide as one step (undo takes it off; the asset stays in the talk).
+        let asset = try TalkPackage.asset(for: data, name: "generated.png")
+        doc.storeMedia(data, file: asset.file)
+        var patch = SlidePatch()
+        patch.media = .some(.image(asset: asset.id))
+        let add: [TalkEdit] = doc.model.talk.asset(asset.id) == nil ? [.addAsset(asset)] : []
+        try doc.apply(add + [.updateSlide(id: slide, patch: patch)], actionName: L10n.t("op.generate_image"), requestedBy: L10n.t("presenter.anAgent"))
+        return asset
+    }
+
+    func describeImage(_ document: AgentDocument, slide: UUID, handle: JobBoard.Handle) async throws(EditError) -> String {
+        guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
+        guard let key = doc.openRouterKey else { throw EditError("paid_not_allowed", "No OpenRouter key is saved in Drömmer.") }
+        guard let data = doc.model.talk.content(of: slide)?.media?.assetID.flatMap(doc.imageData(for:)) else { throw EditError("not_an_image", "That slide doesn't show a picture.") }
+        let model = UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel
+        handle.requestLeft()
+        let text: String
+        do throws(AIError) { text = try await ImageAI.describe(data, language: doc.model.talk.settings.language, model: model, key: key, send: TalkDocument.send) }
+        catch { throw EditError("service_failed", error.message) }
+        guard !handle.isCanceled else { throw EditError("canceled", "Stopped; what came back isn't used.") }
+        var patch = SlidePatch()
+        patch.mediaDescription = text
+        try doc.apply([.updateSlide(id: slide, patch: patch)], actionName: L10n.t("undo.mediaDescription"), requestedBy: L10n.t("presenter.anAgent"))
+        return text
+    }
 
     func transcribeFilm(_ document: AgentDocument, asset: String, language: String, engine: String,
                         progress: @escaping @MainActor (Double) -> Void) async throws(EditError) -> CaptionSet {

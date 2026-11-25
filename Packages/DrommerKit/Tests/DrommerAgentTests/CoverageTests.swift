@@ -1,0 +1,29 @@
+import Testing
+@testable import DrommerAgent
+
+/// "The agent reaches everything the window does": no command without an operation, a route or an accepted reason.
+struct CoverageTests {
+    static let names = Set((Operations.all + Operations.endpoints).map(\.name)).union(Coverage.otherRoutes)
+
+    @Test func everyRegisterCommandIsReachedOrHasAReason() {
+        for c in Operations.commands where !Coverage.knownGaps.contains(c.id) {
+            guard let reach = Coverage.commands[c.id] else { Issue.record("\(c.id): no operation, route or reason in Coverage"); continue }
+            if case .operation(let name) = reach { #expect(Self.names.contains(name), "\(c.id) points at an operation that doesn't exist: \(name)") }
+            // A register command that runs an operation names the same one.
+            if let op = c.operation, case .operation(let name) = reach { #expect(op == name, "\(c.id): the register says \(op), Coverage says \(name)") }
+        }
+        #expect(Set(Coverage.commands.keys).isSubset(of: Set(Operations.commands.map(\.id))), "Coverage lists a command the register doesn't have")
+    }
+
+    @Test func everyWindowActionIsReachedOrHasAReason() {
+        for (action, reach) in Coverage.windowActions {
+            if case .operation(let name) = reach { #expect(Self.names.contains(name), "\(action) points at an operation that doesn't exist: \(name)") }
+        }
+    }
+
+    /// knownGaps may only shrink: today it is empty, and anything listed must still be a real gap.
+    @Test func knownGapsOnlyShrink() {
+        #expect(Coverage.knownGaps.count <= 0, "knownGaps grew; add the operation or a reason instead")
+        for gap in Coverage.knownGaps { #expect(Coverage.commands[gap] == nil, "\(gap) is covered now; take it off knownGaps") }
+    }
+}

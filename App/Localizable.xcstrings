@@ -2959,6 +2959,40 @@
         }
       }
     },
+    "job.describeImage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent is describing an image (paid)…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En agent beskriver en bild (betalt)…"
+          }
+        }
+      }
+    },
+    "job.generateImage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent is generating an image (paid)…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En agent genererar en bild (betalt)…"
+          }
+        }
+      }
+    },
     "job.handoutPDF": {
       "extractionState": "manual",
       "localizations": {
@@ -4098,6 +4132,23 @@
         }
       }
     },
+    "op.describe_image": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe Image"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriv bild"
+          }
+        }
+      }
+    },
     "op.document_create": {
       "extractionState": "manual",
       "localizations": {
@@ -4111,6 +4162,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nytt föredrag"
+          }
+        }
+      }
+    },
+    "op.generate_image": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate Image"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generera bild"
           }
         }
       }

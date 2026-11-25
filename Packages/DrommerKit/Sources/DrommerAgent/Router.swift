@@ -121,6 +121,13 @@ public protocol AgentHost: AnyObject {
     func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data
     /// Long work agents follow at /api/v1/jobs.
     var jobs: JobBoard { get }
+    /// Whether a key for the paid image and vision service is saved (OpenRouter, in the Keychain).
+    var hasPaidImageKey: Bool { get }
+    /// Generate Image for an agent: the image on the slide as one undo step; the new asset. Calls
+    /// `handle.requestLeft()` right before the paid request is sent.
+    func generateImage(_ document: AgentDocument, slide: UUID, prompt: String, fromCurrent: Bool, handle: JobBoard.Handle) async throws(EditError) -> MediaAsset
+    /// Describe with AI for an agent: the text written as the slide's media description, one undo step.
+    func describeImage(_ document: AgentDocument, slide: UUID, handle: JobBoard.Handle) async throws(EditError) -> String
     /// A film's sound transcribed once by Jämmer: its cues (ms), and the language and engine that made them.
     func transcribeFilm(_ document: AgentDocument, asset: String, language: String, engine: String,
                         progress: @escaping @MainActor (Double) -> Void) async throws(EditError) -> CaptionSet
@@ -322,6 +329,43 @@ public enum AgentRouter {
                         lastEnd = end
                     }
                     return .json(["captions": ["asset": asset, "language": set.language, "engine": set.engine, "cues": cues] as [String: Any]])
+                }
+                return .json(["job": host.jobs.read(id) ?? [:]], status: 202)
+            case ["image-generation"], ["image-description"]:
+                try only("POST"); try noQuery()
+                let generate = p.last == "image-generation"
+                let body = try jsonObject(r.body)
+                guard let op = Operations.endpoints.first(where: { $0.name == (generate ? "generate_image" : "describe_image") }) else { throw .notFound("No such call.") }
+                var checked = body; checked["id"] = doc.agentID
+                do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
+                // Paid: refused as a whole before anything is sent (SIBLINGS "Okänt pris", as Glimmer).
+                guard body["allowPaid"] as? Bool == true, host.hasPaidImageKey else {
+                    throw APIError(402, "paid_not_allowed", host.hasPaidImageKey
+                        ? "This costs money on the person's OpenRouter key: pass \"allowPaid\": true (ask them first)."
+                        : "No OpenRouter key is saved in Drömmer (Settings › AI Services), so nothing paid can run.")
+                }
+                guard body["allowUnknownPrice"] as? Bool == true else {
+                    throw APIError(422, "unprocessable", "Drömmer doesn't know the price in advance: pass \"allowUnknownPrice\": true, after asking the person.", reason: "unknown_price")
+                }
+                guard let slide = UUID(uuidString: body["slide"] as? String ?? ""), let content = doc.talk.content(of: slide) else {
+                    throw .notFound("No slide \(body["slide"] as? String ?? "") in this talk.")
+                }
+                if !generate || body["fromCurrent"] as? Bool == true {
+                    guard case .image? = content.media else { throw APIError(422, "step_failed", "That slide doesn't show a picture.", reason: "not_an_image") }
+                }
+                let id: String
+                if generate {
+                    let prompt = body["prompt"] as? String ?? "", fromCurrent = body["fromCurrent"] as? Bool ?? false
+                    id = host.jobs.start(kind: "generate_image", label: "job.generateImage", paid: true) { [weak host] (h: JobBoard.Handle) async throws(EditError) -> JobBoard.Result in
+                        guard let host else { throw EditError("gone", "Drömmer is closing.") }
+                        let asset = try await host.generateImage(doc, slide: slide, prompt: prompt, fromCurrent: fromCurrent, handle: h)
+                        return .json(["asset": json(asset) ?? [:], "slide": slide.uuidString])
+                    }
+                } else {
+                    id = host.jobs.start(kind: "describe_image", label: "job.describeImage", paid: true) { [weak host] (h: JobBoard.Handle) async throws(EditError) -> JobBoard.Result in
+                        guard let host else { throw EditError("gone", "Drömmer is closing.") }
+                        return .json(["description": try await host.describeImage(doc, slide: slide, handle: h), "slide": slide.uuidString])
+                    }
                 }
                 return .json(["job": host.jobs.read(id) ?? [:]], status: 202)
             case let rest where rest.count == 2 && rest[0] == "media":

@@ -106,6 +106,27 @@ final class FakeHost: AgentHost {
         try document.apply(edits, actionName: "Add Slide from Library", requestedBy: requestedBy)
     }
     let jobs = JobBoard()
+    // Paid image work: a stub, never a real service, never a key.
+    var hasPaidImageKey = true
+    var paidCalls: [String] = []
+    var holdPaid = false
+    func generateImage(_ document: AgentDocument, slide: UUID, prompt: String, fromCurrent: Bool, handle: JobBoard.Handle) async throws(EditError) -> MediaAsset {
+        handle.requestLeft()
+        paidCalls.append("generate:\(prompt)")
+        if holdPaid { try? await Task.sleep(for: .seconds(30)) }
+        if Task.isCancelled { throw EditError("canceled", "Stopped.") }
+        let asset = try document.addMedia(tinyPNG, name: "generated.png", requestedBy: "test")
+        var patch = SlidePatch(); patch.media = .some(.image(asset: asset.id))
+        try document.apply([.updateSlide(id: slide, patch: patch)], actionName: "Generate Image", requestedBy: "test")
+        return asset
+    }
+    func describeImage(_ document: AgentDocument, slide: UUID, handle: JobBoard.Handle) async throws(EditError) -> String {
+        handle.requestLeft()
+        paidCalls.append("describe")
+        var patch = SlidePatch(); patch.mediaDescription = "A dot."
+        try document.apply([.updateSlide(id: slide, patch: patch)], actionName: "Describe", requestedBy: "test")
+        return "A dot."
+    }
     var transcription: Result<CaptionSet, EditError> = .success(CaptionSet(language: "sv", engine: "pianissimo-sv", cues: [
         Cue(start: 0, end: 1.2004, text: "Välkomna allihop."), Cue(start: 1.2, end: 2.5, text: "Det här är påhittat.")]))
     func transcribeFilm(_ document: AgentDocument, asset: String, language: String, engine: String,
@@ -443,6 +464,53 @@ struct Client {
         for _ in 0..<50 { await Task.yield() }
         let failed = c.call("GET", "/api/v1/jobs/\(busy)").object!["job"] as! [String: Any]
         #expect(failed["status"] as? String == "failed" && (failed["error"] as? [String: Any])?["code"] as? String == "busy", "Jämmer's reason comes through")
+    }
+
+    @Test func paidImageWorkIsRefusedUntilBothAllowancesAndAKey() async throws {
+        let c = Client()
+        let id = c.newTalk()
+        let png = c.call("POST", "/api/v1/documents/\(id)/media?name=dot.png", body: tinyPNG, headers: ["content-type": "image/png"])
+        let asset = (png.object!["asset"] as! [String: Any])["id"] as! String
+        let slide = UUID().uuidString
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add", "params": ["id": slide, "fields": ["title": "Dot", "media": ["kind": "image", "asset": asset]]]]]])
+        let path = "/api/v1/documents/\(id)/image-generation"
+        #expect(c.call("POST", path, json: ["slide": slide, "prompt": "a calm invented sky"]).status == 402)
+        let unknown = c.call("POST", path, json: ["slide": slide, "prompt": "a calm invented sky", "allowPaid": true])
+        #expect(unknown.status == 422 && (unknown.object?["error"] as? [String: Any])?["reason"] as? String == "unknown_price")
+        c.host.hasPaidImageKey = false
+        #expect(c.call("POST", path, json: ["slide": slide, "prompt": "x", "allowPaid": true, "allowUnknownPrice": true]).status == 402, "no key")
+        c.host.hasPaidImageKey = true
+        #expect(c.host.paidCalls.isEmpty, "nothing was sent before both allowances")
+
+        let started = c.call("POST", path, json: ["slide": slide, "prompt": "a calm invented sky", "allowPaid": true, "allowUnknownPrice": true])
+        #expect(started.status == 202)
+        let job = (started.object!["job"] as! [String: Any])["id"] as! String
+        for _ in 0..<50 { await Task.yield() }
+        let done = c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
+        #expect(done["status"] as? String == "done" && (done["result"] as? [String: Any])?["slide"] as? String == slide)
+
+        let described = c.call("POST", "/api/v1/documents/\(id)/image-description", json: ["slide": slide, "allowPaid": true, "allowUnknownPrice": true])
+        let djob = (described.object!["job"] as! [String: Any])["id"] as! String
+        for _ in 0..<50 { await Task.yield() }
+        #expect(((c.call("GET", "/api/v1/jobs/\(djob)").object!["job"] as! [String: Any])["result"] as? [String: Any])?["description"] as? String == "A dot.")
+        #expect(c.host.paidCalls == ["generate:a calm invented sky", "describe"])
+        let ops = c.call("GET", "/api/v1/operations").object!
+        let all = ((ops["operations"] as? [[String: Any]]) ?? []) + ((ops["calls"] as? [[String: Any]]) ?? [])
+        let gen = all.first { $0["name"] as? String == "generate_image" }
+        #expect(gen?["paid"] as? Bool == true && gen?["priceKnown"] as? Bool == false && gen?["price"] is NSNull)
+    }
+
+    @Test func stoppingAPaidJobAfterItsRequestLeftMayHaveBeenCharged() async {
+        let c = Client()
+        c.host.holdPaid = true
+        let id = c.newTalk()
+        let slide = UUID().uuidString
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add", "params": ["id": slide, "fields": ["title": "Empty"]]]]])
+        let job = (c.call("POST", "/api/v1/documents/\(id)/image-generation", json: ["slide": slide, "prompt": "x", "allowPaid": true, "allowUnknownPrice": true]).object!["job"] as! [String: Any])["id"] as! String
+        for _ in 0..<20 { await Task.yield() }
+        let stopped = c.call("DELETE", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
+        #expect(stopped["status"] as? String == "canceled" && stopped["mayHaveBeenCharged"] as? Bool == true)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/image-description", json: ["slide": slide, "allowPaid": true, "allowUnknownPrice": true]).status == 422, "no picture to describe")
     }
 
     @Test func mediaIsReadBackAsItIs() {
