@@ -42,6 +42,20 @@ import Testing
         }
     }
 
+    /// Help › Agent Access (the splash with the line to copy) and Help › Agent Guide (GET /drommer) are register
+    /// commands, as in the siblings; the palette is View › Command Palette… on ⌘K; nothing in the register takes
+    /// ⇧⌘C, which is Copy in the splash.
+    @Test func helpAndPaletteCommandsAreInTheRegister() {
+        let byID = Dictionary(uniqueKeysWithValues: Operations.commands.map { ($0.id, $0) })
+        #expect(byID["help.agentAccess"]?.menu == "help")
+        #expect(byID["help.agentGuide"]?.menu == "help")
+        #expect(byID["help.agentAccess"]?.operation == nil && byID["help.agentGuide"]?.operation == nil)
+        #expect(byID["app.palette"].flatMap(Operations.shortcutName) == "cmd+k")
+        #expect(byID["app.palette"]?.menu == "view")
+        #expect(!Operations.commands.compactMap(Operations.shortcutName).contains("cmd+shift+c"))
+        #expect(Set(Operations.commands.map(\.menu)).isSubset(of: ["file", "slide", "play", "view", "window", "help"]))
+    }
+
     /// `site/agents.md` is the guide as the app serves it on 9004. Regenerate: DROMMER_WRITE_GUIDE=1 scripts/test.sh
     @Test func siteGuideIsCurrent() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

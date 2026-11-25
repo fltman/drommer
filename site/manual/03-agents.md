@@ -1,6 +1,6 @@
 # Agents
 
-Drömmer has a small local API that any agent you run yourself can use: Claude Code, Codex, or another that can make HTTP requests on your Mac. Choose **Help › Agents…** to see where it listens and the line to give your agent; **Copy** puts that line on the clipboard.
+Drömmer has a small local API that any agent you run yourself can use: Claude Code, Codex, or another that can make HTTP requests on your Mac. Drömmer shows the line to give your agent when it starts, and again under **Help › Agent Access**; **Copy** (⇧⌘C) puts it on the clipboard. Turn off **Show at launch** if you don't want the window each time. **Help › Agent Guide** opens the guide the agent reads, in your browser.
 
 - The API listens only on your Mac, on port 9004 (or the first free port up to 9419 when another copy has it). The window's footer shows the address.
 - An agent can open a talk, add images and films, and add, change, move, duplicate and delete slides and subslides, all in a window you can see. One request is one step in Edit › Undo.

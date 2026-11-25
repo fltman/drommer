@@ -18,6 +18,7 @@ enum CommandPalette {
         let p = PalettePanel(contentRect: NSRect(x: 0, y: 0, width: 560, height: 380), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
         p.titlebarAppearsTransparent = true
         p.titleVisibility = .hidden
+        p.title = L10n.t("cmd.app.palette")   // not drawn; what VoiceOver and the Window menu call it
         p.isReleasedWhenClosed = false
         p.isMovableByWindowBackground = true
         p.contentViewController = NSHostingController(rootView: PaletteView(entries: items.map(\.entry)) { id in
@@ -97,6 +98,7 @@ private struct PaletteView: View {
                 .font(.title2)
                 .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 10)
                 .focused($focused)
+                .accessibilityIdentifier("paletteField")
                 .onSubmit { runChosen() }
                 .onKeyPress(.downArrow) { move(1); return .handled }
                 .onKeyPress(.upArrow) { move(-1); return .handled }

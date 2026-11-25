@@ -40,6 +40,17 @@ for t in glide portal prism cinema particles dissolve morph; do
 done
 press "Done"; sleep 0.5
 
+# Help › Agent Access: the splash with the line for an agent (Copy is not pressed: the clipboard is Anders's).
+menu "Help" "Agent Access"; sleep 1.2
+shot splash.png "Welcome to"
+front; swift scripts/axbuttons.swift --pid "$PID"
+press "Close"; sleep 0.5
+# View › Command Palette… (⌘K): every command in the menus; pictured with a query typed, closed from the menu again.
+menu "View" "Command Palette…"; sleep 1
+setfield paletteField "slide"; sleep 0.6
+shot palette.png "Command Palette"
+menu "View" "Command Palette…"; sleep 0.5
+
 # Presenting: the terminal types and moves on by itself; then Particle Swirl on the stage; then the captioned film.
 post /api/v1/documents/$D/steps '{"steps": [{"op": "appearance_set", "params": {"transition": "particles"}}]}' >/dev/null
 menuis off "Play" "Stop Presenting"

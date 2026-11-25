@@ -250,6 +250,9 @@ public enum Operations {
         Command(id: "view.inspector", menu: "view", operation: nil, key: "i", modifiers: [.command, .option]),
         // Every command in the menus, found by typing (COMFORT 5).
         Command(id: "app.palette", menu: "view", operation: nil, key: "k", modifiers: [.command]),
+        // The line to give an AI agent (the splash), and the guide it fetches (GET /drommer).
+        Command(id: "help.agentAccess", menu: "help", operation: nil, key: nil, modifiers: []),
+        Command(id: "help.agentGuide", menu: "help", operation: nil, key: nil, modifiers: []),
         Command(id: "talk.settings", menu: "file", operation: "talk_set", key: nil, modifiers: []),
         Command(id: "file.share", menu: "file", operation: "handout_export", key: nil, modifiers: []),
         Command(id: "file.importPresenter2", menu: "file", operation: nil, key: nil, modifiers: []),

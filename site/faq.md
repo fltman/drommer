@@ -26,7 +26,7 @@ No. Drömmer runs on its own. The phone remote and audience polls need a small r
 
 ## How do agents drive it?
 
-Choose Help › Agents… and give your agent the line shown there. It points the agent at a guide that Drömmer serves on your Mac, which explains every call. Changes an agent makes appear in the talk's window and can be undone.
+Copy the line from the window Drömmer shows at launch (or Help › Agent Access) and give it to your agent. It points the agent at a guide that Drömmer serves on your Mac, which explains every call. Changes an agent makes appear in the talk's window and can be undone.
 
 ## How do I uninstall it?
 

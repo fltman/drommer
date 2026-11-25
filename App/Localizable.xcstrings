@@ -35,40 +35,6 @@
         }
       }
     },
-    "agents.copied": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copied"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopierad"
-          }
-        }
-      }
-    },
-    "agents.copy": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiera"
-          }
-        }
-      }
-    },
     "agents.failed": {
       "extractionState": "manual",
       "localizations": {
@@ -86,40 +52,6 @@
         }
       }
     },
-    "agents.prompt": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Give your agent this line:"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ge din agent den här raden:"
-          }
-        }
-      }
-    },
-    "agents.running": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agents can drive Drömmer at %@."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenter kan styra Drömmer på %@."
-          }
-        }
-      }
-    },
     "agents.starting": {
       "extractionState": "manual",
       "localizations": {
@@ -133,23 +65,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Startar agent-API:t…"
-          }
-        }
-      }
-    },
-    "agents.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agents"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenter"
           }
         }
       }
@@ -1119,6 +1034,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dela med publiken…"
+          }
+        }
+      }
+    },
+    "cmd.help.agentAccess": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent Access"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agentåtkomst"
+          }
+        }
+      }
+    },
+    "cmd.help.agentGuide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent Guide"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agentguide"
           }
         }
       }
@@ -3839,23 +3788,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hjälp"
-          }
-        }
-      }
-    },
-    "menu.help.agents": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agents…"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenter…"
           }
         }
       }
@@ -7647,6 +7579,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "SMS-bryggan returnerade en webbsida i stället för ett SMS. Kontrollera adressen."
+          }
+        }
+      }
+    },
+    "splash.ax": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text for your agent: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text till din agent: %@"
+          }
+        }
+      }
+    },
+    "splash.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng"
+          }
+        }
+      }
+    },
+    "splash.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopierat"
+          }
+        }
+      }
+    },
+    "splash.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera"
+          }
+        }
+      }
+    },
+    "splash.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For your agent"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Till din agent"
+          }
+        }
+      }
+    },
+    "splash.showAtLaunch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show at launch"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa vid start"
+          }
+        }
+      }
+    },
+    "splash.stopJob": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the transcription in Jämmer"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa transkriberingen i Jämmer"
+          }
+        }
+      }
+    },
+    "splash.tagline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talks for the Mac that agents can help you build and present."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Föredrag för Macen som agenter kan hjälpa dig bygga och hålla."
+          }
+        }
+      }
+    },
+    "splash.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste this into Claude or another AI agent. It fetches the guide from Drömmer on this Mac and can then build, edit and rehearse the talks in your open windows. It never starts the microphone or opens the stage."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klistra in det här i Claude eller en annan AI-agent. Den hämtar guiden från Drömmer på den här Macen och kan sedan bygga, redigera och repetera föredragen i dina öppna fönster. Den startar aldrig mikrofonen och öppnar aldrig scenen."
+          }
+        }
+      }
+    },
+    "splash.windowTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Drömmer"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välkommen till Drömmer"
           }
         }
       }

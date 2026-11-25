@@ -32,7 +32,6 @@ menu.window.minimize	Minimize	Minimera
 menu.window.zoom	Zoom	Zooma
 menu.window.bringAll	Bring All to Front	Lägg alla överst
 menu.help	Help	Hjälp
-menu.help.agents	Agents…	Agenter…
 cmd.slide.add	Add Slide	Ny slide
 cmd.slide.addSubslide	Add Subslide	Ny subslide
 cmd.slide.duplicate	Duplicate Slide	Duplicera slide
@@ -72,11 +71,6 @@ studio.noNotes	No notes.	Inga anteckningar.
 footer.agents	Agent API: %@	Agent-API: %@
 footer.agentsOff	Agent API off	Agent-API av
 footer.slides	Slides: %1$lld · Subslides: %2$lld	Slides: %1$lld · Subslides: %2$lld
-agents.title	Agents	Agenter
-agents.running	Agents can drive Drömmer at %@.	Agenter kan styra Drömmer på %@.
-agents.prompt	Give your agent this line:	Ge din agent den här raden:
-agents.copy	Copy	Kopiera
-agents.copied	Copied	Kopierad
 agents.starting	Starting the agent API…	Startar agent-API:t…
 agents.failed	Couldn't start the agent API: ports 9004 and 9401–9419 are all in use.	Kunde inte starta agent-API:t: portarna 9004 och 9401–9419 är upptagna.
 menu.play	Play	Spela upp
@@ -545,3 +539,15 @@ palette.placeholder	Type a command	Skriv ett kommando
 palette.none	No command matches.	Inget kommando passar.
 palette.help	Return runs it, Esc closes.	Retur kör, Esc stänger.
 studio.pasteHere	Paste Here	Klistra in här
+cmd.help.agentAccess	Agent Access	Agentåtkomst
+cmd.help.agentGuide	Agent Guide	Agentguide
+splash.windowTitle	Welcome to Drömmer	Välkommen till Drömmer
+splash.tagline	Talks for the Mac that agents can help you build and present.	Föredrag för Macen som agenter kan hjälpa dig bygga och hålla.
+splash.heading	For your agent	Till din agent
+splash.text	Paste this into Claude or another AI agent. It fetches the guide from Drömmer on this Mac and can then build, edit and rehearse the talks in your open windows. It never starts the microphone or opens the stage.	Klistra in det här i Claude eller en annan AI-agent. Den hämtar guiden från Drömmer på den här Macen och kan sedan bygga, redigera och repetera föredragen i dina öppna fönster. Den startar aldrig mikrofonen och öppnar aldrig scenen.
+splash.ax	Text for your agent: %@	Text till din agent: %@
+splash.copy	Copy	Kopiera
+splash.copied	Copied	Kopierat
+splash.showAtLaunch	Show at launch	Visa vid start
+splash.close	Close	Stäng
+splash.stopJob	Stop the transcription in Jämmer	Stoppa transkriberingen i Jämmer

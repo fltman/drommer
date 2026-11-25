@@ -6,7 +6,6 @@ import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
-    private var agentsWindow: NSWindow?
     private var importWindow: NSWindow?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -17,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         AgentServer.shared.start()
         RequirementStatus.shared.refresh()
         offerToContinue()
+        AgentSplash.showAtLaunch()
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { true }
@@ -87,6 +87,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         case "file.importPresenter2": importPresenter2()
         case "library.show": LibraryWindow.show()
         case "app.palette": CommandPalette.show()
+        case "help.agentAccess": AgentSplash.show()
+        case "help.agentGuide": AgentSplash.openGuide()
         default: NSSound.beep()
         }
     }
@@ -184,20 +186,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     @objc func showSettings(_ sender: Any?) { SettingsWindow.show() }
-
-    // MARK: Help › Agents…
-
-    @objc func showAgents(_ sender: Any?) {
-        if agentsWindow == nil {
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 220), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            w.title = L10n.t("agents.title")
-            w.isReleasedWhenClosed = false
-            w.contentViewController = NSHostingController(rootView: AgentsView())
-            w.center()
-            agentsWindow = w
-        }
-        agentsWindow?.makeKeyAndOrderFront(sender)
-    }
 }
 
 /// presenter-2's talks to choose from.
@@ -230,36 +218,3 @@ struct ImportView: View {
     }
 }
 
-/// Where agents reach Drömmer, and the line to give them (with a Copy button, COMFORT 73).
-struct AgentsView: View {
-    @State private var server = AgentServer.shared
-    @State private var copied = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let port = server.port, let prompt = server.agentPrompt {
-                Text(L10n.f("agents.running", "http://127.0.0.1:\(port)"))
-                Text(L10n.t("agents.prompt")).foregroundStyle(.secondary)
-                Text(prompt).font(.body.monospaced()).textSelection(.enabled)
-                    .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(.quaternary))
-                HStack {
-                    Spacer()
-                    if copied { Label(L10n.t("agents.copied"), systemImage: "checkmark.circle").foregroundStyle(.secondary) }
-                    Button(L10n.t("agents.copy")) {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(prompt, forType: .string)
-                        copied = true
-                        Task { try? await Task.sleep(for: .seconds(2)); copied = false }
-                    }
-                }
-            } else if server.failed {
-                Label(L10n.t("agents.failed"), systemImage: "xmark.square.fill")
-            } else {
-                HStack { ProgressView().controlSize(.small); Text(L10n.t("agents.starting")) }
-            }
-        }
-        .padding(20)
-        .frame(width: 520)
-    }
-}

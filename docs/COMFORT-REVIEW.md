@@ -10,7 +10,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 2 | Handtag syns och går att träffa | – |
 | 3 | Osynliga zoner | – |
 | 4 | Kontextmenyer ur registret | ok (slidelistans kontextmeny och menyraden byggs ur `Operations.commands`) |
-| 5 | ⌘K når alla kommandon | fel (ingen palett än; registret finns, så den byggs därur) |
+| 5 | ⌘K når alla kommandon | rättat 633c20c: View › Command Palette… (⌘K) läser menyraden, så den når allt med menyernas egen validering, skäl och kortkommando |
 | 6 | Avstängt kommando säger varför | ok (`TalkDocument.availability` ger skälet; menyns hjälptext; frågas igen vid körning) |
 | 7 | Varje väntan kan stoppas | rättat (Stopp i sidfoten för Generate Image, Describe och Translate; stoppar bara det fönstrets AI-steg, med en vanlig Task så att avbrottet når URLSession; ett stoppat betalt anrop säger att det kan ha debiterats och resultatet används inte) |
 | 8 | Skriven text går aldrig förlorad | ok för chatten (meddelandet står kvar utan nyckel, fas 4-provet) och fälten (utkast committas när fältet lämnas); repetitionsraden ? |
@@ -38,7 +38,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 30 | Namngivna, översatta ångrasteg | ok (alla operationer och kommandon har namn; check-strings fäller ett namnlöst, af5c3f5) |
 | 31 | Egen ångrastack i fönstrets UndoManager | ok (en enda UndoManager per dokument) |
 | 32 | Åtgärd på flera markerade är ett steg | ok (radera, duplicera, flytta, släpp av flera filer) |
-| 33 | Klipp ut, Kopiera, Klistra in | ok för slides (egen pastebordstyp); "Klistra in här" på tom yta fel |
+| 33 | Klipp ut, Kopiera, Klistra in | ok för slides (egen pastebordstyp); rättat 633c20c: tom yta i slidelistan har Klistra in här och Lägg till slide |
 | 34 | Listor med tangentbordet; Quick Look | delvis (↑↓ och ⇧ i listan; mellanslag ger ingen Quick Look) |
 | 35 | Piltangenter knuffar objekt | – (ingen fri yta) |
 | 36 | Lägets kommandon i menyraden | rättat (Spela upp-menyn har Nästa steg, Föregående steg, Håll, Svart scen, Tid, Film och Lyssna under presentationen; påskägget är bara tangenten 1, avsiktligt dolt) |
@@ -78,7 +78,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 70 | Sparpaneler som ark, egen mapp per export | ok (webb och PDF minns var sin mapp) |
 | 71 | Öppningspanel och släpp från Finder | ok (bilder och filmer går att släppa på duken och listan) |
 | 72 | Radering frågar lika; små raderingar ångras | ok (slides raderas utan fråga och ångras) |
-| 73 | Kopiera-knapp för adresser | ok (agentraden i Help › Agents…, mobillänken) |
+| 73 | Kopiera-knapp för adresser | ok: agentraden i startrutan och Help › Agent Access (Kopiera ⇧⌘C, "Kopierat" i 2 s, som syskonen), Help › Agent Guide öppnar /drommer; mobillänken |
 | 74 | Autoscroll vid dra mot kanten | ? |
 | 75 | Små objekt ger handtagen plats | – |
 | 76 | Haptik vid snäpp | – |

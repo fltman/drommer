@@ -85,9 +85,7 @@ enum MainMenu {
         NSApp.windowsMenu = window
 
         let help = submenu(main, L10n.t("menu.help"))
-        let agents = item("menu.help.agents", #selector(AppDelegate.showAgents(_:)))
-        agents.target = target
-        help.addItem(agents)
+        for c in Operations.commands where c.menu == "help" { help.addItem(command(c, target: target)) }
         NSApp.helpMenu = help
 
         return main
