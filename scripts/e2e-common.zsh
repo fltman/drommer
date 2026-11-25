@@ -31,7 +31,7 @@ fi
 idle() { "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders is using the Mac; stopping here." >&2; exit 75; }; }
 PID=""
 launch() {  # extra arguments go to the app (Debug-only test settings)
-  env -u OPENROUTER_API_KEY -u OPENAI_API_KEY "$APP/Contents/MacOS/Drommer" -AppleLanguages '(en)' -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES -agent.splashAtLaunch NO "$@" >>"$OUT/app.log" 2>&1 &
+  env -u OPENROUTER_API_KEY -u OPENAI_API_KEY "$APP/Contents/MacOS/Drommer" -AppleLanguages "(${UI_LANG:-en})" -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES -agent.splashAtLaunch NO "$@" >>"$OUT/app.log" 2>&1 &
   PID=$!
   echo "$PID" >> "$PIDFILE"
   # A watcher stops the app when this script's process is gone, however it ended.
@@ -127,15 +127,15 @@ SWIFT
 j() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 post() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$2" "$BASE$1"; }
 quitapp() {
-  menu "Drömmer" "Quit Drömmer" || true
+  if [[ "${UI_LANG:-en}" == sv ]]; then menu "Drömmer" "Avsluta Drömmer" || true; else menu "Drömmer" "Quit Drömmer" || true; fi
   # The test's talks are invented and unsaved: macOS asks about them; they are thrown away (only this pid's own dialog).
   sleep 1
   if kill -0 $PID 2>/dev/null; then
     swift scripts/axbuttons.swift --pid "$PID" || true
-    for b in "Discard Changes" "Delete" "Don't Save" "Delete All"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    for b in "Discard Changes" "Delete" "Don't Save" "Delete All" "Radera" "Spara inte"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
     sleep 1
     # A second dialog (one talk after another): the same once more.
-    kill -0 $PID 2>/dev/null && for b in "Delete" "Don't Save"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    kill -0 $PID 2>/dev/null && for b in "Delete" "Don't Save" "Radera" "Spara inte"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
   fi
   for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
   kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu (a dialog may be open)" || { echo "quit from the menu"; rm -f "$PIDFILE"; }
