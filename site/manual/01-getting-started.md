@@ -1,6 +1,6 @@
 # Getting started
 
-Open Drömmer and a new, empty talk opens in a window. The slide list is on the left and the selected slide is on the right, shown the way the audience would see it, with its speaker notes below.
+Open Drömmer and a new, empty talk opens in a window. A small window in front shows the line to give an AI agent, with **Copy**; close it, or turn off **Show at launch** (it stays under Help › Agent Access). The slide list is on the left and the selected slide is on the right, shown the way the audience would see it, with its speaker notes below.
 
 - **Add a slide:** Slide › Add Slide (⇧⌘N). It goes after the selected slide, or at the end.
 - **Add a subslide:** select a slide and choose Slide › Add Subslide (⌥⇧⌘N). Subslides are steps inside a slide; they show indented under it.

@@ -244,6 +244,14 @@ waits for Anders's yes in this window.
    yes).
 6. The film published with the site (only after he has seen it).
 
+Also waiting for his word (coordinator 2026-11-25):
+- A GitHub repository: none exists, the git is local. He decides the name, public or private, and when.
+- drommer.brattoo.com: a subdomain and webroot at one.com, set up by the coordinator with a line in `publish-site.sh`.
+- Updates with Sparkle and `appcast.xml`, as the siblings: Drömmer has no Sparkle yet, and adding it fetches the package
+  from GitHub (a download: his yes), pinned as Glimmer pins it; then its own EdDSA key, made in the Keychain in this
+  window on his yes, and `SUPublicEDKey` in Info.plist.
+- The hub on apps.brattoo.com with Drömmer as the fourth app: built by the coordinator, published on his word.
+
 ## 5. Risks
 
 - **Transitions as good as the web's.** The particle swirl and morph are what people remember; Metal makes them cheaper, but matching the look takes iteration on the real projector.

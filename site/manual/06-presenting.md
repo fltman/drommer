@@ -31,7 +31,7 @@ A film that doesn't start by itself waits on its slide without controls: the fir
 
 **Stop Presenting** (⌘., or the button, or closing the presenter window) closes the stage and ends the talk.
 
-If Drömmer stops while presenting (it crashes, the Mac restarts, or you quit it), the next start asks whether to **Continue the Talk**: the stage opens on the same step with the same timer, and a film waits for you before it plays again. **Start Over** forgets it.
+If Drömmer stops while presenting (it crashes, the Mac restarts, or you quit it), the next start asks in a small window whether to **Continue the Talk**: the stage opens on the same step with the same timer, and a film waits for you before it plays again. **Start Over** forgets it. The menus keep working while the question is open.
 
 ## Agents during a talk
 

@@ -14,7 +14,7 @@ The link is private: anyone who has it can move the talk until you press **New C
 
 ## Audience polls
 
-A slide whose media is a **poll** (a question and two to six answers, set in the inspector's Media tab) gets poll controls in the presenter window:
+A slide whose media is a **poll** (a question and two to six answers, set in the inspector's Media tab) gets poll controls in a row of their own under the presenter window's top bar:
 
 - **Open Voting** connects the audience room (on the same relay) and shows a QR code and a six-digit code on the stage. People vote on their own phones; one vote per phone, and a changed mind replaces the vote.
 - **Close Voting** stops it. **Show Result** puts the answers as bars with percentages on the stage; **Hide Result** takes them away. **Start Over** forgets this poll's votes.

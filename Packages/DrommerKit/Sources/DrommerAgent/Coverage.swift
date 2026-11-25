@@ -101,4 +101,29 @@ public enum Coverage {
 
     /// Names an agent can use that aren't in the register's operations: the guide itself.
     public static let otherRoutes: Set<String> = ["guide"]
+
+    /// What an agent can't do from the window, and why: written into the guide from the same table the test reads.
+    static var guideSection: String {
+        let why: [Reason: String] = [
+            .audienceOrDevice: "It reaches the audience or a device, which stays the speaker's: start or stop presenting, the phone, the microphone and voice, polls, SMS, Allow Agent Control itself. While a talk runs, presentation_command moves it, only with Allow Agent Control on.",
+            .viewOnly: "A view only; nothing changes that you work with.",
+            .keys: "Keys never go through the API.",
+            .personPicksFiles: "A folder or file the person picks in a panel (Drömmer is sandboxed; the API never takes a path).",
+            .assistant: "The editor chat: you are the assistant.",
+            .siblingWindow: "It opens another app's window on the person's screen. Your way: media_read, that app's own API, then media_add and slide_update.",
+            .paidTextQuestion: "A paid text question you can answer yourself; the result goes in with an operation (translation_set, slide_from_library).",
+            .clipboard: "It writes the person's clipboard; GET /api/v1/documents/{id} gives you the content instead.",
+            .installs: "It installs something (consent and safety: installing or removing models is the person's); GET /api/v1/requirements says what is missing.",
+        ]
+        var byReason: [Reason: [String]] = [:]
+        for (item, reach) in commands.merging(windowActions, uniquingKeysWith: { a, _ in a }) {
+            if case .reason(let r) = reach { byReason[r, default: []].append(item) }
+        }
+        var out = "\n## What the window does that you can't, and why\n\n"
+        for r in Reason.allCases {
+            guard let items = byReason[r]?.sorted(), !items.isEmpty, let line = why[r] else { continue }
+            out += "- **\(r.rawValue)** (" + items.map { "`\($0)`" }.joined(separator: ", ") + "): \(line)\n"
+        }
+        return out
+    }
 }

@@ -124,6 +124,7 @@ public enum Guide {
             s += "- Where: \(r.whereItLives). Remove: \(r.remove).\n\n"
         }
         s += "Audience SMS needs the user's own SMS bridge (a service such as 46elks and a small script that hands out one waiting message per request); it is a service the user signs up for, not software Drömmer installs.\n"
+        s += Coverage.guideSection
         s += """
 
         ## Changes

@@ -26,4 +26,13 @@ struct CoverageTests {
         #expect(Coverage.knownGaps.count <= 0, "knownGaps grew; add the operation or a reason instead")
         for gap in Coverage.knownGaps { #expect(Coverage.commands[gap] == nil, "\(gap) is covered now; take it off knownGaps") }
     }
+
+    /// The guide tells an agent every reason in use, from the same table.
+    @Test func theGuideSaysEveryReason() {
+        let used = Set((Array(Coverage.commands.values) + Array(Coverage.windowActions.values)).compactMap { r -> Coverage.Reason? in
+            if case .reason(let x) = r { return x } else { return nil }
+        })
+        let guide = Guide.text(port: 9004, appVersion: "0.1.0")
+        for r in used { #expect(guide.contains("**\(r.rawValue)**"), "\(r.rawValue) is missing from the guide") }
+    }
 }

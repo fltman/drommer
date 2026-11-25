@@ -8,6 +8,8 @@ A talk's window has three parts: the slide list on the left, the selected slide 
 - Drag slides to reorder them. A main slide brings its subslides along. A subslide dropped under another slide becomes its subslide; dropped at the very top, it becomes a main slide.
 - **Edit › Cut, Copy and Paste** work on slides, also between talks: the images and films they use come along. Subslides pasted next to a subslide stay subslides.
 - Drop image or film files on the list to make a new slide for each; drop one on the slide in the middle to make it that slide's picture.
+- Right-click the empty part of the list for **Paste Here** (what you copied goes at the end of the talk) and **Add Slide**.
+- **View › Command Palette…** (⌘K) finds any command in the menus by typing, forgiving typos; a command that can't run now says why.
 
 ## The inspector
 
