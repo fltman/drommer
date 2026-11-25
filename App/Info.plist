@@ -48,6 +48,8 @@
 	<string>public.app-category.productivity</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Brattoo AB. MIT License.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Drömmer listens while you present, only after you turn listening on, to show live insights and suggest the next step.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>UTExportedTypeDeclarations</key>

@@ -12,6 +12,10 @@ enum MainMenu {
         let appMenu = submenu(main, appName)
         appMenu.addItem(item("menu.app.about", #selector(NSApplication.orderFrontStandardAboutPanel(_:))))
         appMenu.addItem(.separator())
+        let settings = item("menu.app.settings", #selector(AppDelegate.showSettings(_:)), ",")
+        settings.target = target
+        appMenu.addItem(settings)
+        appMenu.addItem(.separator())
         let services = NSMenuItem(title: L10n.t("menu.app.services"), action: nil, keyEquivalent: "")
         services.submenu = NSMenu()
         NSApp.servicesMenu = services.submenu

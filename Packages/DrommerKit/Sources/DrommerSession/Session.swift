@@ -42,6 +42,21 @@ public struct SessionState: Codable, Equatable, Sendable {
     /// Ids of the latest commands, so the same command sent twice (a phone retrying) moves only once.
     public var recentCommands: [String]
 
+    // Voice (phase 3). All private: none of it reaches the stage except `insight` and a requested library slide.
+    public var mode: NavigationMode
+    /// A suggested move to the next step, for the presenter to confirm (assisted mode); never applied by itself.
+    public var suggestion: Suggestion?
+    public var coach: String
+    public var question: String
+    public var answer: String
+    public var transcripts: [Transcript]
+    public var analyzing: Bool
+    public var aiError: String?
+    /// A library slide shown at the speaker's explicit request, on top of the talk; the talk stays at `step`.
+    public var detour: Detour?
+    /// A spoken request being looked up in the library.
+    public var slideSearch: String?
+
     public init(talkID: UUID) {
         id = UUID()
         self.talkID = talkID
@@ -56,7 +71,19 @@ public struct SessionState: Codable, Equatable, Sendable {
         videoStarted = false
         videoPaused = false
         recentCommands = []
+        mode = .assisted
+        suggestion = nil
+        coach = ""
+        question = ""
+        answer = ""
+        transcripts = []
+        analyzing = false
+        aiError = nil
+        detour = nil
+        slideSearch = nil
     }
+
+    public static let keptTranscripts = 50
 
     public static let rememberedCommands = 64
 
@@ -77,6 +104,81 @@ public enum SessionCommand: Equatable, Sendable {
     case clearInsight
     /// Plays or pauses the current slide's film; a film waiting for its start begins.
     case video
+    /// Takes the voice suggestion (only the one made for this epoch, to the next step).
+    case confirm
+    /// Drops the suggestion and a library search in flight.
+    case dismiss
+    case mode(NavigationMode)
+}
+
+public enum NavigationMode: String, Codable, Sendable, CaseIterable {
+    /// Voice gives insights and support; moving is by hand.
+    case manual
+    /// Voice may suggest the next step; the presenter confirms with one press.
+    case assisted
+}
+
+public struct Suggestion: Codable, Equatable, Sendable {
+    public var target: Int
+    public var reason: String
+    public var epoch: Int
+    public var utterance: String
+}
+
+/// A library slide on the stage at the speaker's request (presenter-2 `Detour`).
+public struct Detour: Codable, Equatable, Sendable {
+    public var librarySlide: UUID
+    public var title: String
+    public var query: String
+    public var steps: [SlideContent]
+    public var index: Int
+
+    public init(librarySlide: UUID, title: String, query: String, steps: [SlideContent]) {
+        self.librarySlide = librarySlide
+        self.title = title
+        self.query = query
+        self.steps = steps
+        index = 0
+    }
+}
+
+public struct Transcript: Codable, Equatable, Sendable {
+    public enum Source: String, Codable, Sendable { case live, rehearsal, text }
+    public var id: String
+    public var text: String
+    public var source: Source
+    public var at: Date
+    public var step: Int
+
+    public init(id: String = UUID().uuidString, text: String, source: Source, at: Date = Date(), step: Int) {
+        self.id = id
+        self.text = text
+        self.source = source
+        self.at = at
+        self.step = step
+    }
+}
+
+/// What the live analysis made of an utterance (presenter-2 `Analysis`). Built by DrommerAI after its filters.
+public struct Analysis: Equatable, Sendable {
+    public var advance: Bool
+    public var reason: String
+    public var insight: String
+    public var coach: String
+    public var question: String
+    public var answer: String
+    /// An explicit request to show a library slide, in the speaker's words.
+    public var slideRequest: String?
+
+    public init(advance: Bool, reason: String = "", insight: String = "", coach: String = "", question: String = "", answer: String = "", slideRequest: String? = nil) {
+        self.advance = advance
+        self.reason = reason
+        self.insight = insight
+        self.coach = coach
+        self.question = question
+        self.answer = answer
+        self.slideRequest = slideRequest
+    }
 }
 
 public struct SessionError: Error, Equatable, Sendable, CustomStringConvertible {
@@ -126,9 +228,13 @@ public struct Session: Equatable, Sendable {
         }
         switch command {
         case .next:
-            if videoWaiting { startVideo() } else if state.step < steps.count - 1 { show(state.step + 1) }
+            if videoWaiting { startVideo() }
+            else if var d = state.detour {
+                // Next walks through the library slide's subslides, then returns to the same step of the talk.
+                if d.index < d.steps.count - 1 { d.index += 1; state.detour = d; showDetourStep() } else { closeDetour() }
+            } else if state.step < steps.count - 1 { show(state.step + 1) }
         case .prev:
-            if state.step > 0 { show(state.step - 1) }
+            if state.detour != nil { closeDetour() } else if state.step > 0 { show(state.step - 1) }
         case .goto(let target):
             guard steps.indices.contains(target) else {
                 throw SessionError("no_such_step", "There is no step \(target); the talk has \(steps.count) (0–\(max(0, steps.count - 1))).")
@@ -137,6 +243,9 @@ public struct Session: Equatable, Sendable {
         case .hold:
             state.held.toggle()
             state.epoch += 1
+            state.suggestion = nil
+            state.analyzing = false
+            state.slideSearch = nil
         case .blackout:
             state.blackout.toggle()
         case .timer:
@@ -151,6 +260,20 @@ public struct Session: Equatable, Sendable {
         case .video:
             guard case .video = currentContent?.media else { throw SessionError("no_film", "This slide has no film.") }
             if videoWaiting { startVideo() } else { state.videoPaused.toggle() }
+        case .confirm:
+            if let sg = state.suggestion, !state.held, sg.epoch == state.epoch, sg.target == state.step + 1, state.detour == nil {
+                show(sg.target)
+            }
+        case .dismiss:
+            state.suggestion = nil
+            state.slideSearch = nil
+            state.epoch += 1
+            state.analyzing = false
+        case .mode(let m):
+            state.mode = m
+            state.suggestion = nil
+            state.epoch += 1
+            state.analyzing = false
         }
         if let id {
             state.recentCommands.append(id)
@@ -162,10 +285,74 @@ public struct Session: Equatable, Sendable {
 
     private mutating func show(_ step: Int) {
         state.step = step
+        state.detour = nil
+        resetForNewPicture()
+    }
+
+    /// Whatever was said, suggested or searched for the old picture no longer applies (presenter-2 `showSlide`).
+    private mutating func resetForNewPicture() {
         state.epoch += 1
         state.insight = ""
         state.videoStarted = false
         state.videoPaused = false
+        state.suggestion = nil
+        state.coach = ""
+        state.question = ""
+        state.answer = ""
+        state.analyzing = false
+        state.aiError = nil
+        state.slideSearch = nil
+    }
+
+    private mutating func showDetourStep() { resetForNewPicture() }
+
+    private mutating func closeDetour() {
+        state.detour = nil
+        resetForNewPicture()
+    }
+
+    /// Shows a library slide on top of the talk (a spoken, explicit request). The talk stays where it is.
+    public mutating func openDetour(_ detour: Detour) throws(SessionError) {
+        guard !detour.steps.isEmpty else { throw SessionError("empty_slide", "The library slide has nothing to show.") }
+        state.detour = detour
+        resetForNewPicture()
+        state.version += 1
+    }
+
+    /// Records a finished utterance (kept for context, never shown on the stage).
+    public mutating func addTranscript(_ t: Transcript) {
+        state.transcripts.append(t)
+        if state.transcripts.count > SessionState.keptTranscripts { state.transcripts.removeFirst(state.transcripts.count - SessionState.keptTranscripts) }
+        state.version += 1
+    }
+
+    /// Applies an analysis made for `epoch`. Returns false when the picture has changed since (a late answer is dropped).
+    @discardableResult
+    public mutating func applyAnalysis(_ a: Analysis, epoch: Int, utterance: String) -> Bool {
+        guard state.epoch == epoch else { return false }
+        state.analyzing = false
+        if a.advance, !state.held, state.detour == nil, state.mode == .assisted, state.step < steps.count - 1 {
+            state.suggestion = Suggestion(target: state.step + 1, reason: a.reason, epoch: epoch, utterance: utterance)
+        } else {
+            state.suggestion = nil
+        }
+        if !a.insight.isEmpty { state.insight = a.insight }
+        if !a.coach.isEmpty { state.coach = a.coach }
+        if !a.question.isEmpty { state.question = a.question }
+        if !a.answer.isEmpty { state.answer = a.answer }
+        state.version += 1
+        return true
+    }
+
+    public mutating func setAnalyzing(_ on: Bool, error: String? = nil) {
+        state.analyzing = on
+        state.aiError = error
+        state.version += 1
+    }
+
+    public mutating func setSlideSearch(_ query: String?) {
+        state.slideSearch = query
+        state.version += 1
     }
 
     private mutating func startVideo() {
@@ -174,7 +361,11 @@ public struct Session: Equatable, Sendable {
         state.epoch += 1
     }
 
-    public var currentContent: SlideContent? { current.flatMap { talk.content(of: $0.subslide ?? $0.slide) } }
+    /// What is shown: a requested library slide's step, else the talk's.
+    public var currentContent: SlideContent? {
+        if let d = state.detour { return d.steps.indices.contains(d.index) ? d.steps[d.index] : nil }
+        return current.flatMap { talk.content(of: $0.subslide ?? $0.slide) }
+    }
 
     /// The current film doesn't start by itself and hasn't been started yet.
     public var videoWaiting: Bool {

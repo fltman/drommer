@@ -172,6 +172,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         if let window { a.beginSheetModal(for: window) } else { a.runModal() }
     }
 
+    @objc func showSettings(_ sender: Any?) { SettingsWindow.show() }
+
     // MARK: Help › Agents…
 
     @objc func showAgents(_ sender: Any?) {

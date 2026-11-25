@@ -10,6 +10,8 @@ struct CommitField: View {
     let value: String
     var prompt: String = ""
     var axis: Axis = .horizontal
+    /// A fixed accessibility identifier, for tests and assistive tools.
+    var axID: String? = nil
     let commit: (String) -> Void
 
     @State private var draft: String?
@@ -23,6 +25,7 @@ struct CommitField: View {
             .onChange(of: focused) { _, now in if !now { save() } }
             .onExitCommand { draft = nil }
             .onDisappear { save() }
+            .accessibilityIdentifier(axID ?? "")
     }
 
     private func save() {

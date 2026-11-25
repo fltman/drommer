@@ -1,0 +1,222 @@
+import AppKit
+import AVFoundation
+import DrommerAI
+import DrommerCore
+import DrommerSession
+import DrommerVoice
+import Observation
+
+/// Voice during a talk (PLAN §2.5): the microphone, turns, the speech engines (local first: this Mac, then Jämmer via
+/// the sibling route), and the live analysis (insight, private support, a suggested next step, a library slide by
+/// request). Only the presenter starts the microphone, in the window; an agent never can (SIBLINGS §5).
+@MainActor
+@Observable
+final class VoiceController {
+    static let shared = VoiceController()
+
+    enum Listening: Equatable { case off, starting, listening, failed(String) }
+    private(set) var listening: Listening = .off
+    /// Which engine gave the last text, and how fast ("Jämmer (KB-Whisper) · 640 ms").
+    private(set) var engine: String?
+    /// Why earlier engines were passed over, for the help text ("this Mac: Swedish model not installed").
+    private(set) var skipped: [String] = []
+    /// Live analysis with the AI provider; off: the limited rehearsal engine (no AI, nothing leaves the Mac).
+    var liveAnalysis = false
+    private(set) var lastTurnMilliseconds: Int?
+
+    @ObservationIgnored private var engineAudio: AVAudioEngine?
+    @ObservationIgnored private var analysisNumber = 0
+    @ObservationIgnored private let audioQueue = DispatchQueue(label: "drommer.voice")
+
+    var controller: PresentationController { PresentationController.shared }
+
+    /// The engines in order for this talk's spoken language.
+    func chain() -> EngineChain {
+        let jammer = JammerTranscriber(engine: "auto", ownBundleID: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer") { r in
+            let (d, resp) = try await URLSession.shared.data(for: r)
+            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            return (d, http)
+        }
+        return EngineChain([AppleTranscriber(), jammer])
+    }
+
+    var spokenLanguage: String {
+        let l = controller.session?.talk.settings.spokenLanguage ?? "en"
+        return l == "sv" ? "sv-SE" : "en-US"
+    }
+
+    // MARK: The microphone
+
+    func toggleListening() {
+        if case .listening = listening { stop() } else { Task { await start() } }
+    }
+
+    func start() async {
+        guard controller.isPresenting, listening != .listening, listening != .starting else { return }
+        listening = .starting
+        let allowed = await AVCaptureDevice.requestAccess(for: .audio)
+        guard allowed else { listening = .failed(L10n.t("voice.noPermission")); return }
+        let e = AVAudioEngine()
+        let input = e.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: AudioTurn.sampleRate, channels: 1, interleaved: false),
+              let converter = AVAudioConverter(from: format, to: target) else {
+            listening = .failed(L10n.t("voice.noMicrophone")); return
+        }
+        nonisolated(unsafe) var detector = TurnDetector()
+        let language = spokenLanguage
+        let queue = audioQueue
+        // macOS 27 deprecates the tap without an error; its replacement is NS_REFINED_FOR_SWIFT, but this SDK ships no
+        // Swift refinement, so the refined method is called by its underlying name (it throws; `error: ()` is how the
+        // importer spells the NSError** it turned into a throw).
+        do {
+        try input.__installTap(onBus: 0, bufferSize: 4096, format: format, error: ()) { buffer, _ in
+            // Off the main thread: convert to 16 kHz mono and look for the end of a turn.
+            let frames = AVAudioFrameCount(Double(buffer.frameLength) * target.sampleRate / format.sampleRate) + 32
+            guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: frames) else { return }
+            nonisolated(unsafe) var given = false
+            var error: NSError?
+            converter.convert(to: out, error: &error) { _, status in
+                if given { status.pointee = .noDataNow; return nil }
+                given = true; status.pointee = .haveData; return buffer
+            }
+            guard error == nil, let data = out.floatChannelData else { return }
+            let samples = Array(UnsafeBufferPointer(start: data[0], count: Int(out.frameLength)))
+            queue.async {
+                if case .turn(let turn) = detector.push(samples) {
+                    let audio = AudioTurn(samples: turn, language: language)
+                    Task { @MainActor in VoiceController.shared.heard(audio) }
+                }
+            }
+        }
+        } catch {
+            listening = .failed(L10n.f("voice.couldntStart", error.localizedDescription))
+            return
+        }
+        do {
+            try e.start()
+            engineAudio = e
+            listening = .listening
+        } catch {
+            input.removeTap(onBus: 0)
+            listening = .failed(L10n.f("voice.couldntStart", error.localizedDescription))
+        }
+    }
+
+    func stop() {
+        engineAudio?.inputNode.removeTap(onBus: 0)
+        engineAudio?.stop()
+        engineAudio = nil
+        listening = .off
+    }
+
+    // MARK: From a turn to the stage
+
+    private func heard(_ turn: AudioTurn) {
+        guard controller.isPresenting else { return }
+        let epoch = controller.session?.state.epoch ?? 0
+        Task {
+            let outcome = await chain().transcribe(turn)
+            skipped = outcome.skipped.map { "\($0.engine): \($0.error.message)" }
+            guard let text = outcome.text, !text.text.isEmpty else {
+                if outcome.text == nil { engine = nil }
+                return
+            }
+            engine = text.engine
+            lastTurnMilliseconds = text.milliseconds
+            utterance(text.text, source: .live, epoch: epoch)
+        }
+    }
+
+    /// A line typed in the presenter window, for rehearsing without a microphone (clearly marked as text).
+    func typed(_ text: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, let epoch = controller.session?.state.epoch else { return }
+        utterance(t, source: .text, epoch: epoch)
+    }
+
+    /// Records the utterance and analyses it. A newer utterance supersedes an analysis still running; a result made for
+    /// an older picture is dropped by the session (presenter-2 `analysisNumber` and epochs).
+    private func utterance(_ text: String, source: Transcript.Source, epoch: Int) {
+        guard var s = controller.session else { return }
+        s.addTranscript(Transcript(text: text, source: source, step: s.state.step))
+        controller.update(s)
+        analysisNumber += 1
+        let number = analysisNumber
+        let talk = s.talk
+        let current = s.currentContent
+        let next: SlideContent? = s.state.detour == nil && s.steps.indices.contains(s.state.step + 1) ? talk.content(of: s.steps[s.state.step + 1].subslide ?? s.steps[s.state.step + 1].slide) : nil
+        let recent = s.state.transcripts.suffix(6).map(\.text)
+        let useAI = liveAnalysis && source != .rehearsal
+        controller.setAnalyzing(true)
+        Task {
+            let result: Result<Analysis, AIError>
+            if useAI, let model = model() {
+                do throws(AIError) { result = .success(try await LiveAnalysis.analyze(text, talk: talk, current: current, next: next, recent: recent, model: model)) }
+                catch { result = .failure(error) }
+            } else if useAI {
+                result = .failure(AIError(.noKey, L10n.t("voice.noKey")))
+            } else {
+                result = .success(RehearsalAnalysis.analyze(text, current: current, next: next))
+            }
+            guard number == analysisNumber else { return }
+            switch result {
+            case .success(let a):
+                controller.applyAnalysis(a, epoch: epoch, utterance: text)
+                if let request = a.slideRequest { await findLibrarySlide(request, epoch: epoch) }
+            case .failure(let e):
+                controller.setAnalyzing(false, error: e.message)
+            }
+        }
+    }
+
+    /// An explicit spoken request: the AI picks the slide from the whole library; it shows on top of the talk.
+    private func findLibrarySlide(_ request: String, epoch: Int) async {
+        guard let model = model(), let talk = controller.session?.talk else { return }
+        controller.setSlideSearch(request)
+        let found: LibrarySlide?
+        do { found = try await SlideRequest.find(request, in: LibraryController.shared.library, language: talk.settings.language, model: model) } catch {
+            controller.setSlideSearch(nil)
+            controller.setAnalyzing(false, error: error.message)
+            return
+        }
+        guard controller.session?.state.epoch == epoch, controller.session?.state.slideSearch == request else { return }
+        controller.setSlideSearch(nil)
+        if let found {
+            controller.openDetour(found, query: request)
+        } else {
+            controller.lastRequest = L10n.t("voice.noLibrarySlide")
+        }
+    }
+
+    /// The text model, when there is a key and the person has accepted that text goes to the provider.
+    private func model() -> TextModel? {
+        guard TextNotice.accepted(Provider.openRouter.id), let key = Keys.read(Provider.openRouter.id), !key.isEmpty else { return nil }
+        let id = UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel
+        return OpenRouterModel(model: id, key: key) { r in
+            let (d, resp) = try await URLSession.shared.data(for: r)
+            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            return (d, http)
+        }
+    }
+
+    /// Turning live analysis on says first where the text goes, once per service (PROVIDERS rule 7, the text exemption).
+    func setLiveAnalysis(_ on: Bool) {
+        guard on else { liveAnalysis = false; return }
+        guard Keys.has(Provider.openRouter.id) else {
+            controller.setAnalyzing(false, error: L10n.t("voice.noKey"))
+            SettingsWindow.show()
+            return
+        }
+        if !TextNotice.accepted(Provider.openRouter.id) {
+            let a = NSAlert()
+            a.messageText = L10n.t("notice.textTitle")
+            a.informativeText = L10n.t("notice.textBody")
+            a.addButton(withTitle: L10n.t("common.cancel"))
+            a.addButton(withTitle: L10n.t("notice.textAccept"))
+            guard a.runModal() == .alertSecondButtonReturn else { return }
+            TextNotice.set(Provider.openRouter.id, true)
+        }
+        liveAnalysis = true
+    }
+}

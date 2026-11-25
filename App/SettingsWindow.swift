@@ -1,0 +1,117 @@
+import AppKit
+import DrommerAI
+import DrommerVoice
+import SwiftUI
+
+/// Drömmer › Settings… (⌘,): the AI services and their keys, and the speech engines.
+@MainActor
+enum SettingsWindow {
+    private static var window: NSWindow?
+
+    static func show() {
+        if window == nil {
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 460), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            w.title = L10n.t("settings.windowTitle")
+            w.isReleasedWhenClosed = false
+            w.contentViewController = NSHostingController(rootView: SettingsView())
+            w.center()
+            window = w
+        }
+        window?.makeKeyAndOrderFront(nil)
+    }
+}
+
+struct SettingsView: View {
+    var body: some View {
+        TabView {
+            ServicesTab().tabItem { Label(L10n.t("settings.tabServices"), systemImage: "key") }
+            VoiceTab().tabItem { Label(L10n.t("settings.tabVoice"), systemImage: "waveform") }
+        }
+        .padding(20)
+        .frame(width: 560, height: 460)
+    }
+}
+
+/// Every service from the register (PROVIDERS rule 2), with its key field, its terms, and what is true about it (rule 3).
+struct ServicesTab: View {
+    @State private var draft = ""
+    @State private var saved = Keys.has(Provider.openRouter.id)
+    @State private var accepted = TextNotice.accepted(Provider.openRouter.id)
+    @State private var model = UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel
+
+    var body: some View {
+        let p = Provider.openRouter
+        Form {
+            Section(p.name) {
+                if saved {
+                    LabeledContent(L10n.t("settings.key")) {
+                        HStack {
+                            Label(L10n.t("settings.keySaved"), systemImage: "checkmark.circle")
+                            Button(L10n.t("settings.removeKey")) { Keys.remove(p.id); saved = false }
+                        }
+                    }
+                } else {
+                    SecureField(L10n.t("settings.key"), text: $draft)
+                        .onSubmit { save() }
+                    Button(L10n.t("settings.saveKey")) { save() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                if !p.triedWithRealCall {
+                    Label(L10n.t("settings.notTried"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+                }
+                Text(L10n.t("settings.ownKey")).font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Link(L10n.t("settings.getKey"), destination: URL(string: p.keysURL)!)
+                    Link(L10n.t("settings.terms"), destination: URL(string: p.termsURL)!)
+                }
+                TextField(L10n.t("settings.model"), text: $model)
+                    .onSubmit { UserDefaults.standard.set(model, forKey: "TextModel") }
+                Toggle(L10n.t("settings.textAccepted"), isOn: Binding(get: { accepted }, set: { accepted = $0; TextNotice.set(p.id, $0) }))
+                Text(L10n.t("notice.textBody")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    func save() {
+        let k = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !k.isEmpty, Keys.save(k, for: Provider.openRouter.id) else { NSSound.beep(); return }
+        draft = ""
+        saved = true
+    }
+}
+
+/// Which engine listens for each language, and why one isn't there (local first; PLAN §2.5).
+struct VoiceTab: View {
+    @State private var rows: [(String, String)] = []
+
+    var body: some View {
+        Form {
+            Section(L10n.t("settings.enginesTitle")) {
+                ForEach(rows, id: \.0) { r in LabeledContent(r.0, value: r.1) }
+                Text(L10n.t("settings.enginesHelp")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .task { await refresh() }
+    }
+
+    func refresh() async {
+        var out: [(String, String)] = []
+        for (code, name) in [("sv-SE", L10n.t("language.sv")), ("en-US", L10n.t("language.en"))] {
+            let apple = await AppleTranscriber().status(for: code)
+            let mac: String = switch apple {
+            case .some(let s) where s.installed: L10n.f("settings.engineMac", s.engine)
+            case .some(let s): L10n.f("settings.engineMacMissing", s.engine)
+            case nil: L10n.t("settings.engineMacNone")
+            }
+            out.append((name, mac))
+        }
+        let jammer = JammerTranscriber(ownBundleID: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer") { r in
+            let (d, resp) = try await URLSession.shared.data(for: r)
+            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            return (d, http)
+        }
+        out.append((L10n.t("settings.engineJammer"), await jammer.findPort() == nil ? L10n.t("settings.jammerNotRunning") : L10n.t("settings.jammerRunning")))
+        rows = out
+    }
+}

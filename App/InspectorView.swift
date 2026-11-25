@@ -91,7 +91,7 @@ struct InspectorView: View {
 
     @ViewBuilder var slideSection: some View {
         Section {
-            CommitField(label: L10n.t("inspector.title"), value: content.title) { v in document.update(id, "undo.title") { $0.title = v } }
+            CommitField(label: L10n.t("inspector.title"), value: content.title, axID: "inspectorTitle") { v in document.update(id, "undo.title") { $0.title = v } }
             CommitField(label: L10n.t("inspector.accent"), value: content.accent) { v in document.update(id, "undo.accent") { $0.accent = v } }
             Toggle(L10n.t("inspector.showTitle"), isOn: Binding(get: { content.showTitle }, set: { v in document.update(id, "undo.showTitle") { $0.showTitle = v } }))
             Toggle(L10n.t("inspector.skip"), isOn: Binding(get: { !content.enabled }, set: { v in document.update(id, v ? "undo.skip" : "undo.include") { $0.enabled = !v } }))

@@ -1,0 +1,84 @@
+# Shared by Drömmer's GUI round trips (sourced, not run). Each test sets OUT before sourcing.
+# The rules: the series' GUI lock is held; Anders has been idle 90 s before each step; the stage only ever opens in a
+# window on the main screen; no sound; invented material; pictures of Drömmer's own windows only; menu presses via
+# safemenu, button presses via axpress (AXPress); the app is quit from its menu, and only the pid started here is stopped.
+APP="$PWD/build/dd/Build/Products/Debug/Drommer.app"
+TOOLS="$HOME/Projekt/the-apps/tools"
+H=(-H 'X-Drommer-Agent: 1')
+[[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }
+[[ -d /tmp/gui-test.lock ]] || { echo "Take the GUI lock first (tools/with-gui-lock.sh)." >&2; exit 1; }
+mkdir -p "$OUT"; rm -f "$OUT"/*(N)
+
+PIDFILE="$OUT.pids"
+# A test app a failed earlier run left behind is stopped first: only a pid recorded here, only while its command
+# line is still this build's app.
+if [[ -f "$PIDFILE" ]]; then
+  for old in $(cat "$PIDFILE"); do
+    ps -o command= -p "$old" 2>/dev/null | grep -q "$APP/Contents/MacOS/Drommer" && { kill -TERM "$old"; echo "stopped test app $old left by an earlier run"; }
+  done
+  rm -f "$PIDFILE"
+fi
+
+idle() { "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders is using the Mac; stopping here." >&2; exit 75; }; }
+PID=""
+launch() {
+  env -u OPENROUTER_API_KEY -u OPENAI_API_KEY "$APP/Contents/MacOS/Drommer" -AppleLanguages '(en)' -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES >>"$OUT/app.log" 2>&1 &
+  PID=$!
+  echo "$PID" >> "$PIDFILE"
+  # A watcher stops the app when this script's process is gone, however it ended.
+  local app=$PID script=$$
+  ( while kill -0 $script 2>/dev/null; do sleep 0.5; done
+    ps -o command= -p $app 2>/dev/null | grep -q "$APP/Contents/MacOS/Drommer" && kill -TERM $app ) &!
+}
+stopapp() { [[ -n "$PID" ]] && kill -0 "$PID" 2>/dev/null && ps -o command= -p "$PID" | grep -q "$APP/Contents/MacOS/Drommer" && kill -TERM "$PID"; true; }
+# zsh skips an EXIT trap when errexit ends the script inside a function (2026-11-25, proven with a stand-in), so the
+# app is also stopped on the error itself (ZERR) and by the watcher above.
+trap stopapp EXIT INT TERM
+TRAPZERR() { stopapp; }
+front() {
+  swift - "$PID" <<'SWIFT'
+import AppKit
+let pid = Int32(CommandLine.arguments[1])!
+NSRunningApplication(processIdentifier: pid)?.activate()
+SWIFT
+  sleep 1
+}
+findport() {
+  BASE=""
+  for i in {1..80}; do
+    for p in 9004 {9401..9419}; do
+      s=$(curl -s -m 0.3 "http://127.0.0.1:$p/api/v1/status" || true)
+      if [[ "$s" == *"\"pid\" : $PID"* ]]; then BASE="http://127.0.0.1:$p"; return 0; fi
+    done
+    sleep 0.5
+  done
+  return 1
+}
+menu() { idle; front; "$TOOLS/safemenu/safemenu" --pid "$PID" "$@"; }
+setfield() { idle; swift scripts/axset.swift --pid "$PID" "$1" "$2"; }
+press() { idle; swift scripts/axpress.swift --pid "$PID" "$1"; }
+shot() {  # shot <file> <window title prefix>: the largest on-screen window of this pid with that title
+  local wid
+  wid=$(swift - "$PID" "$2" <<'SWIFT'
+import CoreGraphics
+import Foundation
+let pid = Int32(CommandLine.arguments[1])!, prefix = CommandLine.arguments[2]
+let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+let mine = list.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == pid }
+func width(_ w: [String: Any]) -> Double { (w[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0 }
+let match = mine.filter { (($0[kCGWindowName as String] as? String) ?? "").hasPrefix(prefix) }.max { width($0) < width($1) }
+for w in mine { FileHandle.standardError.write("  window \(w[kCGWindowNumber as String] ?? 0) \"\(w[kCGWindowName as String] ?? "")\" width \(width(w))\n".data(using: .utf8)!) }
+print(match?[kCGWindowNumber as String] as? Int ?? 0)
+SWIFT
+)
+  if [[ "$wid" != 0 ]]; then
+    screencapture -x -o -l "$wid" "$OUT/$1" 2>/dev/null && echo "picture: $OUT/$1" || echo "window $wid (\"$2\") couldn't be pictured"
+  else echo "no window \"$2\" to picture"; fi
+}
+j() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
+post() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$2" "$BASE$1"; }
+quitapp() {
+  menu "Drömmer" "Quit Drömmer" || true
+  for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
+  kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu (a dialog may be open)" || { echo "quit from the menu"; rm -f "$PIDFILE"; }
+}

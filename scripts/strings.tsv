@@ -317,3 +317,56 @@ library.choose	Select a slide to see it here.	Markera en slide för att se den h
 library.noTalk	Open a talk to add slides to it.	Öppna ett föredrag för att lägga till slides i det.
 library.search	Search the library	Sök i biblioteket
 library.saved	Saved %@	Sparad %@
+menu.app.settings	Settings…	Inställningar…
+voice.listen	Listen	Lyssna
+voice.stop	Stop Listening	Sluta lyssna
+voice.listenHelp	Turns the microphone on for live insights and suggestions. Only you can turn it on.	Slår på mikrofonen för levande insikter och förslag. Bara du kan slå på den.
+voice.engine	Listening: %@	Lyssnar: %@
+voice.waiting	Listening…	Lyssnar…
+voice.noPermission	Drömmer may not use the microphone. Allow it in System Settings › Privacy & Security › Microphone.	Drömmer får inte använda mikrofonen. Tillåt det i Systeminställningar › Integritet och säkerhet › Mikrofon.
+voice.noMicrophone	No microphone was found.	Ingen mikrofon hittades.
+voice.couldntStart	Couldn't start listening: %@	Kunde inte börja lyssna: %@
+voice.mode	Mode	Läge
+voice.manual	Manual	Manuellt
+voice.assisted	Assisted	Assisterat
+voice.modeHelp	Manual: you move. Assisted: Drömmer suggests the next step and you confirm. It never moves by itself.	Manuellt: du byter själv. Assisterat: Drömmer föreslår nästa steg och du bekräftar. Det byter aldrig av sig självt.
+voice.live	Live Analysis	Liveanalys
+voice.liveHelp	On: what you say goes to your AI service for insights and support. Off: a limited rehearsal engine on this Mac.	På: det du säger går till din AI-tjänst för insikter och stöd. Av: en begränsad repetitionsmotor på den här Macen.
+voice.typeLine	Type a line to rehearse	Skriv en rad att repetera
+voice.typeHelp	Rehearse without a microphone: the line is treated as if you had said it.	Repetera utan mikrofon: raden behandlas som om du hade sagt den.
+voice.suggestion	Next step?	Nästa steg?
+voice.confirm	Show Next Step	Visa nästa steg
+voice.dismiss	Not Now	Inte nu
+voice.analyzing	Listening to the point…	Lyssnar efter poängen…
+voice.searching	Looking in the library for “%@”…	Letar i biblioteket efter ”%@”…
+voice.backToTalk	Back to the Talk	Tillbaka till föredraget
+voice.answerNote	A suggestion to judge, not a checked answer.	Ett förslag att bedöma, inte ett kontrollerat svar.
+voice.clearInsight	Remove	Ta bort
+voice.heard	Heard: %@	Hörde: %@
+voice.heardTyped	Typed: %@	Skrev: %@
+voice.noKey	Live analysis needs an OpenRouter key and your OK that text goes there (Settings). The rehearsal engine works without it.	Liveanalys behöver en OpenRouter-nyckel och ditt ok att text skickas dit (Inställningar). Repetitionsmotorn fungerar ändå.
+voice.noLibrarySlide	No library slide matched; the picture stays.	Ingen biblioteksslide passade; bilden står kvar.
+notice.textTitle	Live analysis sends text to OpenRouter	Liveanalys skickar text till OpenRouter
+notice.textBody	What you say (as text, never sound), the current and next slide's notes and the talk's brief go to OpenRouter and the model you chose, with your own key. OpenRouter's terms apply. Asked once; you can take it back in Settings.	Det du säger (som text, aldrig ljud), anteckningarna för aktuell och nästa slide och föredragets brief skickas till OpenRouter och den modell du valt, med din egen nyckel. OpenRouters villkor gäller. Frågan ställs en gång; du kan ta tillbaka den i Inställningar.
+notice.textAccept	Send Text to OpenRouter	Skicka text till OpenRouter
+settings.windowTitle	Settings	Inställningar
+settings.tabServices	AI Services	AI-tjänster
+settings.tabVoice	Speech	Tal
+settings.key	Key	Nyckel
+settings.keySaved	Saved in the Keychain	Sparad i nyckelringen
+settings.removeKey	Remove Key	Ta bort nyckeln
+settings.saveKey	Save Key	Spara nyckeln
+settings.notTried	Built after the documentation, not yet tried with a real call.	Byggd efter dokumentationen, inte provad med ett riktigt anrop.
+settings.ownKey	The key is your own and must not be shared. It stays in this Mac's Keychain and goes only to the service.	Nyckeln är din egen och får inte delas. Den ligger i Macens nyckelring och skickas bara till tjänsten.
+settings.getKey	Get a Key	Skaffa en nyckel
+settings.terms	Terms	Villkor
+settings.model	Model	Modell
+settings.textAccepted	Text may be sent to this service	Text får skickas till den här tjänsten
+settings.enginesTitle	Who listens	Vem som lyssnar
+settings.enginesHelp	Local first: this Mac, then Jämmer on this Mac (KB-Whisper or Pianissimo). A cloud service comes last, always asks, and is never the default.	Lokalt först: den här Macen, sedan Jämmer på den här Macen (KB-Whisper eller Pianissimo). En molntjänst kommer sist, frågar alltid och är aldrig standard.
+settings.engineMac	This Mac (%@)	Den här Macen (%@)
+settings.engineMacMissing	This Mac can (%@), but its model isn't installed	Den här Macen kan (%@), men modellen är inte installerad
+settings.engineMacNone	This Mac doesn't do this language	Den här Macen klarar inte språket
+settings.engineJammer	Jämmer	Jämmer
+settings.jammerRunning	Running: Swedish goes there when this Mac can't	Igång: svenska går dit när Macen inte kan
+settings.jammerNotRunning	Not running	Inte igång

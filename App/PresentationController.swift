@@ -1,5 +1,6 @@
 import AppKit
 import DrommerAgent
+import DrommerAI
 import DrommerCore
 import DrommerSession
 import DrommerStage
@@ -70,6 +71,7 @@ final class PresentationController {
 
     func stop() {
         guard isPresenting else { return }
+        VoiceController.shared.stop()
         // Clear everything first: closing the presenter window calls back here (its delegate), and must find nothing to do.
         let stage = stageWindow, presenter = presenterWindow
         stageWindow = nil
@@ -135,6 +137,59 @@ final class PresentationController {
     /// The window's own commands never fail in a way worth more than a beep.
     func tap(_ c: SessionCommand) {
         do { try command(c) } catch { NSSound.beep() }
+    }
+
+    // MARK: Voice
+
+    /// A session changed by voice (a transcript added): no animation, journal written.
+    func update(_ s: Session) {
+        session = s
+        afterChange()
+    }
+
+    func setAnalyzing(_ on: Bool, error: String? = nil) {
+        guard var s = session else { return }
+        s.setAnalyzing(on, error: error)
+        session = s
+    }
+
+    func setSlideSearch(_ query: String?) {
+        guard var s = session else { return }
+        s.setSlideSearch(query)
+        session = s
+    }
+
+    /// An analysis made for `epoch`; dropped by the session when the picture has changed since.
+    func applyAnalysis(_ a: Analysis, epoch: Int, utterance: String) {
+        guard var s = session else { return }
+        let had = s.state.insight
+        guard s.applyAnalysis(a, epoch: epoch, utterance: utterance) else { return }
+        if s.state.insight != had, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            withAnimation(.easeInOut(duration: 0.6)) { session = s }
+        } else {
+            session = s
+        }
+        afterChange()
+    }
+
+    /// A library slide asked for by voice, shown on top of the talk (presenter-2 `openDetour`). Its media is written for
+    /// the stage first, so it shows like any slide.
+    func openDetour(_ found: LibrarySlide, query: String) {
+        guard var s = session else { return }
+        for asset in found.assets where media.url(asset.id) == nil {
+            if let data = LibraryController.shared.store.data(asset.file) {
+                try? data.write(to: mediaFolder.appending(path: asset.file), options: .atomic)
+                media.files[asset.id] = asset.file
+            }
+        }
+        do { try s.openDetour(SlideRequest.detour(found, query: query, language: s.talk.settings.language)) } catch { return }
+        transition = .dissolve
+        if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            withAnimation(.easeInOut(duration: StageView.duration(.dissolve))) { session = s }
+        } else {
+            session = s
+        }
+        afterChange()
     }
 
     private func afterChange() {

@@ -15,6 +15,8 @@ struct PresenterView: View {
             VStack(spacing: 0) {
                 TopBar(session: s, controller: controller)
                 Divider()
+                VoiceBar(session: s)
+                Divider()
                 HStack(alignment: .top, spacing: 20) {
                     VStack(alignment: .leading, spacing: 10) {
                         StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player, compact: true)
@@ -28,6 +30,8 @@ struct PresenterView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(L10n.t("presenter.next")).font(.headline).foregroundStyle(.secondary)
                         NextPreview(session: s, controller: controller)
+                        Divider()
+                        SupportCard(session: s)
                         Spacer(minLength: 0)
                     }
                     .frame(width: 320)
@@ -263,5 +267,96 @@ struct PreflightView: View {
         address.mSelector = kAudioObjectPropertyName
         guard AudioObjectGetPropertyData(id, &address, 0, nil, &size, &name) == noErr, let n = name?.takeRetainedValue() else { return nil }
         return n as String
+    }
+}
+
+// MARK: Voice
+
+/// The microphone, which engine listens, the mode, live analysis, and a line to type for rehearsing.
+struct VoiceBar: View {
+    let session: Session
+    @State private var voice = VoiceController.shared
+    @State private var line = ""
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: { voice.toggleListening() }) {
+                Label(L10n.t(listening ? "voice.stop" : "voice.listen"), systemImage: listening ? "mic.fill" : "mic")
+            }
+            .help(L10n.t("voice.listenHelp"))
+            switch voice.listening {
+            case .listening:
+                Text(voice.engine.map { L10n.f("voice.engine", $0) } ?? L10n.t("voice.waiting")).foregroundStyle(.secondary).lineLimit(1)
+                    .help(voice.skipped.joined(separator: "\n"))
+            case .starting: ProgressView().controlSize(.small)
+            case .failed(let m): Label(m, systemImage: "xmark.square.fill").lineLimit(1)
+            case .off: EmptyView()
+            }
+            Spacer()
+            Picker(L10n.t("voice.mode"), selection: Binding(get: { session.state.mode }, set: { PresentationController.shared.tap(.mode($0)) })) {
+                Text(L10n.t("voice.manual")).tag(NavigationMode.manual)
+                Text(L10n.t("voice.assisted")).tag(NavigationMode.assisted)
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 220)
+            .help(L10n.t("voice.modeHelp"))
+            Toggle(L10n.t("voice.live"), isOn: Binding(get: { voice.liveAnalysis }, set: { voice.setLiveAnalysis($0) }))
+                .help(L10n.t("voice.liveHelp"))
+            TextField(L10n.t("voice.typeLine"), text: $line)
+                .frame(width: 240)
+                .onSubmit { voice.typed(line); line = "" }
+                .help(L10n.t("voice.typeHelp"))
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+    }
+
+    var listening: Bool { if case .listening = voice.listening { true } else { false } }
+}
+
+/// The private support: a suggested next step to confirm, the coach, a question for the audience, an answer to a
+/// question (an unconfirmed suggestion), and what was heard. Never on the stage.
+struct SupportCard: View {
+    let session: Session
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let sg = session.state.suggestion {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(L10n.t("voice.suggestion"), systemImage: "arrow.right.circle").font(.headline)
+                    if !sg.reason.isEmpty { Text(sg.reason).foregroundStyle(.secondary) }
+                    HStack {
+                        Button(L10n.t("voice.confirm")) { PresentationController.shared.tap(.confirm) }.keyboardShortcut(.defaultAction)
+                        Button(L10n.t("voice.dismiss")) { PresentationController.shared.tap(.dismiss) }
+                    }
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.12)))
+            }
+            if session.state.analyzing { HStack { ProgressView().controlSize(.small); Text(L10n.t("voice.analyzing")) } }
+            if let q = session.state.slideSearch { HStack { ProgressView().controlSize(.small); Text(L10n.f("voice.searching", q)) } }
+            if let e = session.state.aiError { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary) }
+            if session.state.detour != nil {
+                Button(L10n.t("voice.backToTalk")) { PresentationController.shared.tap(.prev) }
+            }
+            if !session.state.coach.isEmpty { Label(session.state.coach, systemImage: "lightbulb") }
+            if !session.state.question.isEmpty { Label(session.state.question, systemImage: "questionmark.bubble") }
+            if !session.state.answer.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label(session.state.answer, systemImage: "text.bubble")
+                    Text(L10n.t("voice.answerNote")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if !session.state.insight.isEmpty {
+                HStack {
+                    Label(session.state.insight.replacingOccurrences(of: "**", with: ""), systemImage: "quote.bubble")
+                    Button(L10n.t("voice.clearInsight")) { PresentationController.shared.tap(.clearInsight) }
+                }
+            }
+            if let last = session.state.transcripts.last {
+                Text(L10n.f(last.source == .text ? "voice.heardTyped" : "voice.heard", last.text)).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+            }
+        }
+        .textSelection(.enabled)
     }
 }

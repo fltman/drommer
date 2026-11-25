@@ -36,6 +36,10 @@ targets:
         product: DrommerAgent
       - package: DrommerKit
         product: DrommerStage
+      - package: DrommerKit
+        product: DrommerVoice
+      - package: DrommerKit
+        product: DrommerAI
     settings:
       base:
         # ASCII in every technical name; "Drömmer" only in CFBundleDisplayName (PLAN §2.12).
@@ -61,6 +65,8 @@ targets:
         # Calls to siblings on 127.0.0.1 (SIBLINGS §1).
         com.apple.security.network.client: true
         com.apple.security.files.user-selected.read-write: true
+        # The microphone, only when the presenter turns listening on in the presenter window (never for an agent).
+        com.apple.security.device.audio-input: true
     info:
       path: App/Info.plist
       properties:
@@ -70,6 +76,7 @@ targets:
         LSApplicationCategoryType: public.app-category.productivity
         NSHumanReadableCopyright: © 2026 Brattoo AB. MIT License.
         NSPrincipalClass: NSApplication
+        NSMicrophoneUsageDescription: Drömmer listens while you present, only after you turn listening on, to show live insights and suggest the next step.
         CFBundleDocumentTypes:
           - CFBundleTypeName: Drömmer Talk
             CFBundleTypeRole: Editor

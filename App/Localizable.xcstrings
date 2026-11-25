@@ -2330,6 +2330,23 @@
         }
       }
     },
+    "menu.app.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inställningar…"
+          }
+        }
+      }
+    },
     "menu.app.showAll": {
       "extractionState": "manual",
       "localizations": {
@@ -2836,6 +2853,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zooma"
+          }
+        }
+      }
+    },
+    "notice.textAccept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send Text to OpenRouter"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skicka text till OpenRouter"
+          }
+        }
+      }
+    },
+    "notice.textBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you say (as text, never sound), the current and next slide's notes and the talk's brief go to OpenRouter and the model you chose, with your own key. OpenRouter's terms apply. Asked once; you can take it back in Settings."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det du säger (som text, aldrig ljud), anteckningarna för aktuell och nästa slide och föredragets brief skickas till OpenRouter och den modell du valt, med din egen nyckel. OpenRouters villkor gäller. Frågan ställs en gång; du kan ta tillbaka den i Inställningar."
+          }
+        }
+      }
+    },
+    "notice.textTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live analysis sends text to OpenRouter"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liveanalys skickar text till OpenRouter"
           }
         }
       }
@@ -4064,6 +4132,125 @@
         }
       }
     },
+    "settings.engineJammer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jämmer"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jämmer"
+          }
+        }
+      }
+    },
+    "settings.engineMac": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac (%@)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här Macen (%@)"
+          }
+        }
+      }
+    },
+    "settings.engineMacMissing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac can (%@), but its model isn't installed"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här Macen kan (%@), men modellen är inte installerad"
+          }
+        }
+      }
+    },
+    "settings.engineMacNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac doesn't do this language"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här Macen klarar inte språket"
+          }
+        }
+      }
+    },
+    "settings.enginesHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local first: this Mac, then Jämmer on this Mac (KB-Whisper or Pianissimo). A cloud service comes last, always asks, and is never the default."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokalt först: den här Macen, sedan Jämmer på den här Macen (KB-Whisper eller Pianissimo). En molntjänst kommer sist, frågar alltid och är aldrig standard."
+          }
+        }
+      }
+    },
+    "settings.enginesTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who listens"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vem som lyssnar"
+          }
+        }
+      }
+    },
+    "settings.getKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a Key"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaffa en nyckel"
+          }
+        }
+      }
+    },
     "settings.insightLanguage": {
       "extractionState": "manual",
       "localizations": {
@@ -4094,6 +4281,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Färgstyrka"
+          }
+        }
+      }
+    },
+    "settings.jammerNotRunning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not running"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte igång"
+          }
+        }
+      }
+    },
+    "settings.jammerRunning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running: Swedish goes there when this Mac can't"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igång: svenska går dit när Macen inte kan"
+          }
+        }
+      }
+    },
+    "settings.key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyckel"
+          }
+        }
+      }
+    },
+    "settings.keySaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved in the Keychain"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparad i nyckelringen"
           }
         }
       }
@@ -4166,6 +4421,23 @@
         }
       }
     },
+    "settings.model": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell"
+          }
+        }
+      }
+    },
     "settings.moving": {
       "extractionState": "manual",
       "localizations": {
@@ -4183,6 +4455,40 @@
         }
       }
     },
+    "settings.notTried": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built after the documentation, not yet tried with a real call."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byggd efter dokumentationen, inte provad med ett riktigt anrop."
+          }
+        }
+      }
+    },
+    "settings.ownKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The key is your own and must not be shared. It stays in this Mac's Keychain and goes only to the service."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyckeln är din egen och får inte delas. Den ligger i Macens nyckelring och skickas bara till tjänsten."
+          }
+        }
+      }
+    },
     "settings.privateHelp": {
       "extractionState": "manual",
       "localizations": {
@@ -4196,6 +4502,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "De här är privata: de hjälper dig och AI att förbereda, och når aldrig publiken eller utskicket."
+          }
+        }
+      }
+    },
+    "settings.removeKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Key"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort nyckeln"
+          }
+        }
+      }
+    },
+    "settings.saveKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Key"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spara nyckeln"
           }
         }
       }
@@ -4251,6 +4591,40 @@
         }
       }
     },
+    "settings.tabServices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Services"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-tjänster"
+          }
+        }
+      }
+    },
+    "settings.tabVoice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tal"
+          }
+        }
+      }
+    },
     "settings.talk": {
       "extractionState": "manual",
       "localizations": {
@@ -4264,6 +4638,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Föredrag"
+          }
+        }
+      }
+    },
+    "settings.terms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Villkor"
+          }
+        }
+      }
+    },
+    "settings.textAccepted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text may be sent to this service"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text får skickas till den här tjänsten"
           }
         }
       }
@@ -4298,6 +4706,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Övergång"
+          }
+        }
+      }
+    },
+    "settings.windowTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inställningar"
           }
         }
       }
@@ -5403,6 +5828,482 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ändra adress"
+          }
+        }
+      }
+    },
+    "voice.analyzing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening to the point…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyssnar efter poängen…"
+          }
+        }
+      }
+    },
+    "voice.answerNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A suggestion to judge, not a checked answer."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett förslag att bedöma, inte ett kontrollerat svar."
+          }
+        }
+      }
+    },
+    "voice.assisted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assisted"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assisterat"
+          }
+        }
+      }
+    },
+    "voice.backToTalk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the Talk"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillbaka till föredraget"
+          }
+        }
+      }
+    },
+    "voice.clearInsight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort"
+          }
+        }
+      }
+    },
+    "voice.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Next Step"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa nästa steg"
+          }
+        }
+      }
+    },
+    "voice.couldntStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't start listening: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunde inte börja lyssna: %@"
+          }
+        }
+      }
+    },
+    "voice.dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Now"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte nu"
+          }
+        }
+      }
+    },
+    "voice.engine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyssnar: %@"
+          }
+        }
+      }
+    },
+    "voice.heard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heard: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörde: %@"
+          }
+        }
+      }
+    },
+    "voice.heardTyped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typed: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrev: %@"
+          }
+        }
+      }
+    },
+    "voice.listen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyssna"
+          }
+        }
+      }
+    },
+    "voice.listenHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turns the microphone on for live insights and suggestions. Only you can turn it on."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slår på mikrofonen för levande insikter och förslag. Bara du kan slå på den."
+          }
+        }
+      }
+    },
+    "voice.live": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Analysis"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liveanalys"
+          }
+        }
+      }
+    },
+    "voice.liveHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On: what you say goes to your AI service for insights and support. Off: a limited rehearsal engine on this Mac."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På: det du säger går till din AI-tjänst för insikter och stöd. Av: en begränsad repetitionsmotor på den här Macen."
+          }
+        }
+      }
+    },
+    "voice.manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuellt"
+          }
+        }
+      }
+    },
+    "voice.mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läge"
+          }
+        }
+      }
+    },
+    "voice.modeHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual: you move. Assisted: Drömmer suggests the next step and you confirm. It never moves by itself."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuellt: du byter själv. Assisterat: Drömmer föreslår nästa steg och du bekräftar. Det byter aldrig av sig självt."
+          }
+        }
+      }
+    },
+    "voice.noKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live analysis needs an OpenRouter key and your OK that text goes there (Settings). The rehearsal engine works without it."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liveanalys behöver en OpenRouter-nyckel och ditt ok att text skickas dit (Inställningar). Repetitionsmotorn fungerar ändå."
+          }
+        }
+      }
+    },
+    "voice.noLibrarySlide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No library slide matched; the picture stays."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen biblioteksslide passade; bilden står kvar."
+          }
+        }
+      }
+    },
+    "voice.noMicrophone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No microphone was found."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen mikrofon hittades."
+          }
+        }
+      }
+    },
+    "voice.noPermission": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drömmer may not use the microphone. Allow it in System Settings › Privacy & Security › Microphone."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drömmer får inte använda mikrofonen. Tillåt det i Systeminställningar › Integritet och säkerhet › Mikrofon."
+          }
+        }
+      }
+    },
+    "voice.searching": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking in the library for “%@”…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letar i biblioteket efter ”%@”…"
+          }
+        }
+      }
+    },
+    "voice.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Listening"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluta lyssna"
+          }
+        }
+      }
+    },
+    "voice.suggestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next step?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa steg?"
+          }
+        }
+      }
+    },
+    "voice.typeHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rehearse without a microphone: the line is treated as if you had said it."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetera utan mikrofon: raden behandlas som om du hade sagt den."
+          }
+        }
+      }
+    },
+    "voice.typeLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a line to rehearse"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriv en rad att repetera"
+          }
+        }
+      }
+    },
+    "voice.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyssnar…"
           }
         }
       }

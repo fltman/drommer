@@ -148,3 +148,71 @@ func presentedTalk() -> Talk {
         #expect(Transitions.resolve(style: .prism, from: a, to: a, sameSlide: true, chapter: 1) == .prism)
     }
 }
+
+@Suite struct VoiceStateTests {
+    func session() -> Session { Session(presenting: presentedTalk()) }
+
+    @Test func aSuggestionIsOnlyASuggestion() throws {
+        var s = session()
+        let applied = s.applyAnalysis(Analysis(advance: true, reason: "moving on"), epoch: s.state.epoch, utterance: "u1")
+        #expect(applied)
+        #expect(s.state.step == 0 && s.state.suggestion?.target == 1, "nothing moves by itself")
+        try s.apply(.confirm)
+        #expect(s.state.step == 1 && s.state.suggestion == nil)
+    }
+
+    @Test func aLateAnalysisIsDropped() throws {
+        var s = session()
+        let old = s.state.epoch
+        try s.apply(.next)
+        let applied = s.applyAnalysis(Analysis(advance: true, insight: "Too late"), epoch: old, utterance: "u")
+        #expect(!applied)
+        #expect(s.state.suggestion == nil && s.state.insight.isEmpty)
+    }
+
+    @Test func holdManualAndConfirmRules() throws {
+        var s = session()
+        try s.apply(.mode(.manual))
+        s.applyAnalysis(Analysis(advance: true, insight: "From answers to action"), epoch: s.state.epoch, utterance: "u")
+        #expect(s.state.suggestion == nil && s.state.insight == "From answers to action", "manual: insights yes, suggestions no")
+        try s.apply(.mode(.assisted))
+        s.applyAnalysis(Analysis(advance: true), epoch: s.state.epoch, utterance: "u")
+        try s.apply(.hold)
+        #expect(s.state.suggestion == nil)
+        try s.apply(.confirm)
+        #expect(s.state.step == 0, "confirm without a suggestion does nothing")
+    }
+
+    @Test func privateSupportNeverReachesTheStage() throws {
+        var s = session()
+        s.applyAnalysis(Analysis(advance: false, insight: "A point", coach: "SECRET-COACH", question: "SECRET-Q", answer: "SECRET-A"), epoch: s.state.epoch, utterance: "u")
+        s.addTranscript(Transcript(text: "SECRET-TRANSCRIPT", source: .rehearsal, step: 0))
+        let json = String(decoding: try JSONEncoder().encode(s.stage), as: UTF8.self)
+        #expect(json.contains("A point") && !json.contains("SECRET"))
+        try s.apply(.next)
+        #expect(s.state.coach.isEmpty && s.state.insight.isEmpty, "a new picture starts clean")
+    }
+
+    @Test func aLibrarySlideByVoiceSitsOnTopOfTheTalk() throws {
+        var s = session()
+        try s.apply(.goto(1))
+        try s.openDetour(Detour(librarySlide: UUID(), title: "Team", query: "the team", steps: [SlideContent(title: "Team"), SlideContent(title: "Team detail")]))
+        #expect(s.currentContent?.title == "Team" && s.stage.slide?.title == "Team" && s.state.step == 1)
+        s.applyAnalysis(Analysis(advance: true), epoch: s.state.epoch, utterance: "u")
+        #expect(s.state.suggestion == nil, "no suggestions over a library slide")
+        try s.apply(.next)
+        #expect(s.currentContent?.title == "Team detail")
+        try s.apply(.next)
+        #expect(s.state.detour == nil && s.state.step == 1, "after its last step, back to the same step")
+        try s.openDetour(Detour(librarySlide: UUID(), title: "Team", query: "q", steps: [SlideContent(title: "Team")]))
+        try s.apply(.prev)
+        #expect(s.state.detour == nil && s.state.step == 1, "back closes it")
+        #expect(throws: SessionError.self) { var t = s; try t.openDetour(Detour(librarySlide: UUID(), title: "", query: "", steps: [])) }
+    }
+
+    @Test func transcriptsAreBounded() {
+        var s = session()
+        for i in 0..<70 { s.addTranscript(Transcript(text: "\(i)", source: .text, step: 0)) }
+        #expect(s.state.transcripts.count == SessionState.keptTranscripts && s.state.transcripts.last?.text == "69")
+    }
+}

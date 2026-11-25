@@ -82,6 +82,8 @@ H=(-H 'X-Drommer-Agent: 1')
 j() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/api/v1/presentation/commands"; }
 trap 'kill $PID 2>/dev/null || true' EXIT
+# zsh skips the EXIT trap when errexit ends the script inside a function; stop the app on the error itself too.
+TRAPZERR() { kill $PID 2>/dev/null || true; }
 
 launch; findport || { echo "no agent API" >&2; exit 1; }
 echo "app pid $PID at $BASE"
