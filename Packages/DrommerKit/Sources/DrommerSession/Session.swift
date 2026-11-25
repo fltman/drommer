@@ -523,6 +523,9 @@ public struct StageSlide: Codable, Equatable, Sendable {
             captions = talk?.asset(asset)?.captions?.cues(track: track)
         }
     }
+
+    /// The assets this slide shows (its image or film, its background film).
+    public var assetIDs: [String] { [media?.assetID, backgroundFilm].compactMap { $0 } }
 }
 
 extension Session {

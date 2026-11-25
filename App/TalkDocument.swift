@@ -1,6 +1,7 @@
 import AppKit
 import DrommerAgent
 import DrommerCore
+import DrommerSession
 import DrommerStage
 import Observation
 
@@ -202,23 +203,28 @@ final class TalkDocument: NSDocument, AgentDocument {
         if media[file] == nil { media[file] = FileWrapper(regularFileWithContents: data) }
     }
 
-    /// The talk's media as files, for the Studio's stage preview, film stills and the handout: written once into
-    /// this window's cache folder (removed when the document closes).
+    /// The talk's media as files, for the Studio's stage preview, film stills and the handout: put once into this
+    /// window's cache folder when first asked for (removed when the document closes).
     var mediaCache: URL { FileManager.default.temporaryDirectory.appending(path: "studio-\(agentID)") }
 
+    /// The saved package's media folder: media already saved is copied from there (a clone on APFS) rather than read
+    /// into memory and written again (MediaFiles).
+    var packageMedia: [URL] { fileURL.map { [$0.appending(path: TalkPackage.mediaFolder)] } ?? [] }
+
     func mediaURL(for assetID: String) -> URL? {
-        guard let asset = model.talk.asset(assetID), let data = mediaData(file: asset.file) else { return nil }
+        guard let asset = model.talk.asset(assetID) else { return nil }
         let url = mediaCache.appending(path: asset.file)
-        if !FileManager.default.fileExists(atPath: url.path) {
-            try? FileManager.default.createDirectory(at: mediaCache, withIntermediateDirectories: true)
-            guard (try? data.write(to: url, options: .atomic)) != nil else { return nil }
-        }
-        return url
+        if FileManager.default.fileExists(atPath: url.path) { return url }
+        try? FileManager.default.createDirectory(at: mediaCache, withIntermediateDirectories: true)
+        let placed = MediaFiles.place(asset.file, in: mediaCache, from: packageMedia) { mediaData(file: asset.file) }
+        return placed == .missing ? nil : url
     }
 
-    /// Every asset as a file, for `StageView`.
-    var stageMedia: StageMediaFiles {
-        for a in model.talk.assets { _ = mediaURL(for: a.id) }
+    /// The media one stage state shows, as files, for a `StageView` in the Studio. Only that slide's files are put
+    /// in the cache: the 250-photo run wrote all of them (130 MB, read into memory first) at the Studio's first
+    /// drawing, on the main thread (heavy point #2).
+    func stageMedia(for stage: StageState) -> StageMediaFiles {
+        for id in stage.slide?.assetIDs ?? [] { _ = mediaURL(for: id) }
         return StageMediaFiles(folder: mediaCache, files: Dictionary(model.talk.assets.map { ($0.id, $0.file) }, uniquingKeysWith: { a, _ in a }))
     }
 

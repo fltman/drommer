@@ -198,7 +198,8 @@ struct Canvas: View {
     /// speaker notes on a raised card under it, scrolling within it when they are long.
     var body: some View {
         VStack(spacing: 12) {
-            StageView(stage: preview, transition: .dissolve, media: document.stageMedia, player: player, compact: true)
+            let stage = preview
+            StageView(stage: stage, transition: .dissolve, media: document.stageMedia(for: stage), player: player, compact: true)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(targeted ? Theme.accent : Theme.edge, lineWidth: targeted ? 3 : 1))

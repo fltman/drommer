@@ -265,10 +265,10 @@ struct TransitionTryout: View {
         if p.count == 2 {
             let to = second ? 1 : 0
             let effect = Transitions.resolve(style: talk.appearance.transition, from: p[1 - to].content, to: p[to].content, sameSlide: false, chapter: to)
+            let stage = StageState(step: to, count: 2, epoch: 0, version: 0, blackout: false, insight: "", slide: StageSlide(p[to].content),
+                                   videoPlaying: false, videoWaiting: false, background: talk.appearance.background, transition: effect)
             HStack(alignment: .center, spacing: 12) {
-                StageView(stage: StageState(step: to, count: 2, epoch: 0, version: 0, blackout: false, insight: "", slide: StageSlide(p[to].content),
-                                            videoPlaying: false, videoWaiting: false, background: talk.appearance.background, transition: effect),
-                          transition: effect, media: document.stageMedia, player: player, compact: true)
+                StageView(stage: stage, transition: effect, media: document.stageMedia(for: stage), player: player, compact: true)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .frame(height: 126)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
