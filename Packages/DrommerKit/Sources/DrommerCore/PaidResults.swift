@@ -17,6 +17,11 @@ public struct PaidResults: Equatable, Sendable {
 
     public var isEmpty: Bool { assets.isEmpty && descriptions.isEmpty }
 
+    /// The person removed these (Remove Unused…): no longer kept.
+    public mutating func forget(_ ids: [String]) {
+        for id in ids { assets[id] = nil; descriptions[id] = nil }
+    }
+
     /// Picks up what an opened talk already keeps (paid assets and their descriptions), so undo after reopening keeps it too.
     public init(from talk: Talk) {
         for a in talk.assets {
@@ -27,6 +32,15 @@ public struct PaidResults: Equatable, Sendable {
 }
 
 extension Talk {
+    /// Every asset a slide or subslide uses (media and background films).
+    public var usedAssetIDs: Set<String> { Set(slides.flatMap(\.assetIDs)) }
+
+    /// Generated pictures no slide uses: what Remove Unused… would take out.
+    public var unusedPaidAssets: [MediaAsset] {
+        let used = usedAssetIDs
+        return assets.filter { $0.paid == true && !used.contains($0.id) }
+    }
+
     /// This talk with every kept paid result in it: missing paid assets added back (no slide changes), descriptions
     /// kept on their pictures.
     public func keeping(_ kept: PaidResults) -> Talk {

@@ -172,6 +172,9 @@ final class TalkDocument: NSDocument, AgentDocument {
         updateChangeCount(.changeDone)
     }
 
+    /// The person removed these (Remove Unused…): no longer kept.
+    func forgetPaid(_ ids: [String]) { paid.forget(ids) }
+
     /// Keeps what a paid vision call said with its picture.
     func keepPaid(description: String, for assetID: String) {
         paid.keep(description: description, for: assetID)

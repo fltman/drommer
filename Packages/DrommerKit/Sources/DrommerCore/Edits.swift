@@ -116,6 +116,8 @@ public enum TalkEdit: Equatable, Sendable {
     case copySlide(id: UUID, newID: UUID, placement: Placement?)
     case setTranslation(id: UUID, language: String, translation: SlideTranslation?)
     case addAsset(MediaAsset)
+    /// Takes assets no slide uses out of the talk (the person's Remove Unused…, never an agent's). Refused for one in use.
+    case removeUnusedAssets([String])
     /// A film's captions set (nil removes them); every slide showing that film can then pick a track.
     case setCaptions(asset: String, captions: CaptionSet?)
     /// Puts in a whole main slide with its subslides (from the library, or pasted). Every id must be new to the talk.
@@ -244,6 +246,10 @@ extension Talk {
         case .addAsset(let asset):
             guard t.asset(asset.id) == nil else { throw EditError("duplicate_id", "An asset with id \(asset.id) already exists.") }
             t.assets.append(asset)
+        case .removeUnusedAssets(let ids):
+            let used = t.usedAssetIDs
+            if let busy = ids.first(where: used.contains) { throw EditError("asset_in_use", "Asset \(busy) is used by a slide.") }
+            t.assets.removeAll { ids.contains($0.id) }
         case .insertSlide(let slide, let placement):
             for id in [slide.id] + slide.subslides.map(\.id) where locate(id) != nil {
                 throw EditError("duplicate_id", "A slide with id \(id) already exists.")

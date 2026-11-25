@@ -565,3 +565,15 @@ job.generateImage	An agent is generating an image (paid)…	En agent genererar e
 job.describeImage	An agent is describing an image (paid)…	En agent beskriver en bild (betalt)…
 op.generate_image	Generate Image	Generera bild
 op.describe_image	Describe Image	Beskriv bild
+generated.button	Generated Pictures…	Genererade bilder…
+generated.title	Generated Pictures	Genererade bilder
+generated.explain	Every picture made with Generate Image stays in this talk, so what was paid for is never lost to undo. Put one on the slide, or remove the ones no slide uses.	Varje bild som gjorts med Generera bild ligger kvar i föredraget, så det som betalats för aldrig går förlorat genom ångra. Sätt en på sliden, eller ta bort dem som ingen slide använder.
+generated.used	On a slide	På en slide
+generated.unused	Not used	Används inte
+generated.use	Use on This Slide	Använd på den här sliden
+generated.removeUnused	Remove Unused…	Ta bort oanvända…
+generated.removeTitle	Remove %d generated pictures that no slide uses?	Ta bort %d genererade bilder som ingen slide använder?
+generated.removeText	They were paid for. Edit › Undo brings them back while the talk is open; after that they are gone.	De har betalats för. Redigera › Ångra tar tillbaka dem medan föredraget är öppet; sedan är de borta.
+generated.removeButton	Remove	Ta bort
+generated.removed	Removed %d generated pictures.	Tog bort %d genererade bilder.
+undo.removeGenerated	Remove Generated Pictures	Ta bort genererade bilder

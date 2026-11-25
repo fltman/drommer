@@ -40,4 +40,19 @@ struct PaidResultsTests {
         let old = try JSONDecoder().decode(MediaAsset.self, from: Data(#"{"id":"m-a","kind":"image","name":"a","file":"a.png","bytes":1,"sha256":"a"}"#.utf8))
         #expect(old.paid == nil && old.aiDescription == nil)
     }
+
+    @Test func removeUnusedTakesOnlyUnusedPaidPictures() throws {
+        var used = asset("m-used"); used.paid = true
+        var spare = asset("m-spare"); spare.paid = true
+        let slide = UUID()
+        var p = SlidePatch(); p.media = .some(.image(asset: used.id))
+        let talk = try Talk().applying([.addAsset(used), .addAsset(spare), .addSlide(id: slide, parent: nil, placement: .end, patch: p)])
+        #expect(talk.unusedPaidAssets.map(\.id) == ["m-spare"])
+        let cleaned = try talk.applying([.removeUnusedAssets(["m-spare"])])
+        #expect(cleaned.asset("m-spare") == nil && cleaned.asset("m-used") != nil)
+        #expect(throws: EditError.self) { try talk.applying([.removeUnusedAssets(["m-used"])]) }
+        var kept = PaidResults(from: talk)
+        kept.forget(["m-spare"])
+        #expect(cleaned.keeping(kept).asset("m-spare") == nil, "forgotten, so not put back")
+    }
 }

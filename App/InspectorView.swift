@@ -139,6 +139,10 @@ struct InspectorView: View {
             Picker(L10n.t("inspector.kind"), selection: Binding(get: { kind }, set: { setKind($0) })) {
                 ForEach(Kind.allCases, id: \.self) { Text(L10n.t("kind.\($0.rawValue)")).tag($0) }
             }
+            // Pictures made with Generate Image are kept in the talk (COMFORT 59); here the person sees and tidies them.
+            if talk.assets.contains(where: { $0.paid == true }) {
+                Button(L10n.t("generated.button")) { document.showGenerated(for: id) }
+            }
             switch content.media {
             case .image(let a):
                 LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)

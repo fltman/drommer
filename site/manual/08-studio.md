@@ -13,6 +13,8 @@ A talk's window has three parts: the slide list on the left, the selected slide 
 
 ## The inspector
 
+**Generated Pictures…** (in the Media tab, once the talk has any) shows every picture made with Generate Image. They stay in the talk even when you undo the step that put one on a slide, because they were paid for. Put one on the selected slide with **Use on This Slide**, or take out the ones no slide uses with **Remove Unused…**, which asks first and says how many; Edit › Undo brings them back while the talk is open. An agent can use them but never removes them.
+
 Each change is one step in Edit › Undo, named after what it changed. A text field saves when you press Return or leave it; Esc lets your typing go. Switching slides never loses what you typed.
 
 - **Slide:** title and second line, whether the title shows on the stage, Skip When Presenting, the slide's own entrance (or Follow the Talk), and a QR code with its corner.

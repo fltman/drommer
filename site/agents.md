@@ -143,6 +143,7 @@ Audience SMS needs the user's own SMS bridge (a service such as 46elks and a sma
 - **paid_text_question** (`inspector.translate`, `library.suggest`): A paid text question you can answer yourself; the result goes in with an operation (translation_set, slide_from_library).
 - **clipboard** (`edit.copyPaste`, `studio.pasteHere`): It writes the person's clipboard; GET /api/v1/documents/{id} gives you the content instead.
 - **installs** (`settings.downloadSpeech`): It installs something (consent and safety: installing or removing models is the person's); GET /api/v1/requirements says what is missing.
+- **removes_paid_work** (`generated.removeUnused`): It removes paid work (consent and safety): unused generated pictures are taken out only by the person, after a question. They are in the talk's assets with "paid": true; use one with slide_update.
 
 ## Changes
 

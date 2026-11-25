@@ -23,6 +23,8 @@ public enum Coverage {
         case clipboard
         /// Installs something (Apple's speech model): the API never installs; GET /api/v1/requirements says what is missing.
         case installs
+        /// Removes paid work (unused generated pictures): the person's own decision (consent and safety).
+        case removesPaidWork = "removes_paid_work"
     }
 
     public enum Reach: Sendable, Equatable {
@@ -94,6 +96,8 @@ public enum Coverage {
         "settings.archiveFolder": .reason(.personPicksFiles),
         "settings.downloadSpeech": .reason(.installs),
         "chat": .reason(.assistant),
+        "generated.use": .operation("slide_update"),
+        "generated.removeUnused": .reason(.removesPaidWork),
     ]
 
     /// What is still missing. May only shrink (CoverageTests): empty since 2026-11-25.
@@ -114,6 +118,7 @@ public enum Coverage {
             .paidTextQuestion: "A paid text question you can answer yourself; the result goes in with an operation (translation_set, slide_from_library).",
             .clipboard: "It writes the person's clipboard; GET /api/v1/documents/{id} gives you the content instead.",
             .installs: "It installs something (consent and safety: installing or removing models is the person's); GET /api/v1/requirements says what is missing.",
+            .removesPaidWork: "It removes paid work (consent and safety): unused generated pictures are taken out only by the person, after a question. They are in the talk's assets with \"paid\": true; use one with slide_update.",
         ]
         var byReason: [Reason: [String]] = [:]
         for (item, reach) in commands.merging(windowActions, uniquingKeysWith: { a, _ in a }) {

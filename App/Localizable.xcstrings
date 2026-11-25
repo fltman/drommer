@@ -1871,6 +1871,193 @@
         }
       }
     },
+    "generated.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generated Pictures…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genererade bilder…"
+          }
+        }
+      }
+    },
+    "generated.explain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every picture made with Generate Image stays in this talk, so what was paid for is never lost to undo. Put one on the slide, or remove the ones no slide uses."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje bild som gjorts med Generera bild ligger kvar i föredraget, så det som betalats för aldrig går förlorat genom ångra. Sätt en på sliden, eller ta bort dem som ingen slide använder."
+          }
+        }
+      }
+    },
+    "generated.removeButton": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort"
+          }
+        }
+      }
+    },
+    "generated.removeText": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They were paid for. Edit › Undo brings them back while the talk is open; after that they are gone."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De har betalats för. Redigera › Ångra tar tillbaka dem medan föredraget är öppet; sedan är de borta."
+          }
+        }
+      }
+    },
+    "generated.removeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %d generated pictures that no slide uses?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort %d genererade bilder som ingen slide använder?"
+          }
+        }
+      }
+    },
+    "generated.removeUnused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Unused…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort oanvända…"
+          }
+        }
+      }
+    },
+    "generated.removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed %d generated pictures."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tog bort %d genererade bilder."
+          }
+        }
+      }
+    },
+    "generated.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generated Pictures"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genererade bilder"
+          }
+        }
+      }
+    },
+    "generated.unused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not used"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Används inte"
+          }
+        }
+      }
+    },
+    "generated.use": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use on This Slide"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd på den här sliden"
+          }
+        }
+      }
+    },
+    "generated.used": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a slide"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På en slide"
+          }
+        }
+      }
+    },
     "help.withKey": {
       "extractionState": "manual",
       "localizations": {
@@ -8939,6 +9126,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ändra fråga"
+          }
+        }
+      }
+    },
+    "undo.removeGenerated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Generated Pictures"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort genererade bilder"
           }
         }
       }
