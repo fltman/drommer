@@ -1,4 +1,5 @@
 import DrommerCore
+import DrommerSession
 import Foundation
 import Testing
 @testable import DrommerAgent
@@ -52,6 +53,20 @@ final class FakeHost: AgentHost {
         return d
     }
     func actionName(for operations: [String]) -> String { operations.count == 1 ? operations[0] : "Changes by Agent" }
+
+    var session: Session?
+    var allowAgentControl = false
+    var presentation: PresentationInfo? {
+        session.map { s in
+            PresentationInfo(documentName: "Invented", step: s.state.step, count: s.steps.count, held: s.state.held, blackout: s.state.blackout,
+                             timer: 0, current: s.currentContent?.title ?? "", next: nil, videoWaiting: s.videoWaiting, videoPlaying: s.videoPlaying,
+                             allowAgentControl: allowAgentControl, epoch: s.state.epoch, version: s.state.version)
+        }
+    }
+    func presentationCommand(_ command: SessionCommand, id: String?, requestedBy: String?) throws(SessionError) -> Bool {
+        guard allowAgentControl, session != nil else { throw SessionError("refused", "refused") }
+        return try session!.apply(command, id: id)
+    }
 }
 
 @MainActor
@@ -215,5 +230,49 @@ struct Client {
         #expect(c.host.docs[0].talk.slides[0].subslides.map(\.content.title) == ["2", "1"])
         #expect(c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_move", "params": ["id": a2, "parent": NSNull()]]]]).status == 200)
         #expect(c.host.docs[0].talk.slides.count == 2)
+    }
+}
+
+
+@MainActor
+@Suite struct LiveTests {
+    func presenting(allow: Bool) -> Client {
+        let c = Client()
+        c.host.session = Session(presenting: Talk(slides: [Slide(content: SlideContent(title: "One", notes: ["SECRET"])), Slide(content: SlideContent(title: "Two"))]))
+        c.host.allowAgentControl = allow
+        return c
+    }
+    func reason(_ r: AgentAPI.Response) -> String? { (r.object?["error"] as? [String: Any])?["reason"] as? String }
+
+    @Test func nothingWithoutAPresentation() {
+        let c = Client()
+        #expect(c.call("GET", "/api/v1/presentation").object?["presenting"] as? Bool == false)
+        #expect(reason(c.call("POST", "/api/v1/presentation/commands", json: ["command": "next"])) == "not_presenting")
+    }
+
+    @Test func onlyWithAllowAgentControl() {
+        let c = presenting(allow: false)
+        let r = c.call("POST", "/api/v1/presentation/commands", json: ["command": "next"])
+        #expect(r.status == 409 && reason(r) == "agent_control_off")
+        #expect(c.host.session?.state.step == 0)
+    }
+
+    @Test func movesTheTalkOnceAndShowsNoNotes() {
+        let c = presenting(allow: true)
+        let r = c.call("POST", "/api/v1/presentation/commands", json: ["command": "next", "id": "agent-cmd-1"], headers: ["x-sibling": "jammer"])
+        #expect(r.status == 200 && r.object?["step"] as? Int == 1 && r.object?["applied"] as? Bool == true)
+        let again = c.call("POST", "/api/v1/presentation/commands", json: ["command": "prev", "id": "agent-cmd-1"])
+        #expect(again.object?["applied"] as? Bool == false && c.host.session?.state.step == 1)
+        #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "goto", "step": 0]).object?["current"] as? String == "One")
+        #expect(!String(decoding: c.call("GET", "/api/v1/presentation").body, as: UTF8.self).contains("SECRET"))
+    }
+
+    @Test func commandsAreChecked() {
+        let c = presenting(allow: true)
+        #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "start"]).status == 400)
+        #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "next", "step": 3]).status == 400)
+        #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "goto", "step": 9]).status == 422)
+        #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "video"]).status == 422)
+        #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "next", "microphone": true]).status == 400)
     }
 }

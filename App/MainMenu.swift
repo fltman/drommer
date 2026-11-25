@@ -9,7 +9,7 @@ enum MainMenu {
     static func build(target: AppDelegate) -> NSMenu {
         let main = NSMenu()
 
-        let appMenu = submenu(main, "")  // AppKit shows the app's name here
+        let appMenu = submenu(main, appName)
         appMenu.addItem(item("menu.app.about", #selector(NSApplication.orderFrontStandardAboutPanel(_:))))
         appMenu.addItem(.separator())
         let services = NSMenuItem(title: L10n.t("menu.app.services"), action: nil, keyEquivalent: "")
@@ -38,6 +38,8 @@ enum MainMenu {
         file.addItem(item("menu.file.rename", #selector(NSDocument.rename(_:))))
         file.addItem(item("menu.file.moveTo", #selector(NSDocument.move(_:))))
         file.addItem(item("menu.file.revert", #selector(NSDocument.browseVersions(_:))))
+        file.addItem(.separator())
+        for c in Operations.commands where c.menu == "file" { file.addItem(command(c, target: target)) }
 
         let edit = submenu(main, L10n.t("menu.edit"))
         edit.addItem(item("menu.edit.undo", Selector(("undo:")), "z"))
@@ -62,6 +64,9 @@ enum MainMenu {
             slide.addItem(mi)
         }
 
+        let play = submenu(main, L10n.t("menu.play"))
+        for c in Operations.commands where c.menu == "play" { play.addItem(command(c, target: target)) }
+
         let view = submenu(main, L10n.t("menu.view"))
         view.addItem(item("menu.view.sidebar", #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control]))
 
@@ -80,6 +85,22 @@ enum MainMenu {
 
         return main
     }
+
+    /// A register command: the talk's own go to its window (and document), the app's to the app delegate.
+    private static func command(_ c: Command, target: AppDelegate) -> NSMenuItem {
+        let windowLevel = c.id == "present.start"
+        let mi = NSMenuItem(title: L10n.t(c.titleKey),
+                            action: windowLevel ? #selector(TalkWindowController.performCommand(_:)) : #selector(AppDelegate.performAppCommand(_:)),
+                            keyEquivalent: c.key ?? "")
+        mi.keyEquivalentModifierMask = modifiers(c.modifiers)
+        mi.representedObject = c.id
+        mi.identifier = NSUserInterfaceItemIdentifier(c.id)
+        if !windowLevel { mi.target = target }
+        return mi
+    }
+
+    /// The app's own name ("Drömmer"), as the menu bar shows it and as accessibility reads it.
+    static var appName: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? ProcessInfo.processInfo.processName }
 
     private static func submenu(_ main: NSMenu, _ title: String) -> NSMenu {
         let holder = NSMenuItem(title: title, action: nil, keyEquivalent: "")

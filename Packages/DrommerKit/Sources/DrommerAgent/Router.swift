@@ -1,5 +1,46 @@
 import DrommerCore
+import DrommerSession
 import Foundation
+
+/// The live presentation as an agent may see it: where it is, never notes or other private fields.
+public struct PresentationInfo: Sendable, Equatable {
+    public var documentName: String
+    public var step: Int
+    public var count: Int
+    public var held: Bool
+    public var blackout: Bool
+    public var timer: Double
+    public var current: String
+    public var next: String?
+    public var videoWaiting: Bool
+    public var videoPlaying: Bool
+    public var allowAgentControl: Bool
+    public var epoch: Int
+    public var version: Int
+
+    public init(documentName: String, step: Int, count: Int, held: Bool, blackout: Bool, timer: Double, current: String, next: String?,
+                videoWaiting: Bool, videoPlaying: Bool, allowAgentControl: Bool, epoch: Int, version: Int) {
+        self.documentName = documentName
+        self.step = step
+        self.count = count
+        self.held = held
+        self.blackout = blackout
+        self.timer = timer
+        self.current = current
+        self.next = next
+        self.videoWaiting = videoWaiting
+        self.videoPlaying = videoPlaying
+        self.allowAgentControl = allowAgentControl
+        self.epoch = epoch
+        self.version = version
+    }
+
+    var json: [String: Any] {
+        ["presenting": true, "document": documentName, "step": step, "count": count, "held": held, "blackout": blackout,
+         "timer": (timer * 10).rounded() / 10, "current": current, "next": next ?? NSNull(), "videoWaiting": videoWaiting,
+         "videoPlaying": videoPlaying, "allowAgentControl": allowAgentControl, "epoch": epoch, "version": version]
+    }
+}
 
 /// A talk window, as the API sees it. The app's document conforms.
 @MainActor
@@ -29,6 +70,11 @@ public protocol AgentHost: AnyObject {
     func createDocument(name: String?, requestedBy: String?) -> AgentDocument
     /// The undo name in the window's language for these operations ("Add Slide", "Changes by Agent").
     func actionName(for operations: [String]) -> String
+    /// The talk being presented, or nil.
+    var presentation: PresentationInfo? { get }
+    /// Runs a live command. The host refuses unless Allow Agent Control is on (the router checks first too).
+    /// Returns false when a command with the same id already ran.
+    func presentationCommand(_ command: SessionCommand, id: String?, requestedBy: String?) throws(SessionError) -> Bool
 }
 
 @MainActor
@@ -73,6 +119,12 @@ public enum AgentRouter {
         case ["api", "v1", "requirements"]:
             try only("GET"); try noQuery()
             return .json(["items": [Any]()])
+        case ["api", "v1", "presentation"]:
+            try only("GET"); try noQuery()
+            return .json(host.presentation?.json ?? ["presenting": false])
+        case ["api", "v1", "presentation", "commands"]:
+            try only("POST"); try noQuery()
+            return try presentationCommand(r.body, host: host, requester: requester)
         case ["api", "v1", "documents"]:
             switch r.method {
             case "GET":
@@ -181,6 +233,42 @@ public enum AgentRouter {
             throw APIError(422, "step_failed", error.message, reason: error.code)
         }
         return .json(["applied": applied, "document": summary(doc, host: host)])
+    }
+
+    // MARK: Live
+
+    static func presentationCommand(_ body: Data, host: AgentHost, requester: String?) throws(APIError) -> Response {
+        let obj = try jsonObject(body)
+        guard let op = Operations.endpoints.first(where: { $0.name == "presentation_command" }) else { throw .notFound("No live operations.") }
+        do { try op.params.check(obj, topLevel: true) } catch { throw .badRequest(error.description) }
+        guard let info = host.presentation else {
+            throw APIError(409, "not_available", "No talk is being presented. Only the presenter starts presenting, in the window.", reason: "not_presenting")
+        }
+        guard info.allowAgentControl else {
+            throw APIError(409, "not_available", "The presenter hasn't turned on Allow Agent Control in the presenter window, so agents can't move the talk.", reason: "agent_control_off")
+        }
+        let name = obj["command"] as? String ?? ""
+        let command: SessionCommand
+        switch name {
+        case "next": command = .next
+        case "prev": command = .prev
+        case "goto":
+            guard let step = (obj["step"] as? NSNumber)?.intValue else { throw .badRequest("goto needs step.") }
+            command = .goto(step)
+        case "hold": command = .hold
+        case "blackout": command = .blackout
+        case "timer": command = .timer
+        case "video": command = .video
+        default: command = .clearInsight
+        }
+        if obj["step"] != nil, name != "goto" { throw .badRequest("step is only for goto.") }
+        let ran: Bool
+        do { ran = try host.presentationCommand(command, id: obj["id"] as? String, requestedBy: requester) } catch {
+            throw APIError(422, error.code, error.message)
+        }
+        var d = host.presentation?.json ?? ["presenting": false]
+        d["applied"] = ran
+        return .json(d)
     }
 
     // MARK: JSON

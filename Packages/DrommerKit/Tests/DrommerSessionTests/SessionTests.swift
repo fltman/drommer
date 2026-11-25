@@ -104,3 +104,47 @@ func presentedTalk() -> Talk {
         #expect(keys == ["title", "accent", "showTitle", "media", "qr", "fullscreenMedia", "backgroundFilm", "videoBackdrop", "transition"])
     }
 }
+
+@Suite struct FilmAndTransitionTests {
+    func talk(autoplay: Bool) -> Talk {
+        let film = MediaAsset(id: "m-f", kind: .video, name: "f.mp4", file: "f.mp4", bytes: 1, sha256: "f")
+        return Talk(assets: [film], slides: [
+            Slide(content: SlideContent(title: "Film", media: .video(asset: "m-f", autoplay: autoplay, startLabel: ""))),
+            Slide(content: SlideContent(title: "After")),
+        ])
+    }
+
+    @Test func aFilmWithoutAutoplayWaitsForNext() throws {
+        var s = Session(presenting: talk(autoplay: false))
+        #expect(s.videoWaiting && !s.videoPlaying && s.stage.videoWaiting)
+        try s.apply(.next)
+        #expect(s.state.step == 0 && s.videoPlaying)
+        try s.apply(.video)
+        #expect(!s.videoPlaying)
+        try s.apply(.blackout); try s.apply(.video)
+        #expect(!s.videoPlaying, "a black stage never plays")
+        try s.apply(.blackout)
+        try s.apply(.next)
+        #expect(s.state.step == 1 && !s.state.videoStarted)
+        try s.apply(.prev)
+        #expect(s.videoWaiting, "going back, the film waits for its start again")
+        #expect(throws: SessionError.self) { var t = s; try t.apply(.next); try t.apply(.next); try t.apply(.video) }
+    }
+
+    @Test func anAutoplayFilmPlaysAtOnce() {
+        let s = Session(presenting: talk(autoplay: true))
+        #expect(!s.videoWaiting && s.videoPlaying)
+    }
+
+    @Test func automaticTransitionsFollowPresenter2() {
+        let a = SlideContent(title: "A"), q = SlideContent(title: "Q", qr: QRCode(url: "https://example.com"))
+        let term = SlideContent(media: .terminal(prompt: "x", showThinking: true, autoAdvance: true))
+        #expect(Transitions.resolve(style: .auto, from: a, to: a, sameSlide: true, chapter: 3) == .morph)
+        #expect(Transitions.resolve(style: .auto, from: a, to: a, sameSlide: false, chapter: 0) == .cinema)
+        #expect(Transitions.resolve(style: .auto, from: a, to: a, sameSlide: false, chapter: 6) == .glide)
+        #expect(Transitions.resolve(style: .auto, from: a, to: q, sameSlide: false, chapter: 1) == .dissolve)
+        #expect(Transitions.resolve(style: .portal, from: term, to: a, sameSlide: false, chapter: 1) == .dissolve)
+        #expect(Transitions.resolve(style: .particles, from: a, to: SlideContent(media: .web(url: "https://example.com")), sameSlide: false, chapter: 1) == .dissolve)
+        #expect(Transitions.resolve(style: .prism, from: a, to: a, sameSlide: true, chapter: 1) == .prism)
+    }
+}

@@ -1,12 +1,15 @@
 #!/bin/sh
-# Generates the Xcode project (not committed) and builds the app into build/dd.
+# Generates the Xcode project (not committed) and builds the app into build/dd. Fails when the build fails.
 #   scripts/build.sh            Debug (com.brattoo.drommer.debug)
 #   scripts/build.sh Release
 set -eu
 cd "$(dirname "$0")/.."
 config="${1:-Debug}"
 xcodegen generate --quiet
-xcodebuild -project Drommer.xcodeproj -scheme Drommer -configuration "$config" -derivedDataPath build/dd build 2>&1 \
-  | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" | grep -v "appintentsmetadataprocessor" || true
-test -d "build/dd/Build/Products/$config/Drommer.app"
+log="build/xcodebuild-$config.log"
+mkdir -p build
+status=0
+xcodebuild -project Drommer.xcodeproj -scheme Drommer -configuration "$config" -derivedDataPath build/dd build >"$log" 2>&1 || status=$?
+grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" "$log" | grep -v "appintentsmetadataprocessor" | sort -u || true
+[ "$status" -eq 0 ] || { echo "build failed (full log: $log)" >&2; exit "$status"; }
 echo "build/dd/Build/Products/$config/Drommer.app"

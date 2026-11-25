@@ -7,11 +7,13 @@ Native macOS app for talks, the fourth in the Brattoo series with Glimmer (image
 ```sh
 scripts/test.sh          # the string catalog check, then the package tests (Swift Testing)
 scripts/build.sh         # xcodegen + xcodebuild Debug into build/dd (the .xcodeproj is generated, not committed)
-~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e.sh   # the real app, by curl, under the GUI lock
+~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e.sh           # phase 0: a talk by curl, in a window
+~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-present.sh   # phase 1: present, agent control, crash, Continue
 ```
 
 - macOS 27, arm64, Swift 6, Xcode 27. AppKit + NSDocument with SwiftUI views (`App/`).
-- `Packages/DrommerKit` holds everything testable: `DrommerCore` (talk model, edits, `.drommer` package), `DrommerSession` (live session reducer, stage projection, crash journal), `DrommerAgent` (HTTP parsing and rules, the operation register, the router, the guide).
+- `Packages/DrommerKit` holds everything testable: `DrommerCore` (talk model, edits, `.drommer` package, the presenter-2 importer), `DrommerSession` (live session reducer, stage projection, transitions, crash journal), `DrommerStage` (the stage scene, media, backgrounds), `DrommerAgent` (HTTP parsing and rules, the operation register, the router, the guide).
+- GUI presses in tests: menus through the series' `safemenu`, buttons through `scripts/axpress.swift` (exact title, frontmost pid only).
 
 ## Rules that are expensive to break
 

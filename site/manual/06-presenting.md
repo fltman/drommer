@@ -1,0 +1,42 @@
+# Presenting
+
+Choose **Play › Present** (⌥⌘P). A short check comes first:
+
+- **Stage:** the screen the audience sees. With a second screen or a projector connected, Drömmer picks it and the stage fills it, over its menu bar, with the pointer hidden. *In a window on this screen* puts the stage in a window instead, for rehearsing on one screen.
+- **Sound:** the output films play through.
+- **Steps:** how many steps the talk has, and how many are skipped.
+- **Media:** whether every image and film is there; a missing one is said, and its slide shows without it.
+- **Web pages:** slides that show a web page need the internet.
+
+**Present** freezes the talk as it is: changing it in its window afterwards doesn't change what the audience sees.
+
+## The presenter window
+
+It shows what the audience sees now, the next step, the step number, the time against the planned length, and the slide's private notes and question. A link slide's address is there to open.
+
+| Key | Does |
+|---|---|
+| → ↓ space Page Down | Next step (a clicker works) |
+| ← ↑ Page Up | Back |
+| H | Hold: the picture stays |
+| B | Black stage (and back) |
+| K | Play or pause the film |
+| T | Start or stop the timer |
+
+The keys work with the presenter window or the stage in front. The same commands are buttons at the bottom; each says its key when you hold the pointer over it.
+
+A film that doesn't start by itself waits on its slide without controls: the first **Next** starts it, the one after moves on. Films play with sound, without a click.
+
+## Stopping, and continuing after a crash
+
+**Stop Presenting** (⌘., or the button, or closing the presenter window) closes the stage and ends the talk.
+
+If Drömmer stops while presenting (it crashes, the Mac restarts, or you quit it), the next start asks whether to **Continue the Talk**: the stage opens on the same step with the same timer, and a film waits for you before it plays again. **Start Over** forgets it.
+
+## Agents during a talk
+
+Agents and the other apps can't move a talk you are presenting until you turn on **Allow Agent Control** in the presenter window. It is off at every start, and you can turn it off at any time. An agent can never start presenting, open the stage or start the microphone. When one moves the talk, the presenter window says who.
+
+## What comes later
+
+Morph and Dream Light are the transitions in this version; the other effects (particles, glide, portal, prism, cinematic) use Dream Light until they arrive. Voice, live insights, the phone remote and audience polls come in later versions.

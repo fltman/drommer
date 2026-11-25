@@ -60,6 +60,8 @@ public enum Guide {
         | GET | `/api/v1/documents/{id}` | The talk: `{"document": {…, "talk": {"settings", "appearance", "assets", "slides": [{"id", "content", "subslides": [{"id", "content"}]}]}}}`. |
         | POST | `/api/v1/documents/{id}/steps` | Run steps in order, all or none, as one undo step. Body: `{"steps": [{"op": "…", "params": {…}}]}`. Answers `{"applied": [{"op", "id"}], "document"}`; `id` is the new slide's for `slide_add` and `slide_copy`. |
         | POST | `/api/v1/documents/{id}/undo` | Undo the last change. Answers `{"undone": "<name of the change>", "document"}`, or `409` when there is nothing to undo. |
+        | GET | `/api/v1/presentation` | The talk being presented: `{"presenting": true, "document", "step", "count", "held", "blackout", "timer" (seconds), "current" and "next" (titles), "videoWaiting", "videoPlaying", "allowAgentControl", "epoch", "version"}`, or `{"presenting": false}`. Never notes or other private fields. |
+        | POST | `/api/v1/presentation/commands` | Move the live talk: `{"command": "next"\\|"prev"\\|"goto"\\|"hold"\\|"blackout"\\|"timer"\\|"video"\\|"clear_insight", "step" (goto only), "id"}`. Only while a talk is being presented **and** the presenter has turned on Allow Agent Control in the presenter window; otherwise `409` with `reason` `not_presenting` or `agent_control_off`. `next` on a film that waits for its start starts the film. Pass a unique `id`: a retried command with the same id answers `"applied": false` and moves nothing. |
         | POST | `/api/v1/documents/{id}/media` | Add an image (PNG, JPEG, HEIC, GIF, WebP, TIFF) or film (MP4, MOV, M4V): the raw bytes, optional `?name=`. The type is read from the bytes. Answers `201` with `{"asset": {"id", "kind", "name", "bytes", …}}`. The same bytes twice give the same asset. |
 
         ## Step operations
@@ -83,7 +85,7 @@ public enum Guide {
 
         ## Rules
 
-        - Drömmer never starts the microphone and never opens the stage on a screen for an agent.
+        - Drömmer never starts the microphone, never starts presenting and never opens the stage on a screen for an agent. A talk in front of an audience moves only while the presenter allows it, visibly, in the presenter window.
         - Everything stays on this Mac.
         - Sibling apps call like any agent, with `X-Sibling: <slug>` added; the window shows "Requested by …". It gives no extra rights.
 

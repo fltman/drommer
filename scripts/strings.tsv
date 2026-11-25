@@ -85,3 +85,74 @@ agents.copy	Copy	Kopiera
 agents.copied	Copied	Kopierad
 agents.starting	Starting the agent API…	Startar agent-API:t…
 agents.failed	Couldn't start the agent API: ports 9004 and 9401–9419 are all in use.	Kunde inte starta agent-API:t: portarna 9004 och 9401–9419 är upptagna.
+menu.play	Play	Spela upp
+cmd.present.start	Present	Presentera
+cmd.present.stop	Stop Presenting	Sluta presentera
+cmd.file.importPresenter2	Import presenter-2 Talk…	Importera föredrag från presenter-2…
+op.presentation_read	Read the Presentation	Läs presentationen
+op.presentation_command	Control the Presentation	Styr presentationen
+reason.alreadyPresenting	A talk is already being presented.	Ett föredrag presenteras redan.
+reason.nothingToPresent	The talk has no slides to present (or all are skipped).	Föredraget har inga slides att presentera (eller så hoppas alla över).
+reason.notPresenting	No talk is being presented.	Inget föredrag presenteras.
+stage.windowTitle	Stage – %@	Scen – %@
+presenter.windowTitle	Presenter – %@	Föreläsare – %@
+presenter.now	What the audience sees now	Det publiken ser nu
+presenter.next	Next	Nästa
+presenter.end	This is the last step.	Det här är sista steget.
+presenter.step	Step %1$lld of %2$lld	Steg %1$lld av %2$lld
+presenter.time	%1$lld:%2$02lld of %3$lld min	%1$lld:%2$02lld av %3$lld min
+presenter.held	Held	Hålls kvar
+presenter.black	Black stage	Svart scen
+presenter.missingMedia	%lld media missing	%lld media saknas
+presenter.missingMediaHelp	Some images or films the talk uses couldn't be found; those slides show without them.	Några bilder eller filmer som föredraget använder kunde inte hittas; de sliderna visas utan dem.
+presenter.allowAgents	Allow Agent Control	Tillåt agentstyrning
+presenter.allowAgentsHelp	Lets agents and the other apps move this talk while you present. Off at every start.	Låter agenter och de andra apparna styra föredraget medan du presenterar. Av vid varje start.
+presenter.stop	Stop Presenting	Sluta presentera
+presenter.stopHelp	Closes the stage and ends the talk (⌘.)	Stänger scenen och avslutar föredraget (⌘.)
+presenter.prev	Back	Tillbaka
+presenter.nextButton	Next	Nästa
+presenter.startFilm	Start Film	Starta filmen
+presenter.filmWaits	The film waits for Next.	Filmen väntar på Nästa.
+presenter.hold	Hold	Håll kvar
+presenter.blackout	Black	Svart
+presenter.timerStart	Start Timer	Starta tiden
+presenter.timerStop	Stop Timer	Stoppa tiden
+presenter.playFilm	Play Film	Spela filmen
+presenter.pauseFilm	Pause Film	Pausa filmen
+presenter.anAgent	an agent	en agent
+help.withKey	%1$@ (%2$@)	%1$@ (%2$@)
+a11y.on	On	På
+a11y.off	Off	Av
+preflight.title	Present “%@”	Presentera ”%@”
+preflight.stage	Stage	Scen
+preflight.window	In a window on this screen	I ett fönster på den här skärmen
+preflight.sound	Sound	Ljud
+preflight.soundUnknown	The sound output can't be read.	Ljudutgången kan inte läsas.
+preflight.steps	Steps	Steg
+preflight.stepsCount	%lld steps	%lld steg
+preflight.stepsSkipped	%1$lld steps, %2$lld skipped	%1$lld steg, %2$lld hoppas över
+preflight.media	Media	Media
+preflight.mediaOK	All %lld files are there.	Alla %lld filer finns.
+preflight.mediaMissing	%lld files are missing; those slides show without them.	%lld filer saknas; de sliderna visas utan dem.
+preflight.web	Web pages	Webbsidor
+preflight.webCount	%lld slides show a web page and need the internet.	%lld slides visar en webbsida och behöver internet.
+preflight.keys	While presenting: → or space for next, ← back, H hold, B black stage, K play or pause the film, T the timer.	Under föredraget: → eller mellanslag för nästa, ← tillbaka, H håll kvar, B svart scen, K spela eller pausa filmen, T tiden.
+preflight.present	Present	Presentera
+common.cancel	Cancel	Avbryt
+common.ok	OK	OK
+continue.title	Continue the talk “%@”?	Fortsätta föredraget ”%@”?
+continue.text	Drömmer stopped while presenting, at step %1$lld of %2$lld. Continue opens the stage on the same step; a film waits for you.	Drömmer stängdes under föredraget, på steg %1$lld av %2$lld. Fortsätt öppnar scenen på samma steg; en film väntar på dig.
+continue.continue	Continue the Talk	Fortsätt föredraget
+continue.startOver	Start Over	Börja om
+continue.unreadableTitle	The talk that was being presented can't be continued.	Föredraget som presenterades kan inte fortsättas.
+import.choose	Choose the presenter-2 folder.	Välj mappen presenter-2.
+import.choosePrompt	Choose	Välj
+import.windowTitle	Import from presenter-2	Importera från presenter-2
+import.explain	Choose a talk. It becomes a new Drömmer talk with its images and films copied in; presenter-2 isn't changed.	Välj ett föredrag. Det blir ett nytt föredrag i Drömmer med bilder och filmer kopierade in; presenter-2 ändras inte.
+import.row	%1$lld slides, %2$lld subslides	%1$lld slides, %2$lld subslides
+import.rowEdited	%1$lld slides, %2$lld subslides · edited	%1$lld slides, %2$lld subslides · redigerat
+import.none	No talks found.	Inga föredrag hittades.
+import.import	Import	Importera
+import.failedTitle	Couldn't import from presenter-2.	Kunde inte importera från presenter-2.
+import.reportTitle	“%@” is imported	”%@” är importerat
+import.reportText	%lld things were left out or changed:	%lld saker lämnades ute eller ändrades:

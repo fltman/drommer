@@ -7,3 +7,5 @@ Open Drömmer and a new, empty talk opens in a window. The slide list is on the 
 - **Save:** File › Save (⌘S). A talk is one `.drommer` file with its images inside. Drömmer also saves as you work, and File › Revert To shows earlier versions.
 
 In this version slides are filled by an agent (see Agents); editing a slide's title, picture and notes in the window comes in the next versions.
+
+To present the talk, choose **Play › Present** (see Presenting). To bring in a talk from presenter-2, choose **File › Import presenter-2 Talk…** (see Importing).

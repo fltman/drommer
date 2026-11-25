@@ -1,0 +1,143 @@
+#!/bin/zsh
+# Phase 1 round trip against the real app, under the GUI lock when Anders has been idle 90 s:
+#
+#   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-present.sh
+#
+# An invented talk (made by curl) is presented from the menu, moved by an agent only after Allow Agent Control is
+# switched on, the app is killed mid-talk, started again, the talk continued on the same step, and stopped.
+# Starts the Debug build in English, without keys or restored windows; talks only to the pid it started; pictures
+# only of its own windows (build/e2e-present/); menu presses through safemenu, button presses through axpress.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+APP="$PWD/build/dd/Build/Products/Debug/Drommer.app"
+OUT="$PWD/build/e2e-present"
+TOOLS="$HOME/Projekt/the-apps/tools"
+JOURNAL="$HOME/Library/Containers/com.brattoo.drommer.debug/Data/Library/Application Support/Presenting/session-journal.json"
+[[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }
+[[ -d /tmp/gui-test.lock ]] || { echo "Take the GUI lock first (tools/with-gui-lock.sh)." >&2; exit 1; }
+"$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders is using the Mac; try later." >&2; exit 75; }
+mkdir -p "$OUT"; rm -f "$OUT"/*(N)
+rm -f "$JOURNAL"
+
+magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' -fill '#ffffff' -draw "circle 1200,300 1300,300" \
+  -fill '#0b1a3a' -draw "polygon 0,900 500,420 900,900" -draw "polygon 600,900 1100,500 1600,900" "$OUT/invented.png"
+# A silent test pattern: no sound in a test.
+ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=30 -t 6 -pix_fmt yuv420p -an "$OUT/invented.mp4"
+
+PIDFILE="$PWD/build/e2e-present.pids"
+# A test app a failed earlier run left behind is stopped first: only a pid this script recorded, and only while its
+# command line is still this build's app (2026-11-25: an error inside a function skipped the exit trap).
+if [[ -f "$PIDFILE" ]]; then
+  for old in $(cat "$PIDFILE"); do
+    ps -o command= -p "$old" 2>/dev/null | grep -q "$APP/Contents/MacOS/Drommer" && { kill -TERM "$old"; echo "stopped test app $old left by an earlier run"; }
+  done
+  rm -f "$PIDFILE"
+fi
+PID=""
+launch() {
+  env -u OPENROUTER_API_KEY -u OPENAI_API_KEY "$APP/Contents/MacOS/Drommer" -AppleLanguages '(en)' -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES >>"$OUT/app.log" 2>&1 &
+  PID=$!
+  echo "$PID" >> "$PIDFILE"
+}
+front() {
+  swift - "$PID" <<'SWIFT'
+import AppKit
+let pid = Int32(CommandLine.arguments[1])!
+NSRunningApplication(processIdentifier: pid)?.activate()
+SWIFT
+  sleep 1
+}
+findport() {
+  BASE=""
+  for i in {1..80}; do
+    for p in 9004 {9401..9419}; do
+      s=$(curl -s -m 0.3 "http://127.0.0.1:$p/api/v1/status" || true)
+      if [[ "$s" == *"\"pid\" : $PID"* ]]; then BASE="http://127.0.0.1:$p"; return 0; fi
+    done
+    sleep 0.5
+  done
+  return 1
+}
+shot() {  # shot <file> <window title prefix>: the largest on-screen window of this pid with that title
+  local wid
+  wid=$(swift - "$PID" "$2" <<'SWIFT'
+import CoreGraphics
+import Foundation
+let pid = Int32(CommandLine.arguments[1])!, prefix = CommandLine.arguments[2]
+let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+let mine = list.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == pid }
+func width(_ w: [String: Any]) -> Double { (w[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0 }
+let match = mine.filter { (($0[kCGWindowName as String] as? String) ?? "").hasPrefix(prefix) }.max { width($0) < width($1) }
+if match == nil {
+    for w in mine { FileHandle.standardError.write("  window \(w[kCGWindowNumber as String] ?? 0) \"\(w[kCGWindowName as String] ?? "")\" layer \(w[kCGWindowLayer as String] ?? 0) width \(width(w))\n".data(using: .utf8)!) }
+}
+print(match?[kCGWindowNumber as String] as? Int ?? 0)
+SWIFT
+)
+  if [[ "$wid" != 0 ]]; then
+    screencapture -x -o -l "$wid" "$OUT/$1" 2>/dev/null && echo "picture: $OUT/$1" || echo "window $wid (\"$2\") couldn't be pictured"
+  else echo "no window \"$2\" to picture"; fi
+}
+H=(-H 'X-Drommer-Agent: 1')
+j() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
+cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/api/v1/presentation/commands"; }
+trap 'kill $PID 2>/dev/null || true' EXIT
+
+launch; findport || { echo "no agent API" >&2; exit 1; }
+echo "app pid $PID at $BASE"
+ID=$(curl -s -X POST $H -H 'Content-Type: application/json' -d '{"name": "Invented Rehearsal"}' "$BASE/api/v1/documents" | j 'd["document"]["id"]')
+IMG=$(curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$OUT/invented.png" "$BASE/api/v1/documents/$ID/media?name=peaks.png" | j 'd["asset"]["id"]')
+VID=$(curl -s -X POST $H -H 'Content-Type: video/mp4' --data-binary @"$OUT/invented.mp4" "$BASE/api/v1/documents/$ID/media?name=pattern.mp4" | j 'd["asset"]["id"]')
+P=6F9619FF-8B86-D011-B42D-00C04FC964FF
+curl -s -X POST $H -H 'Content-Type: application/json' -d '{"steps": [
+  {"op": "talk_set", "params": {"title": "Invented Rehearsal", "duration": 10}},
+  {"op": "appearance_set", "params": {"background": "aurora", "intensity": 45}},
+  {"op": "slide_add", "params": {"fields": {"title": "What if your next idea", "accent": "could take shape at once?", "notes": ["Open with an idea that never happened."]}}},
+  {"op": "slide_add", "params": {"id": "'$P'", "fields": {"title": "Two peaks", "media": {"kind": "image", "asset": "'$IMG'"}, "notes": ["Point at the peaks."]}}},
+  {"op": "slide_add", "params": {"parent": "'$P'", "fields": {"title": "The far one", "media": {"kind": "image", "asset": "'$IMG'"}, "showTitle": false}}},
+  {"op": "slide_add", "params": {"fields": {"title": "A film", "showTitle": false, "media": {"kind": "video", "asset": "'$VID'", "autoplay": false}}}},
+  {"op": "slide_add", "params": {"fields": {"title": "Next steps", "accent": "start with you.", "qr": {"url": "https://example.com"}}}}
+]}' "$BASE/api/v1/documents/$ID/steps" | j 'd["document"]["slides"], d["document"]["subslides"]'
+
+idle() { "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders came back; stopping here." >&2; exit 75; }; }
+idle; front
+"$TOOLS/safemenu/safemenu" --pid "$PID" "Play" "Present"
+sleep 1
+swift scripts/axpress.swift --pid "$PID" "Present"
+sleep 2
+curl -s "$BASE/api/v1/presentation" | j 'd["presenting"], d["step"], d["count"], d["current"], d["allowAgentControl"]'
+cmd '{"command": "next"}' | j 'd["error"]["reason"]'
+swift scripts/axpress.swift --pid "$PID" "allowAgentControl"
+sleep 0.5
+cmd '{"command": "next", "id": "e2e-0001"}' | j 'd["step"], d["current"], d["applied"]'
+cmd '{"command": "next", "id": "e2e-0001"}' | j '"retry applied:", d["applied"], "step", d["step"]'
+sleep 1; shot stage-image.png "Stage"
+cmd '{"command": "next"}' | j 'd["step"], d["current"]'
+cmd '{"command": "next"}' | j 'd["step"], d["current"], "waits:", d["videoWaiting"]'
+cmd '{"command": "next"}' | j '"after next:", d["step"], "playing:", d["videoPlaying"]'
+sleep 2; shot stage-film.png "Stage"; shot presenter.png "Presenter"
+if [[ -z "${SKIP_CRASH:-}" ]]; then  # SKIP_CRASH=1: the crash and Continue part, once it is shown
+STEP=$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')
+
+echo "killing the app mid-talk (step $STEP)"
+kill -9 $PID; sleep 1
+python3 -I -c "import json; d=json.load(open('$JOURNAL')); print('journal step', d['state']['step'], 'talk', d['documentName'])"
+
+launch; sleep 3; front
+swift scripts/axpress.swift --pid "$PID" "Continue the Talk"
+findport || { echo "no agent API after restart" >&2; exit 1; }
+curl -s "$BASE/api/v1/presentation" | j '"continued:", d["presenting"], "step", d["step"], "playing:", d["videoPlaying"], "agents:", d["allowAgentControl"]'
+sleep 1; shot presenter-continued.png "Presenter"
+fi
+front
+"$TOOLS/safemenu/safemenu" --pid "$PID" "Play" "Stop Presenting"
+sleep 1
+curl -s "$BASE/api/v1/presentation" | j '"after stop:", d["presenting"]'
+[[ -f "$JOURNAL" ]] && echo "journal still there (wrong)" || echo "journal cleared"
+# Close through the menu; the trap stops exactly this pid only if it is still running.
+front
+"$TOOLS/safemenu/safemenu" --pid "$PID" "Drömmer" "Quit Drömmer" || true
+for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
+kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu" || echo "quit from the menu"
+rm -f "$PIDFILE"
+echo "e2e-present: done"

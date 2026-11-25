@@ -1,6 +1,8 @@
 import AppKit
 import DrommerAgent
 import DrommerCore
+import DrommerSession
+import SwiftUI
 
 /// The register's commands (DrommerAgent `Operations.commands`) as the window runs them: the menu bar, the slide
 /// list's context menu and (later) ⌘K all ask here, so they share conditions, names and reasons (COMFORT 4, 6, 37).
@@ -23,6 +25,9 @@ extension TalkDocument {
         let location = selected.flatMap(talk.locate)
         switch id {
         case "slide.add": return .on
+        case "present.start":
+            if PresentationController.shared.isPresenting { return .off("reason.alreadyPresenting") }
+            return DrommerSession.StepRef.steps(of: talk).isEmpty ? .off("reason.nothingToPresent") : .on
         case "slide.addSubslide", "slide.duplicate", "slide.delete":
             return location == nil ? .off("reason.selectSlide") : .on
         case "slide.skip":
@@ -46,6 +51,8 @@ extension TalkDocument {
         let location = model.selection.flatMap(talk.locate)
         do throws(EditError) {
             switch id {
+            case "present.start":
+                showPreflight()
             case "slide.add":
                 let new = UUID()
                 // After the selected main slide (or the one the selected subslide belongs to), else at the end.
@@ -94,6 +101,16 @@ extension TalkDocument {
             // The register's checks above make this rare; when it happens, it is said where it happened (COMFORT 54).
             model.status = L10n.f("status.refused", error.message)
         }
+    }
+
+    /// The check before presenting, as a sheet on the talk's window.
+    func showPreflight() {
+        guard let window = windowControllers.first?.window else { return }
+        let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+        sheet.contentViewController = NSHostingController(rootView: PreflightView(document: self) { [weak window, weak sheet] in
+            if let sheet { window?.endSheet(sheet) }
+        })
+        window.beginSheet(sheet)
     }
 
     /// The step to select after this one is deleted: the next sibling, else the one before, else its main slide.

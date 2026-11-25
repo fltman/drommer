@@ -1,0 +1,264 @@
+import AppKit
+import DrommerAgent
+import DrommerCore
+import DrommerSession
+import DrommerStage
+import SwiftUI
+
+/// The talk being presented (PLAN §2.3): the frozen talk, the session, the journal, the stage window on its screen,
+/// the presenter window and the keys. Editing the talk in the Studio never reaches what is presented.
+@MainActor
+@Observable
+final class PresentationController {
+    static let shared = PresentationController()
+
+    private(set) var session: Session?
+    private(set) var documentName = ""
+    private(set) var media = StageMediaFiles.none
+    /// The entrance the last step change used.
+    private(set) var transition: TransitionStyle = .dissolve
+    /// Media the frozen talk names that couldn't be written for the stage (missing from the document).
+    private(set) var missingMedia = 0
+    /// Agents may move the talk (SIBLINGS §5): off at every start, visible in the presenter window.
+    var allowAgentControl = false
+    /// The last change a sibling or agent made, for the presenter window.
+    var lastRequest: String?
+    let player = StagePlayer()
+    /// The app is quitting: windows close without ending the talk, and the journal stays.
+    @ObservationIgnored var quitting = false
+
+    @ObservationIgnored private var stageWindow: NSWindow?
+    @ObservationIgnored private var presenterWindow: NSWindow?
+    @ObservationIgnored private var keyMonitor: Any?
+
+    var isPresenting: Bool { session != nil }
+
+    static var support: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appending(path: "Presenting")
+    }
+    let journal = Journal(folder: PresentationController.support)
+    var mediaFolder: URL { Self.support.appending(path: "media") }
+
+    // MARK: Starting and stopping
+
+    /// Starts presenting a frozen copy of the document's talk on `screen` (nil: a window on this screen, for rehearsing).
+    func start(_ document: TalkDocument, on screen: NSScreen?) {
+        guard !isPresenting else { presenterWindow?.makeKeyAndOrderFront(nil); return }
+        let talk = document.model.talk
+        documentName = document.displayName
+        media = writeMedia(for: talk, from: document)
+        session = Session(presenting: talk)
+        allowAgentControl = false
+        lastRequest = nil
+        transition = .dissolve
+        openWindows(on: screen)
+        afterChange()
+    }
+
+    /// Picks up after a crash or restart (the journal), on the stage screen if there is one.
+    func resume(_ entry: JournalEntry) {
+        documentName = entry.documentName
+        let files = Dictionary(entry.talk.assets.map { ($0.id, $0.file) }, uniquingKeysWith: { a, _ in a })
+        media = StageMediaFiles(folder: mediaFolder, files: files)
+        missingMedia = entry.talk.assets.filter { media.url($0.id) == nil }.count
+        session = Session(resuming: entry)
+        allowAgentControl = false
+        openWindows(on: Self.defaultStageScreen)
+        afterChange()
+    }
+
+    func stop() {
+        guard isPresenting else { return }
+        // Clear everything first: closing the presenter window calls back here (its delegate), and must find nothing to do.
+        let stage = stageWindow, presenter = presenterWindow
+        stageWindow = nil
+        presenterWindow = nil
+        session = nil
+        allowAgentControl = false
+        player.stop()
+        if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        keyMonitor = nil
+        NSCursor.unhide()
+        stage?.close()
+        presenter?.close()
+        try? journal.clear()
+        try? FileManager.default.removeItem(at: mediaFolder)
+    }
+
+    /// The screen that isn't the one with the menu bar, when there is one.
+    static var defaultStageScreen: NSScreen? {
+        if UserDefaults.standard.bool(forKey: "DrommerStageInWindow") { return nil }
+        let main = NSScreen.screens.first
+        return NSScreen.screens.first { $0 != main }
+    }
+
+    /// The frozen talk's media as files, so films play from disk and Continue finds them after a crash.
+    private func writeMedia(for talk: Talk, from document: TalkDocument) -> StageMediaFiles {
+        try? FileManager.default.removeItem(at: mediaFolder)
+        try? FileManager.default.createDirectory(at: mediaFolder, withIntermediateDirectories: true)
+        var files: [String: String] = [:]
+        missingMedia = 0
+        for asset in talk.assets {
+            guard let data = document.mediaData(file: asset.file) else { missingMedia += 1; continue }
+            do {
+                try data.write(to: mediaFolder.appending(path: asset.file), options: .atomic)
+                files[asset.id] = asset.file
+            } catch {
+                missingMedia += 1
+            }
+        }
+        return StageMediaFiles(folder: mediaFolder, files: files)
+    }
+
+    // MARK: Commands
+
+    /// Runs a command from the presenter's keys, buttons, the phone (later) or an agent. Returns false for a duplicate.
+    @discardableResult
+    func command(_ c: SessionCommand, id: String? = nil) throws(SessionError) -> Bool {
+        guard var s = session else { throw SessionError("not_presenting", "No talk is being presented.") }
+        let before = s.state.step
+        let ran = try s.apply(c, id: id)
+        guard ran else { return false }
+        let moved = s.state.step != before
+        if moved { transition = s.transition(from: before, to: s.state.step) }
+        let effect = transition
+        if moved, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            withAnimation(.easeInOut(duration: StageView.duration(effect))) { session = s }
+        } else {
+            session = s
+        }
+        afterChange()
+        return true
+    }
+
+    /// The window's own commands never fail in a way worth more than a beep.
+    func tap(_ c: SessionCommand) {
+        do { try command(c) } catch { NSSound.beep() }
+    }
+
+    private func afterChange() {
+        guard let s = session else { return }
+        let film: URL? = if case .video(let asset, _, _) = s.currentContent?.media { media.url(asset) } else { nil }
+        player.sync(url: film, playing: s.videoPlaying)
+        try? journal.write(JournalEntry(documentName: documentName, talk: s.talk, state: s.state))
+    }
+
+    // MARK: Windows
+
+    private func openWindows(on screen: NSScreen?) {
+        let stage = NSHostingController(rootView: StageWindowView())
+        // The stage has no size of its own (it fills what it gets); the window decides, never the content.
+        stage.sizingOptions = []
+        let w: NSWindow
+        if let screen {
+            // A screen of its own: borderless, over its menu bar, the pointer hidden.
+            w = StageWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false, screen: screen)
+            w.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 1)
+            w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            w.setFrame(screen.frame, display: true)
+        } else {
+            // One screen: the stage in a window beside the presenter's, for rehearsing.
+            w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: 540), styleMask: [.titled, .closable, .resizable, .miniaturizable],
+                         backing: .buffered, defer: false)
+            w.title = L10n.f("stage.windowTitle", documentName)
+            w.contentAspectRatio = NSSize(width: 16, height: 9)
+            w.contentMinSize = StageWindowView.minimumSize
+            w.center()
+        }
+        let frame = w.frame
+        w.contentViewController = stage
+        w.setFrame(frame, display: false)
+        w.isReleasedWhenClosed = false
+        w.backgroundColor = .black
+        w.orderFront(nil)
+        stageWindow = w
+
+        let p = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable],
+                         backing: .buffered, defer: false)
+        p.title = L10n.f("presenter.windowTitle", documentName)
+        p.contentViewController = NSHostingController(rootView: PresenterView())
+        p.isReleasedWhenClosed = false
+        p.setFrameAutosaveName("PresenterWindow")
+        if p.frame.origin == .zero { p.center() }
+        p.delegate = PresenterWindowDelegate.shared
+        p.makeKeyAndOrderFront(nil)
+        presenterWindow = p
+        installKeys()
+    }
+
+    /// The presenter's keys, in the presenter window and on the stage (presenter-2: arrows and space move, H holds,
+    /// B blacks out, K plays or pauses the film, T the timer). A clicker sends Page Down/Up or the arrows.
+    private func installKeys() {
+        if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            let handled = MainActor.assumeIsolated { () -> Bool in
+                let c = PresentationController.shared
+                guard c.isPresenting, let key = event.window, key === c.presenterWindow || key === c.stageWindow,
+                      event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return false }
+                // A text field in the presenter window keeps its keys.
+                if let responder = key.firstResponder as? NSTextView, responder.isEditable { return false }
+                let command: SessionCommand? = switch event.keyCode {
+                case 124, 125, 49, 121: .next          // →, ↓, space, Page Down
+                case 123, 126, 116: .prev              // ←, ↑, Page Up
+                default: switch event.charactersIgnoringModifiers?.lowercased() {
+                    case "h": .hold
+                    case "b": .blackout
+                    case "k": .video
+                    case "t": .timer
+                    default: nil
+                    }
+                }
+                guard let command else { return false }
+                c.tap(command)
+                return true
+            }
+            return handled ? nil : event
+        }
+    }
+
+    // MARK: For agents
+
+    var info: PresentationInfo? {
+        guard let s = session else { return nil }
+        let next: String? = s.steps.indices.contains(s.state.step + 1) ? s.talk.content(of: s.steps[s.state.step + 1].subslide ?? s.steps[s.state.step + 1].slide)?.title : nil
+        return PresentationInfo(documentName: documentName, step: s.state.step, count: s.steps.count, held: s.state.held, blackout: s.state.blackout,
+                                timer: s.state.timer(at: Date()), current: s.currentContent?.title ?? "", next: next, videoWaiting: s.videoWaiting,
+                                videoPlaying: s.videoPlaying, allowAgentControl: allowAgentControl, epoch: s.state.epoch, version: s.state.version)
+    }
+}
+
+/// The stage's borderless window: it may take keys (so the clicker works with the stage in front) but never the menu bar.
+final class StageWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+}
+
+/// Closing the presenter window asks nothing: it stops presenting (the stage closes with it).
+@MainActor
+final class PresenterWindowDelegate: NSObject, NSWindowDelegate {
+    static let shared = PresenterWindowDelegate()
+    func windowWillClose(_ notification: Notification) {
+        let c = PresentationController.shared
+        if c.isPresenting, !c.quitting { c.stop() }
+    }
+}
+
+/// What the stage window shows: the session's stage projection, nothing else.
+struct StageWindowView: View {
+    @State private var controller = PresentationController.shared
+
+    var body: some View {
+        if let s = controller.session {
+            StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player)
+                .ignoresSafeArea()
+                .onHover { inside in if inside { NSCursor.setHiddenUntilMouseMoves(true) } }
+        } else {
+            Color.black
+        }
+    }
+}
+
+extension StageWindowView {
+    static let minimumSize = NSSize(width: 480, height: 270)
+}

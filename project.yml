@@ -34,6 +34,8 @@ targets:
         product: DrommerSession
       - package: DrommerKit
         product: DrommerAgent
+      - package: DrommerKit
+        product: DrommerStage
     settings:
       base:
         # ASCII in every technical name; "Drömmer" only in CFBundleDisplayName (PLAN §2.12).

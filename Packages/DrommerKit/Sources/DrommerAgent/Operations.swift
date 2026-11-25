@@ -173,6 +173,17 @@ public enum Operations {
                                         .init("name", .string("The file's name, for people.", max: Limits.shortText), in: "query")],
                                   required: ["id"]),
                   call: ("POST", "/api/v1/documents/{id}/media")),
+        Operation(name: "presentation_read", title: "Read the presentation",
+                  description: "Whether a talk is being presented, and where: step, count, hold, black stage, timer, the current and next titles, and whether the presenter allows agent control.",
+                  params: .object(nil, []), undoable: false, call: ("GET", "/api/v1/presentation")),
+        Operation(name: "presentation_command", title: "Control the presentation",
+                  description: "Move or change the live presentation: next, prev, goto (with step), hold, blackout, timer, video (play or pause the film), clear_insight. Only while a talk is being presented and the presenter has Allow Agent Control on (otherwise 409 with reason not_presenting or agent_control_off). An agent can never start presenting, open the stage or start the microphone. Pass id (any unique string) so a retried command moves only once.",
+                  params: .object(nil, [
+                      .init("command", .string(nil, max: 16, oneOf: ["next", "prev", "goto", "hold", "blackout", "timer", "video", "clear_insight"])),
+                      .init("step", .integer("For goto: the step's index, 0 first.", min: 0, max: 100_000)),
+                      .init("id", .string("A unique id for this command.", max: 100, min: 8)),
+                  ], required: ["command"]),
+                  undoable: false, call: ("POST", "/api/v1/presentation/commands")),
         Operation(name: "undo", title: "Undo",
                   description: "Undo the last change in a talk (a whole steps request is one).",
                   params: .object(nil, [.init("id", .string("The document's id.", max: 64), in: "path")], required: ["id"]),
@@ -190,6 +201,10 @@ public enum Operations {
         Command(id: "slide.moveUp", menu: "slide", operation: "slide_move", key: "\u{F700}", modifiers: [.command, .option]),
         Command(id: "slide.moveDown", menu: "slide", operation: "slide_move", key: "\u{F701}", modifiers: [.command, .option]),
         Command(id: "slide.skip", menu: "slide", operation: "slide_update", key: "h", modifiers: [.command, .shift]),
+        Command(id: "file.importPresenter2", menu: "file", operation: nil, key: nil, modifiers: []),
+        // Keynote's Play Slideshow is ⌥⌘P.
+        Command(id: "present.start", menu: "play", operation: nil, key: "p", modifiers: [.command, .option]),
+        Command(id: "present.stop", menu: "play", operation: nil, key: ".", modifiers: [.command]),
     ]
 
     /// Shortcuts macOS or every Mac app reserves (COMFORT 14): a command may never take one.
@@ -202,7 +217,7 @@ public enum Operations {
 
     public static func shortcutName(_ c: Command) -> String? {
         guard let key = c.key else { return nil }
-        let names: [String: String] = ["\u{8}": "delete", "\u{F700}": "up", "\u{F701}": "down", ",": "comma", "/": "slash", "`": "grave"]
+        let names: [String: String] = ["\u{8}": "delete", "\u{F700}": "up", "\u{F701}": "down", ",": "comma", "/": "slash", "`": "grave", ".": "period"]
         let mods = [Command.Modifier.command, .control, .option, .shift].filter(c.modifiers.contains).map { $0 == .command ? "cmd" : $0.rawValue }
         return (mods + [names[key] ?? key]).joined(separator: "+")
     }

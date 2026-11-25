@@ -1,5 +1,6 @@
 import AppKit
 import DrommerAgent
+import DrommerSession
 import Network
 import Observation
 
@@ -128,5 +129,15 @@ final class AppAgentHost: AgentHost {
 
     func actionName(for operations: [String]) -> String {
         operations.count == 1 ? L10n.t("op.\(operations[0])") : L10n.t("undo.agentChanges")
+    }
+
+    var presentation: PresentationInfo? { PresentationController.shared.info }
+
+    func presentationCommand(_ command: SessionCommand, id: String?, requestedBy: String?) throws(SessionError) -> Bool {
+        let c = PresentationController.shared
+        guard c.allowAgentControl else { throw SessionError("agent_control_off", "The presenter hasn't allowed agent control.") }
+        let ran = try c.command(command, id: id)
+        if ran { c.lastRequest = L10n.f("status.requestedBy", requestedBy ?? L10n.t("presenter.anAgent")) }
+        return ran
     }
 }

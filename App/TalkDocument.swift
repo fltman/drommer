@@ -110,6 +110,16 @@ final class TalkDocument: NSDocument, AgentDocument {
         return asset
     }
 
+    /// A talk made elsewhere (the presenter-2 import), with its media; it counts as a change, so it is saved.
+    func load(_ talk: Talk, media: [String: Data]) {
+        model.talk = talk
+        self.media = media.mapValues { FileWrapper(regularFileWithContents: $0) }
+        updateChangeCount(.changeDone)
+    }
+
+    /// A media file's bytes, by its name in the package.
+    func mediaData(file: String) -> Data? { media[file]?.regularFileContents }
+
     func imageData(for assetID: String) -> Data? {
         guard let asset = model.talk.asset(assetID) else { return nil }
         return media[asset.file]?.regularFileContents

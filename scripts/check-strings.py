@@ -52,8 +52,14 @@ for path, text in swift.items():
 register = open(os.path.join(root, "Packages/DrommerKit/Sources/DrommerAgent/Operations.swift"), encoding="utf-8").read()
 for m in re.finditer(r'Operation\(name: "([a-z_]+)"', register):
     used.add("op." + m.group(1))
-for m in re.finditer(r'Command\(id: "([a-zA-Z.]+)"', register):
+for m in re.finditer(r'Command\(id: "([a-zA-Z0-9.]+)"', register):
     used.add("cmd." + m.group(1))
+
+# A key handed on to a helper (big("presenter.prev", …), StateBadge(key: …)) is a literal that names a key.
+for text in swift.values():
+    for m in re.finditer(r'"([a-z][a-zA-Z0-9]*\.[a-zA-Z0-9.]+)"', text):
+        if m.group(1) in catalog:
+            used.add(m.group(1))
 
 for key in sorted(used - catalog.keys()):
     problems.append(f"{key}: used in the app but missing from the catalog")

@@ -36,6 +36,9 @@ public struct SessionState: Codable, Equatable, Sendable {
     public var elapsed: Double
     /// The live insight on the stage (empty: none).
     public var insight: String
+    /// A film without autoplay has been started on this step (the first Next starts it, presenter-2 `videoWaiting`).
+    public var videoStarted: Bool
+    public var videoPaused: Bool
     /// Ids of the latest commands, so the same command sent twice (a phone retrying) moves only once.
     public var recentCommands: [String]
 
@@ -50,6 +53,8 @@ public struct SessionState: Codable, Equatable, Sendable {
         runningSince = nil
         elapsed = 0
         insight = ""
+        videoStarted = false
+        videoPaused = false
         recentCommands = []
     }
 
@@ -70,6 +75,8 @@ public enum SessionCommand: Equatable, Sendable {
     /// Starts or stops the timer.
     case timer
     case clearInsight
+    /// Plays or pauses the current slide's film; a film waiting for its start begins.
+    case video
 }
 
 public struct SessionError: Error, Equatable, Sendable, CustomStringConvertible {
@@ -105,6 +112,8 @@ public struct Session: Equatable, Sendable {
         state.step = min(max(0, state.step), max(0, steps.count - 1))
         state.epoch += 1
         state.version += 1
+        // A film doesn't start by itself after a restart: it waits for the presenter (presenter-2 IMPROVEMENTS §1).
+        if case .video = currentContent?.media { state.videoPaused = true }
     }
 
     public var current: StepRef? { steps.indices.contains(state.step) ? steps[state.step] : nil }
@@ -117,7 +126,7 @@ public struct Session: Equatable, Sendable {
         }
         switch command {
         case .next:
-            if state.step < steps.count - 1 { show(state.step + 1) }
+            if videoWaiting { startVideo() } else if state.step < steps.count - 1 { show(state.step + 1) }
         case .prev:
             if state.step > 0 { show(state.step - 1) }
         case .goto(let target):
@@ -139,6 +148,9 @@ public struct Session: Equatable, Sendable {
             }
         case .clearInsight:
             state.insight = ""
+        case .video:
+            guard case .video = currentContent?.media else { throw SessionError("no_film", "This slide has no film.") }
+            if videoWaiting { startVideo() } else { state.videoPaused.toggle() }
         }
         if let id {
             state.recentCommands.append(id)
@@ -152,14 +164,46 @@ public struct Session: Equatable, Sendable {
         state.step = step
         state.epoch += 1
         state.insight = ""
+        state.videoStarted = false
+        state.videoPaused = false
+    }
+
+    private mutating func startVideo() {
+        state.videoStarted = true
+        state.videoPaused = false
+        state.epoch += 1
+    }
+
+    public var currentContent: SlideContent? { current.flatMap { talk.content(of: $0.subslide ?? $0.slide) } }
+
+    /// The current film doesn't start by itself and hasn't been started yet.
+    public var videoWaiting: Bool {
+        if case .video(_, let autoplay, _) = currentContent?.media { return !autoplay && !state.videoStarted }
+        return false
+    }
+
+    /// The film on the stage should be playing now.
+    public var videoPlaying: Bool {
+        guard case .video = currentContent?.media else { return false }
+        return !videoWaiting && !state.videoPaused && !state.blackout
+    }
+
+    /// The entrance from the previous step shown to this one (presenter-2 `resolveTransition`).
+    public func transition(from previous: Int, to next: Int) -> TransitionStyle {
+        guard steps.indices.contains(previous), steps.indices.contains(next) else { return .dissolve }
+        let a = steps[previous], b = steps[next]
+        let from = talk.content(of: a.subslide ?? a.slide), to = talk.content(of: b.subslide ?? b.slide)
+        let chapter = talk.slides.firstIndex { $0.id == b.slide } ?? 0
+        return Transitions.resolve(style: to?.transition ?? talk.appearance.transition, from: from, to: to,
+                                   sameSlide: a.slide == b.slide, chapter: chapter)
     }
 
     /// What the stage window may know. Built field by field from the stage's own type, so notes, sources,
     /// the brief and every other private field can't reach the audience (PLAN §2.3).
     public var stage: StageState {
         StageState(step: state.step, count: steps.count, epoch: state.epoch, version: state.version, blackout: state.blackout,
-                   insight: state.insight, slide: current.flatMap { talk.content(of: $0.subslide ?? $0.slide) }.map(StageSlide.init),
-                   background: talk.appearance.background, transition: talk.appearance.transition)
+                   insight: state.insight, slide: currentContent.map(StageSlide.init), videoPlaying: videoPlaying,
+                   videoWaiting: videoWaiting, background: talk.appearance.background, transition: talk.appearance.transition)
     }
 }
 
@@ -172,6 +216,9 @@ public struct StageState: Codable, Equatable, Sendable {
     public var blackout: Bool
     public var insight: String
     public var slide: StageSlide?
+    public var videoPlaying: Bool
+    /// A film waits for Next (the stage shows its first frame, without controls).
+    public var videoWaiting: Bool
     public var background: Background
     public var transition: TransitionStyle
 }
