@@ -53,6 +53,7 @@ struct ServicesTab: View {
     @State private var saved = Keys.has(Provider.openRouter.id)
     @State private var accepted = TextNotice.accepted(Provider.openRouter.id)
     @State private var model = UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel
+    @State private var problem: String?
 
     var body: some View {
         let p = Provider.openRouter
@@ -69,6 +70,7 @@ struct ServicesTab: View {
                     SecureField(L10n.t("settings.key"), text: $draft)
                         .onSubmit { save() }
                     Button(L10n.t("settings.saveKey")) { save() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                    if let problem { Label(problem, systemImage: "exclamationmark.triangle").font(.caption) }
                 }
                 if !p.triedWithRealCall {
                     Label(L10n.t("settings.notTried"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
@@ -89,8 +91,10 @@ struct ServicesTab: View {
 
     func save() {
         let k = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !k.isEmpty, Keys.save(k, for: Provider.openRouter.id) else { NSSound.beep(); return }
+        guard !k.isEmpty else { NSSound.beep(); return }
+        guard Keys.save(k, for: Provider.openRouter.id) else { NSSound.beep(); problem = L10n.t("settings.keyNotSaved"); Announce.say(problem ?? ""); return }
         draft = ""
+        problem = nil
         saved = true
     }
 }
@@ -136,7 +140,7 @@ struct VoiceTab: View {
                 ForEach(missing, id: \.code) { m in
                     HStack {
                         Button(L10n.f("settings.downloadApple", m.name)) { download(m.code) }.disabled(downloading != nil)
-                        if downloading == m.code { ProgressView().controlSize(.small) }
+                        if downloading == m.code { ProgressView().controlSize(.small).accessibilityLabel(L10n.f("settings.downloadApple", m.name)) }
                     }
                 }
                 if let failed { Label(failed, systemImage: "exclamationmark.triangle").font(.caption) }

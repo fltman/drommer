@@ -68,7 +68,7 @@ struct InspectorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $tab) {
+            Picker(L10n.t("inspector.tabs"), selection: $tab) {
                 ForEach(Tab.allCases, id: \.self) { Text(L10n.t("inspector.tab.\($0.rawValue)")).tag($0) }
             }
             .pickerStyle(.segmented)

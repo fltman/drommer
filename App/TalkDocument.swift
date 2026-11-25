@@ -29,6 +29,7 @@ extension TalkModel {
     @MainActor
     func receipt(_ text: String) {
         status = text
+        Announce.say(text)
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(6))
             if self?.status == text { self?.status = nil }

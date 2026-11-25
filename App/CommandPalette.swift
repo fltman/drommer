@@ -104,6 +104,7 @@ private struct PaletteView: View {
                 .onKeyPress(.upArrow) { move(-1); return .handled }
                 .onKeyPress(.escape) { close(); return .handled }
                 .onChange(of: query) { chosen = 0 }
+                .onChange(of: chosen) { if rows.indices.contains(chosen) { Announce.say(rows[chosen].title) } }
             Divider()
             let list = rows
             if list.isEmpty {
@@ -115,6 +116,9 @@ private struct PaletteView: View {
                             .id(e.id)
                             .contentShape(Rectangle())
                             .onTapGesture { chosen = i; runChosen() }
+                            // VoiceOver can run a row, and hears which one ↑↓ chose.
+                            .accessibilityAddTraits(i == chosen ? [.isButton, .isSelected] : .isButton)
+                            .accessibilityAction { chosen = i; runChosen() }
                             .listRowBackground(i == chosen ? Color.accentColor.opacity(0.18) : Color.clear)
                     }
                     .listStyle(.plain)
@@ -158,5 +162,6 @@ private struct PaletteRowView: View {
         .padding(.vertical, 2)
         .padding(.horizontal, 8)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(entry.enabled ? "" : L10n.t("palette.unavailable"))
     }
 }

@@ -254,6 +254,7 @@ struct CreditsBadge: View {
             }
             .buttonStyle(.borderless)
             .help(credits.help)
+            .accessibilityHint(L10n.t("credits.opensBilling"))
         }
     }
 }

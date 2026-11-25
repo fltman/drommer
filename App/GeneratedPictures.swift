@@ -49,7 +49,7 @@ struct GeneratedPicturesView: View {
         let used = talk.usedAssetIDs
         let generated = talk.assets.filter { $0.paid == true }
         VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.t("generated.title")).font(.title3.bold())
+            Text(L10n.t("generated.title")).font(.title3.bold()).accessibilityAddTraits(.isHeader)
             Text(L10n.t("generated.explain")).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
@@ -65,6 +65,7 @@ struct GeneratedPicturesView: View {
                                 document.update(slide, "undo.media") { $0.media = .some(.image(asset: asset.id)) }
                             }
                             .controlSize(.small)
+                            .accessibilityLabel(L10n.f("generated.useNamed", asset.aiDescription ?? asset.name))
                         }
                     }
                 }

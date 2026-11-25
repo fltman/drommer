@@ -148,7 +148,10 @@ final class AppAgentHost: AgentHost {
         let c = PresentationController.shared
         guard c.allowAgentControl else { throw SessionError("agent_control_off", "The presenter hasn't allowed agent control.") }
         let ran = try c.command(command, id: id)
-        if ran { c.lastRequest = L10n.f("status.requestedBy", requestedBy ?? L10n.t("presenter.anAgent")) }
+        if ran {
+            c.lastRequest = L10n.f("status.requestedBy", requestedBy ?? L10n.t("presenter.anAgent"))
+            Announce.say(c.lastRequest ?? "")
+        }
         return ran
     }
 

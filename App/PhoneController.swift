@@ -45,7 +45,11 @@ final class PhoneController {
         let host = RelayHost(origin: origin, hostSecret: secret,
                              snapshot: { await MainActor.run { PresentationController.shared.session.map { RemoteSnapshot($0).message() } ?? Data("{}".utf8) } },
                              run: { command in await MainActor.run { PhoneController.run(command) } },
-                             changed: { s in Task { @MainActor in PhoneController.shared.status = s } })
+                             changed: { s in Task { @MainActor in
+                                 let c = PhoneController.shared
+                                 if s.phones > c.status.phones { Announce.say(L10n.f("phone.connected", s.phones)) }
+                                 c.status = s
+                             } })
         self.host = host
         Task {
             do throws(RelayHost.StartError) {
@@ -292,7 +296,7 @@ struct PollControls: View {
                 }
                 Button(L10n.t(r.revealed ? "poll.hideResult" : "poll.showResult")) { polls.perform(r.revealed ? .hide : .reveal) }
                 Button(L10n.t("poll.reset")) { polls.perform(.reset) }.help(L10n.t("poll.resetHelp"))
-                if !polls.status.code.isEmpty { Text(polls.status.code).font(.body.monospacedDigit()).foregroundStyle(.secondary) }
+                if !polls.status.code.isEmpty { Text(polls.status.code).font(.body.monospacedDigit()).foregroundStyle(.secondary).speechSpellsOutCharacters() }
                 if let e = polls.error { Text(e).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
@@ -355,7 +359,11 @@ final class SMSController {
         let desk = AudienceSMS(store: SMSStore(url: folder.appending(path: "messages.json")),
                                receive: { () async throws(SMSError) -> String in try await SMSBridge.receive(url, session: session) },
                                answer: { q in await SMSController.answer(q) },
-                               changed: { v in Task { @MainActor in SMSController.shared.view = v } })
+                               changed: { v in Task { @MainActor in
+                                   let c = SMSController.shared
+                                   if let q = v.card?.question, q != c.view.card?.question { Announce.say(L10n.f("sms.arrived", q)) }
+                                   c.view = v
+                               } })
         Task { await desk.start() }
         return desk
     }

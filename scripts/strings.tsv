@@ -369,7 +369,7 @@ rehearsal.stayReason	Staying with the current point.	Vi stannar i det pågående
 rehearsal.advanceCoach	Let the new thought land before you show the next step.	Låt den nya tanken landa innan du visar nästa steg.
 rehearsal.stayCoach	Take your time; the picture can stay.	Ta tid för resonemanget. Bilden kan ligga kvar.
 rehearsal.libraryReason	You asked for a library slide.	Du bad om en biblioteksslide.
-inspector.part.slide	Slide	Slide
+inspector.part.slide	Inspector	Inspektör
 inspector.part.chat	Chat	Chatt
 chat.empty	Ask the chat to build or change the talk, for example “Build a 20-minute talk from the brief, using slides from my library.” Every change it makes is one step in Edit › Undo.	Be chatten bygga eller ändra föredraget, till exempel ”Bygg ett föredrag på 20 minuter utifrån briefen, med slides ur mitt bibliotek.” Varje ändring den gör är ett steg i Redigera › Ångra.
 chat.working	Working on it…	Arbetar…
@@ -578,3 +578,26 @@ generated.removeButton	Remove	Ta bort
 generated.removed	Removed %d generated pictures.	Tog bort %d genererade bilder.
 undo.removeGenerated	Remove Generated Pictures	Ta bort genererade bilder
 share.working	Saving…	Sparar…
+stage.votes	%lld votes	%lld röster
+inspector.parts	Inspector or chat	Inspektör eller chatt
+inspector.tabs	Inspector section	Inspektörens del
+chat.you	You	Du
+chat.assistant	Assistant	Assistent
+chat.app	Drömmer	Drömmer
+suggest.fromLibrary	From the library	Från biblioteket
+suggest.fromPost	From your posts	Från dina inlägg
+suggest.addNamed	Add “%@”	Lägg till ”%@”
+generated.useNamed	Use “%@” on This Slide	Använd ”%@” på den här sliden
+ai.stopNamed	Stop: %@	Stoppa: %@
+library.subslideRow	%1$lld. %2$@	%1$lld. %2$@
+voice.starting	Starting the microphone…	Startar mikrofonen…
+presenter.timerRunning	running	går
+presenter.timerStopped	stopped	står still
+presenter.notHeld	No longer held	Hålls inte längre kvar
+presenter.notBlack	The stage shows again	Scenen syns igen
+palette.unavailable	Unavailable	Inte tillgänglig
+credits.opensBilling	Opens OpenRouter's billing page in your browser.	Öppnar OpenRouters betalsida i webbläsaren.
+settings.keyNotSaved	The key couldn't be saved in the Keychain.	Nyckeln kunde inte sparas i nyckelringen.
+settings.intensityReset	Reset to Default	Återställ till standard
+continue.warningTitle	Warning: %@	Varning: %@
+sms.arrived	A text from the audience: %@	Ett SMS från publiken: %@

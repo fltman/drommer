@@ -53,8 +53,18 @@ struct ChatView: View {
 struct TurnView: View {
     let turn: ChatController.Turn
 
+    /// Who said it, for VoiceOver (the screen shows it only by colour and side).
+    private var roleName: String {
+        switch turn.role {
+        case .user: L10n.t("chat.you")
+        case .assistant: L10n.t("chat.assistant")
+        case .app: L10n.t("chat.app")
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
+            // Who said it is on the group, never on the selectable text (the series' SwiftUI recursion rule).
             Text(turn.text)
                 .textSelection(.enabled)
                 .padding(8)
@@ -67,5 +77,7 @@ struct TurnView: View {
                 Label(L10n.t("chat.heldBack"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(roleName)
     }
 }

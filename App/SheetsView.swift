@@ -67,8 +67,10 @@ struct TalkSettingsView: View {
                             .simultaneousGesture(TapGesture(count: 2).onEnded { resetIntensity(a) })
                             .simultaneousGesture(TapGesture().onEnded { if NSEvent.modifierFlags.contains(.option) { resetIntensity(a) } })
                             .help(L10n.t("settings.intensityHelp"))
+                            .accessibilityLabel(L10n.t("settings.intensity"))
+                            .accessibilityAction(named: Text(L10n.t("settings.intensityReset"))) { resetIntensity(a) }
                             // The value can be typed too, and changed with ↑↓ (COMFORT 17).
-                            CommitNumber(value: Int((intensity ?? Double(a.background.intensity)).rounded()), range: 0...100) { v in
+                            CommitNumber(label: L10n.t("settings.intensity"), value: Int((intensity ?? Double(a.background.intensity)).rounded()), range: 0...100) { v in
                                 document.updateAppearance("undo.background") { $0.intensity = v }
                             }
                             .frame(width: 52)
@@ -86,12 +88,13 @@ struct TalkSettingsView: View {
             HStack {
                 Spacer()
                 Button(L10n.t("common.done")) { close() }.keyboardShortcut(.defaultAction)
-                // Esc closes it too (COMFORT 42): its changes are already undoable steps, so nothing is lost.
-                Button("") { close() }.keyboardShortcut(.cancelAction).frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
             }
             .padding(16)
         }
         .frame(width: 560, height: 620)
+        // Esc closes it too (COMFORT 42): its changes are already undoable steps, so nothing is lost. No hidden
+        // button for it, which Full Keyboard Access would land on.
+        .onExitCommand { close() }
     }
 
     func resetIntensity(_ a: DrommerCore.Appearance) {
@@ -269,6 +272,7 @@ struct TransitionTryout: View {
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .frame(height: 126)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .accessibilityHidden(true)   // the caption beside it says what it plays
                 VStack(alignment: .leading, spacing: 6) {
                     Button(L10n.t("settings.tryTransition")) {
                         withAnimation(.easeInOut(duration: StageView.duration(effect))) { second.toggle() }

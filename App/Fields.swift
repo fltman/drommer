@@ -77,6 +77,8 @@ struct CommitURL: View {
 /// A whole number typed or stepped with ↑↓ (COMFORT 17): committed on Return or when the field is left, as one step;
 /// Esc lets the draft go; a value outside the range is clamped.
 struct CommitNumber: View {
+    /// What VoiceOver calls the field (it shows no label of its own).
+    var label: String = ""
     let value: Int
     let range: ClosedRange<Int>
     let commit: (Int) -> Void
@@ -84,7 +86,8 @@ struct CommitNumber: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField("", text: Binding(get: { draft ?? String(value) }, set: { draft = $0 }))
+        TextField(label, text: Binding(get: { draft ?? String(value) }, set: { draft = $0 }))
+            .labelsHidden()
             .multilineTextAlignment(.trailing)
             .monospacedDigit()
             .focused($focused)

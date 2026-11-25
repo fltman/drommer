@@ -48,7 +48,7 @@ struct InspectorPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $showChat) {
+            Picker(L10n.t("inspector.parts"), selection: $showChat) {
                 Text(L10n.t("inspector.part.slide")).tag(false)
                 Text(L10n.t("inspector.part.chat")).tag(true)
             }
@@ -209,7 +209,10 @@ struct SlideRow: View {
                 }
             }
             Spacer(minLength: 0)
-            if let symbol = MediaSymbol.name(content.media) { Image(systemName: symbol).foregroundStyle(.secondary).font(.caption) }
+            if let symbol = MediaSymbol.name(content.media) {
+                Image(systemName: symbol).foregroundStyle(.secondary).font(.caption)
+                    .accessibilityLabel(MediaSymbol.kindKey(content.media).map(L10n.t) ?? "")
+            }
         }
         .padding(.leading, indented ? 18 : 0)
         .opacity(content.enabled ? 1 : 0.55)
@@ -226,6 +229,19 @@ enum MediaSymbol {
         case .link: "link"
         case .terminal: "terminal"
         case .poll: "chart.bar"
+        case nil: nil
+        }
+    }
+
+    /// The kind's name in the catalog, for VoiceOver.
+    static func kindKey(_ media: Media?) -> String? {
+        switch media {
+        case .image: "kind.image"
+        case .video: "kind.video"
+        case .web: "kind.web"
+        case .link: "kind.link"
+        case .terminal: "kind.terminal"
+        case .poll: "kind.poll"
         case nil: nil
         }
     }
@@ -255,15 +271,16 @@ struct Footer: View {
                 }
             }
             .fixedSize()
-            if model.aiWork != nil {
-                ProgressView().controlSize(.mini)
+            if let work = model.aiWork {
+                ProgressView().controlSize(.mini).accessibilityLabel(L10n.t(work.label))
                 Button(L10n.t("ai.stop")) { document.stopAI() }.controlSize(.small).help(L10n.t("ai.stopHelp")).accessibilityIdentifier("jobStop")
             }
             // What agents have running (jobs at /api/v1/jobs), in every talk window, with Stop.
             ForEach(server.agentJobs, id: \.id) { job in
-                ProgressView().controlSize(.mini)
+                ProgressView().controlSize(.mini).accessibilityHidden(true)
                 Text(L10n.t(job.label)).lineLimit(1)
                 Button(L10n.t("ai.stop")) { server.jobs.cancel(job.id) }.controlSize(.small).accessibilityIdentifier("agentJobStop")
+                    .accessibilityLabel(L10n.f("ai.stopNamed", L10n.t(job.label)))
             }
             if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail) }
             Spacer(minLength: 8)

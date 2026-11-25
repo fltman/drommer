@@ -63,6 +63,7 @@ struct TopBar: View {
                 Text(L10n.f("presenter.time", t / 60, t % 60, planned))
                     .font(.title3.monospacedDigit())
                     .foregroundStyle(session.state.runningSince == nil ? .secondary : .primary)
+                    .accessibilityValue(L10n.t(session.state.runningSince == nil ? "presenter.timerStopped" : "presenter.timerRunning"))
             }
             if session.state.held { StateBadge(symbol: "pause.circle", key: "presenter.held") }
             if session.state.blackout { StateBadge(symbol: "moon.fill", key: "presenter.black") }
@@ -149,6 +150,7 @@ struct NextPreview: View {
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
+                .accessibilityHidden(true)   // its title follows
             Text(n.currentContent?.title ?? "").font(.headline).lineLimit(2)
             if session.videoWaiting { Label(L10n.t("presenter.filmWaits"), systemImage: "film").foregroundStyle(.secondary) }
         } else {
@@ -225,9 +227,9 @@ struct PreflightView: View {
             Text(L10n.f("preflight.title", talk.settings.title.isEmpty ? document.displayName : talk.settings.title)).font(.title2.bold())
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 12) {
                 GridRow {
-                    Image(systemName: "display").frame(width: 20)
+                    Image(systemName: "display").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.stage"))
-                    Picker("", selection: $screenIndex) {
+                    Picker(L10n.t("preflight.stage"), selection: $screenIndex) {
                         Text(L10n.t("preflight.window")).tag(-1)
                         ForEach(Array(NSScreen.screens.enumerated()), id: \.offset) { i, s in Text(s.localizedName).tag(i) }
                     }
@@ -235,23 +237,23 @@ struct PreflightView: View {
                     .frame(maxWidth: 280)
                 }
                 GridRow {
-                    Image(systemName: "speaker.wave.2").frame(width: 20)
+                    Image(systemName: "speaker.wave.2").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.sound"))
                     Text(Self.outputDeviceName() ?? L10n.t("preflight.soundUnknown")).foregroundStyle(.secondary)
                 }
                 GridRow {
-                    Image(systemName: steps.isEmpty ? "xmark.square.fill" : "checkmark.circle").frame(width: 20)
+                    Image(systemName: steps.isEmpty ? "xmark.square.fill" : "checkmark.circle").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.steps"))
                     Text(skipped > 0 ? L10n.f("preflight.stepsSkipped", steps.count, skipped) : L10n.f("preflight.stepsCount", steps.count)).foregroundStyle(.secondary)
                 }
                 GridRow {
-                    Image(systemName: missing > 0 ? "exclamationmark.triangle" : "checkmark.circle").frame(width: 20)
+                    Image(systemName: missing > 0 ? "exclamationmark.triangle" : "checkmark.circle").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.media"))
                     Text(missing > 0 ? L10n.f("preflight.mediaMissing", missing) : L10n.f("preflight.mediaOK", talk.assets.count)).foregroundStyle(.secondary)
                 }
                 if web > 0 {
                     GridRow {
-                        Image(systemName: "info.circle").frame(width: 20)
+                        Image(systemName: "info.circle").frame(width: 20).accessibilityHidden(true)
                         Text(L10n.t("preflight.web"))
                         Text(L10n.f("preflight.webCount", web)).foregroundStyle(.secondary)
                     }
@@ -307,7 +309,7 @@ struct VoiceBar: View {
             case .listening:
                 Text(voice.engine.map { L10n.f("voice.engine", $0) } ?? L10n.t("voice.waiting")).foregroundStyle(.secondary).lineLimit(1)
                     .help(voice.skipped.joined(separator: "\n"))
-            case .starting: ProgressView().controlSize(.small)
+            case .starting: ProgressView().controlSize(.small).accessibilityLabel(L10n.t("voice.starting"))
             case .failed(let m): Label(m, systemImage: "xmark.square.fill").lineLimit(1)
             case .off: EmptyView()
             }

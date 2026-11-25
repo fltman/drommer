@@ -66,6 +66,7 @@ struct AgentSplashView: View {
                             NSPasteboard.general.clearContents()
                             NSPasteboard.general.setString(prompt, forType: .string)
                             copied = true
+                            Announce.say(L10n.t("splash.copied"))
                             Task { try? await Task.sleep(for: .seconds(2)); copied = false }
                         } label: {
                             Label(copied ? L10n.t("splash.copied") : L10n.t("splash.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
@@ -79,6 +80,7 @@ struct AgentSplashView: View {
                     Label(L10n.t("agents.failed"), systemImage: "exclamationmark.triangle.fill")
                 } else {
                     HStack { ProgressView().controlSize(.small); Text(L10n.t("agents.starting")).foregroundStyle(.secondary) }
+                        .accessibilityElement(children: .combine)
                 }
             }
             HStack {

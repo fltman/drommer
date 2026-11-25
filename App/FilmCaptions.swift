@@ -64,6 +64,7 @@ final class FilmCaptions {
 
     /// An agent's captions_transcribe: the same route as the window's button, but the captions are returned, not
     /// applied (the agent sets them with captions_set). Cancelling the task stops the job in Jämmer.
+    // Its errors go to agents (captions_transcribe's job error), in English as the API's words are.
     static func captions(of film: Data, language: String, engine: String,
                          progress: @escaping @MainActor (Double) -> Void) async throws(TranscriptionError) -> CaptionSet {
         // The requirement first (SIBLINGS 0e3ae19): no sound is exported when no Jämmer answers.
@@ -94,6 +95,15 @@ final class FilmCaptions {
 }
 
 struct CaptionControls: View {
+    /// "svenska" for "sv"; a code the catalog doesn't name stays as it is.
+    static func languageName(_ code: String) -> String {
+        switch code {
+        case "sv": L10n.t("language.sv")
+        case "en": L10n.t("language.en")
+        default: code
+        }
+    }
+
     let document: TalkDocument
     let slide: UUID
     let asset: String
@@ -107,13 +117,13 @@ struct CaptionControls: View {
                 document.update(slide, "undo.captionTrack") { $0.captionTrack = .some(v.isEmpty ? nil : v) }
             })) {
                 Text(L10n.t("captions.off")).tag("")
-                Text(L10n.f("captions.original", set.language)).tag("original")
-                ForEach(set.translations.keys.sorted(), id: \.self) { Text($0).tag($0) }
+                Text(L10n.f("captions.original", Self.languageName(set.language))).tag("original")
+                ForEach(set.translations.keys.sorted(), id: \.self) { Text(Self.languageName($0)).tag($0) }
             }
         }
         HStack {
             if captions.working == asset {
-                ProgressView(value: captions.progress).frame(maxWidth: 140)
+                ProgressView(value: captions.progress).frame(maxWidth: 140).accessibilityLabel(L10n.t("captions.working"))
                 Button(L10n.t("captions.stop")) { captions.stop() }.accessibilityIdentifier("captionsStop")
             } else {
                 Button(L10n.t(set == nil ? "captions.transcribe" : "captions.again")) { captions.transcribe(document, slide: slide, asset: asset) }

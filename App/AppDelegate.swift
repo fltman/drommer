@@ -233,6 +233,7 @@ struct ImportView: View {
                     Text(e.title)
                     Text(L10n.f(e.edited ? "import.rowEdited" : "import.row", e.slides, e.subslides)).font(.caption).foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .combine)
                 .tag(e.id)
             }
             .overlay { if source.entries.isEmpty { Text(L10n.t("import.none")).foregroundStyle(.secondary) } }
@@ -264,6 +265,9 @@ private struct ContinueQuestion: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
                     Label { Text(title).font(.headline) } icon: { if warning { Image(systemName: "exclamationmark.triangle.fill") } }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(warning ? L10n.f("continue.warningTitle", title) : title)
+                        .accessibilityAddTraits(.isHeader)
                         .labelStyle(.titleAndIcon)
                     Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }

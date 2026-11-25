@@ -127,7 +127,7 @@ final class PresentationController {
     /// Runs a command from the presenter's keys, buttons, the phone (later) or an agent. Returns false for a duplicate.
     @discardableResult
     func command(_ c: SessionCommand, id: String? = nil) throws(SessionError) -> Bool {
-        guard var s = session else { throw SessionError("not_presenting", "No talk is being presented.") }
+        guard var s = session else { throw SessionError("not_presenting", L10n.t("reason.notPresenting")) }
         let before = s.state.step
         let ran = try s.apply(c, id: id)
         guard ran else { return false }
@@ -158,7 +158,12 @@ final class PresentationController {
 
     /// The window's own commands never fail in a way worth more than a beep.
     func tap(_ c: SessionCommand) {
-        do { try command(c) } catch { NSSound.beep() }
+        let before = session?.state
+        do { try command(c) } catch { NSSound.beep(); Announce.say(error.message); return }
+        // What the speaker can't see while looking at the audience: said to VoiceOver.
+        guard let before, let now = session?.state else { return }
+        if now.held != before.held { Announce.say(L10n.t(now.held ? "presenter.held" : "presenter.notHeld")) }
+        if now.blackout != before.blackout { Announce.say(L10n.t(now.blackout ? "presenter.black" : "presenter.notBlack")) }
     }
 
     // MARK: Voice
@@ -185,7 +190,9 @@ final class PresentationController {
     func applyAnalysis(_ a: Analysis, epoch: Int, utterance: String) {
         guard var s = session else { return }
         let had = s.state.insight
+        let hadSuggestion = s.state.suggestion != nil
         guard s.applyAnalysis(a, epoch: epoch, utterance: utterance) else { return }
+        if !hadSuggestion, s.state.suggestion != nil { Announce.say(L10n.t("voice.suggestion")) }
         if s.state.insight != had, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             withAnimation(.easeInOut(duration: 0.6)) { session = s }
         } else {
@@ -246,6 +253,7 @@ final class PresentationController {
         if let screen {
             // A screen of its own: borderless, over its menu bar, the pointer hidden.
             w = StageWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false, screen: screen)
+            w.title = L10n.f("stage.windowTitle", documentName)   // not drawn; what VoiceOver calls it
             w.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 1)
             w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
             w.setFrame(screen.frame, display: true)
@@ -362,5 +370,5 @@ extension StageWindowView {
 
 extension StageWords {
     /// The stage's few words, in the app's language.
-    static var app: StageWords { StageWords(thinking: L10n.t("stage.thinking")) }
+    static var app: StageWords { StageWords(thinking: L10n.t("stage.thinking"), votes: L10n.t("stage.votes")) }
 }

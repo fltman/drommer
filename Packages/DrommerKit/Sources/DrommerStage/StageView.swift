@@ -325,6 +325,7 @@ struct PollOverlay: View {
     let question: String
     let options: [String]
     let scale: CGFloat
+    @Environment(\.stageWords) private var words
 
     var body: some View {
         ZStack {
@@ -337,7 +338,7 @@ struct PollOverlay: View {
                             HStack {
                                 Text(o).font(.system(size: 40 * scale))
                                 Spacer()
-                                Text(poll.total > 0 ? "\(Int((Double(counts[i]) / Double(poll.total) * 100).rounded())) %" : "0 %")
+                                Text((poll.total > 0 ? Double(counts[i]) / Double(poll.total) : 0).formatted(.percent.precision(.fractionLength(0))))
                                     .font(.system(size: 40 * scale, weight: .bold).monospacedDigit())
                             }
                             GeometryReader { g in
@@ -356,11 +357,17 @@ struct PollOverlay: View {
                 VStack(spacing: 12 * scale) {
                     Image(nsImage: qr).interpolation(.none).resizable().frame(width: 260 * scale, height: 260 * scale)
                         .padding(12 * scale).background(RoundedRectangle(cornerRadius: 14 * scale).fill(.white))
+                        .accessibilityLabel(Text(verbatim: link))
                     Text(poll.code.enumerated().map { $0.offset == 3 ? " \($0.element)" : "\($0.element)" }.joined())
                         .font(.system(size: 54 * scale, weight: .bold, design: .monospaced)).foregroundStyle(.white)
-                    Text("\(poll.total)").font(.system(size: 34 * scale, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.7))
+                        .speechSpellsOutCharacters()
+                    Text(verbatim: "\(poll.total)").font(.system(size: 34 * scale, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.7))
+                        .accessibilityLabel(Text(verbatim: String(format: words.votes, poll.total)))
                 }
-                .padding(60 * scale)
+                .padding(28 * scale)
+                // A plate, so the code and the count read over a bright picture or film.
+                .background(RoundedRectangle(cornerRadius: 22 * scale).fill(.black.opacity(0.6)))
+                .padding(32 * scale)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
         }
@@ -382,6 +389,7 @@ public struct StageSMS: Equatable, Sendable {
 struct SMSOverlay: View {
     let sms: StageSMS
     let scale: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -397,17 +405,19 @@ struct SMSOverlay: View {
                 .frame(maxWidth: 900 * scale, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 22 * scale).fill(.black.opacity(0.72)))
                 .padding(60 * scale)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 .id(q)
             } else if !sms.phone.isEmpty {
                 Label(sms.phone, systemImage: "message")
                     .font(.system(size: 28 * scale, weight: .medium).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.7))
-                    .padding(48 * scale)
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.horizontal, 20 * scale).padding(.vertical, 12 * scale)
+                    .background(Capsule().fill(.black.opacity(0.6)))
+                    .padding(40 * scale)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-        .animation(.easeInOut(duration: 0.5), value: sms)
+        .animation(.easeInOut(duration: reduceMotion ? 0.2 : 0.5), value: sms)
     }
 }
 
@@ -484,7 +494,9 @@ struct GlitchOverlay: View {
 /// The words the stage itself may show, from the app's catalog (the stage has no words of its own).
 public struct StageWords: Sendable, Equatable {
     public var thinking: String
-    public init(thinking: String) { self.thinking = thinking }
+    /// "%lld votes", for VoiceOver in the presenter's preview of a poll.
+    public var votes: String
+    public init(thinking: String, votes: String = "%lld") { self.thinking = thinking; self.votes = votes }
 }
 
 extension EnvironmentValues {
@@ -524,9 +536,12 @@ struct TerminalScene: View {
                 VStack(alignment: .leading, spacing: 18 * scale) {
                     let cursor = Text(verbatim: cursorOn ? "█" : " ").foregroundColor(Self.green)
                     Text("\(text(formatted.segments, shown: shown))\(cursor)")
+                        // Read as the words typed so far, not "greater than … full block".
+                        .accessibilityLabel(Text(verbatim: String(formatted.segments.map(\.text).joined().prefix(shown))))
                     Text(words.thinking + String(repeating: ".", count: Int(elapsed / 0.5) % 4))
                         .foregroundStyle(Self.green.opacity(0.8))
                         .opacity(frame.thinking ? 1 : 0)
+                        .accessibilityHidden(!frame.thinking)
                 }
                 .font(.system(size: 64 * scale, weight: .medium, design: .monospaced))
                 .shadow(color: Self.green.opacity(0.5), radius: 8 * scale)

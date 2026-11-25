@@ -324,6 +324,23 @@
         }
       }
     },
+    "ai.stopNamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa: %@"
+          }
+        }
+      }
+    },
     "ai.stopped": {
       "extractionState": "manual",
       "localizations": {
@@ -766,6 +783,40 @@
         }
       }
     },
+    "chat.app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drömmer"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drömmer"
+          }
+        }
+      }
+    },
+    "chat.assistant": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistent"
+          }
+        }
+      }
+    },
     "chat.didChanges": {
       "extractionState": "manual",
       "localizations": {
@@ -983,6 +1034,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arbetar…"
+          }
+        }
+      }
+    },
+    "chat.you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du"
           }
         }
       }
@@ -1616,6 +1684,23 @@
         }
       }
     },
+    "continue.warningTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warning: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varning: %@"
+          }
+        }
+      }
+    },
     "corner.bottom-left": {
       "extractionState": "manual",
       "localizations": {
@@ -1748,6 +1833,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%.2f USD kvar"
+          }
+        }
+      }
+    },
+    "credits.opensBilling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens OpenRouter's billing page in your browser."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar OpenRouters betalsida i webbläsaren."
           }
         }
       }
@@ -2037,6 +2139,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Använd på den här sliden"
+          }
+        }
+      }
+    },
+    "generated.useNamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use “%@” on This Slide"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd ”%@” på den här sliden"
           }
         }
       }
@@ -2693,13 +2812,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide"
+            "value": "Inspector"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide"
+            "value": "Inspektör"
+          }
+        }
+      }
+    },
+    "inspector.parts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspector or chat"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspektör eller chatt"
           }
         }
       }
@@ -3023,6 +3159,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slide"
+          }
+        }
+      }
+    },
+    "inspector.tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspector section"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspektörens del"
           }
         }
       }
@@ -3567,6 +3720,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sök i biblioteket"
+          }
+        }
+      }
+    },
+    "library.subslideRow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld. %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld. %2$@"
           }
         }
       }
@@ -4965,6 +5135,23 @@
         }
       }
     },
+    "palette.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte tillgänglig"
+          }
+        }
+      }
+    },
     "phone.address": {
       "extractionState": "manual",
       "localizations": {
@@ -5951,6 +6138,40 @@
         }
       }
     },
+    "presenter.notBlack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stage shows again"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scenen syns igen"
+          }
+        }
+      }
+    },
+    "presenter.notHeld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No longer held"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hålls inte längre kvar"
+          }
+        }
+      }
+    },
     "presenter.now": {
       "extractionState": "manual",
       "localizations": {
@@ -6138,6 +6359,23 @@
         }
       }
     },
+    "presenter.timerRunning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "running"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "går"
+          }
+        }
+      }
+    },
     "presenter.timerStart": {
       "extractionState": "manual",
       "localizations": {
@@ -6168,6 +6406,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stoppa tiden"
+          }
+        }
+      }
+    },
+    "presenter.timerStopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stopped"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "står still"
           }
         }
       }
@@ -6835,6 +7090,23 @@
         }
       }
     },
+    "settings.intensityReset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to Default"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Återställ till standard"
+          }
+        }
+      }
+    },
     "settings.jammerNotRunning": {
       "extractionState": "manual",
       "localizations": {
@@ -6882,6 +7154,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nyckel"
+          }
+        }
+      }
+    },
+    "settings.keyNotSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The key couldn't be saved in the Keychain."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyckeln kunde inte sparas i nyckelringen."
           }
         }
       }
@@ -7685,6 +7974,23 @@
         }
       }
     },
+    "sms.arrived": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A text from the audience: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett SMS från publiken: %@"
+          }
+        }
+      }
+    },
     "sms.bridge": {
       "extractionState": "manual",
       "localizations": {
@@ -8212,6 +8518,23 @@
         }
       }
     },
+    "stage.votes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld votes"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld röster"
+          }
+        }
+      }
+    },
     "stage.windowTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -8484,6 +8807,23 @@
         }
       }
     },
+    "suggest.addNamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add “%@”"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till ”%@”"
+          }
+        }
+      }
+    },
     "suggest.button": {
       "extractionState": "manual",
       "localizations": {
@@ -8497,6 +8837,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Föreslå för föredraget överst"
+          }
+        }
+      }
+    },
+    "suggest.fromLibrary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the library"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Från biblioteket"
+          }
+        }
+      }
+    },
+    "suggest.fromPost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From your posts"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Från dina inlägg"
           }
         }
       }
@@ -9755,6 +10129,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Letar i biblioteket efter ”%@”…"
+          }
+        }
+      }
+    },
+    "voice.starting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting the microphone…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startar mikrofonen…"
           }
         }
       }

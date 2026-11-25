@@ -43,6 +43,7 @@ struct LibraryView: View {
                             Text(L10n.f("library.row", e.subslideCount)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
+                    .accessibilityElement(children: .combine)
                     .tag(e.id)
                     .contextMenu {
                         Button(L10n.t("library.add")) { add(e.id) }.disabled(frontTalk == nil)
@@ -135,11 +136,12 @@ struct LibraryDetail: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let url = imageURL, let image = NSImage(contentsOf: url) {
                     Image(nsImage: image).resizable().aspectRatio(contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 8))
+                        .accessibilityLabel(entry.slide.content.mediaDescription.isEmpty ? L10n.t("kind.image") : entry.slide.content.mediaDescription)
                 }
-                Text(entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title).font(.title2.bold())
+                Text(entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 if !entry.slide.content.accent.isEmpty { Text(entry.slide.content.accent).font(.title3).foregroundStyle(Color.accentColor) }
                 ForEach(Array(entry.slide.subslides.enumerated()), id: \.offset) { i, s in
-                    Text("\(i + 1). \(s.content.title.isEmpty ? L10n.t("studio.untitledSlide") : s.content.title)").foregroundStyle(.secondary)
+                    Text(L10n.f("library.subslideRow", i + 1, s.content.title.isEmpty ? L10n.t("studio.untitledSlide") : s.content.title)).foregroundStyle(.secondary)
                 }
                 if !entry.slide.content.notes.isEmpty {
                     Text(L10n.t("studio.notes")).font(.headline)
@@ -173,13 +175,14 @@ struct SuggestionsBar: View {
             ForEach(suggestions) { s in
                 HStack(alignment: .top) {
                     Image(systemName: s.source == .library ? "rectangle.on.rectangle" : "text.bubble").foregroundStyle(.secondary)
+                        .accessibilityLabel(L10n.t(s.source == .library ? "suggest.fromLibrary" : "suggest.fromPost"))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.title).bold()
                         Text(s.reason).font(.caption)
                         if !s.angle.isEmpty { Text(s.angle).font(.caption).foregroundStyle(.secondary) }
                     }
                     Spacer()
-                    Button(L10n.t("suggest.add")) { add(s) }
+                    Button(L10n.t("suggest.add")) { add(s) }.accessibilityLabel(L10n.f("suggest.addNamed", s.title))
                 }
             }
         }
