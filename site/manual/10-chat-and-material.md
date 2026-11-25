@@ -2,7 +2,7 @@
 
 ## Building with the chat
 
-The **Chat** part of the inspector (next to **Slide**) builds and changes the talk with you: "Build a 20-minute talk from the brief, using slides from my library", "Add a slide with two subslides about the pilot", "Make the talk shorter". It uses the same operations as the window and agents, it can read your slide library and (when you have chosen it) your own LinkedIn posts, and everything it changes in one answer is **one step** in Edit › Undo, named *Changes by Chat*.
+The assistant opens on the right when you click the **Chat** chip at the top right, or press ⌘Return in the omnibar under the slide. At its top it says where it runs (OpenRouter and the model, or that no key is saved), and you type at the bottom. It builds and changes the talk with you: "Build a 20-minute talk from the brief, using slides from my library", "Add a slide with two subslides about the pilot", "Make the talk shorter". It uses the same operations as the window and agents, it can read your slide library and (when you have chosen it) your own LinkedIn posts, and everything it changes in one answer is **one step** in Edit › Undo, named *Changes by Chat*.
 
 - A change it proposes is checked as it comes; one that isn't allowed is refused and it is told why. Nothing changes until it is done, and then all of it or nothing.
 - **Stop** stops the chat; nothing it hadn't finished is changed. A message that couldn't be sent stays in the field.

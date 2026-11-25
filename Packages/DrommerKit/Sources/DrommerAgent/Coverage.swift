@@ -96,6 +96,13 @@ public enum Coverage {
         "settings.archiveFolder": .reason(.personPicksFiles),
         "settings.downloadSpeech": .reason(.installs),
         "chat": .reason(.assistant),
+        "studio.omnibar": .reason(.assistant),        // Return runs a menu command; ⌘Return asks the editor chat
+        "studio.chipSlides": .reason(.viewOnly),
+        "studio.chipInspector": .reason(.viewOnly),
+        "studio.chipChat": .reason(.assistant),
+        "studio.chipLibrary": .operation("library_search"),
+        "studio.chipPresent": .reason(.audienceOrDevice),
+        "studio.chipPalette": .reason(.viewOnly),
         "generated.use": .operation("slide_update"),
         "generated.removeUnused": .reason(.removesPaidWork),
     ]

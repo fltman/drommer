@@ -1,6 +1,28 @@
 # The Studio
 
-A talk's window has three parts: the slide list on the left, the selected slide in the middle as the audience will see it, and the inspector on the right (View › Show Inspector, ⌥⌘I).
+A talk's window is dark, like the other apps in the series. The selected slide sits in the middle, as the audience will see it. Panels float over the dark background: the slide list on the left and the inspector on the right. The talk's name is small at the top left, with how many slides it has and its planned length beside it.
+
+The chips at the top right turn things on and off:
+
+| Chip | What it does |
+|---|---|
+| **Slides** | Shows or hides the slide list (also View › Show Sidebar, ⌃⌘S). |
+| **Inspector** | Shows or hides the inspector (also View › Show Inspector, ⌥⌘I). |
+| **Chat** | Opens the assistant in the inspector's place (see [The chat and your material](10-chat-and-material.md)). |
+| **Library** | Opens the slide library. |
+| **Present** | Starts presenting (Play › Present). |
+| **⌘** | The command palette (⌘K). |
+
+In a narrow window the chips show only their icons; hold the pointer over one to see its name.
+
+Along the bottom runs a slim status band: where agents reach Drömmer, who asked for the last change ("Requested by Flimmer"), work in progress with **Stop**, and how many slides and subslides the talk has.
+
+## The omnibar
+
+Under the slide is a field that says **Describe a change, or type a command…**:
+
+- Type part of a command's name and press **Return**: Drömmer runs the command that matches best, the same search as ⌘K ("add slide", "present", "settings"). If none matches, it says so.
+- Describe a change and press **⌘Return**: it goes to the assistant, which opens on the right, as if you had typed it there.
 
 ## The slide list
 

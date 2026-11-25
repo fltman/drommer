@@ -10,7 +10,7 @@
   "features": [
     {
       "title": "Slides with steps inside them",
-      "text": "A talk is a list of slides, and each slide can unfold in subslides. Build it in the Studio with an inspector, a slide library and undo for every change.",
+      "text": "A talk is a list of slides, and each slide can unfold in subslides. The slide sits in the middle of a dark window, with the slide list and the inspector floating beside it; chips at the top turn them on and off, and the omnibar under the slide runs any command you type. A slide library, and undo for every change.",
       "screen": "screens/studio.webp"
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "title": "A chat that builds with you",
-      "text": "Describe a talk and the chat builds it from your brief and your library with the same operations as the window, as one undoable step. Translate slides, generate pictures and find material in your own LinkedIn posts."
+      "text": "Open the assistant beside the slide, or press ⌘Return in the omnibar: describe a talk and it builds it from your brief and your library with the same operations as the window, as one undoable step. Translate slides, generate pictures and find material in your own LinkedIn posts."
     },
     {
       "title": "Your phone as a remote",

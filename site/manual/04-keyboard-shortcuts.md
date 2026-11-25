@@ -18,7 +18,7 @@
 | Slide › Skip Slide | ⇧⌘H |
 | Play › Present | ⌥⌘P |
 | Play › Stop Presenting | ⌘. |
-| View › Show Sidebar | ⌃⌘S |
+| View › Show Sidebar (the slide list) | ⌃⌘S |
 | View › Show Inspector | ⌥⌘I |
 | View › Command Palette… (every command in the menus, by typing; Return runs it, Esc closes) | ⌘K |
 | Window › Slide Library | ⇧⌘L |

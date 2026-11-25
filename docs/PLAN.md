@@ -219,8 +219,10 @@ waits for Anders's yes in this window.
 **Can be done now** (tests and GUI under the series' rules):
 1. Last automated runs: `e2e-paid.sh` (the price questions and Cancel, through the Debug-only paid stub) and the Stop run of
    `e2e-jammer.sh` (a Jämmer guest from Jämmer's session), when Anders has been away a while.
-2. Site pictures: `e2e-screens.sh` for the presenter, the stage and a poll (≤6 min, Drömmer's own windows, invented talk);
-   then `hero` and `screens` in `site/app.json`.
+2. Site pictures: `e2e-screens.sh` (≤6 min, Drömmer's own windows, invented talk). Taken once on the old look; to be
+   retaken on the series' shape (12b4c5b): `hero.webp` and `studio.webp` (the Studio), `presenter.webp` and
+   `polls.webp` (the presenter), `talk-settings.webp` (a sheet; it follows the system). `stage.webp` keeps the talk's
+   own design and stands.
 3. Manual pass: every chapter against the app as it is now (Help › Agent Access, ⌘K, Paste Here, Continue the Talk as a
    window, the presenter's poll row, captions from Jämmer, what costs money). FAQ the same. `site/agents.md` is generated.
 4. `site/app.json`: features brought up to date (the agent splash, ⌘K, film captions, the phone and polls).

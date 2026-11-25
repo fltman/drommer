@@ -23,7 +23,7 @@ It shows what the audience sees now, the next step, the step number, the time ag
 | K | Play or pause the film |
 | T | Start or stop the timer |
 
-The keys work with the presenter window or the stage in front. The same commands are buttons at the bottom; each says its key when you hold the pointer over it.
+The keys work with the presenter window or the stage in front. The same commands are at the bottom of the presenter window: **Next** is the large blue button on the right, and **Back**, **Hold**, **Black** and the timer are chips (lit while they are on). Each says its key when you hold the pointer over it. The time runs large at the top, against the talk's planned length.
 
 A film that doesn't start by itself waits on its slide without controls: the first **Next** starts it, the one after moves on. Films play with sound, without a click.
 

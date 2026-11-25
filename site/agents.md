@@ -151,11 +151,11 @@ The phone remote, audience polls and audience SMS need a small server the user r
 
 ## What the window does that you can't, and why
 
-- **audience_or_device** (`present.listen`, `present.phone`, `present.start`, `present.stop`, `presenter.allowAgentControl`, `presenter.poll`, `presenter.sms`, `presenter.voice`): It reaches the audience or a device, which stays the speaker's: start or stop presenting, the phone, the microphone and voice, polls, SMS, Allow Agent Control itself. While a talk runs, presentation_command moves it, only with Allow Agent Control on.
-- **view_only** (`app.palette`, `help.agentAccess`, `talkSettings.tryTransition`, `view.inspector`): A view only; nothing changes that you work with.
+- **audience_or_device** (`present.listen`, `present.phone`, `present.start`, `present.stop`, `presenter.allowAgentControl`, `presenter.poll`, `presenter.sms`, `presenter.voice`, `studio.chipPresent`): It reaches the audience or a device, which stays the speaker's: start or stop presenting, the phone, the microphone and voice, polls, SMS, Allow Agent Control itself. While a talk runs, presentation_command moves it, only with Allow Agent Control on.
+- **view_only** (`app.palette`, `help.agentAccess`, `studio.chipInspector`, `studio.chipPalette`, `studio.chipSlides`, `talkSettings.tryTransition`, `view.inspector`): A view only; nothing changes that you work with.
 - **keys** (`settings.keys`): Keys never go through the API.
 - **person_picks_files** (`file.importPresenter2`, `settings.archiveFolder`): A folder or file the person picks in a panel (Drömmer is sandboxed; the API never takes a path).
-- **assistant** (`chat`): The editor chat: you are the assistant.
+- **assistant** (`chat`, `studio.chipChat`, `studio.omnibar`): The editor chat: you are the assistant.
 - **sibling_window** (`media.editInFlimmer`, `media.editInGlimmer`): It opens another app's window on the person's screen. Your way: media_read, that app's own API, then media_add and slide_update.
 - **paid_text_question** (`inspector.translate`, `library.suggest`): A paid text question you can answer yourself; the result goes in with an operation (translation_set, slide_from_library).
 - **clipboard** (`edit.copyPaste`, `studio.pasteHere`): It writes the person's clipboard; GET /api/v1/documents/{id} gives you the content instead.
