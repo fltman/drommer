@@ -9,7 +9,7 @@ menu.file	File	Arkiv
 menu.file.new	New	Nytt
 menu.file.open	Open…	Öppna…
 menu.file.openRecent	Open Recent	Öppna senaste
-menu.file.clearRecent	Clear Menu	Rensa menyn
+menu.file.clearRecent	Clear Menu	Rensa meny
 menu.file.close	Close	Stäng
 menu.file.save	Save…	Spara…
 menu.file.duplicate	Duplicate	Duplicera
@@ -23,7 +23,7 @@ menu.edit.cut	Cut	Klipp ut
 menu.edit.copy	Copy	Kopiera
 menu.edit.paste	Paste	Klistra in
 menu.edit.delete	Delete	Radera
-menu.edit.selectAll	Select All	Markera alla
+menu.edit.selectAll	Select All	Markera allt
 menu.slide	Slide	Slide
 menu.view	View	Visa
 menu.view.sidebar	Show Sidebar	Visa sidofält
@@ -50,10 +50,10 @@ op.translation_set	Change Translation	Ändra översättning
 op.document_create	New Talk	Nytt föredrag
 op.media_add	Add Media	Lägg till media
 op.undo	Undo	Ångra
-undo.agentChanges	Changes by Agent	Ändringar av agent
-undo.addSubslide	Add Subslide	Ny subslide
-undo.skip	Skip Slide	Hoppa över slide
-undo.include	Include Slide	Ta med slide
+undo.agentChanges	Changes by Agent	ändringar av en agent
+undo.addSubslide	Add Subslide	ny subslide
+undo.skip	Skip Slide	hoppa över slide
+undo.include	Include Slide	ta med slide
 reason.selectSlide	Select a slide first.	Markera en slide först.
 reason.first	It's already first.	Den ligger redan först.
 reason.last	It's already last.	Den ligger redan sist.
@@ -77,13 +77,13 @@ menu.play	Play	Spela upp
 cmd.present.start	Present	Presentera
 cmd.present.stop	Stop Presenting	Sluta presentera
 cmd.file.importPresenter2	Import presenter-2 Talk…	Importera föredrag från presenter-2…
-op.presentation_read	Read the Presentation	Läs presentationen
-op.presentation_command	Control the Presentation	Styr presentationen
+op.presentation_read	Read the Presentation	Läs pågående föredrag
+op.presentation_command	Control the Presentation	Styr pågående föredrag
 reason.alreadyPresenting	A talk is already being presented.	Ett föredrag presenteras redan.
 reason.nothingToPresent	The talk has no slides to present (or all are skipped).	Föredraget har inga slides att presentera (eller så hoppas alla över).
 reason.notPresenting	No talk is being presented.	Inget föredrag presenteras.
 stage.windowTitle	Stage – %@	Scen – %@
-presenter.windowTitle	Presenter – %@	Föreläsare – %@
+presenter.windowTitle	Presenter – %@	Talare – %@
 presenter.now	What the audience sees now	Det publiken ser nu
 presenter.next	Next	Nästa
 presenter.end	This is the last step.	Det här är sista steget.
@@ -91,7 +91,7 @@ presenter.step	Step %1$lld of %2$lld	Steg %1$lld av %2$lld
 presenter.time	%1$lld:%2$02lld of %3$lld min	%1$lld:%2$02lld av %3$lld min
 presenter.held	Held	Hålls kvar
 presenter.black	Black stage	Svart scen
-presenter.missingMedia	%lld media missing	%lld media saknas
+presenter.missingMedia	%lld media missing	%lld mediefiler saknas
 presenter.missingMediaHelp	Some images or films the talk uses couldn't be found; those slides show without them.	Några bilder eller filmer som föredraget använder kunde inte hittas; de sliderna visas utan dem.
 presenter.allowAgents	Allow Agent Control	Tillåt agentstyrning
 presenter.allowAgentsHelp	Lets agents and the other apps move this talk while you present. Off at every start.	Låter agenter och de andra apparna styra föredraget medan du presenterar. Av vid varje start.
@@ -103,8 +103,8 @@ presenter.startFilm	Start Film	Starta filmen
 presenter.filmWaits	The film waits for Next.	Filmen väntar på Nästa.
 presenter.hold	Hold	Håll kvar
 presenter.blackout	Black	Svart
-presenter.timerStart	Start Timer	Starta tiden
-presenter.timerStop	Stop Timer	Stoppa tiden
+presenter.timerStart	Start Timer	Starta tidtagningen
+presenter.timerStop	Stop Timer	Stoppa tidtagningen
 presenter.playFilm	Play Film	Spela filmen
 presenter.pauseFilm	Pause Film	Pausa filmen
 presenter.anAgent	an agent	en agent
@@ -124,25 +124,25 @@ preflight.mediaOK	All %lld files are there.	Alla %lld filer finns.
 preflight.mediaMissing	%lld files are missing; those slides show without them.	%lld filer saknas; de sliderna visas utan dem.
 preflight.web	Web pages	Webbsidor
 preflight.webCount	%lld slides show a web page and need the internet.	%lld slides visar en webbsida och behöver internet.
-preflight.keys	While presenting: → or space for next, ← back, H hold, B black stage, K play or pause the film, T the timer.	Under föredraget: → eller mellanslag för nästa, ← tillbaka, H håll kvar, B svart scen, K spela eller pausa filmen, T tiden.
+preflight.keys	While presenting: → or space for next, ← back, H hold, B black stage, K play or pause the film, T the timer.	Under föredraget: → eller mellanslag för nästa, ← tillbaka, H håll kvar, B svart scen, K spela eller pausa filmen, T tidtagning.
 preflight.present	Present	Presentera
 common.cancel	Cancel	Avbryt
 common.ok	OK	OK
 continue.title	Continue the talk “%@”?	Fortsätta föredraget ”%@”?
-continue.text	Drömmer stopped while presenting, at step %1$lld of %2$lld. Continue opens the stage on the same step; a film waits for you.	Drömmer stängdes under föredraget, på steg %1$lld av %2$lld. Fortsätt öppnar scenen på samma steg; en film väntar på dig.
+continue.text	Drömmer stopped while presenting, at step %1$lld of %2$lld. Continue opens the stage on the same step; a film waits for you.	Drömmer avslutades under föredraget, på steg %1$lld av %2$lld. Fortsätt öppnar scenen på samma steg; en film väntar på dig.
 continue.continue	Continue the Talk	Fortsätt föredraget
 continue.startOver	Start Over	Börja om
 continue.unreadableTitle	The talk that was being presented can't be continued.	Föredraget som presenterades kan inte fortsättas.
 import.choose	Choose the presenter-2 folder.	Välj mappen presenter-2.
 import.choosePrompt	Choose	Välj
 import.windowTitle	Import from presenter-2	Importera från presenter-2
-import.explain	Choose a talk. It becomes a new Drömmer talk with its images and films copied in; presenter-2 isn't changed.	Välj ett föredrag. Det blir ett nytt föredrag i Drömmer med bilder och filmer kopierade in; presenter-2 ändras inte.
+import.explain	Choose a talk. It becomes a new Drömmer talk with its images and films copied in; presenter-2 isn't changed.	Välj ett föredrag. Det blir ett nytt föredrag i Drömmer, och dess bilder och filmer kopieras in; presenter-2 ändras inte.
 import.row	%1$lld slides, %2$lld subslides	%1$lld slides, %2$lld subslides
 import.rowEdited	%1$lld slides, %2$lld subslides · edited	%1$lld slides, %2$lld subslides · redigerat
 import.none	No talks found.	Inga föredrag hittades.
 import.import	Import	Importera
 import.failedTitle	Couldn't import from presenter-2.	Kunde inte importera från presenter-2.
-import.reportTitle	“%@” is imported	”%@” är importerat
+import.reportTitle	“%@” is imported	”%@” har importerats
 import.reportText	%lld things were left out or changed:	%lld saker utelämnades eller ändrades:
 op.library_search	Search the Library	Sök i biblioteket
 op.library_read	Read a Library Slide	Läs en biblioteksslide
@@ -151,14 +151,14 @@ op.slide_from_library	Add Slide from Library	Lägg till slide från biblioteket
 op.handout_export	Share with Audience	Dela med publiken
 cmd.slide.saveToLibrary	Save Slide to Library	Spara slide i biblioteket
 cmd.library.show	Slide Library	Slidebibliotek
-cmd.talk.settings	Talk Settings…	Föredragets inställningar…
+cmd.talk.settings	Talk Settings…	Inställningar för föredraget…
 cmd.file.share	Share with Audience…	Dela med publiken…
-cmd.view.inspector	Show Inspector	Visa inspektören
+cmd.view.inspector	Show Inspector	Visa inspektör
 reason.oneSlide	Select one slide.	Markera en slide.
 status.savedToLibrary	Saved “%@” to the library.	Sparade ”%@” i biblioteket.
 status.notMedia	%lld files weren't images or films and were left out.	%lld filer var inte bilder eller filmer och utelämnades.
 studio.manySelected	Several slides are selected. Choose one to see it here.	Flera slides är markerade. Välj en för att se den här.
-studio.canvas	The slide as the audience will see it	Sliden som publiken kommer att se den
+studio.canvas	The slide as the audience will see it	Sliden så som publiken kommer att se den
 inspector.nothing	Select one slide to change it here.	Markera en slide för att ändra den här.
 inspector.tab.slide	Slide	Slide
 inspector.tab.media	Media	Media
@@ -170,8 +170,8 @@ inspector.showTitle	Show Title on the Stage	Visa rubriken på scenen
 inspector.skip	Skip When Presenting	Hoppa över under föredraget
 inspector.transition	Transition	Övergång
 inspector.entrance	Entrance	Ingång
-inspector.followTalk	Follow the Talk	Följ föredraget
-transition.auto	Automatic	Automatik
+inspector.followTalk	Follow the Talk	Samma som föredraget
+transition.auto	Automatic	Automatisk
 transition.morph	Morph	Morph
 transition.particles	Particle Swirl	Partikelvirvel
 transition.dissolve	Dream Light	Drömljus
@@ -202,19 +202,19 @@ inspector.autoplay	Start by Itself	Starta automatiskt
 inspector.backdrop	Blurred Copy Behind	Suddig kopia bakom
 inspector.url	Address	Adress
 inspector.prompt	Text	Text
-inspector.thinking	Show Thinking… After	Visa Thinking… efteråt
+inspector.thinking	Show Thinking… After	Visa Tänker… efteråt
 inspector.autoAdvance	Go On by Itself	Gå vidare automatiskt
 inspector.question	Question	Fråga
 inspector.options	Options, one per line	Alternativ, ett per rad
 inspector.pollRules	A question of at most 180 characters and 2–6 different options of at most 80.	En fråga på högst 180 tecken och 2–6 olika alternativ på högst 80.
-inspector.noMedia	The stage shows the title and the live insight.	Scenen visar rubriken och den levande insikten.
+inspector.noMedia	The stage shows the title and the live insight.	Scenen visar rubriken och liveinsikten.
 inspector.backgroundFilm	Background Film	Bakgrundsfilm
 inspector.none	None	Ingen
 inspector.remove	Remove	Ta bort
 inspector.newQuestion	Your question	Din fråga
 inspector.optionA	Yes	Ja
 inspector.optionB	No	Nej
-inspector.private	Only you see these: the presenter window, the phone and AI. Never the audience.	Bara du ser de här: föreläsarfönstret, mobilen och AI. Aldrig publiken.
+inspector.private	Only you see these: the presenter window, the phone and AI. Never the audience.	Bara du ser det här – i talarfönstret, i mobilen och för AI:n. Aldrig publiken.
 inspector.notes	Speaker notes, one per line	Talaranteckningar, en per rad
 inspector.cue	Cue	Övergångsfras
 inspector.summary	Summary	Sammanfattning
@@ -229,35 +229,35 @@ inspector.versionHelp	Fields left empty show the %@ version.	Tomma fält visar v
 inspector.needFilm	A background film has to be a film.	En bakgrundsfilm måste vara en film.
 language.en	English	engelska
 language.sv	Swedish	svenska
-undo.title	Change Title	Ändra rubrik
-undo.accent	Change Second Line	Ändra andra raden
-undo.showTitle	Show Title	Visa rubrik
-undo.transition	Change Transition	Ändra övergång
-undo.qr	Change QR Code	Ändra QR-kod
-undo.fullscreen	Fill the Stage	Fyll scenen
-undo.autoplay	Change Film Start	Ändra filmstart
-undo.backdrop	Change Blurred Copy	Ändra suddig kopia
-undo.url	Change Address	Ändra adress
-undo.prompt	Change Terminal Text	Ändra terminaltext
-undo.poll	Change Poll	Ändra publikfråga
-undo.media	Change Media	Ändra media
-undo.backgroundFilm	Change Background Film	Ändra bakgrundsfilm
-undo.notes	Change Notes	Ändra anteckningar
-undo.question	Change Question	Ändra fråga
-undo.cue	Change Cue	Ändra övergångsfras
-undo.summary	Change Summary	Ändra sammanfattning
-undo.points	Change Key Points	Ändra kärnpunkter
-undo.keywords	Change Keywords	Ändra nyckelord
-undo.source	Change Source	Ändra källa
-undo.mediaDescription	Change Picture Description	Ändra bildbeskrivning
-undo.chooseImage	Choose Image	Välj bild
-undo.chooseFilm	Choose Film	Välj film
-undo.paste	Paste	Klistra in
-undo.talkTitle	Change Talk Title	Ändra föredragets rubrik
-undo.talkDetails	Change Talk Details	Ändra föredragets uppgifter
-undo.duration	Change Length	Ändra längd
-undo.language	Change Language	Ändra språk
-undo.background	Change Background	Ändra bakgrund
+undo.title	Change Title	ändra rubrik
+undo.accent	Change Second Line	ändra andra raden
+undo.showTitle	Show Title	visa rubrik
+undo.transition	Change Transition	ändra övergång
+undo.qr	Change QR Code	ändra QR-kod
+undo.fullscreen	Fill the Stage	fyll scenen
+undo.autoplay	Change Film Start	ändra filmstart
+undo.backdrop	Change Blurred Copy	ändra suddig kopia
+undo.url	Change Address	ändra adress
+undo.prompt	Change Terminal Text	ändra terminaltext
+undo.poll	Change Poll	ändra publikfråga
+undo.media	Change Media	ändra media
+undo.backgroundFilm	Change Background Film	ändra bakgrundsfilm
+undo.notes	Change Notes	ändra anteckningar
+undo.question	Change Question	ändra fråga
+undo.cue	Change Cue	ändra övergångsfras
+undo.summary	Change Summary	ändra sammanfattning
+undo.points	Change Key Points	ändra kärnpunkter
+undo.keywords	Change Keywords	ändra nyckelord
+undo.source	Change Source	ändra källa
+undo.mediaDescription	Change Picture Description	ändra bildbeskrivning
+undo.chooseImage	Choose Image	välj bild
+undo.chooseFilm	Choose Film	välj film
+undo.paste	Paste	klistra in
+undo.talkTitle	Change Talk Title	ändra föredragets rubrik
+undo.talkDetails	Change Talk Details	ändra föredragets uppgifter
+undo.duration	Change Length	ändra längd
+undo.language	Change Language	ändra språk
+undo.background	Change Background	ändra bakgrund
 field.badURL	Use an address that starts with https:// or http://.	Använd en adress som börjar med https:// eller http://.
 settings.talk	Talk	Föredrag
 settings.title	Title	Rubrik
@@ -273,7 +273,7 @@ settings.privateHelp	These are private: they help you and AI prepare, and never 
 settings.languages	Languages	Språk
 settings.language	The stage shows	Scenen visar
 settings.spokenLanguage	You speak	Du talar
-settings.insightLanguage	Live insights in	Levande insikter på
+settings.insightLanguage	Live insights in	Liveinsikter på
 settings.look	Look	Utseende
 settings.background	Background	Bakgrund
 background.mist	Mist	Dimma
@@ -314,7 +314,7 @@ library.saved	Saved %@	Sparad %@
 menu.app.settings	Settings…	Inställningar…
 voice.listen	Listen	Lyssna
 voice.stop	Stop Listening	Sluta lyssna
-voice.listenHelp	Turns the microphone on for live insights and suggestions. Only you can turn it on.	Slår på mikrofonen för levande insikter och förslag. Bara du kan slå på den.
+voice.listenHelp	Turns the microphone on for live insights and suggestions. Only you can turn it on.	Slår på mikrofonen för liveinsikter och förslag. Bara du kan slå på den.
 voice.engine	Listening: %@	Lyssnar: %@
 voice.waiting	Listening…	Lyssnar…
 voice.noPermission	Drömmer may not use the microphone. Allow it in System Settings › Privacy & Security › Microphone.	Drömmer får inte använda mikrofonen. Tillåt det i Systeminställningar › Integritet och säkerhet › Mikrofon.
@@ -322,8 +322,8 @@ voice.noMicrophone	No microphone was found.	Ingen mikrofon hittades.
 voice.couldntStart	Couldn't start listening: %@	Kunde inte börja lyssna: %@
 voice.mode	Mode	Läge
 voice.manual	Manual	Manuellt
-voice.assisted	Assisted	Assisterat
-voice.modeHelp	Manual: you move. Assisted: Drömmer suggests the next step and you confirm. It never moves by itself.	Manuellt: du byter själv. Assisterat: Drömmer föreslår nästa steg och du bekräftar. Det byter aldrig av sig självt.
+voice.assisted	Assisted	Med förslag
+voice.modeHelp	Manual: you move. Assisted: Drömmer suggests the next step and you confirm. It never moves by itself.	Manuellt: du byter själv. Med förslag: Drömmer föreslår nästa steg och du bekräftar. Drömmer byter aldrig på egen hand.
 voice.live	Live Analysis	Liveanalys
 voice.liveHelp	On: what you say goes to your AI service for insights and support. Off: a limited rehearsal engine on this Mac.	På: det du säger går till din AI-tjänst för insikter och stöd. Av: en begränsad repetitionsmotor på den här Macen.
 voice.typeLine	Type a line to rehearse	Skriv en rad att repetera
@@ -338,10 +338,10 @@ voice.answerNote	A suggestion to judge, not a checked answer.	Ett förslag att b
 voice.clearInsight	Remove	Ta bort
 voice.heard	Heard: %@	Hörde: %@
 voice.heardTyped	Typed: %@	Skrev: %@
-voice.noKey	Live analysis needs an OpenRouter key and your OK that text goes there (Settings). The rehearsal engine works without it.	Liveanalys behöver en OpenRouter-nyckel och ditt ok att text skickas dit (Inställningar). Repetitionsmotorn fungerar ändå.
+voice.noKey	Live analysis needs an OpenRouter key and your OK that text goes there (Settings). The rehearsal engine works without it.	Liveanalys behöver en OpenRouter-nyckel och ditt godkännande att text skickas dit (Inställningar). Repetitionsmotorn fungerar ändå.
 voice.noLibrarySlide	No library slide matched; the picture stays.	Ingen biblioteksslide passade; bilden står kvar.
 notice.textTitle	Live analysis sends text to OpenRouter	Liveanalys skickar text till OpenRouter
-notice.textBody	What you say (as text, never sound), the current and next slide's notes and the talk's brief go to OpenRouter and the model you chose, with your own key. OpenRouter's terms apply. Asked once; you can take it back in Settings.	Det du säger (som text, aldrig ljud), anteckningarna för aktuell och nästa slide och föredragets brief skickas till OpenRouter och den modell du valt, med din egen nyckel. OpenRouters villkor gäller. Frågan ställs en gång; du kan ta tillbaka den i Inställningar.
+notice.textBody	What you say (as text, never sound), the current and next slide's notes and the talk's brief go to OpenRouter and the model you chose, with your own key. OpenRouter's terms apply. Asked once; you can take it back in Settings.	Det du säger (som text, aldrig ljud), anteckningarna för aktuell och nästa slide och föredragets brief skickas till OpenRouter och den modell du valt, med din egen nyckel. OpenRouters villkor gäller. Du får frågan en gång och kan återkalla ditt godkännande i Inställningar.
 notice.textAccept	Send Text to OpenRouter	Skicka text till OpenRouter
 settings.windowTitle	Settings	Inställningar
 settings.tabServices	AI Services	AI-tjänster
@@ -350,7 +350,7 @@ settings.key	Key	Nyckel
 settings.keySaved	Saved in the Keychain	Sparad i nyckelringen
 settings.removeKey	Remove Key	Ta bort nyckeln
 settings.saveKey	Save Key	Spara nyckeln
-settings.notTried	Built after the documentation, not yet tried with a real call.	Byggd efter dokumentationen, inte provad med ett riktigt anrop.
+settings.notTried	Built after the documentation, not yet tried with a real call.	Byggd efter dokumentationen, ännu inte provad med ett riktigt anrop.
 settings.ownKey	The key is your own and must not be shared. It stays in this Mac's Keychain and goes only to the service.	Nyckeln är din egen och får inte delas. Den ligger i Macens nyckelring och skickas bara till tjänsten.
 settings.getKey	Get a Key	Skaffa en nyckel
 settings.terms	Terms	Villkor
@@ -367,7 +367,7 @@ settings.jammerNotRunning	Not running	Inte igång
 rehearsal.advanceReason	The transition points to the next step.	Övergången pekar mot nästa steg.
 rehearsal.stayReason	Staying with the current point.	Vi stannar i det pågående resonemanget.
 rehearsal.advanceCoach	Let the new thought land before you show the next step.	Låt den nya tanken landa innan du visar nästa steg.
-rehearsal.stayCoach	Take your time; the picture can stay.	Ta tid för resonemanget. Bilden kan ligga kvar.
+rehearsal.stayCoach	Take your time; the picture can stay.	Ta den tid du behöver; bilden kan ligga kvar.
 rehearsal.libraryReason	You asked for a library slide.	Du bad om en biblioteksslide.
 inspector.part.slide	Inspector	Inspektör
 inspector.part.chat	Chat	Chatt
@@ -376,17 +376,17 @@ chat.working	Working on it…	Arbetar…
 chat.prompt	Message the chat	Skriv till chatten
 chat.send	Send	Skicka
 chat.sendHelp	Sends the message (Return). ⇧Return makes a new line.	Skickar meddelandet (Retur). ⇧Retur ger en ny rad.
-chat.stop	Stop	Stopp
-chat.stopHelp	Stops the chat; nothing it hasn't finished is changed.	Stoppar chatten; inget den inte hunnit klart ändras.
+chat.stop	Stop	Stoppa
+chat.stopHelp	Stops the chat; nothing it hasn't finished is changed.	Stoppar chatten; det den inte hunnit göra klart ändras inte.
 chat.stopped	Stopped. Nothing was changed.	Stoppat. Inget ändrades.
 chat.noKey	The chat needs an OpenRouter key (Settings › AI Services).	Chatten behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).
 chat.nothingChanged	Nothing in the talk was changed.	Inget i föredraget ändrades.
 chat.didChanges	Made %lld changes; Edit › Undo takes them all back.	Gjorde %lld ändringar; Redigera › Ångra tar tillbaka alla.
-chat.done	Done: %@	Gjort: %@
+chat.done	Done: %@	Klart: %@
 chat.heldBack	Something in the answer was held back because it couldn't be checked.	Något i svaret hölls tillbaka eftersom det inte gick att kontrollera.
-undo.chatBuild	Changes by Chat	Ändringar av chatten
-undo.translate	Translate	Översätt
-undo.fromPost	Slide from Post	Slide från inlägg
+undo.chatBuild	Changes by Chat	ändringar av chatten
+undo.translate	Translate	översätt
+undo.fromPost	Slide from Post	slide från inlägg
 notice.chatTitle	The chat sends text to OpenRouter	Chatten skickar text till OpenRouter
 notice.archive	Excerpts from your LinkedIn archive (your own posts and articles, never other people's) go with it when the chat looks there.	Utdrag ur ditt LinkedIn-arkiv (dina egna inlägg och artiklar, aldrig andras) skickas med när chatten letar där.
 paid.unknownPrice	The price isn't known in advance: OpenRouter charges your own key for what the model uses. Source: openrouter.ai.	Priset är inte känt i förväg: OpenRouter debiterar din egen nyckel för det modellen använder. Källa: openrouter.ai.
@@ -399,9 +399,9 @@ paid.describeTitle	Describe the picture with OpenRouter?	Beskriva bilden med Ope
 paid.describeWhat	The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's private notes.	Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens privata anteckningar.
 paid.describe	Describe	Beskriv
 ai.generateImage	Generate Image…	Generera bild…
-ai.generateHelp	Makes an image with AI, after a question with the price.	Gör en bild med AI, efter en fråga med priset.
+ai.generateHelp	Makes an image with AI, after a question with the price.	Gör en bild med AI, men först får du se priset och godkänna.
 ai.describe	Describe with AI	Beskriv med AI
-ai.describeHelp	Writes what the picture shows into the private notes, after a question with the price.	Skriver vad bilden visar i de privata anteckningarna, efter en fråga med priset.
+ai.describeHelp	Writes what the picture shows into the private notes, after a question with the price.	Skriver vad bilden visar i de privata anteckningarna, men först får du se priset och godkänna.
 ai.translate	Translate with AI	Översätt med AI
 ai.translateHelp	Fills this version from the slide's base text; you can change it after.	Fyller den här versionen från slidens grundtext; du kan ändra den efteråt.
 ai.generating	Generating the image…	Genererar bilden…
@@ -419,13 +419,13 @@ settings.archiveChoose	Choose Archive Folder…	Välj arkivmapp…
 settings.archiveForget	Forget	Glöm
 settings.archiveHelp	The folder with linkedin.db from linkedinexporter. Drömmer only reads it, where it lies, and only your own posts and articles.	Mappen med linkedin.db från linkedinexporter. Drömmer läser den bara, där den ligger, och bara dina egna inlägg och artiklar.
 settings.paid	Paid Steps	Betalda steg
-settings.paidImage	I understand image generation's price isn't known in advance	Jag förstår att bildgenereringens pris inte är känt i förväg
-settings.paidVision	I understand picture descriptions' price isn't known in advance	Jag förstår att bildbeskrivningarnas pris inte är känt i förväg
+settings.paidImage	I understand image generation's price isn't known in advance	Jag förstår att priset för bildgenerering inte är känt i förväg
+settings.paidVision	I understand picture descriptions' price isn't known in advance	Jag förstår att priset för bildbeskrivningar inte är känt i förväg
 settings.paidHelp	Every paid step still asks each time; these ticks only say you know the price can't be shown first.	Varje betalt steg frågar ändå varje gång; kryssen säger bara att du vet att priset inte kan visas först.
 archive.choose	Choose the folder with linkedin.db.	Välj mappen med linkedin.db.
 archive.notThere	That folder has no linkedin.db.	Den mappen har ingen linkedin.db.
 suggest.button	Suggest for the Talk in Front	Föreslå för föredraget överst
-suggest.help	Library slides and your own posts that would add to the talk for its audience, each with why.	Biblioteksslides och dina egna inlägg som skulle tillföra föredraget för dess publik, med motivering.
+suggest.help	Library slides and your own posts that would add to the talk for its audience, each with why.	Biblioteksslides och dina egna inlägg som skulle tillföra föredraget något för just den publiken, med motivering.
 suggest.add	Add	Lägg till
 suggest.none	Nothing new to suggest.	Inget nytt att föreslå.
 cmd.present.phone	Connect Phone…	Anslut mobil…
@@ -449,7 +449,7 @@ phone.notYet	That control isn't available in Drömmer yet.	Den kontrollen finns 
 phone.relay	Relay	Relä
 phone.address	Relay address	Reläets adress
 phone.secret	Relay server key	Reläets servernyckel
-phone.relayHelp	Your own relay (Drömmer's relay/, or presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link.	Ditt eget relä (Drömmers relay/ eller presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln görs på den här Macen för varje föredrag och följer bara med i mobillänken.
+phone.relayHelp	Your own relay (Drömmer's relay/, or presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link.	Ditt eget relä (Drömmers relay/ eller presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln skapas på den här Macen för varje föredrag och följer bara med i mobillänken.
 poll.votes	Votes: %d	Röster: %d
 poll.openVoting	Open Voting	Öppna röstningen
 poll.closeVoting	Close Voting	Stäng röstningen
@@ -481,27 +481,27 @@ sms.section	Audience SMS	Publikens SMS
 sms.bridge	SMS bridge address	SMS-bryggans adress
 sms.bridgeSaved	Bridge address saved in the Keychain	Bryggans adress sparad i nyckelringen
 sms.phone	Number the audience texts	Numret publiken skickar till
-sms.help	Your own bridge that hands out one waiting message per request: your relay's (https://<relay>/sms/next/<key>, see relay/README.md) with an SMS provider such as 46elks, or a script of your own. Answers use your AI key once you have accepted the text notice; without it the messages show without an answer.	Din egen brygga som lämnar ut ett väntande SMS per anrop: ditt reläs (https://<relä>/sms/next/<nyckel>, se relay/README.md) med en SMS-tjänst som 46elks, eller ett eget skript. Svaren använder din AI-nyckel när du har godkänt textmeddelandet; utan den visas SMS:en utan svar.
+sms.help	Your own bridge that hands out one waiting message per request: your relay's (https://<relay>/sms/next/<key>, see relay/README.md) with an SMS provider such as 46elks, or a script of your own. Answers use your AI key once you have accepted the text notice; without it the messages show without an answer.	Din egen brygga som lämnar ut ett väntande SMS per anrop: ditt reläs (https://<relä>/sms/next/<nyckel>, se relay/README.md) med en SMS-tjänst som 46elks, eller ett eget skript. Svaren använder din AI-nyckel när du har godkänt att text skickas till OpenRouter; annars visas SMS:en utan svar.
 credits.left	$%.2f left	%.2f USD kvar
 credits.unverified	AI key not accepted	AI-nyckeln godtas inte
-credits.unknown	Credits unknown	Krediter okända
+credits.unknown	Credits unknown	Okänt saldo
 credits.help	What is left on your OpenRouter account. Click to open its billing page.	Det som finns kvar på ditt OpenRouter-konto. Klicka för att öppna kontots betalsida.
 credits.keyOnlyHelp	What is left of the key's own limit; the account's balance couldn't be read and may be lower.	Det som finns kvar av nyckelns egen gräns; kontots saldo gick inte att läsa och kan vara lägre.
 credits.keyLimitHelp	What the app's key may still spend. The account has $%.2f.	Det som appens nyckel får använda. Kontot har %.2f USD.
 settings.tryTransition	Try	Prova
-settings.tryBetween	Between “%1$@” and “%2$@”, as the stage plays it.	Mellan ”%1$@” och ”%2$@”, som scenen spelar den.
-settings.tryNeedsTwo	Add two slides to try the entrance.	Lägg till två slides för att prova övergången.
-stage.thinking	Thinking	Thinking
+settings.tryBetween	Between “%1$@” and “%2$@”, as the stage plays it.	Mellan ”%1$@” och ”%2$@”, så som scenen spelar upp den.
+settings.tryNeedsTwo	Add two slides to try the entrance.	Lägg till två slides för att prova ingången.
+stage.thinking	Thinking	Tänker
 cmd.media.editInGlimmer	Edit in Glimmer	Redigera i Glimmer
 cmd.media.editInFlimmer	Edit in Flimmer	Redigera i Flimmer
-reason.needImage	Select a slide with a picture	Välj en slide med en bild
-reason.needFilm	Select a slide with a film	Välj en slide med en film
+reason.needImage	Select a slide with a picture	Markera en slide med en bild.
+reason.needFilm	Select a slide with a film	Markera en slide med en film.
 sibling.notInstalled	%@ isn't installed on this Mac.	%@ finns inte på den här Macen.
 sibling.opened	Opened in %@. Save there (⌘S) and the new version comes back to this slide.	Öppnad i %@. Spara där (⌘S) så kommer den nya versionen tillbaka till den här sliden.
 sibling.couldntOpen	%@ couldn't be opened.	%@ gick inte att öppna.
 sibling.cameBack	A new version came back from %@. Undo takes the old one back.	En ny version kom tillbaka från %@. Ångra tar tillbaka den gamla.
-undo.fromSibling	Version from %@	Version från %@
-op.captions_set	Set Film Captions	Sätt filmens undertexter
+undo.fromSibling	Version from %@	version från %@
+op.captions_set	Set Film Captions	Ange filmens undertexter
 ai.noKey	This needs an OpenRouter key (Settings › AI Services).	Det här behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).
 settings.downloadApple	Download Apple's %@ Speech Model	Ladda ner Apples talmodell för %@
 settings.downloadFailed	The model couldn't be downloaded: %@	Modellen gick inte att ladda ner: %@
@@ -512,28 +512,28 @@ captions.transcribe	Transcribe with Jämmer	Transkribera med Jämmer
 captions.again	Transcribe Again with Jämmer	Transkribera igen med Jämmer
 captions.help	Jämmer turns the film's speech into captions on this Mac, once; the stage shows them over the film.	Jämmer gör om filmens tal till undertexter på den här Macen, en gång; scenen visar dem över filmen.
 captions.stop	Stop	Stoppa
-captions.exporting	Taking the film's sound…	Tar filmens ljud…
+captions.exporting	Taking the film's sound…	Hämtar filmens ljud…
 captions.working	Jämmer is transcribing the film…	Jämmer transkriberar filmen…
 captions.noSound	The film has no sound to transcribe.	Filmen har inget ljud att transkribera.
 captions.noWords	Jämmer heard no words in the film.	Jämmer hörde inga ord i filmen.
 captions.done	%d captions from %@. The stage shows them over the film.	%d undertexter från %@. Scenen visar dem över filmen.
 captions.failed	The film couldn't be transcribed: %@	Filmen gick inte att transkribera: %@
-undo.transcribeFilm	Transcribe Film	Transkribera film
-undo.captionTrack	Change Captions	Ändra undertexter
+undo.transcribeFilm	Transcribe Film	transkribera film
+undo.captionTrack	Change Captions	ändra undertexter
 cmd.present.next	Next Step	Nästa steg
 cmd.present.prev	Previous Step	Föregående steg
-cmd.present.hold	Hold	Håll
+cmd.present.hold	Hold	Håll kvar
 cmd.present.blackout	Black Stage	Svart scen
-cmd.present.timer	Start or Stop Timer	Starta eller stoppa tiden
+cmd.present.timer	Start or Stop Timer	Starta eller stoppa tidtagningen
 cmd.present.film	Play or Pause Film	Spela eller pausa filmen
 cmd.present.listen	Listen	Lyssna
 ai.busy	Another AI step is running in this window; stop it or wait.	Ett annat AI-steg pågår i det här fönstret; stoppa det eller vänta.
 ai.stop	Stop	Stoppa
 ai.stopHelp	Stops this AI step only; the chat and other windows go on.	Stoppar bara det här AI-steget; chatten och andra fönster fortsätter.
 ai.stopped	Stopped. Nothing was changed.	Stoppat. Inget ändrades.
-ai.stoppedPaid	Stopped. OpenRouter may still charge for the request that had left; what comes back is not used.	Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade gått; det som kommer tillbaka används inte.
+ai.stoppedPaid	Stopped. OpenRouter may still charge for the request that had left; what comes back is not used.	Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade skickats; det som kommer tillbaka används inte.
 settings.intensityHelp	Double-click or ⌥-click to go back to the default.	Dubbelklicka eller ⌥-klicka för att gå tillbaka till standardvärdet.
-undo.resetIntensity	Reset Colour Strength	Återställ färgstyrka
+undo.resetIntensity	Reset Colour Strength	återställ färgstyrka
 cmd.app.palette	Command Palette…	Kommandopalett…
 palette.placeholder	Type a command	Skriv ett kommando
 palette.none	No command matches.	Inget kommando passar.
@@ -542,7 +542,7 @@ studio.pasteHere	Paste Here	Klistra in här
 cmd.help.agentAccess	Agent Access	Agentåtkomst
 cmd.help.agentGuide	Agent Guide	Agentguide
 splash.windowTitle	Welcome to Drömmer	Välkommen till Drömmer
-splash.tagline	Talks for the Mac that agents can help you build and present.	Föredrag för Macen som agenter kan hjälpa dig bygga och hålla.
+splash.tagline	Talks for the Mac that agents can help you build and present.	Föredrag på Macen, som agenter kan hjälpa dig att bygga och hålla.
 splash.heading	For your agent	Till din agent
 splash.text	Paste this into Claude or another AI agent. It fetches the guide from Drömmer on this Mac and can then build, edit and rehearse the talks in your open windows. It never starts the microphone or opens the stage.	Klistra in det här i Claude eller en annan AI-agent. Den hämtar guiden från Drömmer på den här Macen och kan sedan bygga, redigera och repetera föredragen i dina öppna fönster. Den startar aldrig mikrofonen och öppnar aldrig scenen.
 splash.ax	Text for your agent: %@	Text till din agent: %@
@@ -553,9 +553,9 @@ splash.close	Close	Stäng
 splash.stopJob	Stop the transcription in Jämmer	Stoppa transkriberingen i Jämmer
 op.redo	Redo	Gör om
 op.media_read	Read Media	Läs media
-op.library_remove	Remove from Library	Ta bort ur biblioteket
+op.library_remove	Remove from Library	Ta bort från biblioteket
 op.library_restore	Put Back in Library	Lägg tillbaka i biblioteket
-job.handoutPDF	An agent is making the handout PDF…	En agent gör åhörarkopian som PDF…
+job.handoutPDF	An agent is making the handout PDF…	En agent gör utskicket som PDF…
 op.job_read	Follow a Job	Följ ett jobb
 op.job_result	Fetch a Job's File	Hämta ett jobbs fil
 op.job_cancel	Stop a Job	Stoppa ett jobb
@@ -567,16 +567,16 @@ op.generate_image	Generate Image	Generera bild
 op.describe_image	Describe Image	Beskriv bild
 generated.button	Generated Pictures…	Genererade bilder…
 generated.title	Generated Pictures	Genererade bilder
-generated.explain	Every picture made with Generate Image stays in this talk, so what was paid for is never lost to undo. Put one on the slide, or remove the ones no slide uses.	Varje bild som gjorts med Generera bild ligger kvar i föredraget, så det som betalats för aldrig går förlorat genom ångra. Sätt en på sliden, eller ta bort dem som ingen slide använder.
+generated.explain	Every picture made with Generate Image stays in this talk, so what was paid for is never lost to undo. Put one on the slide, or remove the ones no slide uses.	Varje bild som gjorts med Generera bild ligger kvar i föredraget, så att det du har betalat för aldrig försvinner när du ångrar. Sätt en på sliden, eller ta bort dem som ingen slide använder.
 generated.used	On a slide	På en slide
 generated.unused	Not used	Används inte
 generated.use	Use on This Slide	Använd på den här sliden
 generated.removeUnused	Remove Unused…	Ta bort oanvända…
 generated.removeTitle	Remove %d generated pictures that no slide uses?	Ta bort %d genererade bilder som ingen slide använder?
-generated.removeText	They were paid for. Edit › Undo brings them back while the talk is open; after that they are gone.	De har betalats för. Redigera › Ångra tar tillbaka dem medan föredraget är öppet; sedan är de borta.
+generated.removeText	They were paid for. Edit › Undo brings them back while the talk is open; after that they are gone.	Du har betalat för dem. Redigera › Ångra tar tillbaka dem medan föredraget är öppet; sedan är de borta.
 generated.removeButton	Remove	Ta bort
 generated.removed	Removed %d generated pictures.	Tog bort %d genererade bilder.
-undo.removeGenerated	Remove Generated Pictures	Ta bort genererade bilder
+undo.removeGenerated	Remove Generated Pictures	ta bort genererade bilder
 share.working	Saving…	Sparar…
 stage.votes	%lld votes	%lld röster
 inspector.parts	Inspector or chat	Inspektör eller chatt

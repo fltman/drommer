@@ -115,7 +115,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skriver vad bilden visar i de privata anteckningarna, efter en fråga med priset."
+            "value": "Skriver vad bilden visar i de privata anteckningarna, men först får du se priset och godkänna."
           }
         }
       }
@@ -183,7 +183,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gör en bild med AI, efter en fråga med priset."
+            "value": "Gör en bild med AI, men först får du se priset och godkänna."
           }
         }
       }
@@ -370,7 +370,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade gått; det som kommer tillbaka används inte."
+            "value": "Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade skickats; det som kommer tillbaka används inte."
           }
         }
       }
@@ -608,7 +608,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tar filmens ljud…"
+            "value": "Hämtar filmens ljud…"
           }
         }
       }
@@ -846,7 +846,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gjort: %@"
+            "value": "Klart: %@"
           }
         }
       }
@@ -982,7 +982,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stopp"
+            "value": "Stoppa"
           }
         }
       }
@@ -999,7 +999,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stoppar chatten; inget den inte hunnit klart ändras."
+            "value": "Stoppar chatten; det den inte hunnit göra klart ändras inte."
           }
         }
       }
@@ -1237,7 +1237,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Håll"
+            "value": "Håll kvar"
           }
         }
       }
@@ -1356,7 +1356,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starta eller stoppa tiden"
+            "value": "Starta eller stoppa tidtagningen"
           }
         }
       }
@@ -1509,7 +1509,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Föredragets inställningar…"
+            "value": "Inställningar för föredraget…"
           }
         }
       }
@@ -1526,7 +1526,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visa inspektören"
+            "value": "Visa inspektör"
           }
         }
       }
@@ -1645,7 +1645,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drömmer stängdes under föredraget, på steg %1$lld av %2$lld. Fortsätt öppnar scenen på samma steg; en film väntar på dig."
+            "value": "Drömmer avslutades under föredraget, på steg %1$lld av %2$lld. Fortsätt öppnar scenen på samma steg; en film väntar på dig."
           }
         }
       }
@@ -1866,7 +1866,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Krediter okända"
+            "value": "Okänt saldo"
           }
         }
       }
@@ -2002,7 +2002,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varje bild som gjorts med Generera bild ligger kvar i föredraget, så det som betalats för aldrig går förlorat genom ångra. Sätt en på sliden, eller ta bort dem som ingen slide använder."
+            "value": "Varje bild som gjorts med Generera bild ligger kvar i föredraget, så att det du har betalat för aldrig försvinner när du ångrar. Sätt en på sliden, eller ta bort dem som ingen slide använder."
           }
         }
       }
@@ -2036,7 +2036,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "De har betalats för. Redigera › Ångra tar tillbaka dem medan föredraget är öppet; sedan är de borta."
+            "value": "Du har betalat för dem. Redigera › Ångra tar tillbaka dem medan föredraget är öppet; sedan är de borta."
           }
         }
       }
@@ -2240,7 +2240,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välj ett föredrag. Det blir ett nytt föredrag i Drömmer med bilder och filmer kopierade in; presenter-2 ändras inte."
+            "value": "Välj ett föredrag. Det blir ett nytt föredrag i Drömmer, och dess bilder och filmer kopieras in; presenter-2 ändras inte."
           }
         }
       }
@@ -2325,7 +2325,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "”%@” är importerat"
+            "value": "”%@” har importerats"
           }
         }
       }
@@ -2563,7 +2563,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Följ föredraget"
+            "value": "Samma som föredraget"
           }
         }
       }
@@ -2682,7 +2682,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scenen visar rubriken och den levande insikten."
+            "value": "Scenen visar rubriken och liveinsikten."
           }
         }
       }
@@ -2886,7 +2886,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bara du ser de här: föreläsarfönstret, mobilen och AI. Aldrig publiken."
+            "value": "Bara du ser det här – i talarfönstret, i mobilen och för AI:n. Aldrig publiken."
           }
         }
       }
@@ -3192,7 +3192,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visa Thinking… efteråt"
+            "value": "Visa Tänker… efteråt"
           }
         }
       }
@@ -3345,7 +3345,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "En agent gör åhörarkopian som PDF…"
+            "value": "En agent gör utskicket som PDF…"
           }
         }
       }
@@ -3991,7 +3991,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Markera alla"
+            "value": "Markera allt"
           }
         }
       }
@@ -4042,7 +4042,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rensa menyn"
+            "value": "Rensa meny"
           }
         }
       }
@@ -4416,7 +4416,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Det du säger (som text, aldrig ljud), anteckningarna för aktuell och nästa slide och föredragets brief skickas till OpenRouter och den modell du valt, med din egen nyckel. OpenRouters villkor gäller. Frågan ställs en gång; du kan ta tillbaka den i Inställningar."
+            "value": "Det du säger (som text, aldrig ljud), anteckningarna för aktuell och nästa slide och föredragets brief skickas till OpenRouter och den modell du valt, med din egen nyckel. OpenRouters villkor gäller. Du får frågan en gång och kan återkalla ditt godkännande i Inställningar."
           }
         }
       }
@@ -4467,7 +4467,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sätt filmens undertexter"
+            "value": "Ange filmens undertexter"
           }
         }
       }
@@ -4637,7 +4637,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta bort ur biblioteket"
+            "value": "Ta bort från biblioteket"
           }
         }
       }
@@ -4739,7 +4739,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Styr presentationen"
+            "value": "Styr pågående föredrag"
           }
         }
       }
@@ -4756,7 +4756,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Läs presentationen"
+            "value": "Läs pågående föredrag"
           }
         }
       }
@@ -5385,7 +5385,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditt eget relä (Drömmers relay/ eller presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln görs på den här Macen för varje föredrag och följer bara med i mobillänken."
+            "value": "Ditt eget relä (Drömmers relay/ eller presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln skapas på den här Macen för varje föredrag och följer bara med i mobillänken."
           }
         }
       }
@@ -5674,7 +5674,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Under föredraget: → eller mellanslag för nästa, ← tillbaka, H håll kvar, B svart scen, K spela eller pausa filmen, T tiden."
+            "value": "Under föredraget: → eller mellanslag för nästa, ← tillbaka, H håll kvar, B svart scen, K spela eller pausa filmen, T tidtagning."
           }
         }
       }
@@ -6082,7 +6082,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld media saknas"
+            "value": "%lld mediefiler saknas"
           }
         }
       }
@@ -6388,7 +6388,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starta tiden"
+            "value": "Starta tidtagningen"
           }
         }
       }
@@ -6405,7 +6405,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stoppa tiden"
+            "value": "Stoppa tidtagningen"
           }
         }
       }
@@ -6439,7 +6439,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Föreläsare – %@"
+            "value": "Talare – %@"
           }
         }
       }
@@ -6507,7 +6507,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välj en slide med en film"
+            "value": "Markera en slide med en film."
           }
         }
       }
@@ -6524,7 +6524,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välj en slide med en bild"
+            "value": "Markera en slide med en bild."
           }
         }
       }
@@ -6677,7 +6677,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta tid för resonemanget. Bilden kan ligga kvar."
+            "value": "Ta den tid du behöver; bilden kan ligga kvar."
           }
         }
       }
@@ -7051,7 +7051,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Levande insikter på"
+            "value": "Liveinsikter på"
           }
         }
       }
@@ -7306,7 +7306,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Byggd efter dokumentationen, inte provad med ett riktigt anrop."
+            "value": "Byggd efter dokumentationen, ännu inte provad med ett riktigt anrop."
           }
         }
       }
@@ -7374,7 +7374,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jag förstår att bildgenereringens pris inte är känt i förväg"
+            "value": "Jag förstår att priset för bildgenerering inte är känt i förväg"
           }
         }
       }
@@ -7391,7 +7391,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jag förstår att bildbeskrivningarnas pris inte är känt i förväg"
+            "value": "Jag förstår att priset för bildbeskrivningar inte är känt i förväg"
           }
         }
       }
@@ -7663,7 +7663,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mellan ”%1$@” och ”%2$@”, som scenen spelar den."
+            "value": "Mellan ”%1$@” och ”%2$@”, så som scenen spelar upp den."
           }
         }
       }
@@ -7680,7 +7680,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lägg till två slides för att prova övergången."
+            "value": "Lägg till två slides för att prova ingången."
           }
         }
       }
@@ -8037,7 +8037,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din egen brygga som lämnar ut ett väntande SMS per anrop: ditt reläs (https://<relä>/sms/next/<nyckel>, se relay/README.md) med en SMS-tjänst som 46elks, eller ett eget skript. Svaren använder din AI-nyckel när du har godkänt textmeddelandet; utan den visas SMS:en utan svar."
+            "value": "Din egen brygga som lämnar ut ett väntande SMS per anrop: ditt reläs (https://<relä>/sms/next/<nyckel>, se relay/README.md) med en SMS-tjänst som 46elks, eller ett eget skript. Svaren använder din AI-nyckel när du har godkänt att text skickas till OpenRouter; annars visas SMS:en utan svar."
           }
         }
       }
@@ -8462,7 +8462,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Föredrag för Macen som agenter kan hjälpa dig bygga och hålla."
+            "value": "Föredrag på Macen, som agenter kan hjälpa dig att bygga och hålla."
           }
         }
       }
@@ -8513,7 +8513,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thinking"
+            "value": "Tänker"
           }
         }
       }
@@ -8700,7 +8700,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sliden som publiken kommer att se den"
+            "value": "Sliden så som publiken kommer att se den"
           }
         }
       }
@@ -8955,7 +8955,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Biblioteksslides och dina egna inlägg som skulle tillföra föredraget för dess publik, med motivering."
+            "value": "Biblioteksslides och dina egna inlägg som skulle tillföra föredraget något för just den publiken, med motivering."
           }
         }
       }
@@ -8989,7 +8989,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automatik"
+            "value": "Automatisk"
           }
         }
       }
@@ -9125,7 +9125,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra andra raden"
+            "value": "ändra andra raden"
           }
         }
       }
@@ -9142,7 +9142,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ny subslide"
+            "value": "ny subslide"
           }
         }
       }
@@ -9159,7 +9159,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändringar av agent"
+            "value": "ändringar av en agent"
           }
         }
       }
@@ -9176,7 +9176,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra filmstart"
+            "value": "ändra filmstart"
           }
         }
       }
@@ -9193,7 +9193,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra suddig kopia"
+            "value": "ändra suddig kopia"
           }
         }
       }
@@ -9210,7 +9210,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra bakgrund"
+            "value": "ändra bakgrund"
           }
         }
       }
@@ -9227,7 +9227,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra bakgrundsfilm"
+            "value": "ändra bakgrundsfilm"
           }
         }
       }
@@ -9244,7 +9244,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra undertexter"
+            "value": "ändra undertexter"
           }
         }
       }
@@ -9261,7 +9261,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändringar av chatten"
+            "value": "ändringar av chatten"
           }
         }
       }
@@ -9278,7 +9278,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välj film"
+            "value": "välj film"
           }
         }
       }
@@ -9295,7 +9295,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välj bild"
+            "value": "välj bild"
           }
         }
       }
@@ -9312,7 +9312,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra övergångsfras"
+            "value": "ändra övergångsfras"
           }
         }
       }
@@ -9329,7 +9329,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra längd"
+            "value": "ändra längd"
           }
         }
       }
@@ -9346,7 +9346,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide från inlägg"
+            "value": "slide från inlägg"
           }
         }
       }
@@ -9363,7 +9363,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version från %@"
+            "value": "version från %@"
           }
         }
       }
@@ -9380,7 +9380,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fyll scenen"
+            "value": "fyll scenen"
           }
         }
       }
@@ -9397,7 +9397,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta med slide"
+            "value": "ta med slide"
           }
         }
       }
@@ -9414,7 +9414,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra nyckelord"
+            "value": "ändra nyckelord"
           }
         }
       }
@@ -9431,7 +9431,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra språk"
+            "value": "ändra språk"
           }
         }
       }
@@ -9448,7 +9448,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra media"
+            "value": "ändra media"
           }
         }
       }
@@ -9465,7 +9465,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra bildbeskrivning"
+            "value": "ändra bildbeskrivning"
           }
         }
       }
@@ -9482,7 +9482,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra anteckningar"
+            "value": "ändra anteckningar"
           }
         }
       }
@@ -9499,7 +9499,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klistra in"
+            "value": "klistra in"
           }
         }
       }
@@ -9516,7 +9516,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra kärnpunkter"
+            "value": "ändra kärnpunkter"
           }
         }
       }
@@ -9533,7 +9533,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra publikfråga"
+            "value": "ändra publikfråga"
           }
         }
       }
@@ -9550,7 +9550,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra terminaltext"
+            "value": "ändra terminaltext"
           }
         }
       }
@@ -9567,7 +9567,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra QR-kod"
+            "value": "ändra QR-kod"
           }
         }
       }
@@ -9584,7 +9584,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra fråga"
+            "value": "ändra fråga"
           }
         }
       }
@@ -9601,7 +9601,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta bort genererade bilder"
+            "value": "ta bort genererade bilder"
           }
         }
       }
@@ -9618,7 +9618,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Återställ färgstyrka"
+            "value": "återställ färgstyrka"
           }
         }
       }
@@ -9635,7 +9635,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visa rubrik"
+            "value": "visa rubrik"
           }
         }
       }
@@ -9652,7 +9652,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoppa över slide"
+            "value": "hoppa över slide"
           }
         }
       }
@@ -9669,7 +9669,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra källa"
+            "value": "ändra källa"
           }
         }
       }
@@ -9686,7 +9686,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra sammanfattning"
+            "value": "ändra sammanfattning"
           }
         }
       }
@@ -9703,7 +9703,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra föredragets uppgifter"
+            "value": "ändra föredragets uppgifter"
           }
         }
       }
@@ -9720,7 +9720,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra föredragets rubrik"
+            "value": "ändra föredragets rubrik"
           }
         }
       }
@@ -9737,7 +9737,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra rubrik"
+            "value": "ändra rubrik"
           }
         }
       }
@@ -9754,7 +9754,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transkribera film"
+            "value": "transkribera film"
           }
         }
       }
@@ -9771,7 +9771,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra övergång"
+            "value": "ändra övergång"
           }
         }
       }
@@ -9788,7 +9788,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Översätt"
+            "value": "översätt"
           }
         }
       }
@@ -9805,7 +9805,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändra adress"
+            "value": "ändra adress"
           }
         }
       }
@@ -9856,7 +9856,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assisterat"
+            "value": "Med förslag"
           }
         }
       }
@@ -10026,7 +10026,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slår på mikrofonen för levande insikter och förslag. Bara du kan slå på den."
+            "value": "Slår på mikrofonen för liveinsikter och förslag. Bara du kan slå på den."
           }
         }
       }
@@ -10111,7 +10111,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manuellt: du byter själv. Assisterat: Drömmer föreslår nästa steg och du bekräftar. Det byter aldrig av sig självt."
+            "value": "Manuellt: du byter själv. Med förslag: Drömmer föreslår nästa steg och du bekräftar. Drömmer byter aldrig på egen hand."
           }
         }
       }
@@ -10128,7 +10128,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liveanalys behöver en OpenRouter-nyckel och ditt ok att text skickas dit (Inställningar). Repetitionsmotorn fungerar ändå."
+            "value": "Liveanalys behöver en OpenRouter-nyckel och ditt godkännande att text skickas dit (Inställningar). Repetitionsmotorn fungerar ändå."
           }
         }
       }
