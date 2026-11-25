@@ -187,7 +187,7 @@ struct SuggestionsBar: View {
     }
 
     func suggest() {
-        guard let doc = frontTalk, let key = doc.openRouterKey else { error = L10n.t("chat.noKey"); return }
+        guard let doc = frontTalk, let key = doc.openRouterKey else { error = L10n.t("ai.noKey"); return }
         guard ChatNotice.accept() else { return }
         working = true; error = nil
         let talk = doc.model.talk, library = LibraryController.shared.library

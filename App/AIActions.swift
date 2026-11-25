@@ -54,7 +54,7 @@ extension TalkDocument {
 
     /// Generate Image… : asks with the price, makes the image, puts it on the slide as one step (what was paid for stays).
     func generateImage(for id: UUID, prompt: String, fromCurrent: Bool) {
-        guard let key = openRouterKey else { model.status = L10n.t("chat.noKey"); SettingsWindow.show(); return }
+        guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(); return }
         guard PaidAsk.confirm(title: L10n.t("paid.imageTitle"), what: L10n.f("paid.imageWhat", ImageAI.defaultModel), service: "openrouter-image", button: L10n.t("paid.generate")) else { return }
         let base: Data? = fromCurrent ? model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) : nil
         model.status = L10n.t("ai.generating")
@@ -71,7 +71,7 @@ extension TalkDocument {
 
     /// Describe with AI: the image goes to the service, so it asks every time.
     func describeImage(for id: UUID) {
-        guard let key = openRouterKey else { model.status = L10n.t("chat.noKey"); SettingsWindow.show(); return }
+        guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(); return }
         guard let data = model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) else { NSSound.beep(); return }
         guard PaidAsk.confirm(title: L10n.t("paid.describeTitle"), what: L10n.t("paid.describeWhat"), service: "openrouter-vision", button: L10n.t("paid.describe")) else { return }
         let language = model.talk.settings.language
@@ -89,7 +89,7 @@ extension TalkDocument {
 
     /// Translate with AI: a text request (the notice once per service).
     func translate(_ id: UUID, to language: String) {
-        guard let key = openRouterKey else { model.status = L10n.t("chat.noKey"); SettingsWindow.show(); return }
+        guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(); return }
         guard ChatNotice.accept(), let content = model.talk.content(of: id) else { return }
         let textModel = OpenRouterModel(model: UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel, key: key, send: Self.send)
         model.status = L10n.t("ai.translating")

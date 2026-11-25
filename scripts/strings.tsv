@@ -508,3 +508,4 @@ sibling.couldntOpen	%@ couldn't be opened.	%@ gick inte att öppna.
 sibling.cameBack	A new version came back from %@. Undo takes the old one back.	En ny version kom tillbaka från %@. Ångra tar tillbaka den gamla.
 undo.fromSibling	Version from %@	Version från %@
 op.captions_set	Set Film Captions	Sätt filmens undertexter
+ai.noKey	This needs an OpenRouter key (Settings › AI Services).	Det här behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).

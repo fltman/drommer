@@ -95,7 +95,13 @@ quitapp() {
   menu "Drömmer" "Quit Drömmer" || true
   # The test's talks are invented and unsaved: macOS asks about them; they are thrown away (only this pid's own dialog).
   sleep 1
-  kill -0 $PID 2>/dev/null && { swift scripts/axpress.swift --pid "$PID" "Discard Changes" 2>/dev/null || swift scripts/axpress.swift --pid "$PID" "Delete" 2>/dev/null || true; }
+  if kill -0 $PID 2>/dev/null; then
+    swift scripts/axbuttons.swift --pid "$PID" || true
+    for b in "Discard Changes" "Delete" "Don't Save" "Delete All"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    sleep 1
+    # A second dialog (one talk after another): the same once more.
+    kill -0 $PID 2>/dev/null && for b in "Delete" "Don't Save"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+  fi
   for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
   kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu (a dialog may be open)" || { echo "quit from the menu"; rm -f "$PIDFILE"; }
 }

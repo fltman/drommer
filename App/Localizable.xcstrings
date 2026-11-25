@@ -341,6 +341,23 @@
         }
       }
     },
+    "ai.noKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs an OpenRouter key (Settings › AI Services)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här behöver en OpenRouter-nyckel (Inställningar › AI-tjänster)."
+          }
+        }
+      }
+    },
     "ai.translate": {
       "extractionState": "manual",
       "localizations": {
