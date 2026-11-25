@@ -69,12 +69,6 @@ studio.untitledSlide	Untitled slide	Namnlös slide
 studio.skipped	Skipped	Hoppas över
 studio.notes	Speaker Notes	Talaranteckningar
 studio.noNotes	No notes.	Inga anteckningar.
-studio.media.missing	The image can't be shown.	Bilden kan inte visas.
-studio.media.video	Film: %@	Film: %@
-studio.media.web	Web page: %@	Webbsida: %@
-studio.media.link	Link: %@	Länk: %@
-studio.media.terminal	Terminal intro	Terminalintro
-studio.media.poll	Audience poll: %@	Publikfråga: %@
 footer.agents	Agent API: %@	Agent-API: %@
 footer.agentsOff	Agent API off	Agent-API av
 footer.slides	Slides: %1$lld · Subslides: %2$lld	Slides: %1$lld · Subslides: %2$lld
@@ -156,3 +150,170 @@ import.import	Import	Importera
 import.failedTitle	Couldn't import from presenter-2.	Kunde inte importera från presenter-2.
 import.reportTitle	“%@” is imported	”%@” är importerat
 import.reportText	%lld things were left out or changed:	%lld saker lämnades ute eller ändrades:
+op.library_search	Search the Library	Sök i biblioteket
+op.library_read	Read a Library Slide	Läs en biblioteksslide
+op.library_save	Save Slide to Library	Spara slide i biblioteket
+op.slide_from_library	Add Slide from Library	Lägg till slide från biblioteket
+op.handout_export	Share with Audience	Dela med publiken
+cmd.slide.saveToLibrary	Save Slide to Library	Spara slide i biblioteket
+cmd.library.show	Slide Library	Slidebibliotek
+cmd.talk.settings	Talk Settings…	Föredragets inställningar…
+cmd.file.share	Share with Audience…	Dela med publiken…
+cmd.view.inspector	Show Inspector	Visa inspektören
+reason.oneSlide	Select one slide.	Markera en slide.
+status.savedToLibrary	Saved “%@” to the library.	Sparade ”%@” i biblioteket.
+status.notMedia	%lld files weren't images or films and were left out.	%lld filer var inte bilder eller filmer och lämnades ute.
+studio.manySelected	Several slides are selected. Choose one to see it here.	Flera slides är markerade. Välj en för att se den här.
+studio.canvas	The slide as the audience will see it	Sliden som publiken kommer att se den
+inspector.nothing	Select one slide to change it here.	Markera en slide för att ändra den här.
+inspector.tab.slide	Slide	Slide
+inspector.tab.media	Media	Media
+inspector.tab.notes	Notes	Anteckningar
+inspector.tab.language	Language	Språk
+inspector.title	Title	Rubrik
+inspector.accent	Second line	Andra raden
+inspector.showTitle	Show Title on the Stage	Visa rubriken på scenen
+inspector.skip	Skip When Presenting	Hoppa över under föredraget
+inspector.transition	Transition	Övergång
+inspector.entrance	Entrance	Ingång
+inspector.followTalk	Follow the Talk	Följ föredraget
+transition.auto	Automatic	Automatik
+transition.morph	Morph	Morph
+transition.particles	Particle Swirl	Partikelvirvel
+transition.dissolve	Dream Light	Drömljus
+transition.glide	Glide	Glid
+transition.portal	Portal	Portal
+transition.prism	Prism	Prisma
+transition.cinema	Cinematic	Filmisk
+inspector.qr	QR Code	QR-kod
+inspector.qrURL	Address	Adress
+inspector.qrCorner	Corner	Hörn
+corner.top-left	Top Left	Uppe till vänster
+corner.top-right	Top Right	Uppe till höger
+corner.bottom-left	Bottom Left	Nere till vänster
+corner.bottom-right	Bottom Right	Nere till höger
+inspector.kind	Shows	Visar
+kind.none	Nothing	Ingenting
+kind.image	Image	Bild
+kind.video	Film	Film
+kind.web	Web Page	Webbsida
+kind.link	Link	Länk
+kind.terminal	Terminal Intro	Terminalintro
+kind.poll	Audience Poll	Publikfråga
+inspector.file	File	Fil
+inspector.chooseImage	Choose Image…	Välj bild…
+inspector.chooseFilm	Choose Film…	Välj film…
+inspector.fullscreen	Fill the Stage	Fyll scenen
+inspector.autoplay	Start by Itself	Starta automatiskt
+inspector.backdrop	Blurred Copy Behind	Suddig kopia bakom
+inspector.url	Address	Adress
+inspector.prompt	Text	Text
+inspector.thinking	Show Thinking… After	Visa Thinking… efteråt
+inspector.autoAdvance	Go On by Itself	Gå vidare automatiskt
+inspector.question	Question	Fråga
+inspector.options	Options, one per line	Alternativ, ett per rad
+inspector.pollRules	A question of at most 180 characters and 2–6 different options of at most 80.	En fråga på högst 180 tecken och 2–6 olika alternativ på högst 80.
+inspector.noMedia	The stage shows the title and the live insight.	Scenen visar rubriken och den levande insikten.
+inspector.backgroundFilm	Background Film	Bakgrundsfilm
+inspector.none	None	Ingen
+inspector.remove	Remove	Ta bort
+inspector.newQuestion	Your question	Din fråga
+inspector.optionA	Yes	Ja
+inspector.optionB	No	Nej
+inspector.private	Only you see these: the presenter window, the phone and AI. Never the audience.	Bara du ser de här: föreläsarfönstret, mobilen och AI. Aldrig publiken.
+inspector.notes	Speaker notes, one per line	Talaranteckningar, en per rad
+inspector.cue	Cue	Övergångsfras
+inspector.summary	Summary	Sammanfattning
+inspector.points	Key points, one per line	Kärnpunkter, en per rad
+inspector.keywords	Keywords, separated by commas	Nyckelord, åtskilda med komma
+inspector.source	Source	Källa
+inspector.sourceText	Source text	Källtext
+inspector.sourceURL	Source address	Källans adress
+inspector.mediaDescription	What the picture shows	Vad bilden visar
+inspector.version	Version	Version
+inspector.versionHelp	Fields left empty show the %@ version.	Tomma fält visar versionen på %@.
+inspector.needFilm	A background film has to be a film.	En bakgrundsfilm måste vara en film.
+language.en	English	engelska
+language.sv	Swedish	svenska
+undo.title	Change Title	Ändra rubrik
+undo.accent	Change Second Line	Ändra andra raden
+undo.showTitle	Show Title	Visa rubrik
+undo.transition	Change Transition	Ändra övergång
+undo.qr	Change QR Code	Ändra QR-kod
+undo.fullscreen	Fill the Stage	Fyll scenen
+undo.autoplay	Change Film Start	Ändra filmstart
+undo.backdrop	Change Blurred Copy	Ändra suddig kopia
+undo.url	Change Address	Ändra adress
+undo.prompt	Change Terminal Text	Ändra terminaltext
+undo.poll	Change Poll	Ändra publikfråga
+undo.media	Change Media	Ändra media
+undo.backgroundFilm	Change Background Film	Ändra bakgrundsfilm
+undo.notes	Change Notes	Ändra anteckningar
+undo.question	Change Question	Ändra fråga
+undo.cue	Change Cue	Ändra övergångsfras
+undo.summary	Change Summary	Ändra sammanfattning
+undo.points	Change Key Points	Ändra kärnpunkter
+undo.keywords	Change Keywords	Ändra nyckelord
+undo.source	Change Source	Ändra källa
+undo.mediaDescription	Change Picture Description	Ändra bildbeskrivning
+undo.chooseImage	Choose Image	Välj bild
+undo.chooseFilm	Choose Film	Välj film
+undo.paste	Paste	Klistra in
+undo.talkTitle	Change Talk Title	Ändra föredragets rubrik
+undo.talkDetails	Change Talk Details	Ändra föredragets uppgifter
+undo.duration	Change Length	Ändra längd
+undo.language	Change Language	Ändra språk
+undo.background	Change Background	Ändra bakgrund
+field.badURL	Use an address that starts with https:// or http://.	Använd en adress som börjar med https:// eller http://.
+settings.talk	Talk	Föredrag
+settings.title	Title	Rubrik
+settings.subtitle	Subtitle	Underrubrik
+settings.speaker	Speaker	Talare
+settings.duration	Planned length	Planerad längd
+settings.minutes	%lld min	%lld min
+settings.audience	Audience	Publik
+settings.audienceField	Who is listening	Vilka som lyssnar
+settings.brief	Brief	Brief
+settings.context	Customer context	Kundkontext
+settings.privateHelp	These are private: they help you and AI prepare, and never reach the audience or the handout.	De här är privata: de hjälper dig och AI att förbereda, och når aldrig publiken eller utskicket.
+settings.languages	Languages	Språk
+settings.language	The stage shows	Scenen visar
+settings.spokenLanguage	You speak	Du talar
+settings.insightLanguage	Live insights in	Levande insikter på
+settings.look	Look	Utseende
+settings.background	Background	Bakgrund
+background.mist	Mist	Dimma
+background.aurora	Aurora	Norrsken
+background.ocean	Depth	Djup
+background.dusk	Dusk	Skymning
+background.graphite	Graphite	Grafit
+background.black	Black	Svart
+settings.intensity	Colour strength	Färgstyrka
+settings.moving	Moving	Rörlig
+settings.transition	Transition	Övergång
+common.done	Done	Klar
+common.close	Close	Stäng
+share.title	Share with Audience	Dela med publiken
+share.explain	A web page or PDF with what the audience saw: pictures, a still from each film, visible titles, questions, QR codes and links. Never your notes, the brief or the customer context.	En webbsida eller PDF med det publiken såg: bilder, en stillbild ur varje film, synliga rubriker, frågor, QR-koder och länkar. Aldrig dina anteckningar, briefen eller kundkontexten.
+share.language	Language	Språk
+share.summary	Include Summaries and Key Points	Ta med sammanfattningar och kärnpunkter
+share.summaryHelp	They are your private preparation; they go in only when you tick this.	De är din privata förberedelse; de kommer bara med när du kryssar i det här.
+share.savePDF	Save as PDF…	Spara som PDF…
+share.saveWeb	Save as Web Page…	Spara som webbsida…
+share.saved	Saved “%@”.	Sparade ”%@”.
+share.savedOmitted	Saved “%1$@”; %2$lld media couldn't be read and were left out.	Sparade ”%1$@”; %2$lld media kunde inte läsas och lämnades ute.
+share.failed	Couldn't save the handout.	Kunde inte spara utskicket.
+library.title	Slide Library	Slidebibliotek
+library.row	%lld subslides	%lld subslides
+library.add	Add to Talk	Lägg till i föredraget
+library.addHelp	Adds a copy after the selected slide in the talk in front.	Lägger till en kopia efter den markerade sliden i föredraget som ligger överst.
+library.delete	Delete from Library…	Radera från biblioteket…
+library.deleteTitle	Delete “%@” from the library?	Radera ”%@” från biblioteket?
+library.deleteText	Talks that use a copy of it keep their copy.	Föredrag som använder en kopia av den behåller sin kopia.
+library.deleteButton	Delete	Radera
+library.empty	The library is empty. Select a slide in a talk and choose Slide › Save Slide to Library.	Biblioteket är tomt. Markera en slide i ett föredrag och välj Slide › Spara slide i biblioteket.
+library.noMatch	No library slide matches.	Ingen biblioteksslide matchar.
+library.choose	Select a slide to see it here.	Markera en slide för att se den här.
+library.noTalk	Open a talk to add slides to it.	Öppna ett föredrag för att lägga till slides i det.
+library.search	Search the library	Sök i biblioteket
+library.saved	Saved %@	Sparad %@

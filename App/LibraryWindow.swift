@@ -1,0 +1,152 @@
+import AppKit
+import DrommerCore
+import SwiftUI
+
+/// The slide library's window (Window › Slide Library, ⇧⌘L): search, look, and add to the talk in front.
+@MainActor
+enum LibraryWindow {
+    private static var window: NSWindow?
+
+    static func show() {
+        if window == nil {
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 520), styleMask: [.titled, .closable, .resizable, .miniaturizable],
+                             backing: .buffered, defer: false)
+            w.title = L10n.t("library.title")
+            w.isReleasedWhenClosed = false
+            w.setFrameAutosaveName("LibraryWindow")
+            w.contentViewController = NSHostingController(rootView: LibraryView())
+            if w.frame.origin == .zero { w.center() }
+            window = w
+        }
+        window?.makeKeyAndOrderFront(nil)
+    }
+}
+
+struct LibraryView: View {
+    @State private var library = LibraryController.shared
+    @State private var query = ""
+    @State private var selection: UUID?
+
+    var body: some View {
+        let found = library.library.search(query)
+        VStack(spacing: 0) {
+            if let failure = library.failure {
+                Label(failure, systemImage: "xmark.square.fill").padding()
+            }
+            HSplitView {
+                List(found, selection: $selection) { e in
+                    HStack(spacing: 10) {
+                        Thumbnail(url: library.imageURL(for: e))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(e.title.isEmpty ? L10n.t("studio.untitledSlide") : e.title).lineLimit(1)
+                            Text(L10n.f("library.row", e.subslideCount)).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .tag(e.id)
+                    .contextMenu {
+                        Button(L10n.t("library.add")) { add(e.id) }.disabled(frontTalk == nil)
+                        Button(L10n.t("library.delete")) { confirmDelete(e) }
+                    }
+                }
+                .frame(minWidth: 260)
+                .overlay {
+                    if found.isEmpty {
+                        Text(L10n.t(library.library.slides.isEmpty ? "library.empty" : "library.noMatch")).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
+                    }
+                }
+                Group {
+                    if let id = selection, let e = library.library.slide(id) {
+                        LibraryDetail(entry: e, imageURL: library.imageURL(for: e))
+                    } else {
+                        Text(L10n.t("library.choose")).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+                .frame(minWidth: 300)
+            }
+            HStack {
+                if frontTalk == nil { Text(L10n.t("library.noTalk")).font(.caption).foregroundStyle(.secondary) }
+                Spacer()
+                Button(L10n.t("library.add")) { if let s = selection { add(s) } }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(selection == nil || frontTalk == nil)
+                    .help(frontTalk == nil ? L10n.t("library.noTalk") : L10n.t("library.addHelp"))
+            }
+            .padding(12)
+        }
+        .searchable(text: $query, placement: .toolbar, prompt: Text(L10n.t("library.search")))
+    }
+
+    var frontTalk: TalkDocument? { AppAgentHost.shared.talks.first }
+
+    func add(_ id: UUID) {
+        guard let doc = frontTalk else { NSSound.beep(); return }
+        let talk = doc.model.talk
+        let anchor: UUID? = doc.model.selection.flatMap(talk.locate).map { l in switch l { case .slide(let i), .subslide(let i, _): talk.slides[i].id } }
+        do {
+            try LibraryController.shared.place(id, in: doc, placement: anchor.map { .after($0) } ?? .end, separate: false)
+            doc.showWindows()
+        } catch {
+            doc.model.status = L10n.f("status.refused", error.message)
+        }
+    }
+
+    /// Deleting asks first; Cancel is the default, so Return never deletes (COMFORT 60).
+    func confirmDelete(_ e: LibrarySlide) {
+        let a = NSAlert()
+        a.alertStyle = .warning
+        a.messageText = L10n.f("library.deleteTitle", e.title.isEmpty ? L10n.t("studio.untitledSlide") : e.title)
+        a.informativeText = L10n.t("library.deleteText")
+        a.addButton(withTitle: L10n.t("common.cancel"))
+        let delete = a.addButton(withTitle: L10n.t("library.deleteButton"))
+        delete.hasDestructiveAction = true
+        delete.keyEquivalent = ""
+        if a.runModal() == .alertSecondButtonReturn {
+            LibraryController.shared.remove(e.id)
+            if selection == e.id { selection = nil }
+        }
+    }
+}
+
+struct Thumbnail: View {
+    let url: URL?
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.8))
+            if let url, let image = NSImage(contentsOf: url) {
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
+            } else {
+                Image(systemName: "rectangle.on.rectangle").foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: 64, height: 36)
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .accessibilityHidden(true)
+    }
+}
+
+struct LibraryDetail: View {
+    let entry: LibrarySlide
+    let imageURL: URL?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if let url = imageURL, let image = NSImage(contentsOf: url) {
+                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+                Text(entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title).font(.title2.bold())
+                if !entry.slide.content.accent.isEmpty { Text(entry.slide.content.accent).font(.title3).foregroundStyle(Color.accentColor) }
+                ForEach(Array(entry.slide.subslides.enumerated()), id: \.offset) { i, s in
+                    Text("\(i + 1). \(s.content.title.isEmpty ? L10n.t("studio.untitledSlide") : s.content.title)").foregroundStyle(.secondary)
+                }
+                if !entry.slide.content.notes.isEmpty {
+                    Text(L10n.t("studio.notes")).font(.headline)
+                    ForEach(Array(entry.slide.content.notes.enumerated()), id: \.offset) { _, n in Text(n) }
+                }
+                Text(L10n.f("library.saved", entry.savedAt.formatted(date: .abbreviated, time: .shortened))).font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}

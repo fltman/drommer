@@ -83,6 +83,10 @@ targets:
             UTTypeConformsTo: [com.apple.package, public.composite-content]
             UTTypeTagSpecification:
               public.filename-extension: [drommer]
+          # Slides on the pasteboard (Cut, Copy, Paste between talks).
+          - UTTypeIdentifier: com.brattoo.drommer.slides
+            UTTypeDescription: Drömmer Slides
+            UTTypeConformsTo: [public.data]
 
 schemes:
   Drommer:

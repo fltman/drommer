@@ -221,6 +221,21 @@ public struct StageState: Codable, Equatable, Sendable {
     public var videoWaiting: Bool
     public var background: Background
     public var transition: TransitionStyle
+
+    public init(step: Int, count: Int, epoch: Int, version: Int, blackout: Bool, insight: String, slide: StageSlide?,
+                videoPlaying: Bool, videoWaiting: Bool, background: Background, transition: TransitionStyle) {
+        self.step = step
+        self.count = count
+        self.epoch = epoch
+        self.version = version
+        self.blackout = blackout
+        self.insight = insight
+        self.slide = slide
+        self.videoPlaying = videoPlaying
+        self.videoWaiting = videoWaiting
+        self.background = background
+        self.transition = transition
+    }
 }
 
 /// The public part of a slide: what the audience sees, and nothing else.

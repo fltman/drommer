@@ -70,6 +70,16 @@
 				</array>
 			</dict>
 		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Drömmer Slides</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.brattoo.drommer.slides</string>
+		</dict>
 	</array>
 </dict>
 </plist>

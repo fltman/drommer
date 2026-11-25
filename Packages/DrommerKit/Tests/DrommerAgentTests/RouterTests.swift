@@ -67,6 +67,21 @@ final class FakeHost: AgentHost {
         guard allowAgentControl, session != nil else { throw SessionError("refused", "refused") }
         return try session!.apply(command, id: id)
     }
+
+    var library = Library()
+    var libraryMedia: [String: Data] = [:]
+    func saveToLibrary(_ entry: LibrarySlide, from document: AgentDocument) throws(EditError) {
+        for a in entry.assets { libraryMedia[a.file] = (document as? FakeDocument)?.media[a.file] }
+        library.slides.append(entry)
+    }
+    func placeFromLibrary(_ id: UUID, in document: AgentDocument, placement: Placement, newID: UUID, requestedBy: String?) throws(EditError) {
+        let (edits, newAssets) = try library.placing(id, in: document.talk, placement: placement, newID: newID)
+        for a in newAssets { (document as? FakeDocument)?.media[a.file] = libraryMedia[a.file] }
+        try document.apply(edits, actionName: "Add Slide from Library", requestedBy: requestedBy)
+    }
+    func handout(_ document: AgentDocument, options: Handout.Options) -> (html: String, omitted: Int) {
+        Handout.html(talk: document.talk, options: options, image: { _ in nil }, still: { _ in nil }, qr: { _ in nil })
+    }
 }
 
 @MainActor
@@ -274,5 +289,53 @@ struct Client {
         #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "goto", "step": 9]).status == 422)
         #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "video"]).status == 422)
         #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "next", "microphone": true]).status == 400)
+    }
+}
+
+
+@MainActor
+@Suite struct LibraryRouteTests {
+    @Test func saveSearchAndPlace() throws {
+        let c = Client()
+        let id = c.newTalk()
+        let a = UUID().uuidString
+        let png = c.call("POST", "/api/v1/documents/\(id)/media?name=dot.png", body: tinyPNG, headers: ["content-type": "image/png"])
+        let asset = (png.object!["asset"] as! [String: Any])["id"] as! String
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [
+            ["op": "slide_add", "params": ["id": a, "fields": ["title": "Barnskyddsteamet", "notes": ["Göteborg"], "media": ["kind": "image", "asset": asset]]]],
+            ["op": "slide_add", "params": ["parent": a, "fields": ["title": "Detail"]]],
+        ]])
+        let saved = c.call("POST", "/api/v1/library", json: ["document": id, "slide": a])
+        #expect(saved.status == 201)
+        let libID = (saved.object!["slide"] as! [String: Any])["id"] as! String
+        #expect((c.call("GET", "/api/v1/library?q=barnskydsteamet").object!["slides"] as! [Any]).count == 1)
+        #expect((c.call("GET", "/api/v1/library?q=rollercoaster").object!["slides"] as! [Any]).isEmpty)
+        let read = c.call("GET", "/api/v1/library/\(libID)").object!["librarySlide"] as! [String: Any]
+        #expect(read["subslides"] as? Int == 1 && (read["assets"] as! [Any]).count == 1)
+
+        let other = c.newTalk()
+        let placed = c.call("POST", "/api/v1/documents/\(other)/library-slides", json: ["library": libID])
+        #expect(placed.status == 200, "\(String(decoding: placed.body, as: UTF8.self))")
+        let doc = c.host.docs.first { $0.agentID == other }!
+        #expect(doc.talk.slides.count == 1 && doc.talk.slides[0].subslides.count == 1 && doc.talk.assets.count == 1)
+        #expect(doc.media[doc.talk.assets[0].file] == tinyPNG, "the media came along")
+        #expect(doc.talk.slides[0].origin?.librarySlide.uuidString == libID)
+        #expect(c.call("POST", "/api/v1/documents/\(other)/library-slides", json: ["library": UUID().uuidString]).status == 404)
+        #expect(c.call("POST", "/api/v1/documents/\(other)/library-slides", json: ["library": libID, "colour": "red"]).status == 400)
+        #expect(c.call("DELETE", "/api/v1/library/\(libID)").status == 405, "the API never deletes from the library")
+    }
+
+    @Test func handoutLeavesPrivateFieldsOut() {
+        let c = Client()
+        let id = c.newTalk()
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [
+            ["op": "talk_set", "params": ["title": "Invented", "brief": "SECRET-BRIEF"]],
+            ["op": "slide_add", "params": ["fields": ["title": "Shown", "notes": ["SECRET-NOTE"], "summary": "The gist"]]],
+        ]])
+        let r = c.call("POST", "/api/v1/documents/\(id)/handout")
+        let html = String(decoding: r.body, as: UTF8.self)
+        #expect(r.status == 200 && r.contentType.hasPrefix("text/html") && html.contains("Shown") && !html.contains("SECRET") && !html.contains("The gist"))
+        #expect(String(decoding: c.call("POST", "/api/v1/documents/\(id)/handout", json: ["includeSummary": true]).body, as: UTF8.self).contains("The gist"))
+        #expect(c.call("POST", "/api/v1/documents/\(id)/handout", json: ["notes": true]).status == 400)
     }
 }

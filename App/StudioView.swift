@@ -1,13 +1,18 @@
+import AppKit
 import DrommerAgent
 import DrommerCore
+import DrommerSession
+import DrommerStage
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// The Studio, phase 0: the slide tree on the left and the selected slide on the right, as the stage would show
-/// it, with its private notes below. Editing in place comes in phase 2; today slides are made from the Slide menu,
-/// the list's context menu and the agent API.
+/// The Studio (PLAN §2.10): the slide tree on the left, the slide as the audience will see it in the middle (the
+/// stage's own view, so what you see is what is shown), and the inspector on the right.
 struct StudioView: View {
     @Bindable var model: TalkModel
     let document: TalkDocument
+    @State private var showInspector = true
+    @State private var player = StagePlayer()
 
     var body: some View {
         NavigationSplitView {
@@ -16,37 +21,120 @@ struct StudioView: View {
         } detail: {
             VStack(spacing: 0) {
                 if let id = model.selection, let content = model.talk.content(of: id) {
-                    SlideDetail(content: content, document: document)
+                    Canvas(content: content, id: id, talk: model.talk, document: document, player: player)
                 } else {
-                    EmptyState(text: L10n.t(model.talk.slides.isEmpty ? "studio.empty" : "studio.noSelection"))
+                    EmptyState(text: L10n.t(model.talk.slides.isEmpty ? "studio.empty" : (model.selected.count > 1 ? "studio.manySelected" : "studio.noSelection")))
+                        .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true }
                 }
                 Footer(model: model)
             }
+            .inspector(isPresented: $showInspector) {
+                Group {
+                    if let id = model.selection, let content = model.talk.content(of: id) {
+                        InspectorView(document: document, id: id, content: content, talk: model.talk)
+                    } else {
+                        EmptyState(text: L10n.t("inspector.nothing"))
+                    }
+                }
+                .inspectorColumnWidth(min: 280, ideal: 320, max: 460)
+            }
         }
         .navigationTitle(model.talk.settings.title.isEmpty ? document.displayName : model.talk.settings.title)
+        .onReceive(NotificationCenter.default.publisher(for: .toggleInspector)) { note in
+            if (note.object as? NSWindow) == document.windowControllers.first?.window { showInspector.toggle() }
+        }
     }
 }
 
-/// Slides with their subslides indented under them. Context menus offer the menu bar's slide commands (COMFORT 4).
+extension Notification.Name {
+    static let toggleInspector = Notification.Name("DrommerToggleInspector")
+}
+
+/// The selected slide on a 16:9 stage, and its private notes under it. Image and film files can be dropped on it.
+struct Canvas: View {
+    let content: SlideContent
+    let id: UUID
+    let talk: Talk
+    let document: TalkDocument
+    let player: StagePlayer
+    @State private var targeted = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                StageView(stage: preview, transition: .dissolve, media: document.stageMedia, player: player, compact: true)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(targeted ? Color.accentColor : .clear, lineWidth: 3))
+                    .shadow(radius: 6, y: 2)
+                    .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .onSlide(id)); return true } isTargeted: { targeted = $0 }
+                    .accessibilityLabel(L10n.t("studio.canvas"))
+                    .onAppear { syncFilm() }
+                    .onChange(of: content.media) { syncFilm() }
+                if !content.notes.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L10n.t("studio.notes")).font(.headline)
+                        ForEach(Array(content.notes.enumerated()), id: \.offset) { _, note in Text(note).textSelection(.enabled) }
+                    }
+                }
+            }
+            .padding(24)
+            .frame(maxWidth: 1200)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// The slide as the stage would show it, never with private fields (StageSlide).
+    var preview: StageState {
+        StageState(step: 0, count: 1, epoch: 0, version: 0, blackout: false, insight: "", slide: StageSlide(content),
+                   videoPlaying: false, videoWaiting: false, background: talk.appearance.background, transition: talk.appearance.transition)
+    }
+
+    /// A film shows its first frame in the Studio; it plays only when presenting.
+    func syncFilm() {
+        if case .video(let a, _, _) = content.media { player.sync(url: document.mediaURL(for: a), playing: false) } else { player.stop() }
+    }
+}
+
+// MARK: The slide list
+
+/// One row of the list: a main slide, or a subslide under it.
+struct Row: Identifiable, Equatable {
+    var id: UUID
+    var parent: UUID?
+    var number: String
+    var content: SlideContent
+}
+
+/// Slides with their subslides indented under them; several can be selected; drag to reorder; Cut, Copy and Paste;
+/// context menus with the menu bar's slide commands (COMFORT 4, 32, 33, 34).
 struct SlideList: View {
     @Bindable var model: TalkModel
     let document: TalkDocument
 
+    var rows: [Row] {
+        model.talk.slides.enumerated().flatMap { i, s in
+            [Row(id: s.id, parent: nil, number: "\(i + 1)", content: s.content)]
+                + s.subslides.enumerated().map { j, sub in Row(id: sub.id, parent: s.id, number: "\(i + 1).\(j + 1)", content: sub.content) }
+        }
+    }
+
     var body: some View {
-        List(selection: $model.selection) {
-            ForEach(Array(model.talk.slides.enumerated()), id: \.element.id) { index, slide in
-                SlideRow(content: slide.content, number: "\(index + 1)", indented: false)
-                    .tag(slide.id)
-                    .contextMenu { CommandItems(document: document, select: slide.id, model: model) }
-                ForEach(Array(slide.subslides.enumerated()), id: \.element.id) { j, sub in
-                    SlideRow(content: sub.content, number: "\(index + 1).\(j + 1)", indented: true)
-                        .tag(sub.id)
-                        .contextMenu { CommandItems(document: document, select: sub.id, model: model) }
-                }
+        let rows = self.rows
+        List(selection: $model.selected) {
+            ForEach(rows) { row in
+                SlideRow(content: row.content, number: row.number, indented: row.parent != nil)
+                    .tag(row.id)
+                    .contextMenu { CommandItems(document: document, select: row.id, model: model) }
             }
+            .onMove { from, to in document.moveRows(from, to: to, rows: rows) }
         }
         .listStyle(.sidebar)
         .onDeleteCommand { document.perform("slide.delete") }
+        .onCopyCommand { document.copySelection() }
+        .onCutCommand { document.cutSelection() }
+        .onPasteCommand(of: [SlideClip.type, .fileURL]) { providers in document.paste(providers) }
+        .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true }
         .overlay {
             if model.talk.slides.isEmpty {
                 Text(L10n.t("studio.listEmpty")).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
@@ -62,9 +150,11 @@ struct CommandItems: View {
 
     var body: some View {
         ForEach(Operations.commands.filter { $0.menu == "slide" }, id: \.id) { c in
-            let a = document.availability(c.id, for: select)
+            // Right-clicking a row that isn't selected acts on that row; one in the selection acts on the selection.
+            let target: UUID? = model.selected.contains(select) ? nil : select
+            let a = document.availability(c.id, for: target)
             Toggle(L10n.t(c.titleKey), isOn: Binding(get: { a.checked }, set: { _ in
-                model.selection = select
+                if let target { model.selection = target }
                 document.perform(c.id)
             }))
             .disabled(!a.enabled)
@@ -112,105 +202,6 @@ enum MediaSymbol {
     }
 }
 
-/// The slide as the audience would see it (a 16:9 preview), then its private parts.
-struct SlideDetail: View {
-    let content: SlideContent
-    let document: TalkDocument
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                StagePreview(content: content, document: document)
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .shadow(radius: 6, y: 2)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.t("studio.notes")).font(.headline)
-                    if content.notes.isEmpty {
-                        Text(L10n.t("studio.noNotes")).foregroundStyle(.secondary)
-                    } else {
-                        ForEach(Array(content.notes.enumerated()), id: \.offset) { _, note in
-                            Text(note).textSelection(.enabled)
-                        }
-                    }
-                }
-            }
-            .padding(24)
-            .frame(maxWidth: 1100)
-            .frame(maxWidth: .infinity)
-        }
-    }
-}
-
-struct StagePreview: View {
-    let content: SlideContent
-    let document: TalkDocument
-
-    var body: some View {
-        GeometryReader { geo in
-            let scale = geo.size.width / 1920
-            ZStack {
-                Color(red: 0.03, green: 0.035, blue: 0.06)
-                media(scale: scale)
-                if content.showTitle, !(content.title.isEmpty && content.accent.isEmpty) {
-                    VStack(spacing: 8 * scale) {
-                        Text(content.title).font(.system(size: 84 * scale, weight: .semibold))
-                        if !content.accent.isEmpty { Text(content.accent).font(.system(size: 84 * scale, weight: .semibold)).foregroundStyle(Color.accentColor) }
-                    }
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.6), radius: 12 * scale)
-                    .padding(80 * scale)
-                    .frame(maxHeight: .infinity, alignment: hasPicture ? .top : .center)
-                }
-                if let qr = content.qr {
-                    Image(systemName: "qrcode").font(.system(size: 160 * scale)).foregroundStyle(.white)
-                        .padding(60 * scale)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment(qr.position))
-                        .accessibilityLabel(qr.url)
-                }
-            }
-        }
-    }
-
-    var hasPicture: Bool { if case .image = content.media { true } else { false } }
-
-    @ViewBuilder func media(scale: CGFloat) -> some View {
-        switch content.media {
-        case .image(let asset):
-            if let data = document.imageData(for: asset), let image = NSImage(data: data) {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: content.fullscreenMedia ? .fill : .fit)
-                    .padding(content.fullscreenMedia ? 0 : 60 * scale)
-            } else {
-                Label(L10n.t("studio.media.missing"), systemImage: "exclamationmark.triangle").foregroundStyle(.white.opacity(0.7))
-            }
-        case .video(let asset, _, _):
-            Label(L10n.f("studio.media.video", document.talk.asset(asset)?.name ?? asset), systemImage: "film").foregroundStyle(.white.opacity(0.8))
-        case .web(let url):
-            Label(L10n.f("studio.media.web", url), systemImage: "globe").foregroundStyle(.white.opacity(0.8))
-        case .link(let url):
-            Label(L10n.f("studio.media.link", url), systemImage: "link").foregroundStyle(.white.opacity(0.8))
-        case .terminal(let prompt, _, _):
-            Text(prompt.isEmpty ? L10n.t("studio.media.terminal") : prompt)
-                .font(.system(size: 40 * scale, design: .monospaced)).foregroundStyle(Color(red: 0.3, green: 1, blue: 0.5))
-                .padding(80 * scale).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        case .poll(let question, _):
-            Label(L10n.f("studio.media.poll", question), systemImage: "chart.bar").foregroundStyle(.white.opacity(0.8))
-        case nil:
-            EmptyView()
-        }
-    }
-
-    func alignment(_ p: QRPosition) -> Alignment {
-        switch p {
-        case .topLeft: .topLeading
-        case .topRight: .topTrailing
-        case .bottomLeft: .bottomLeading
-        case .bottomRight: .bottomTrailing
-        }
-    }
-}
-
 struct EmptyState: View {
     let text: String
     var body: some View {
@@ -219,7 +210,7 @@ struct EmptyState: View {
     }
 }
 
-/// The agent API's address and what happened last (a sibling's request, a refused change).
+/// The agent API's address and what happened last (a sibling's request, a refused change, a save to the library).
 struct Footer: View {
     let model: TalkModel
     @State private var server = AgentServer.shared

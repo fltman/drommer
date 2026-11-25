@@ -114,6 +114,8 @@ public enum TalkEdit: Equatable, Sendable {
     case copySlide(id: UUID, newID: UUID, placement: Placement?)
     case setTranslation(id: UUID, language: String, translation: SlideTranslation?)
     case addAsset(MediaAsset)
+    /// Puts in a whole main slide with its subslides (from the library, or pasted). Every id must be new to the talk.
+    case insertSlide(Slide, placement: Placement)
 }
 
 /// Why an edit was refused, in English (agents get it as is; the window shows its own words).
@@ -234,6 +236,16 @@ extension Talk {
         case .addAsset(let asset):
             guard t.asset(asset.id) == nil else { throw EditError("duplicate_id", "An asset with id \(asset.id) already exists.") }
             t.assets.append(asset)
+        case .insertSlide(let slide, let placement):
+            for id in [slide.id] + slide.subslides.map(\.id) where locate(id) != nil {
+                throw EditError("duplicate_id", "A slide with id \(id) already exists.")
+            }
+            guard Set(slide.subslides.map(\.id)).count == slide.subslides.count, !slide.subslides.contains(where: { $0.id == slide.id }) else {
+                throw EditError("duplicate_id", "The slide's ids aren't all different.")
+            }
+            guard t.slides.count < Limits.slides else { throw EditError("too_many", "A talk can have at most \(Limits.slides) slides.") }
+            guard slide.subslides.count <= Limits.subslidesPerSlide else { throw EditError("too_many", "A slide can have at most \(Limits.subslidesPerSlide) subslides.") }
+            t.slides.insert(slide, at: try Self.index(placement, in: t.slides.map(\.id)))
         }
         try t.validateReferences()
         return t

@@ -21,19 +21,24 @@ extension TalkDocument {
     /// Whether a command can run on `target` (the selection when nil).
     func availability(_ id: String, for target: UUID? = nil) -> Availability {
         let talk = model.talk
-        let selected = target ?? model.selection
-        let location = selected.flatMap(talk.locate)
+        let chosen: Set<UUID> = target.map { [$0] } ?? model.selected
+        let one = chosen.count == 1 ? chosen.first : nil
+        let location = one.flatMap(talk.locate)
         switch id {
-        case "slide.add": return .on
+        case "slide.add", "talk.settings", "file.share", "view.inspector": return .on
         case "present.start":
             if PresentationController.shared.isPresenting { return .off("reason.alreadyPresenting") }
-            return DrommerSession.StepRef.steps(of: talk).isEmpty ? .off("reason.nothingToPresent") : .on
-        case "slide.addSubslide", "slide.duplicate", "slide.delete":
+            return StepRef.steps(of: talk).isEmpty ? .off("reason.nothingToPresent") : .on
+        case "slide.delete", "slide.duplicate":
+            return chosen.isEmpty ? .off("reason.selectSlide") : .on
+        case "slide.addSubslide", "slide.saveToLibrary":
+            if chosen.count > 1 { return .off("reason.oneSlide") }
             return location == nil ? .off("reason.selectSlide") : .on
         case "slide.skip":
-            guard let s = selected, let c = talk.content(of: s) else { return .off("reason.selectSlide") }
-            return Availability(enabled: true, checked: !c.enabled)
+            guard !chosen.isEmpty else { return .off("reason.selectSlide") }
+            return Availability(enabled: true, checked: chosen.allSatisfy { talk.content(of: $0)?.enabled == false })
         case "slide.moveUp", "slide.moveDown":
+            if chosen.count > 1 { return .off("reason.oneSlide") }
             guard let location else { return .off("reason.selectSlide") }
             let up = id == "slide.moveUp"
             switch location {
@@ -53,13 +58,19 @@ extension TalkDocument {
             switch id {
             case "present.start":
                 showPreflight()
+            case "talk.settings":
+                showTalkSettings()
+            case "file.share":
+                showShare()
+            case "view.inspector":
+                NotificationCenter.default.post(name: .toggleInspector, object: windowControllers.first?.window)
             case "slide.add":
                 let new = UUID()
                 // After the selected main slide (or the one the selected subslide belongs to), else at the end.
-                let placement: Placement = switch location {
-                case .slide(let i), .subslide(let i, _): .after(talk.slides[i].id)
-                case nil: .end
-                }
+                let anchor = model.selected.compactMap(talk.locate).map { l -> Int in
+                    switch l { case .slide(let i), .subslide(let i, _): i }
+                }.max()
+                let placement: Placement = anchor.map { .after(talk.slides[$0].id) } ?? .end
                 try apply([.addSlide(id: new, parent: nil, placement: placement, patch: SlidePatch())], actionName: L10n.t("op.slide_add"), separate: false)
                 model.selection = new
             case "slide.addSubslide":
@@ -71,12 +82,21 @@ extension TalkDocument {
                 try apply([.addSlide(id: new, parent: parent, placement: placement, patch: SlidePatch())], actionName: L10n.t("undo.addSubslide"), separate: false)
                 model.selection = new
             case "slide.duplicate":
-                let new = UUID()
-                try apply([.copySlide(id: model.selection!, newID: new, placement: nil)], actionName: L10n.t("op.slide_copy"), separate: false)
-                model.selection = new
+                // Several selected: one step, each copy right after its original (COMFORT 32).
+                let ids = ordered(model.selected, in: talk)
+                let copies = ids.map { _ in UUID() }
+                try apply(zip(ids, copies).map { .copySlide(id: $0, newID: $1, placement: nil) }, actionName: L10n.t("op.slide_copy"), separate: false)
+                model.selected = Set(copies)
             case "slide.delete":
-                let next = neighbour(of: model.selection!, in: talk)
-                try apply([.removeSlide(id: model.selection!)], actionName: L10n.t("op.slide_remove"), separate: false)
+                let ids = ordered(model.selected, in: talk)
+                let next = ids.last.flatMap { neighbour(of: $0, in: talk, avoiding: Set(ids)) }
+                // A main slide's subslides go with it; removing them as well would find them gone.
+                let mains = Set(ids.filter { if case .slide = talk.locate($0) { true } else { false } })
+                let removals = ids.filter { id in
+                    if case .subslide(let i, _) = talk.locate(id) { return !mains.contains(talk.slides[i].id) }
+                    return true
+                }
+                try apply(removals.map { .removeSlide(id: $0) }, actionName: L10n.t("op.slide_remove"), separate: false)
                 model.selection = next
             case "slide.moveUp", "slide.moveDown":
                 let up = id == "slide.moveUp"
@@ -89,11 +109,15 @@ extension TalkDocument {
                 let placement: Placement = up ? .before(siblings[k - 1]) : .after(siblings[k + 1])
                 try apply([.moveSlide(id: s, parent: parent, placement: placement)], actionName: L10n.t("op.slide_move"), separate: false)
             case "slide.skip":
-                let s = model.selection!
-                let skipped = !(talk.content(of: s)?.enabled ?? true)
+                let ids = ordered(model.selected, in: talk)
+                let skipNow = !ids.allSatisfy { talk.content(of: $0)?.enabled == false }
                 var p = SlidePatch()
-                p.enabled = skipped
-                try apply([.updateSlide(id: s, patch: p)], actionName: L10n.t(skipped ? "undo.include" : "undo.skip"), separate: false)
+                p.enabled = !skipNow
+                try apply(ids.map { .updateSlide(id: $0, patch: p) }, actionName: L10n.t(skipNow ? "undo.skip" : "undo.include"), separate: false)
+            case "slide.saveToLibrary":
+                let entry = try Library.entry(from: talk, slide: model.selection!)
+                try LibraryController.shared.save(entry, from: self)
+                model.status = L10n.f("status.savedToLibrary", entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title)
             default:
                 break
             }
@@ -103,26 +127,41 @@ extension TalkDocument {
         }
     }
 
+    /// Ids in the order they stand in the talk.
+    func ordered(_ ids: Set<UUID>, in talk: Talk) -> [UUID] {
+        talk.slides.flatMap { [$0.id] + $0.subslides.map(\.id) }.filter(ids.contains)
+    }
+
+    /// The step to select after these are deleted: the next one left, else the one before.
+    private func neighbour(of id: UUID, in talk: Talk, avoiding gone: Set<UUID>) -> UUID? {
+        let flat = talk.slides.flatMap { s in [(s.id, Optional<UUID>.none)] + s.subslides.map { ($0.id, Optional(s.id)) } }
+        guard let k = flat.firstIndex(where: { $0.0 == id }) else { return nil }
+        let removedParents = Set(flat.filter { gone.contains($0.0) && $0.1 == nil }.map(\.0))
+        func alive(_ e: (UUID, UUID?)) -> Bool { !gone.contains(e.0) && !(e.1.map(removedParents.contains) ?? false) }
+        return flat[(k + 1)...].first(where: alive)?.0 ?? flat[..<k].last(where: alive)?.0
+    }
+
+    // MARK: Sheets
+
     /// The check before presenting, as a sheet on the talk's window.
     func showPreflight() {
-        guard let window = windowControllers.first?.window else { return }
+        showSheet { close in PreflightView(document: self, close: close) }
+    }
+
+    func showTalkSettings() {
+        showSheet { close in TalkSettingsView(document: self, model: self.model, close: close) }
+    }
+
+    func showShare() {
+        showSheet { close in ShareView(document: self, close: close) }
+    }
+
+    private func showSheet<V: View>(_ make: (@escaping () -> Void) -> V) {
+        guard let window = windowControllers.first?.window, window.attachedSheet == nil else { return }
         let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
-        sheet.contentViewController = NSHostingController(rootView: PreflightView(document: self) { [weak window, weak sheet] in
+        sheet.contentViewController = NSHostingController(rootView: make { [weak window, weak sheet] in
             if let sheet { window?.endSheet(sheet) }
         })
         window.beginSheet(sheet)
-    }
-
-    /// The step to select after this one is deleted: the next sibling, else the one before, else its main slide.
-    private func neighbour(of id: UUID, in talk: Talk) -> UUID? {
-        switch talk.locate(id) {
-        case .slide(let i):
-            return i + 1 < talk.slides.count ? talk.slides[i + 1].id : (i > 0 ? talk.slides[i - 1].id : nil)
-        case .subslide(let i, let j):
-            let subs = talk.slides[i].subslides
-            return j + 1 < subs.count ? subs[j + 1].id : (j > 0 ? subs[j - 1].id : talk.slides[i].id)
-        case nil:
-            return nil
-        }
     }
 }

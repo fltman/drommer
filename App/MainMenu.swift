@@ -69,10 +69,13 @@ enum MainMenu {
 
         let view = submenu(main, L10n.t("menu.view"))
         view.addItem(item("menu.view.sidebar", #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control]))
+        for c in Operations.commands where c.menu == "view" { view.addItem(command(c, target: target)) }
 
         let window = submenu(main, L10n.t("menu.window"))
         window.addItem(item("menu.window.minimize", #selector(NSWindow.performMiniaturize(_:)), "m"))
         window.addItem(item("menu.window.zoom", #selector(NSWindow.performZoom(_:))))
+        window.addItem(.separator())
+        for c in Operations.commands where c.menu == "window" { window.addItem(command(c, target: target)) }
         window.addItem(.separator())
         window.addItem(item("menu.window.bringAll", #selector(NSApplication.arrangeInFront(_:))))
         NSApp.windowsMenu = window
@@ -88,7 +91,7 @@ enum MainMenu {
 
     /// A register command: the talk's own go to its window (and document), the app's to the app delegate.
     private static func command(_ c: Command, target: AppDelegate) -> NSMenuItem {
-        let windowLevel = c.id == "present.start"
+        let windowLevel = ["present.start", "talk.settings", "file.share", "view.inspector"].contains(c.id)
         let mi = NSMenuItem(title: L10n.t(c.titleKey),
                             action: windowLevel ? #selector(TalkWindowController.performCommand(_:)) : #selector(AppDelegate.performAppCommand(_:)),
                             keyEquivalent: c.key ?? "")

@@ -76,6 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         switch sender.representedObject as? String {
         case "present.stop": PresentationController.shared.stop()
         case "file.importPresenter2": importPresenter2()
+        case "library.show": LibraryWindow.show()
         default: NSSound.beep()
         }
     }

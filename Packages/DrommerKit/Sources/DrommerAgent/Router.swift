@@ -75,6 +75,14 @@ public protocol AgentHost: AnyObject {
     /// Runs a live command. The host refuses unless Allow Agent Control is on (the router checks first too).
     /// Returns false when a command with the same id already ran.
     func presentationCommand(_ command: SessionCommand, id: String?, requestedBy: String?) throws(SessionError) -> Bool
+    /// The slide library.
+    var library: Library { get }
+    /// Saves a copy of a talk's slide in the library.
+    func saveToLibrary(_ entry: LibrarySlide, from document: AgentDocument) throws(EditError)
+    /// Places a library slide in a talk (copying its media into the talk) as one undo step.
+    func placeFromLibrary(_ id: UUID, in document: AgentDocument, placement: Placement, newID: UUID, requestedBy: String?) throws(EditError)
+    /// The audience handout of a talk.
+    func handout(_ document: AgentDocument, options: Handout.Options) -> (html: String, omitted: Int)
 }
 
 @MainActor
@@ -125,6 +133,37 @@ public enum AgentRouter {
         case ["api", "v1", "presentation", "commands"]:
             try only("POST"); try noQuery()
             return try presentationCommand(r.body, host: host, requester: requester)
+        case ["api", "v1", "library"]:
+            switch r.method {
+            case "GET":
+                try noQuery(except: ["q"])
+                return .json(["slides": host.library.search(r.query["q"] ?? "").map(librarySummary)])
+            case "POST":
+                try noQuery()
+                let body = try jsonObject(r.body)
+                guard let op = Operations.endpoints.first(where: { $0.name == "library_save" }) else { throw .notFound("No library.") }
+                do { try op.params.check(body, topLevel: true) } catch { throw .badRequest(error.description) }
+                guard let doc = host.openDocuments.first(where: { $0.agentID.caseInsensitiveCompare(body["document"] as? String ?? "") == .orderedSame }) else {
+                    throw .notFound("No open talk with id \(body["document"] as? String ?? ""). GET /api/v1/documents lists them.")
+                }
+                guard let slideID = UUID(uuidString: body["slide"] as? String ?? "") else { throw .badRequest("slide isn't an id.") }
+                do {
+                    let entry = try Library.entry(from: doc.talk, slide: slideID, withSubslides: (body["subslides"] as? Bool) ?? true)
+                    try host.saveToLibrary(entry, from: doc)
+                    return .json(["slide": librarySummary(entry)], status: 201)
+                } catch {
+                    throw APIError(error.code == "not_found" ? 404 : 422, error.code, error.message)
+                }
+            default:
+                throw .methodNotAllowed(r.method, ["GET", "POST"])
+            }
+        case let p where p.count == 4 && p[0] == "api" && p[1] == "v1" && p[2] == "library":
+            try only("GET"); try noQuery()
+            guard let id = UUID(uuidString: p[3]), let entry = host.library.slide(id) else { throw .notFound("No library slide with id \(p[3]).") }
+            var d = librarySummary(entry)
+            d["slide"] = json(entry.slide) ?? [:]
+            d["assets"] = entry.assets.compactMap { json($0) }
+            return .json(["librarySlide": d])
         case ["api", "v1", "documents"]:
             switch r.method {
             case "GET":
@@ -163,6 +202,34 @@ public enum AgentRouter {
                 }
                 guard let name = doc.undoLast() else { throw .conflict("There is nothing to undo in this talk.") }
                 return .json(["undone": name, "document": summary(doc, host: host)])
+            case ["library-slides"]:
+                try only("POST"); try noQuery()
+                let body = try jsonObject(r.body)
+                guard let op = Operations.endpoints.first(where: { $0.name == "slide_from_library" }) else { throw .notFound("No library.") }
+                // `id` is the path's; the body names the library slide and where it goes.
+                if body["id"] != nil { throw .badRequest("The document's id goes in the path, not the body.") }
+                var checked = body; checked["id"] = doc.agentID
+                do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
+                guard let libraryID = UUID(uuidString: body["library"] as? String ?? "") else { throw .badRequest("library isn't an id.") }
+                let placement: Placement
+                do { placement = try Operations.placement(Params(body)) } catch { throw .badRequest(error.description) }
+                let newID = UUID()
+                do { try host.placeFromLibrary(libraryID, in: doc, placement: placement, newID: newID, requestedBy: requester) } catch {
+                    throw APIError(error.code == "not_found" ? 404 : 422, error.code == "not_found" ? "not_found" : "step_failed", error.message, reason: error.code)
+                }
+                return .json(["applied": [["op": "slide_from_library", "id": newID.uuidString]], "document": summary(doc, host: host)])
+            case ["handout"]:
+                try only("POST"); try noQuery()
+                let body = r.body.isEmpty ? [:] : try jsonObject(r.body)
+                guard let op = Operations.endpoints.first(where: { $0.name == "handout_export" }) else { throw .notFound("No handout.") }
+                var checked = body; checked["id"] = doc.agentID
+                do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
+                let options = Handout.Options(language: body["language"] as? String ?? doc.talk.settings.language,
+                                              includeSummary: body["includeSummary"] as? Bool ?? false)
+                let (html, omitted) = host.handout(doc, options: options)
+                var response = Response.text(html, contentType: "text/html; charset=utf-8")
+                response.headers["X-Drommer-Omitted-Media"] = String(omitted)
+                return response
             case ["media"]:
                 try only("POST"); try noQuery(except: ["name"])
                 guard !r.body.isEmpty else { throw .badRequest("Send the image or film's bytes as the body.") }
@@ -285,6 +352,12 @@ public enum AgentRouter {
          "api": AgentAPI.version, "port": Int(port), "pid": Int(host.processID),
          "documents": host.openDocuments.count, "jobs": [Any](),
          "providerKeys": [String: Any](), "linkJournal": ["entries": 0, "broken": 0]]
+    }
+
+    static func librarySummary(_ e: LibrarySlide) -> [String: Any] {
+        let excerpt = ([e.slide.content.accent, e.slide.content.summary] + e.slide.content.notes).first { !$0.isEmpty } ?? ""
+        return ["id": e.id.uuidString, "title": e.title, "subslides": e.subslideCount, "assets": e.assets.count,
+                "savedAt": ISO8601DateFormatter().string(from: e.savedAt), "revision": e.revision, "excerpt": String(excerpt.prefix(240))]
     }
 
     static func summary(_ doc: AgentDocument, host: AgentHost) -> [String: Any] {

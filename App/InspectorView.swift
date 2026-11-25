@@ -1,0 +1,260 @@
+import AppKit
+import DrommerCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Changing one slide from the window: each change one named undo step through `TalkEdit` (COMFORT 30, 39).
+@MainActor
+extension TalkDocument {
+    func update(_ id: UUID, _ undoKey: String, _ change: (inout SlidePatch) -> Void) {
+        var p = SlidePatch()
+        change(&p)
+        do { try apply([.updateSlide(id: id, patch: p)], actionName: L10n.t(undoKey), separate: false) } catch {
+            model.status = L10n.f("status.refused", error.message)
+        }
+    }
+
+    func updateTranslation(_ id: UUID, language: String, _ change: (inout SlideTranslation) -> Void) {
+        var t = model.talk.content(of: id)?.translations[language] ?? SlideTranslation()
+        change(&t)
+        let empty = t == SlideTranslation()
+        do { try apply([.setTranslation(id: id, language: language, translation: empty ? nil : t)], actionName: L10n.t("op.translation_set"), separate: false) } catch {
+            model.status = L10n.f("status.refused", error.message)
+        }
+    }
+
+    /// Adds image or film bytes and puts them on a slide, as one step. `film` true: as its background film.
+    func setMedia(_ data: Data, name: String, on id: UUID, asBackground: Bool = false) {
+        do throws(EditError) {
+            let asset = try TalkPackage.asset(for: data, name: name)
+            if asBackground, asset.kind != .video { throw EditError("wrong_asset_kind", L10n.t("inspector.needFilm")) }
+            storeMedia(data, file: asset.file)
+            var p = SlidePatch()
+            if asBackground { p.backgroundFilm = .some(asset.id) } else {
+                p.media = .some(asset.kind == .image ? .image(asset: asset.id) : .video(asset: asset.id, autoplay: true, startLabel: ""))
+            }
+            let add: [TalkEdit] = model.talk.asset(asset.id) == nil ? [.addAsset(asset)] : []
+            try apply(add + [.updateSlide(id: id, patch: p)], actionName: L10n.t(asset.kind == .image ? "undo.chooseImage" : "undo.chooseFilm"), separate: false)
+        } catch {
+            model.status = L10n.f("status.refused", error.message)
+        }
+    }
+
+    /// Choose File… for a slide's image or film (or its background film).
+    func chooseMedia(for id: UUID, films: Bool, asBackground: Bool = false) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = films ? [.movie, .mpeg4Movie, .quickTimeMovie] : [.image]
+        panel.allowsMultipleSelection = false
+        guard let window = windowControllers.first?.window else { return }
+        panel.beginSheetModal(for: window) { response in
+            MainActor.assumeIsolated {
+                guard response == .OK, let url = panel.url, let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return }
+                self.setMedia(data, name: url.lastPathComponent, on: id, asBackground: asBackground)
+            }
+        }
+    }
+}
+
+/// The selected slide's inspector (PLAN §2.10): Slide, Media & QR, Notes and Language, each field one step.
+struct InspectorView: View {
+    let document: TalkDocument
+    let id: UUID
+    let content: SlideContent
+    let talk: Talk
+    @State private var tab = Tab.slide
+    @State private var language = ""
+
+    enum Tab: String, CaseIterable { case slide, media, notes, language }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("", selection: $tab) {
+                ForEach(Tab.allCases, id: \.self) { Text(L10n.t("inspector.tab.\($0.rawValue)")).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(10)
+            Form {
+                switch tab {
+                case .slide: slideSection
+                case .media: mediaSection
+                case .notes: notesSection
+                case .language: languageSection
+                }
+            }
+            .formStyle(.grouped)
+        }
+        .id(id)
+    }
+
+    // MARK: Slide
+
+    @ViewBuilder var slideSection: some View {
+        Section {
+            CommitField(label: L10n.t("inspector.title"), value: content.title) { v in document.update(id, "undo.title") { $0.title = v } }
+            CommitField(label: L10n.t("inspector.accent"), value: content.accent) { v in document.update(id, "undo.accent") { $0.accent = v } }
+            Toggle(L10n.t("inspector.showTitle"), isOn: Binding(get: { content.showTitle }, set: { v in document.update(id, "undo.showTitle") { $0.showTitle = v } }))
+            Toggle(L10n.t("inspector.skip"), isOn: Binding(get: { !content.enabled }, set: { v in document.update(id, v ? "undo.skip" : "undo.include") { $0.enabled = !v } }))
+        }
+        Section(L10n.t("inspector.transition")) {
+            Picker(L10n.t("inspector.entrance"), selection: Binding(get: { content.transition?.rawValue ?? "" }, set: { v in
+                document.update(id, "undo.transition") { $0.transition = .some(TransitionStyle(rawValue: v)) }
+            })) {
+                Text(L10n.t("inspector.followTalk")).tag("")
+                ForEach(TransitionStyle.allCases, id: \.self) { Text(L10n.t("transition.\($0.rawValue)")).tag($0.rawValue) }
+            }
+        }
+        Section(L10n.t("inspector.qr")) {
+            CommitURL(label: L10n.t("inspector.qrURL"), value: content.qr?.url ?? "") { v in
+                document.update(id, "undo.qr") { $0.qr = .some(v.isEmpty ? nil : QRCode(url: v, position: content.qr?.position ?? .bottomRight)) }
+            }
+            if let qr = content.qr {
+                Picker(L10n.t("inspector.qrCorner"), selection: Binding(get: { qr.position }, set: { v in
+                    document.update(id, "undo.qr") { $0.qr = .some(QRCode(url: qr.url, position: v)) }
+                })) {
+                    ForEach(QRPosition.allCases, id: \.self) { Text(L10n.t("corner.\($0.rawValue)")).tag($0) }
+                }
+            }
+        }
+    }
+
+    // MARK: Media
+
+    enum Kind: String, CaseIterable { case none, image, video, web, link, terminal, poll }
+
+    var kind: Kind {
+        switch content.media {
+        case nil: .none
+        case .image: .image
+        case .video: .video
+        case .web: .web
+        case .link: .link
+        case .terminal: .terminal
+        case .poll: .poll
+        }
+    }
+
+    @ViewBuilder var mediaSection: some View {
+        Section {
+            Picker(L10n.t("inspector.kind"), selection: Binding(get: { kind }, set: { setKind($0) })) {
+                ForEach(Kind.allCases, id: \.self) { Text(L10n.t("kind.\($0.rawValue)")).tag($0) }
+            }
+            switch content.media {
+            case .image(let a):
+                LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)
+                Button(L10n.t("inspector.chooseImage")) { document.chooseMedia(for: id, films: false) }
+                Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
+            case .video(let a, let autoplay, let startLabel):
+                LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)
+                Button(L10n.t("inspector.chooseFilm")) { document.chooseMedia(for: id, films: true) }
+                Toggle(L10n.t("inspector.autoplay"), isOn: Binding(get: { autoplay }, set: { v in
+                    document.update(id, "undo.autoplay") { $0.media = .some(.video(asset: a, autoplay: v, startLabel: startLabel)) }
+                }))
+                Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
+                Toggle(L10n.t("inspector.backdrop"), isOn: bool(\.videoBackdrop, "undo.backdrop") { p, v in p.videoBackdrop = v })
+            case .web(let u):
+                CommitURL(label: L10n.t("inspector.url"), value: u) { v in if !v.isEmpty { document.update(id, "undo.url") { $0.media = .some(.web(url: v)) } } }
+            case .link(let u):
+                CommitURL(label: L10n.t("inspector.url"), value: u) { v in if !v.isEmpty { document.update(id, "undo.url") { $0.media = .some(.link(url: v)) } } }
+            case .terminal(let prompt, let thinking, let auto):
+                CommitField(label: L10n.t("inspector.prompt"), value: prompt, axis: .vertical) { v in
+                    document.update(id, "undo.prompt") { $0.media = .some(.terminal(prompt: v, showThinking: thinking, autoAdvance: auto)) }
+                }
+                Toggle(L10n.t("inspector.thinking"), isOn: Binding(get: { thinking }, set: { v in
+                    document.update(id, "undo.prompt") { $0.media = .some(.terminal(prompt: prompt, showThinking: v, autoAdvance: auto)) }
+                }))
+                Toggle(L10n.t("inspector.autoAdvance"), isOn: Binding(get: { auto }, set: { v in
+                    document.update(id, "undo.prompt") { $0.media = .some(.terminal(prompt: prompt, showThinking: thinking, autoAdvance: v)) }
+                }))
+            case .poll(let q, let options):
+                CommitField(label: L10n.t("inspector.question"), value: q) { v in setPoll(v, options) }
+                CommitLines(label: L10n.t("inspector.options"), value: options) { v in setPoll(q, v) }
+                Text(L10n.t("inspector.pollRules")).font(.caption).foregroundStyle(.secondary)
+            case nil:
+                Text(L10n.t("inspector.noMedia")).foregroundStyle(.secondary)
+            }
+        }
+        Section(L10n.t("inspector.backgroundFilm")) {
+            LabeledContent(L10n.t("inspector.file"), value: content.backgroundFilm.flatMap { talk.asset($0)?.name } ?? L10n.t("inspector.none"))
+            HStack {
+                Button(L10n.t("inspector.chooseFilm")) { document.chooseMedia(for: id, films: true, asBackground: true) }
+                if content.backgroundFilm != nil {
+                    Button(L10n.t("inspector.remove")) { document.update(id, "undo.backgroundFilm") { $0.backgroundFilm = .some(nil) } }
+                }
+            }
+        }
+    }
+
+    func bool(_ key: KeyPath<SlideContent, Bool>, _ undo: String, _ set: @escaping (inout SlidePatch, Bool) -> Void) -> Binding<Bool> {
+        Binding(get: { content[keyPath: key] }, set: { v in document.update(id, undo) { set(&$0, v) } })
+    }
+
+    func setPoll(_ q: String, _ options: [String]) {
+        let clean = options.map { String($0.prefix(Media.pollOptionLimit)) }
+        guard !q.isEmpty, Media.pollOptions.contains(clean.count), Set(clean.map { $0.lowercased() }).count == clean.count else {
+            NSSound.beep(); document.model.status = L10n.t("inspector.pollRules"); return
+        }
+        document.update(id, "undo.poll") { $0.media = .some(.poll(question: String(q.prefix(Media.pollQuestionLimit)), options: clean)) }
+    }
+
+    /// Another kind: image and film ask for a file first (nothing changes if the person cancels).
+    func setKind(_ k: Kind) {
+        guard k != kind else { return }
+        switch k {
+        case .none: document.update(id, "undo.media") { $0.media = .some(nil) }
+        case .image: document.chooseMedia(for: id, films: false)
+        case .video: document.chooseMedia(for: id, films: true)
+        case .web: document.update(id, "undo.media") { $0.media = .some(.web(url: "https://example.com")) }
+        case .link: document.update(id, "undo.media") { $0.media = .some(.link(url: "https://example.com")) }
+        case .terminal: document.update(id, "undo.media") { $0.media = .some(.terminal(prompt: content.title, showThinking: true, autoAdvance: true)) }
+        case .poll: document.update(id, "undo.media") { $0.media = .some(.poll(question: content.title.isEmpty ? L10n.t("inspector.newQuestion") : content.title, options: [L10n.t("inspector.optionA"), L10n.t("inspector.optionB")])) }
+        }
+    }
+
+    // MARK: Notes (private)
+
+    @ViewBuilder var notesSection: some View {
+        Section {
+            Text(L10n.t("inspector.private")).font(.caption).foregroundStyle(.secondary)
+            CommitLines(label: L10n.t("inspector.notes"), value: content.notes) { v in document.update(id, "undo.notes") { $0.notes = v } }
+            CommitField(label: L10n.t("inspector.question"), value: content.question) { v in document.update(id, "undo.question") { $0.question = v } }
+            CommitField(label: L10n.t("inspector.cue"), value: content.cue) { v in document.update(id, "undo.cue") { $0.cue = v } }
+            CommitField(label: L10n.t("inspector.summary"), value: content.summary, axis: .vertical) { v in document.update(id, "undo.summary") { $0.summary = v } }
+            CommitLines(label: L10n.t("inspector.points"), value: content.points) { v in document.update(id, "undo.points") { $0.points = v } }
+            CommitField(label: L10n.t("inspector.keywords"), value: content.keywords.joined(separator: ", ")) { v in
+                document.update(id, "undo.keywords") { $0.keywords = v.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
+            }
+        }
+        Section(L10n.t("inspector.source")) {
+            CommitField(label: L10n.t("inspector.sourceText"), value: content.sourceText, axis: .vertical) { v in document.update(id, "undo.source") { $0.sourceText = v } }
+            CommitURL(label: L10n.t("inspector.sourceURL"), value: content.sourceURL) { v in document.update(id, "undo.source") { $0.sourceURL = v } }
+            CommitField(label: L10n.t("inspector.mediaDescription"), value: content.mediaDescription, axis: .vertical) { v in document.update(id, "undo.mediaDescription") { $0.mediaDescription = v } }
+        }
+    }
+
+    // MARK: Language
+
+    @ViewBuilder var languageSection: some View {
+        let others = TalkSettings.languages.filter { $0 != talk.settings.language }
+        let lang = others.contains(language) ? language : (others.first ?? "en")
+        let t = content.translations[lang] ?? SlideTranslation()
+        Section {
+            Picker(L10n.t("inspector.version"), selection: Binding(get: { lang }, set: { language = $0 })) {
+                ForEach(others, id: \.self) { Text(L10n.t("language.\($0)")).tag($0) }
+            }
+            Text(L10n.f("inspector.versionHelp", L10n.t("language.\(talk.settings.language)"))).font(.caption).foregroundStyle(.secondary)
+            CommitField(label: L10n.t("inspector.title"), value: t.title ?? "", prompt: content.title) { v in
+                document.updateTranslation(id, language: lang) { $0.title = v.isEmpty ? nil : v }
+            }
+            CommitField(label: L10n.t("inspector.accent"), value: t.accent ?? "", prompt: content.accent) { v in
+                document.updateTranslation(id, language: lang) { $0.accent = v.isEmpty ? nil : v }
+            }
+            CommitLines(label: L10n.t("inspector.notes"), value: t.notes ?? []) { v in
+                document.updateTranslation(id, language: lang) { $0.notes = v.isEmpty ? nil : v }
+            }
+            CommitField(label: L10n.t("inspector.question"), value: t.question ?? "", prompt: content.question) { v in
+                document.updateTranslation(id, language: lang) { $0.question = v.isEmpty ? nil : v }
+            }
+        }
+    }
+}

@@ -1,6 +1,7 @@
 import AppKit
 import DrommerAgent
 import DrommerCore
+import DrommerStage
 import Observation
 
 /// What the talk window shows: the talk and what is selected. The document owns it.
@@ -8,7 +9,13 @@ import Observation
 @Observable
 final class TalkModel {
     var talk = Talk()
-    var selection: UUID?
+    /// The selected slides and subslides (the list allows several, COMFORT 32).
+    var selected: Set<UUID> = []
+    /// The one selected step, when exactly one is (the inspector and the canvas show it).
+    var selection: UUID? {
+        get { selected.count == 1 ? selected.first : nil }
+        set { selected = newValue.map { [$0] } ?? [] }
+    }
     /// A line in the window's footer, e.g. "Requested by Flimmer".
     var status: String?
 }
@@ -76,7 +83,7 @@ final class TalkDocument: NSDocument, AgentDocument {
     private func setTalk(_ talk: Talk, actionName: String) {
         let old = model.talk
         model.talk = talk
-        if let s = model.selection, talk.locate(s) == nil { model.selection = nil }
+        model.selected = model.selected.filter { talk.locate($0) != nil }
         undoManager?.registerUndo(withTarget: self) { doc in
             MainActor.assumeIsolated { doc.setTalk(old, actionName: actionName) }
         }
@@ -115,6 +122,36 @@ final class TalkDocument: NSDocument, AgentDocument {
         model.talk = talk
         self.media = media.mapValues { FileWrapper(regularFileWithContents: $0) }
         updateChangeCount(.changeDone)
+    }
+
+    /// Keeps a media file (from the library, a drop, the API) in the package; the asset itself is an edit.
+    func storeMedia(_ data: Data, file: String) {
+        if media[file] == nil { media[file] = FileWrapper(regularFileWithContents: data) }
+    }
+
+    /// The talk's media as files, for the Studio's stage preview, film stills and the handout: written once into
+    /// this window's cache folder (removed when the document closes).
+    var mediaCache: URL { FileManager.default.temporaryDirectory.appending(path: "studio-\(agentID)") }
+
+    func mediaURL(for assetID: String) -> URL? {
+        guard let asset = model.talk.asset(assetID), let data = mediaData(file: asset.file) else { return nil }
+        let url = mediaCache.appending(path: asset.file)
+        if !FileManager.default.fileExists(atPath: url.path) {
+            try? FileManager.default.createDirectory(at: mediaCache, withIntermediateDirectories: true)
+            guard (try? data.write(to: url, options: .atomic)) != nil else { return nil }
+        }
+        return url
+    }
+
+    /// Every asset as a file, for `StageView`.
+    var stageMedia: StageMediaFiles {
+        for a in model.talk.assets { _ = mediaURL(for: a.id) }
+        return StageMediaFiles(folder: mediaCache, files: Dictionary(model.talk.assets.map { ($0.id, $0.file) }, uniquingKeysWith: { a, _ in a }))
+    }
+
+    override func close() {
+        try? FileManager.default.removeItem(at: mediaCache)
+        super.close()
     }
 
     /// A media file's bytes, by its name in the package.

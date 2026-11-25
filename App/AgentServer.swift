@@ -1,5 +1,6 @@
 import AppKit
 import DrommerAgent
+import DrommerCore
 import DrommerSession
 import Network
 import Observation
@@ -139,5 +140,23 @@ final class AppAgentHost: AgentHost {
         let ran = try c.command(command, id: id)
         if ran { c.lastRequest = L10n.f("status.requestedBy", requestedBy ?? L10n.t("presenter.anAgent")) }
         return ran
+    }
+
+    var library: Library { LibraryController.shared.library }
+
+    func saveToLibrary(_ entry: LibrarySlide, from document: AgentDocument) throws(EditError) {
+        guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
+        try LibraryController.shared.save(entry, from: doc)
+    }
+
+    func placeFromLibrary(_ id: UUID, in document: AgentDocument, placement: Placement, newID: UUID, requestedBy: String?) throws(EditError) {
+        guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
+        try LibraryController.shared.place(id, in: doc, placement: placement, newID: newID, separate: true)
+        doc.model.status = requestedBy.map { L10n.f("status.requestedBy", $0) }
+    }
+
+    func handout(_ document: AgentDocument, options: Handout.Options) -> (html: String, omitted: Int) {
+        guard let doc = document as? TalkDocument else { return ("", 0) }
+        return HandoutRenderer.html(for: doc, options: options)
     }
 }

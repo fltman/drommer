@@ -19,6 +19,9 @@
 | Play › Present | ⌥⌘P |
 | Play › Stop Presenting | ⌘. |
 | View › Show Sidebar | ⌃⌘S |
+| View › Show Inspector | ⌥⌘I |
+| Window › Slide Library | ⇧⌘L |
+| Edit › Cut, Copy, Paste (slides in the list) | ⌘X, ⌘C, ⌘V |
 | Window › Minimize | ⌘M |
 
 While presenting (presenter window or stage in front): → ↓ space or Page Down for next, ← ↑ or Page Up for back, H hold, B black stage, K play or pause the film, T the timer.

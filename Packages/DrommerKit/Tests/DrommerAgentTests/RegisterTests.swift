@@ -35,7 +35,7 @@ import Testing
     @Test func commandsRunKnownOperationsAndKeepOffSystemShortcuts() {
         var seen: Set<String> = []
         for c in Operations.commands {
-            if let op = c.operation { #expect(Operations.named(op) != nil, "\(c.id) runs an unknown op") }
+            if let op = c.operation { #expect((Operations.all + Operations.endpoints).contains { $0.name == op }, "\(c.id) runs an unknown op") }
             guard let s = Operations.shortcutName(c) else { continue }
             #expect(!Operations.reservedShortcuts.contains(s), "\(c.id) takes the system shortcut \(s)")
             #expect(seen.insert(s).inserted, "\(s) is used twice")

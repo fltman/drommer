@@ -55,12 +55,18 @@ for m in re.finditer(r'Operation\(name: "([a-z_]+)"', register):
 for m in re.finditer(r'Command\(id: "([a-zA-Z0-9.]+)"', register):
     used.add("cmd." + m.group(1))
 
+# A family of keys chosen at run time: L10n.t("transition.\(…)") uses every key that starts with "transition.".
+for text in swift.values():
+    for m in re.finditer(r'L10n\.[tf]\(\s*"([a-zA-Z.]+\.)\\\(', text):
+        used.update(k for k in catalog if k.startswith(m.group(1)))
+
 # A key handed on to a helper (big("presenter.prev", …), StateBadge(key: …)) is a literal that names a key.
 for text in swift.values():
     for m in re.finditer(r'"([a-z][a-zA-Z0-9]*\.[a-zA-Z0-9.]+)"', text):
         if m.group(1) in catalog:
             used.add(m.group(1))
 
+used = {k for k in used if not k.endswith(".")}
 for key in sorted(used - catalog.keys()):
     problems.append(f"{key}: used in the app but missing from the catalog")
 for key in sorted(catalog.keys() - used):

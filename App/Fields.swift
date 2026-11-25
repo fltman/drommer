@@ -1,0 +1,72 @@
+import AppKit
+import SwiftUI
+
+/// A text field that edits a draft and commits it as one named undo step when you press Return or leave the field
+/// (COMFORT: a gesture is one step). Esc lets the draft go (COMFORT 43). A draft is committed when the field goes
+/// away too, so text you typed survives switching slides (COMFORT 8, 57). A value that changes from elsewhere
+/// (undo, an agent) replaces the draft only while you aren't typing in it (COMFORT 58).
+struct CommitField: View {
+    let label: String
+    let value: String
+    var prompt: String = ""
+    var axis: Axis = .horizontal
+    let commit: (String) -> Void
+
+    @State private var draft: String?
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TextField(label, text: Binding(get: { draft ?? value }, set: { draft = $0 }), prompt: prompt.isEmpty ? nil : Text(prompt), axis: axis)
+            .lineLimit(axis == .vertical ? 2...12 : 1...1)
+            .focused($focused)
+            .onSubmit { save() }
+            .onChange(of: focused) { _, now in if !now { save() } }
+            .onExitCommand { draft = nil }
+            .onDisappear { save() }
+    }
+
+    private func save() {
+        guard let d = draft else { return }
+        draft = nil
+        if d != value { commit(d) }
+    }
+}
+
+/// A list of lines (notes, points) edited as text, one item per line.
+struct CommitLines: View {
+    let label: String
+    let value: [String]
+    let commit: ([String]) -> Void
+
+    var body: some View {
+        CommitField(label: label, value: value.joined(separator: "\n"), axis: .vertical) { text in
+            commit(text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+        }
+    }
+}
+
+/// A web address field: commits only an http or https address (or empty, which clears); otherwise it says why
+/// where it happened and keeps what you typed (COMFORT 54, 58).
+struct CommitURL: View {
+    let label: String
+    let value: String
+    let commit: (String) -> Void
+    @State private var problem = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            CommitField(label: label, value: value, prompt: "https://") { text in
+                let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                if t.isEmpty || Self.isWeb(t) { problem = false; commit(t) } else { problem = true; NSSound.beep() }
+            }
+            if problem {
+                Label(L10n.t("field.badURL"), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    static func isWeb(_ s: String) -> Bool {
+        guard let u = URL(string: s), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme), u.host?.isEmpty == false else { return false }
+        return true
+    }
+}
