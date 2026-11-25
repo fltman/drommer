@@ -19,19 +19,43 @@ public enum FlashCounter {
     /// The most flashes in any one second that happen over at least `area` of the picture (an upper bound: each
     /// cell's own worst second, so cells flashing at different moments still count together).
     public static func worstFlashesPerSecond(_ frames: [Frame], area: Double = areaThreshold) -> Double {
+        worst(frames, area: area) { transitions($0) }
+    }
+
+    /// The same for the red flash threshold: frames of `redness` values, a change of 20 or more counts.
+    public static func worstRedFlashesPerSecond(_ frames: [Frame], area: Double = areaThreshold) -> Double {
+        worst(frames, area: area) { transitions($0, minimum: 20, darkerBelow: .infinity) }
+    }
+
+    /// WCAG's measure for saturated red, from linear R, G, B (0…1): (R − G − B) × 320 where red is saturated
+    /// (R / (R + G + B) ≥ 0.8), else 0.
+    public static func redness(r: Double, g: Double, b: Double) -> Double {
+        let sum = r + g + b
+        guard sum > 0, r / sum >= 0.8 else { return 0 }
+        return max(0, r - g - b) * 320
+    }
+
+    /// Relative luminance from sRGB components 0…1.
+    public static func luminance(r: Double, g: Double, b: Double) -> Double {
+        0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+    }
+
+    public static func linear(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+
+    static func worst(_ frames: [Frame], area: Double, _ changes: ([(Double, Double)]) -> [Double]) -> Double {
         guard let n = frames.first?.cells.count, n > 0 else { return 0 }
         var perCell: [Int] = []
         for c in 0..<n {
-            let changes = transitions(frames.map { ($0.time, $0.cells[c]) })
-            perCell.append(mostInOneSecond(changes))
+            perCell.append(mostInOneSecond(changes(frames.map { ($0.time, $0.cells[c]) })))
         }
         let needed = max(1, Int((area * Double(n)).rounded(.up)))
         let sorted = perCell.sorted(by: >)
         return Double(sorted[min(needed, sorted.count) - 1]) / 2
     }
 
-    /// The times of a cell's changes of 10 % or more (darker under 0.80), each opposite to the one before.
-    static func transitions(_ samples: [(Double, Double)]) -> [Double] {
+    /// The times of a cell's changes of `minimum` or more (the darker under `darkerBelow`), each opposite to the one
+    /// before: for luminance 0.1 and 0.80.
+    static func transitions(_ samples: [(Double, Double)], minimum: Double = 0.1, darkerBelow: Double = 0.8) -> [Double] {
         guard var anchor = samples.first?.1 else { return [] }
         var direction = 0   // +1 rising, −1 falling, 0 not yet
         var out: [Double] = []
@@ -41,7 +65,7 @@ public enum FlashCounter {
                 anchor = v   // further the same way: the change grows, it isn't a new one
                 continue
             }
-            if abs(d) >= 0.1, min(v, anchor) < 0.8 {
+            if abs(d) >= minimum, min(v, anchor) < darkerBelow {
                 out.append(t)
                 direction = d > 0 ? 1 : -1
                 anchor = v
