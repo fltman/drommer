@@ -555,3 +555,7 @@ op.redo	Redo	Gör om
 op.media_read	Read Media	Läs media
 op.library_remove	Remove from Library	Ta bort ur biblioteket
 op.library_restore	Put Back in Library	Lägg tillbaka i biblioteket
+job.handoutPDF	An agent is making the handout PDF…	En agent gör åhörarkopian som PDF…
+op.job_read	Follow a Job	Följ ett jobb
+op.job_result	Fetch a Job's File	Hämta ett jobbs fil
+op.job_cancel	Stop a Job	Stoppa ett jobb

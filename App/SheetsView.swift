@@ -190,6 +190,8 @@ final class PDFMaker: NSObject, WKNavigationDelegate {
     static let shared = PDFMaker()
     private var web: WKWebView?
     private var job: (url: URL, done: (Bool) -> Void)?
+    /// One PDF at a time (one off-screen web view).
+    var busy: Bool { job != nil }
 
     /// The PDF is printed to a hidden name beside the target and moved into place only when it is whole (COMFORT,
     /// Jämmer's lesson): an interrupted export never leaves half a file under the real name.

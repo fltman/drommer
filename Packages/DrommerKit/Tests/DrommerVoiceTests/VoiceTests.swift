@@ -156,6 +156,8 @@ final class FakeFileJammer: @unchecked Sendable {
     var fail: (Int, String)?
     /// The finished job read for the second time (Jämmer gives the words once).
     var gone: String?
+    /// The job never finishes (to stop it).
+    var forever = false
     func handle(_ r: URLRequest) -> (Data, HTTPURLResponse) {
         let path = r.url!.path, q = r.url!.query ?? ""
         lock.withLock { log.append("\(r.httpMethod ?? "GET") \(path)\(q.isEmpty ? "" : "?" + q)") }
@@ -175,7 +177,7 @@ final class FakeFileJammer: @unchecked Sendable {
         case ("POST", "/api/v1/transcribe/file"): return ok(202, ["job": ["id": "j1", "status": "queued", "progress": 0]])
         case ("GET", "/api/v1/jobs/j1"):
             let n = lock.withLock { polls += 1; return polls }
-            if n < 3 { return ok(200, ["job": ["id": "j1", "status": "running", "progress": 0.5]]) }
+            if n < 3 || forever { return ok(200, ["job": ["id": "j1", "status": "running", "progress": 0.5]]) }
             if let gone { return ok(200, ["job": ["id": "j1", "status": "done", "progress": 1, "result": ["gone": true, "why": gone]]]) }
             return ok(200, ["job": ["id": "j1", "status": "done", "progress": 1, "result": [
                 "words": [["text": "Hej", "start": 0.0, "end": 0.4, "confidence": 0.9], ["text": "alla.", "start": 0.4, "end": 0.9, "confidence": 0.9]],
@@ -228,5 +230,15 @@ final class FakeFileJammer: @unchecked Sendable {
             do { _ = try await client(j).transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE"); Issue.record("should throw") }
             catch { if case .failed(let m) = error { #expect(m.contains("Transcribe again")) } else { Issue.record("\(error)") } }
         }
+    }
+
+    @Test func stoppingSendsDeleteToJammer() async throws {
+        let j = FakeFileJammer(); j.forever = true
+        let c = client(j)
+        let task = Task { try await c.transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE") }
+        for _ in 0..<200 where !j.lock.withLock({ j.log.contains("GET /api/v1/jobs/j1") }) { try await Task.sleep(for: .milliseconds(5)) }
+        task.cancel()
+        _ = await task.result
+        #expect(j.lock.withLock { j.log.contains("DELETE /api/v1/jobs/j1") }, "Stop in Drömmer stops the job in Jämmer")
     }
 }

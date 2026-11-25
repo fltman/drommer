@@ -2,15 +2,18 @@
 // refuses (in the spirit of the series' safemenu). No synthetic keys. For Drömmer's GUI tests, under the GUI lock:
 //
 //   swift scripts/axset.swift --pid 1234 inspectorTitle "New title"
+//   swift scripts/axset.swift --pid 1234 paletteField "slide" --no-confirm    (typed only: Return would run something)
 //
 // Refuses unless: the pid is the frontmost app; exactly one text field in its windows has that exact identifier,
 // title or description; it takes a value. Exit 0 set, 3 refused, 2 usage.
 import AppKit
 import ApplicationServices
 
-let args = CommandLine.arguments
+var args = CommandLine.arguments
+let confirm = !args.contains("--no-confirm")
+args.removeAll { $0 == "--no-confirm" }
 guard args.count == 5, args[1] == "--pid", let pid = Int32(args[2]) else {
-    FileHandle.standardError.write(Data("usage: axset.swift --pid <pid> <field> <value>\n".utf8)); exit(2)
+    FileHandle.standardError.write(Data("usage: axset.swift --pid <pid> <field> <value> [--no-confirm]\n".utf8)); exit(2)
 }
 let name = args[3], value = args[4]
 guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else {
@@ -42,5 +45,5 @@ AXUIElementSetAttributeValue(field, kAXFocusedAttribute as CFString, kCFBooleanT
 guard AXUIElementSetAttributeValue(field, kAXValueAttribute as CFString, value as CFString) == .success else {
     FileHandle.standardError.write(Data("axset: setting \"\(name)\" failed\n".utf8)); exit(3)
 }
-AXUIElementPerformAction(field, kAXConfirmAction as CFString)
+if confirm { AXUIElementPerformAction(field, kAXConfirmAction as CFString) }
 print("set \"\(name)\"")

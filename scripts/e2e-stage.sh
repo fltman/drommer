@@ -47,17 +47,18 @@ front; swift scripts/axbuttons.swift --pid "$PID"
 press "Close"; sleep 0.5
 # View › Command Palette… (⌘K): every command in the menus; pictured with a query typed, closed from the menu again.
 menu "View" "Command Palette…"; sleep 1
-setfield paletteField "slide"; sleep 0.6
-shot palette.png "Command Palette"
-menu "View" "Command Palette…"; sleep 0.5
+setfield paletteField "slide" --no-confirm; sleep 0.6
+shot palette.png "Command Palette" | tee "$OUT/palette.said"
+# Closed from the menu only if it is still open (the menu item opens it when it isn't).
+grep -q "^picture:" "$OUT/palette.said" && { menu "View" "Command Palette…"; sleep 0.5; }
 
 # Presenting: the terminal types and moves on by itself; then Particle Swirl on the stage; then the captioned film.
 post /api/v1/documents/$D/steps '{"steps": [{"op": "appearance_set", "params": {"transition": "particles"}}]}' >/dev/null
 menuis off "Play" "Stop Presenting"
 menu "Play" "Present"; sleep 1.5
+press "Present"; sleep 1   # the preflight sheet
 waitfor 'd["presenting"]' 6   # the film's media is written first
 menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Play" "Connect Phone…"
-press "Present"; sleep 1
 shot stage-terminal.png "Stage"
 waitfor 'd["step"] == 1' 8
 echo "the terminal intro moved on by itself"

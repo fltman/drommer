@@ -49,6 +49,10 @@ for path, text in swift.items():
     for m in re.finditer(r'\.off\("([^"]+)"\)', text):
         used.add(m.group(1))
 
+# A job's label is a catalog key the window shows while it runs (JobBoard.start(kind:label:) in the router).
+router = open(os.path.join(root, "Packages/DrommerKit/Sources/DrommerAgent/Router.swift"), encoding="utf-8").read()
+for m in re.finditer(r'label: "(job\.[a-zA-Z.]+)"', router):
+    used.add(m.group(1))
 register = open(os.path.join(root, "Packages/DrommerKit/Sources/DrommerAgent/Operations.swift"), encoding="utf-8").read()
 for m in re.finditer(r'Operation\(name: "([a-z_]+)"', register):
     used.add("op." + m.group(1))

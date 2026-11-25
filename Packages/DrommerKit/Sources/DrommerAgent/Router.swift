@@ -117,6 +117,10 @@ public protocol AgentHost: AnyObject {
     func placeFromLibrary(_ id: UUID, in document: AgentDocument, placement: Placement, newID: UUID, requestedBy: String?) throws(EditError)
     /// The audience handout of a talk.
     func handout(_ document: AgentDocument, options: Handout.Options) -> (html: String, omitted: Int)
+    /// The handout as a 16:9 PDF, one slide per page (made off screen; takes a moment).
+    func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data
+    /// Long work agents follow at /api/v1/jobs.
+    var jobs: JobBoard { get }
 }
 
 @MainActor
@@ -167,6 +171,29 @@ public enum AgentRouter {
         case ["api", "v1", "presentation", "commands"]:
             try only("POST"); try noQuery()
             return try presentationCommand(r.body, host: host, requester: requester)
+        case let p where (p.count == 4 || p.count == 5) && p[0] == "api" && p[1] == "v1" && p[2] == "jobs":
+            try noQuery()
+            let id = p[3]
+            guard host.jobs.exists(id) else { throw .notFound("No job \(id). Jobs are kept for an hour after they end.") }
+            if p.count == 5 {
+                guard p[4] == "result" else { throw .notFound("No such call. GET \(AgentAPI.guidePath) lists them.") }
+                try only("GET")
+                guard let file = host.jobs.takeFile(id) else {
+                    throw .conflict("Job \(id) has no file to fetch: not done yet, not a file, or already fetched (GET /api/v1/jobs/\(id) says which).")
+                }
+                var response = Response.data(file.data, contentType: file.contentType)
+                response.headers["Content-Disposition"] = "attachment; filename=\"\(file.name.replacingOccurrences(of: "\"", with: ""))\""
+                return response
+            }
+            switch r.method {
+            case "GET":
+                return .json(["job": host.jobs.read(id) ?? [:]])
+            case "DELETE":
+                guard host.jobs.cancel(id) else { throw .conflict("Job \(id) had already ended.") }
+                return .json(["job": host.jobs.read(id) ?? [:]])
+            default:
+                throw .methodNotAllowed(r.method, ["GET", "DELETE"])
+            }
         case ["api", "v1", "library"]:
             switch r.method {
             case "GET":
@@ -295,6 +322,14 @@ public enum AgentRouter {
                 do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
                 let options = Handout.Options(language: body["language"] as? String ?? doc.talk.settings.language,
                                               includeSummary: body["includeSummary"] as? Bool ?? false)
+                if body["format"] as? String == "pdf" {
+                    let name = (doc.talk.settings.title.isEmpty ? doc.agentName : doc.talk.settings.title) + ".pdf"
+                    let id = host.jobs.start(kind: "handout_pdf", label: "job.handoutPDF") { [weak host] (_: JobBoard.Handle) async throws(EditError) -> JobBoard.Result in
+                        guard let host else { throw EditError("gone", "Drömmer is closing.") }
+                        return .file(try await host.handoutPDF(doc, options: options), contentType: "application/pdf", name: name)
+                    }
+                    return .json(["job": host.jobs.read(id) ?? [:]], status: 202)
+                }
                 let (html, omitted) = host.handout(doc, options: options)
                 var response = Response.text(html, contentType: "text/html; charset=utf-8")
                 response.headers["X-Drommer-Omitted-Media"] = String(omitted)
@@ -435,7 +470,8 @@ public enum AgentRouter {
     public static func status(port: UInt16, host: AgentHost) -> [String: Any] {
         ["app": ["name": AgentAPI.appName, "displayName": AgentAPI.displayName, "version": host.appVersion, "bundleID": host.bundleID],
          "api": AgentAPI.version, "port": Int(port), "pid": Int(host.processID),
-         "documents": host.openDocuments.count, "jobs": [Any](),
+         "documents": host.openDocuments.count,
+         "jobs": host.jobs.running.map { ["id": $0.id, "kind": $0.kind, "progress": $0.progress] as [String: Any] },
          "providerKeys": [String: Any](), "linkJournal": ["entries": 0, "broken": 0]]
     }
 

@@ -2942,6 +2942,23 @@
         }
       }
     },
+    "job.handoutPDF": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent is making the handout PDF…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En agent gör åhörarkopian som PDF…"
+          }
+        }
+      }
+    },
     "kind.image": {
       "extractionState": "manual",
       "localizations": {
@@ -4077,6 +4094,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dela med publiken"
+          }
+        }
+      }
+    },
+    "op.job_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop a Job"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa ett jobb"
+          }
+        }
+      }
+    },
+    "op.job_read": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow a Job"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Följ ett jobb"
+          }
+        }
+      }
+    },
+    "op.job_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetch a Job's File"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hämta ett jobbs fil"
           }
         }
       }

@@ -44,12 +44,17 @@ stopapp() { [[ -n "$PID" ]] && kill -0 "$PID" 2>/dev/null && ps -o command= -p "
 trap stopapp EXIT INT TERM
 TRAPZERR() { stopapp; }
 front() {
-  swift - "$PID" <<'SWIFT'
+  local said
+  said=$(swift - "$PID" <<'SWIFT'
 import AppKit
 let pid = Int32(CommandLine.arguments[1])!
-NSRunningApplication(processIdentifier: pid)?.activate()
+// Only when it isn't in front already: activating again makes the main window key, and a panel that closes when it
+// loses the keyboard (⌘K) would close under the test.
+if NSWorkspace.shared.frontmostApplication?.processIdentifier != pid { NSRunningApplication(processIdentifier: pid)?.activate(); print("activated") }
 SWIFT
-  sleep 1
+)
+  [[ "$said" == activated ]] && sleep 1
+  true
 }
 # A run that was stopped mid-talk leaves the crash journal, so the next launch asks Continue the Talk or Start Over
 # (2026-11-25: then still an app-modal alert, and phase 5 run 3 and phase 6 run 1 stopped on "Play › … is disabled"
@@ -84,7 +89,7 @@ menuis() {
   if [[ $want == on && $r -eq 0 ]] || [[ $want == off && $r -eq 3 && $said == *"is disabled"* ]]; then echo "menu ${(j: › :)@}: $want"; return 0; fi
   echo "FAIL: menu ${(j: › :)@} should be $want (safemenu --check exit $r: $said)"; [[ -n "${MENUIS_GO_ON:-}" ]] && return 0; exit 1
 }
-setfield() { idle; front; swift scripts/axset.swift --pid "$PID" "$1" "$2"; }
+setfield() { idle; front; swift scripts/axset.swift --pid "$PID" "$@"; }
 press() { idle; front; swift scripts/axpress.swift --pid "$PID" "$1"; }
 shot() {  # shot <file> <window title prefix>: the largest on-screen window of this pid with that title
   local wid

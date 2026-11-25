@@ -259,6 +259,12 @@ struct Footer: View {
                 ProgressView().controlSize(.mini)
                 Button(L10n.t("ai.stop")) { document.stopAI() }.controlSize(.small).help(L10n.t("ai.stopHelp")).accessibilityIdentifier("jobStop")
             }
+            // What agents have running (jobs at /api/v1/jobs), in every talk window, with Stop.
+            ForEach(server.agentJobs, id: \.id) { job in
+                ProgressView().controlSize(.mini)
+                Text(L10n.t(job.label)).lineLimit(1)
+                Button(L10n.t("ai.stop")) { server.jobs.cancel(job.id) }.controlSize(.small).accessibilityIdentifier("agentJobStop")
+            }
             if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail) }
             Spacer(minLength: 8)
             Text(L10n.f("footer.slides", model.talk.slides.count, model.talk.slides.reduce(0) { $0 + $1.subslides.count }))

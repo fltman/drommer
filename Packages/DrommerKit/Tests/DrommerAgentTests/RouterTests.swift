@@ -105,6 +105,14 @@ final class FakeHost: AgentHost {
         for a in newAssets { (document as? FakeDocument)?.media[a.file] = libraryMedia[a.file] }
         try document.apply(edits, actionName: "Add Slide from Library", requestedBy: requestedBy)
     }
+    let jobs = JobBoard()
+    var pdfGate: CheckedContinuation<Void, Never>?
+    var holdPDF = false
+    func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data {
+        if holdPDF { await withCheckedContinuation { pdfGate = $0 } }
+        if Task.isCancelled { throw EditError("canceled", "Stopped.") }
+        return Data("%PDF-1.7 \(document.talk.slides.count) slides".utf8)
+    }
     func handout(_ document: AgentDocument, options: Handout.Options) -> (html: String, omitted: Int) {
         Handout.html(talk: document.talk, options: options, image: { _ in nil }, still: { _ in nil }, qr: { _ in nil })
     }
@@ -362,6 +370,40 @@ struct Client {
         #expect(c.call("GET", "/api/v1/library/\(libID)").status == 200)
         #expect(c.call("POST", "/api/v1/library/\(libID)/restore").status == 404, "only what was removed comes back")
         #expect(c.call("PUT", "/api/v1/library/\(libID)").status == 405)
+    }
+
+    @Test func thePDFHandoutIsAJobAndItsFileIsFetchedOnce() async {
+        let c = Client()
+        let id = c.newTalk()
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add", "params": ["fields": ["title": "Shown"]]]]])
+        let start = c.call("POST", "/api/v1/documents/\(id)/handout", json: ["format": "pdf"])
+        #expect(start.status == 202)
+        let job = (start.object!["job"] as! [String: Any])["id"] as! String
+        for _ in 0..<50 where (c.call("GET", "/api/v1/jobs/\(job)").object?["job"] as? [String: Any])?["status"] as? String != "done" { await Task.yield() }
+        let done = c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
+        #expect(done["status"] as? String == "done" && (done["result"] as? [String: Any])?["contentType"] as? String == "application/pdf")
+        let file = c.call("GET", "/api/v1/jobs/\(job)/result")
+        #expect(file.status == 200 && file.contentType == "application/pdf" && String(decoding: file.body, as: UTF8.self).hasPrefix("%PDF"))
+        #expect(c.call("GET", "/api/v1/jobs/\(job)/result").status == 409, "once")
+        #expect(c.call("DELETE", "/api/v1/jobs/\(job)").status == 409, "already ended")
+        #expect(c.call("GET", "/api/v1/jobs/job-nothing").status == 404)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/handout", json: ["format": "docx"]).status == 400)
+    }
+
+    @Test func aRunningJobIsListedAndCanBeStopped() async {
+        let c = Client()
+        c.host.holdPDF = true
+        let id = c.newTalk()
+        let job = (c.call("POST", "/api/v1/documents/\(id)/handout", json: ["format": "pdf"]).object!["job"] as! [String: Any])["id"] as! String
+        for _ in 0..<20 { await Task.yield() }
+        let listed = c.call("GET", "/api/v1/status").object!["jobs"] as! [[String: Any]]
+        #expect(listed.map { $0["id"] as? String } == [job] && listed.first?["kind"] as? String == "handout_pdf")
+        let stopped = c.call("DELETE", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
+        #expect(stopped["status"] as? String == "canceled" && stopped["mayHaveBeenCharged"] == nil, "free work says nothing about charges")
+        c.host.pdfGate?.resume()
+        for _ in 0..<20 { await Task.yield() }
+        #expect((c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any])["status"] as? String == "canceled", "a stopped job stays stopped")
+        #expect((c.call("GET", "/api/v1/status").object!["jobs"] as! [Any]).isEmpty)
     }
 
     @Test func mediaIsReadBackAsItIs() {

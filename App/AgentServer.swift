@@ -19,7 +19,15 @@ final class AgentServer {
 
     var agentPrompt: String? { port.map(AgentAPI.agentPrompt) }
 
+    /// Long work agents follow at /api/v1/jobs; every talk window's footer shows what runs, with Stop.
+    @ObservationIgnored let jobs = JobBoard()
+    private(set) var agentJobs: [(id: String, label: String)] = []
+
     func start() {
+        jobs.changed = { [weak self] in
+            guard let self else { return }
+            self.agentJobs = self.jobs.running.map { ($0.id, $0.label) }
+        }
         guard listener == nil else { return }
         Task {
             for candidate in AgentAPI.ports {
@@ -157,6 +165,19 @@ final class AppAgentHost: AgentHost {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
         try LibraryController.shared.place(id, in: doc, placement: placement, newID: newID, separate: true)
         doc.model.status = requestedBy.map { L10n.f("status.requestedBy", $0) }
+    }
+
+    var jobs: JobBoard { AgentServer.shared.jobs }
+
+    func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data {
+        guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
+        guard !PDFMaker.shared.busy else { throw EditError("busy", "Another PDF is being made; try again in a moment.") }
+        let (html, _) = HandoutRenderer.html(for: doc, options: options)
+        let url = FileManager.default.temporaryDirectory.appending(path: "handout-\(UUID().uuidString).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let ok = await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in PDFMaker.shared.make(html: html, to: url) { c.resume(returning: $0) } }
+        guard ok, let data = try? Data(contentsOf: url) else { throw EditError("pdf_failed", "The PDF couldn't be made.") }
+        return data
     }
 
     func handout(_ document: AgentDocument, options: Handout.Options) -> (html: String, omitted: Int) {
