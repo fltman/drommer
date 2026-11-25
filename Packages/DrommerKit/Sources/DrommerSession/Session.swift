@@ -139,6 +139,19 @@ public enum Glitch {
         default: .subtle
         }
     }
+
+    /// Safe for photosensitive viewers (WCAG 2.3.1: at most three flashes in any second), shown to an audience that
+    /// can't turn it off: the torn bands change at most three times a second, and the white flash comes at most once a
+    /// second, only in the surge, for a sixth of a second.
+    public static let changesPerSecond = 3.0
+
+    /// Which picture of the bands to draw: changes `changesPerSecond` times a second.
+    public static func tick(_ elapsed: TimeInterval) -> Int { Int(max(0, elapsed) * changesPerSecond) }
+
+    /// Whether the white flash is on.
+    public static func flash(_ elapsed: TimeInterval) -> Bool {
+        phase(elapsed) == .surge && elapsed.truncatingRemainder(dividingBy: 1) < 1.0 / 6
+    }
 }
 
 public enum NavigationMode: String, Codable, Sendable, CaseIterable {

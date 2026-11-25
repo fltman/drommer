@@ -218,6 +218,22 @@ func presentedTalk() -> Talk {
 }
 
 @Suite struct GlitchTests {
+    /// WCAG 2.3.1: no second of the glitch has more than three changes of the bands, or more than three flashes.
+    @Test func neverMoreThanThreeChangesOrFlashesInAnySecond() {
+        let rate = 120.0
+        let samples = Array(stride(from: 0.0, to: Glitch.duration, by: 1 / rate))
+        var bandChanges: [Double] = [], flashStarts: [Double] = []
+        for (i, t) in samples.enumerated() where i > 0 {
+            if Glitch.tick(t) != Glitch.tick(samples[i - 1]) { bandChanges.append(t) }
+            if Glitch.flash(t) && !Glitch.flash(samples[i - 1]) { flashStarts.append(t) }
+        }
+        for start in stride(from: 0.0, to: Glitch.duration, by: 0.05) {
+            #expect(bandChanges.filter { $0 >= start && $0 < start + 1 }.count <= 3, "band changes in the second from \(start)")
+            #expect(flashStarts.filter { $0 >= start && $0 < start + 1 }.count <= 3, "flashes in the second from \(start)")
+        }
+        #expect(!flashStarts.isEmpty && flashStarts.allSatisfy { Glitch.phase($0) == .surge }, "it still flashes, in the surge only")
+    }
+
     @Test func startsOnceAndEndsWithANewPicture() throws {
         var s = Session(presenting: Talk(slides: [Slide(content: SlideContent(title: "A")), Slide(content: SlideContent(title: "B"))]))
         let t0 = Date(timeIntervalSince1970: 100)

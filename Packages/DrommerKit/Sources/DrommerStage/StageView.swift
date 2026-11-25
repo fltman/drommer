@@ -435,7 +435,8 @@ struct GlitchOverlay: View {
     }
 
     func draw(_ phase: Glitch.Phase, t: TimeInterval, in g: inout GraphicsContext, size: CGSize) {
-        let tick = Int(t * (reduceMotion ? 0 : 12))
+        // At most three changes a second, and at most one flash a second (Glitch, photosensitive viewers).
+        let tick = reduceMotion ? 0 : Glitch.tick(t)
         let strength: Double = switch phase {
         case .subtle: 0.15
         case .code: 0.35
@@ -461,8 +462,8 @@ struct GlitchOverlay: View {
                 g.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.25 * strength)))
                 y += step
             }
-            if phase == .surge, !reduceMotion, noise(tick, 999) < 0.3 {
-                g.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white.opacity(0.25)))
+            if !reduceMotion, Glitch.flash(t) {
+                g.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white.opacity(0.2)))
             }
         }
         if phase == .orb || phase == .recovery {
