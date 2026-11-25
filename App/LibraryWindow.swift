@@ -28,6 +28,7 @@ struct LibraryView: View {
     @State private var library = LibraryController.shared
     @State private var query = ""
     @State private var selection: UUID?
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         let found = library.library.search(query)
@@ -80,6 +81,9 @@ struct LibraryView: View {
         .background(Theme.background)
         .tint(Theme.accentFill)
         .searchable(text: $query, placement: .toolbar, prompt: Text(L10n.t("library.search")))
+        // Opened to find a slide: the cursor starts in the search field (COMFORT 62).
+        .searchFocused($searchFocused)
+        .onAppear { searchFocused = true }
     }
 
     var frontTalk: TalkDocument? { AppAgentHost.shared.talks.first }

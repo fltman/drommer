@@ -83,6 +83,8 @@ struct InspectorView: View {
                 }
             }
             .formStyle(.grouped)
+            // Picker values here are drawn as text: Nattblå (5.0 : 1 on these rows), not the fill (3.3).
+            .tint(Theme.accent)
         }
         .id(id)
     }
