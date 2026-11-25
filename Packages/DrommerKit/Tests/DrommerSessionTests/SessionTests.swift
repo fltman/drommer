@@ -101,7 +101,7 @@ func presentedTalk() -> Talk {
         }
         // The stage's slide type has exactly the public fields; a new field has to be added here on purpose.
         let keys = Set(Mirror(reflecting: StageSlide(SlideContent())).children.compactMap(\.label))
-        #expect(keys == ["title", "accent", "showTitle", "media", "qr", "fullscreenMedia", "backgroundFilm", "videoBackdrop", "transition"])
+        #expect(keys == ["title", "accent", "showTitle", "media", "qr", "fullscreenMedia", "backgroundFilm", "videoBackdrop", "transition", "captions"])
     }
 }
 
@@ -270,5 +270,18 @@ func presentedTalk() -> Talk {
         try s.apply(.hold); try s.apply(.next)
         #expect(s.state.terminalStartedAt == nil && !s.terminalShouldAdvance(at: t0 + 9))
         #expect(try !s.apply(.terminalStart), "a slide without a terminal doesn't start one")
+    }
+}
+
+@Suite struct StageCaptionTests {
+    @Test func theStageGetsTheChosenTrackOnly() throws {
+        var film = MediaAsset(id: "m-f", kind: .video, name: "f.mp4", file: "f.mp4", bytes: 1, sha256: "f")
+        film.captions = CaptionSet(language: "sv", engine: "e", cues: [Cue(start: 0, end: 2, text: "Hej")], translations: ["en": [Cue(start: 0, end: 2, text: "Hi")]])
+        var c = SlideContent(title: "Film", media: .video(asset: "m-f", autoplay: true, startLabel: ""))
+        let none = Session(presenting: Talk(assets: [film], slides: [Slide(content: c)]))
+        #expect(none.stage.slide?.captions == nil, "no track chosen, no captions")
+        c.captionTrack = "en"
+        let en = Session(presenting: Talk(assets: [film], slides: [Slide(content: c)]))
+        #expect(en.stage.slide?.captions?.first?.text == "Hi")
     }
 }

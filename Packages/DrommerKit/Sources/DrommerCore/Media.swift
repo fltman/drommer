@@ -96,6 +96,8 @@ public struct MediaAsset: Codable, Equatable, Sendable, Identifiable {
     public var bytes: Int64
     /// SHA-256 of the bytes, hex, so the same file added twice is stored once.
     public var sha256: String
+    /// A film's captions, once transcribed (nil: none yet).
+    public var captions: CaptionSet?
 
     public init(id: String, kind: Kind, name: String, file: String, bytes: Int64, sha256: String) {
         self.id = id

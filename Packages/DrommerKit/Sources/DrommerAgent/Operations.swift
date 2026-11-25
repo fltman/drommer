@@ -78,6 +78,7 @@ public enum Operations {
         .init("backgroundFilm", .string("A video asset played silently behind the slide. null removes it.", max: 64, nullable: true)),
         .init("videoBackdrop", .bool("Also show a film enlarged and blurred behind itself.")),
         .init("transition", .string("This slide's entrance; null follows the talk.", max: 16, oneOf: TransitionStyle.allCases.map(\.rawValue), nullable: true)),
+        .init("captionTrack", .string("A film slide's captions: \"original\" or a translation's language code; null shows none. The film must have captions (made in the app).", max: 16, nullable: true)),
         .init("notes", .strings("Speaker notes, private.", maxItems: Limits.notes, itemMax: Limits.noteLength)),
         .init("sourceText", .string("Source material, private.", max: Limits.longText)),
         .init("sourceURL", .string("Where the material came from, private.", max: 2_000)),
@@ -341,6 +342,7 @@ public enum Operations {
             s.sourceURL = u
         }
         if f.has("transition") { s.transition = .some(f.string("transition").flatMap(TransitionStyle.init(rawValue:))) }
+        if f.has("captionTrack") { s.captionTrack = .some(f.string("captionTrack")) }
         if f.has("backgroundFilm") { s.backgroundFilm = .some(f.string("backgroundFilm")) }
         if f.has("qr") {
             if let q = f.object("qr") {

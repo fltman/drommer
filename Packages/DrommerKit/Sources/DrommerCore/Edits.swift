@@ -20,6 +20,7 @@ public struct SlidePatch: Equatable, Sendable {
     public var backgroundFilm: String??
     public var videoBackdrop: Bool?
     public var transition: TransitionStyle??
+    public var captionTrack: String??
     public var notes: [String]?
     public var sourceText: String?
     public var sourceURL: String?
@@ -44,6 +45,7 @@ public struct SlidePatch: Equatable, Sendable {
         if let backgroundFilm { c.backgroundFilm = backgroundFilm }
         if let videoBackdrop { c.videoBackdrop = videoBackdrop }
         if let transition { c.transition = transition }
+        if let captionTrack { c.captionTrack = captionTrack }
         if let notes { c.notes = notes }
         if let sourceText { c.sourceText = sourceText }
         if let sourceURL { c.sourceURL = sourceURL }
@@ -114,6 +116,8 @@ public enum TalkEdit: Equatable, Sendable {
     case copySlide(id: UUID, newID: UUID, placement: Placement?)
     case setTranslation(id: UUID, language: String, translation: SlideTranslation?)
     case addAsset(MediaAsset)
+    /// A film's captions set (nil removes them); every slide showing that film can then pick a track.
+    case setCaptions(asset: String, captions: CaptionSet?)
     /// Puts in a whole main slide with its subslides (from the library, or pasted). Every id must be new to the talk.
     case insertSlide(Slide, placement: Placement)
 }
@@ -233,6 +237,10 @@ extension Talk {
             case .subslide(let i, let j): t.slides[i].subslides[j].content.translations[language] = translation
             case nil: throw EditError("not_found", "No slide with id \(id).")
             }
+        case .setCaptions(let id, let captions):
+            guard let i = t.assets.firstIndex(where: { $0.id == id }) else { throw EditError("not_found", "No asset with id \(id).") }
+            guard t.assets[i].kind == .video else { throw EditError("not_a_film", "Captions belong to films; \(id) is an image.") }
+            t.assets[i].captions = captions
         case .addAsset(let asset):
             guard t.asset(asset.id) == nil else { throw EditError("duplicate_id", "An asset with id \(asset.id) already exists.") }
             t.assets.append(asset)

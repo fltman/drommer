@@ -73,7 +73,7 @@ curl -s $BASE/api/v1/documents/$ID
 | `slide_copy` | Copy a slide (with its subslides) or a subslide, right after it unless placed. Returns the copy's id. | `id`, `after`, `before` |
 | `translation_set` | Set or remove (fields: null) a slide's version in another language. | `id`, `language`, `fields` |
 
-A slide's `fields`: `title`, `accent` (the title's second line), `showTitle`, `enabled` (false skips it when presenting), `media`, `qr` (`{"url", "position"}`), `fullscreenMedia`, `backgroundFilm` (a video asset id), `videoBackdrop`, `transition` (null follows the talk), and the private fields that never reach the stage: `notes` (a list), `sourceText`, `sourceURL`, `mediaDescription`, `summary`, `points`, `question`, `cue`, `keywords`.
+A slide's `fields`: `title`, `accent` (the title's second line), `showTitle`, `enabled` (false skips it when presenting), `media`, `qr` (`{"url", "position"}`), `fullscreenMedia`, `backgroundFilm` (a video asset id), `videoBackdrop`, `transition` (null follows the talk), `captionTrack` (a film's captions: `"original"` or a translation's language, null none), and the private fields that never reach the stage: `notes` (a list), `sourceText`, `sourceURL`, `mediaDescription`, `summary`, `points`, `question`, `cue`, `keywords`.
 
 `media` by `kind`: `image` and `video` take `asset` (an id from `…/media`; a video also `autoplay` and `startLabel`), `web` and `link` take `url`, `terminal` takes `prompt` (and `showThinking`, `autoAdvance`), `poll` takes `question` (≤ 180 characters) and `options` (2–6 different, ≤ 80 each). `null` removes media, a QR code or a background film.
 

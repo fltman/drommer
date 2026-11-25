@@ -108,3 +108,31 @@ func patch(_ f: (inout SlidePatch) -> Void) -> SlidePatch {
         #expect(t3.content(of: a1)?.translations.isEmpty == true)
     }
 }
+
+@Suite struct CaptionTests {
+    @Test func wordsBecomeReadableCues() {
+        let w: [Captions.Word] = [
+            .init(text: "Hello", start: 0, end: 0.4), .init(text: "everyone.", start: 0.4, end: 0.9),
+            .init(text: "Today", start: 1.0, end: 1.3), .init(text: "we", start: 1.3, end: 1.4), .init(text: "talk", start: 1.4, end: 1.7),
+            .init(text: "after", start: 3.0, end: 3.3), .init(text: "a", start: 3.3, end: 3.4), .init(text: "pause", start: 3.4, end: 3.8),
+        ]
+        let c = Captions.cues(from: w)
+        #expect(c.map(\.text) == ["Hello everyone.", "Today we talk", "after a pause"])
+        #expect(Captions.active(c, at: 1.5)?.text == "Today we talk")
+        #expect(Captions.active(c, at: 2.5) == nil)
+        let long = Captions.cues(from: (0..<30).map { Captions.Word(text: "word\($0)", start: Double($0) * 0.3, end: Double($0) * 0.3 + 0.3) })
+        #expect(long.allSatisfy { $0.text.count <= Captions.lineLimit && $0.end - $0.start <= Captions.longest + 0.3 })
+        #expect(zip(long, long.dropFirst()).allSatisfy { $0.end <= $1.start }, "no overlaps")
+    }
+
+    @Test func captionsBelongToFilmsAndSurviveSaving() throws {
+        var t = Talk(assets: [MediaAsset(id: "m-f", kind: .video, name: "f.mp4", file: "f.mp4", bytes: 1, sha256: "f"),
+                              MediaAsset(id: "m-i", kind: .image, name: "i.png", file: "i.png", bytes: 1, sha256: "i")])
+        let set = CaptionSet(language: "sv", engine: "pianissimo", cues: [Cue(start: 0, end: 1, text: "Hej")], translations: ["en": [Cue(start: 0, end: 1, text: "Hi")]])
+        t = try t.applying([.setCaptions(asset: "m-f", captions: set)])
+        #expect(throws: EditError.self) { try t.applying([.setCaptions(asset: "m-i", captions: set)]) }
+        let back = try JSONDecoder().decode(Talk.self, from: JSONEncoder().encode(t))
+        #expect(back.asset("m-f")?.captions == set && back.asset("m-i")?.captions == nil)
+        #expect(set.cues(track: "en")?.first?.text == "Hi" && set.cues(track: "de") == nil)
+    }
+}

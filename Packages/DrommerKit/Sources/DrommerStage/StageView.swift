@@ -236,6 +236,9 @@ struct SlideScene: View {
                 } else {
                     Image(systemName: "film").font(.system(size: 120 * scale)).foregroundStyle(.white.opacity(0.3))
                 }
+                if let cues = slide.captions, !cues.isEmpty {
+                    CaptionOverlay(player: player, cues: cues, scale: scale)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .web(let address):
@@ -562,5 +565,30 @@ struct TerminalScene: View {
             out = Text("\(out)\(next)")
         }
         return out
+    }
+}
+
+/// A film's captions, drawn over it in time with the player (presenter-2: a layer, never burned in).
+struct CaptionOverlay: View {
+    let player: StagePlayer
+    let cues: [Cue]
+    let scale: CGFloat
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.1)) { _ in
+            let t = player.player.currentTime().seconds
+            if t.isFinite, let cue = Captions.active(cues, at: t) {
+                Text(cue.text)
+                    .font(.system(size: 44 * scale, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 22 * scale).padding(.vertical, 10 * scale)
+                    .background(RoundedRectangle(cornerRadius: 10 * scale).fill(.black.opacity(0.62)))
+                    .padding(.bottom, 70 * scale)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .id(cue.start)
+            }
+        }
+        .allowsHitTesting(false)
     }
 }

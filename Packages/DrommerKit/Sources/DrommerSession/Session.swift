@@ -438,7 +438,7 @@ public struct Session: Equatable, Sendable {
     /// the brief and every other private field can't reach the audience (PLAN §2.3).
     public var stage: StageState {
         StageState(step: state.step, count: steps.count, epoch: state.epoch, version: state.version, blackout: state.blackout,
-                   insight: state.insight, slide: currentContent.map(StageSlide.init), videoPlaying: videoPlaying,
+                   insight: state.insight, slide: currentContent.map { StageSlide($0, talk: talk) }, videoPlaying: videoPlaying,
                    videoWaiting: videoWaiting, background: talk.appearance.background, transition: talk.appearance.transition,
                    glitchStartedAt: state.glitchStartedAt, terminalStartedAt: state.terminalStartedAt)
     }
@@ -493,8 +493,10 @@ public struct StageSlide: Codable, Equatable, Sendable {
     public var backgroundFilm: String?
     public var videoBackdrop: Bool
     public var transition: TransitionStyle?
+    /// The film's captions on the chosen track (public: the audience sees them).
+    public var captions: [Cue]?
 
-    public init(_ c: SlideContent) {
+    public init(_ c: SlideContent, talk: Talk? = nil) {
         title = c.title
         accent = c.accent
         showTitle = c.showTitle
@@ -504,6 +506,9 @@ public struct StageSlide: Codable, Equatable, Sendable {
         backgroundFilm = c.backgroundFilm
         videoBackdrop = c.videoBackdrop
         transition = c.transition
+        if let track = c.captionTrack, case .video(let asset, _, _)? = c.media {
+            captions = talk?.asset(asset)?.captions?.cues(track: track)
+        }
     }
 }
 

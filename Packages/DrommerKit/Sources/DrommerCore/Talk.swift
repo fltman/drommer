@@ -224,6 +224,8 @@ public struct SlideContent: Codable, Equatable, Sendable {
     public var videoBackdrop: Bool
     /// nil follows the talk's transition.
     public var transition: TransitionStyle?
+    /// Which captions a film slide shows: nil none, "original", or a translation's language.
+    public var captionTrack: String?
 
     // Private: the presenter view, the phone and AI only.
     public var notes: [String]
@@ -254,6 +256,7 @@ public struct SlideContent: Codable, Equatable, Sendable {
         self.backgroundFilm = backgroundFilm
         self.videoBackdrop = videoBackdrop
         self.transition = transition
+        self.captionTrack = nil
         self.notes = notes
         self.sourceText = sourceText
         self.sourceURL = sourceURL
@@ -267,7 +270,7 @@ public struct SlideContent: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case title, accent, showTitle, enabled, media, qr, fullscreenMedia, backgroundFilm, videoBackdrop, transition
+        case title, accent, showTitle, enabled, media, qr, fullscreenMedia, backgroundFilm, videoBackdrop, transition, captionTrack
         case notes, sourceText, sourceURL, mediaDescription, summary, points, question, cue, keywords, translations
     }
 
@@ -283,6 +286,7 @@ public struct SlideContent: Codable, Equatable, Sendable {
         backgroundFilm = try c.decodeIfPresent(String.self, forKey: .backgroundFilm)
         videoBackdrop = try c.decode(Bool.self, forKey: .videoBackdrop, default: false)
         transition = try c.decodeIfPresent(TransitionStyle.self, forKey: .transition)
+        captionTrack = try c.decodeIfPresent(String.self, forKey: .captionTrack)
         notes = try c.decode([String].self, forKey: .notes, default: [])
         sourceText = try c.decode(String.self, forKey: .sourceText, default: "")
         sourceURL = try c.decode(String.self, forKey: .sourceURL, default: "")
