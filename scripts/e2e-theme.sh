@@ -23,6 +23,7 @@ pictures() {  # pictures <label> [launch arguments…]
   sleep 1.5
   shot studio.png "Invented Theme Talk"
   menu "Window" "Slide Library"; sleep 1; shot library.png "Slide Library"
+  menu "File" "Close"; sleep 0.5   # the library is key; Present needs the talk window
   menu "View" "Command Palette…"; sleep 1; shot palette.png "Command Palette"
   menu "View" "Command Palette…"; sleep 0.4
   menu "Help" "Agent Access"; sleep 1.2; shot splash.png "Welcome to"; press "Close"; sleep 0.4
