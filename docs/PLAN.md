@@ -219,8 +219,8 @@ waits for Anders's yes in this window.
 **Can be done now** (tests and GUI under the series' rules):
 1. Last automated runs: `e2e-paid.sh` (the price questions and Cancel, through the Debug-only paid stub) and the Stop run of
    `e2e-jammer.sh` (a Jämmer guest from Jämmer's session), when Anders has been away a while.
-2. Site pictures: `e2e-screens.sh` (≤6 min, Drömmer's own windows, invented talk). Taken once on the old look; to be
-   retaken on the series' shape (12b4c5b): `hero.webp` and `studio.webp` (the Studio), `presenter.webp` and
+2. Site pictures: `e2e-screens.sh` (≤6 min, Drömmer's own windows, invented talk). **Retaken on the series' shape
+   2026-11-25 (b0ab4ed); once more after the presenter's slide became the hero (624cc48).** Taken once on the old look (12b4c5b): `hero.webp` and `studio.webp` (the Studio), `presenter.webp` and
    `polls.webp` (the presenter), `talk-settings.webp` (a sheet; it follows the system). `stage.webp` keeps the talk's
    own design and stands.
 3. Manual pass: every chapter against the app as it is now (Help › Agent Access, ⌘K, Paste Here, Continue the Talk as a
@@ -240,6 +240,23 @@ waits for Anders's yes in this window.
    cloned voice) and music cost money and need his yes and his track.
 8. Housekeeping: LICENSE (MIT, added 2026-11-25), README status, third-party notes (the relay's `ws` and Node; Apple's
    speech models are fetched by macOS), the version (0.1.0, build 1).
+
+**Anders's gathered round** (what automation can't do: a real pointer, his eyes, his key, his material). About 20
+minutes at the Mac, in the Debug build, with any invented talk of three or more slides:
+1. *Pointer* (COMFORT rows 21, 23, 38, 41, 48, 74):
+   - hover over the chips, the slide list and the presenter's buttons: each lights up, the pointer is an arrow (21);
+   - Tab through the Studio and the presenter: the focus ring is visible and never jumps on its own (23);
+   - in the slide list and the library, a click selects, a double click opens or uses (38);
+   - drag a slide in the list and press Esc mid-drag: it goes back (41);
+   - drag a file Drömmer can't use (a .zip) onto the slide: the pointer shows "not allowed" and nothing changes (48);
+   - in a talk of 30+ slides, drag one towards the list's bottom edge: the list scrolls by itself (74).
+2. *Drag reorder* in the slide list: the slide lands where it was dropped, ⌘Z puts it back in one step.
+3. *Your talks*: File › Import presenter-2 Talk… on one or two of your real talks (read where they are, never copied
+   into the repo); slides, media and notes come over; anything odd goes into PLAN.
+4. *Your key* (each a paid call, only on your yes): Listen with Live Analysis for a minute, so the film's
+   `stage-insight` shot can be taken; one Generate Image and one Describe Image at the price shown.
+5. *The phone* through your relay (mobil.bjarby.com is yours): scan the QR code, vote in a poll, send a question.
+6. *The film*: the 12 shots in `film/` look right to you; your voice and your track (both your yes).
 
 **Release** (each step only after Anders's yes in this window, in this order):
 1. A Release build (`scripts/build.sh Release`, under the build lock).

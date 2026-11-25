@@ -94,4 +94,4 @@ Efter genomgången (fas 7, 2026-11-25), det som tillkommit:
 - Jobb som agenter startar (PDF, textning, bilder) syns i varje föredragsfönsters statusrad med Stoppa.
 - Rad 59 rättad, för fönstret och för agentens generate_image och describe_image.
 
-Prövade i GUI 2026-11-25: 12, 27, 57 ok; 62 rättad. Raderna 21, 23, 38, 41, 48 och 74 behöver en riktig pekare eller ögon: Anders samlade runda.
+Prövade i GUI 2026-11-25: 12, 27, 57 ok; 62 rättad. Raderna 21, 23, 38, 41, 48 och 74 behöver en riktig pekare eller ögon: Anders samlade runda (PLAN §7, punkt 1, med vad som ska synas).
