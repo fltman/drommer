@@ -74,6 +74,7 @@ final class PresentationController {
         VoiceController.shared.stop()
         PhoneController.shared.disconnect()
         PollController.shared.stop()
+        SMSController.shared.stop()
         // Clear everything first: closing the presenter window calls back here (its delegate), and must find nothing to do.
         let stage = stageWindow, presenter = presenterWindow
         stageWindow = nil
@@ -200,6 +201,7 @@ final class PresentationController {
         player.sync(url: film, playing: s.videoPlaying)
         try? journal.write(JournalEntry(documentName: documentName, talk: s.talk, state: s.state))
         PollController.shared.select(s)
+        SMSController.shared.sync(s)
         PhoneController.shared.update()
     }
 
@@ -318,7 +320,7 @@ struct StageWindowView: View {
     var body: some View {
         if let s = controller.session {
             StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player,
-                      poll: PollController.shared.stage)
+                      poll: PollController.shared.stage, sms: SMSController.shared.stage)
                 .ignoresSafeArea()
                 .onHover { inside in if inside { NSCursor.setHiddenUntilMouseMoves(true) } }
         } else {

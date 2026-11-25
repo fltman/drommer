@@ -92,3 +92,76 @@ import Testing
         #expect(Set(json.keys) == ["id", "question", "options", "language", "open", "revealed", "total", "counts"], "PublicPoll and nothing else")
     }
 }
+
+@Suite struct SMSTests {
+    @Test func textRulesAsInPresenter2() throws {
+        #expect(SMSText.displayPhone("0701234567") == "+46 70 123 45 67")
+        #expect(SMSText.displayPhone("0046 70-123 45 67") == "+46 70 123 45 67")
+        #expect(SMSText.displayPhone("+1 555 0100") == "+1 555 0100")
+        #expect(SMSText.duration(question: "Hi", answer: "Yes") == 12)
+        #expect(SMSText.duration(question: String(repeating: "word ", count: 400), answer: "") == 60)
+        #expect(SMSText.shortAnswer("One.  Two!   Three?") == "One. Two!")
+        let long = SMSText.shortAnswer(String(repeating: "longish words ", count: 40))
+        #expect(long.count <= SMSText.answerLimit && long.hasSuffix("…"))
+        #expect(throws: SMSError.webPage) { try SMSText.clean(Data("<!DOCTYPE html><p>login".utf8)) }
+        #expect(try SMSText.clean(Data("  Hello\u{0}\u{7} there\n".utf8)) == "Hello there")
+    }
+
+    final class Clock: @unchecked Sendable {
+        let lock = NSLock()
+        var t = Date(timeIntervalSince1970: 1000)
+        func now() -> Date { lock.withLock { t } }
+        func add(_ s: TimeInterval) { lock.withLock { t += s } }
+    }
+
+    final class Inbox: @unchecked Sendable {
+        let lock = NSLock()
+        var messages: [String]
+        var asked: [String] = []
+        init(_ m: [String]) { messages = m }
+        func next() -> String { lock.withLock { messages.isEmpty ? "" : messages.removeFirst() } }
+        func ask(_ q: String) -> String? { lock.withLock { asked.append(q) }; return q.contains("fail") ? nil : "An answer." }
+    }
+
+    @Test func oneAtATimePausedWhileHiddenAndSavedBeforeAnswering() async throws {
+        let clock = Clock(), inbox = Inbox(["What is a relay?", "fail please"]), store = SMSStore(url: nil)
+        let sms = AudienceSMS(store: store, receive: { inbox.next() }, answer: { inbox.ask($0) }, now: { clock.now() }, changed: { _ in })
+        await sms.sync(talk: "t1", running: true)
+        await sms.tick()
+        #expect(await sms.view.status == .off, "nothing is fetched while SMS is off")
+        #expect(inbox.messages.count == 2)
+        await sms.setEnabled(true)
+        await sms.tick()
+        var v = await sms.view
+        #expect(v.status == .showing && v.card?.question == "What is a relay?" && v.card?.answer == "An answer.")
+        #expect(store.all.map(\.status) == [.ready])
+        // Held: the card's time stops.
+        await sms.sync(talk: "t1", running: false)
+        clock.add(100)
+        await sms.tick()
+        #expect(await sms.view.status == .paused)
+        await sms.sync(talk: "t1", running: true)
+        clock.add(5)
+        await sms.tick()
+        #expect(await sms.view.card != nil, "five seconds of showing, not 105")
+        clock.add(10)
+        await sms.tick()
+        #expect(await sms.view.card == nil && store.all.map(\.status) == [.shown])
+        // A failed answer still shows the message.
+        clock.add(3)
+        await sms.tick()
+        v = await sms.view
+        #expect(v.card?.question == "fail please" && v.card?.answer == "" && v.error == .noAnswer)
+    }
+
+    @Test func aSavedMessageIsAnsweredAfterACrashNotFetchedAgain() async throws {
+        let store = SMSStore(url: nil), inbox = Inbox(["new one"])
+        try store.put(SMSRecord(id: "a", talk: "t1", receivedAt: Date(), question: "From before the crash", answer: "", status: .pending))
+        let sms = AudienceSMS(store: store, receive: { inbox.next() }, answer: { inbox.ask($0) }, changed: { _ in })
+        await sms.sync(talk: "t1", running: true)
+        await sms.setEnabled(true)
+        await sms.tick()
+        #expect(await sms.view.card?.question == "From before the crash")
+        #expect(inbox.messages == ["new one"])
+    }
+}

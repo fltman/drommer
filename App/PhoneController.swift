@@ -1,4 +1,6 @@
 import AppKit
+import DrommerAI
+import DrommerCore
 import DrommerRemote
 import DrommerSession
 import DrommerStage
@@ -137,6 +139,7 @@ struct PhoneTab: View {
                 }
                 Text(L10n.t("phone.relayHelp")).font(.caption).foregroundStyle(.secondary)
             }
+            SMSSettings()
         }
         .formStyle(.grouped)
     }
@@ -281,5 +284,152 @@ struct PollControls: View {
                 if let e = polls.error { Text(e).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
+    }
+}
+
+/// Audience SMS (PLAN §2.7): the person's own bridge, polled while SMS is on; a short AI answer when a key is saved and
+/// the text notice was accepted earlier (never asked mid-talk); the message shows either way.
+@MainActor
+@Observable
+final class SMSController {
+    static let shared = SMSController()
+
+    private(set) var view = AudienceSMS.View.off
+    @ObservationIgnored private var desk: AudienceSMS?
+    @ObservationIgnored private var talk: Talk?
+
+    static let phoneKey = "SMSPhone"
+    static var phone: String { UserDefaults.standard.string(forKey: phoneKey) ?? "" }
+    static var bridge: URL? { Keys.read("sms-bridge").flatMap(SMSBridge.validURL) }
+
+    var configured: Bool { Self.bridge != nil }
+
+    var stage: StageSMS? {
+        guard view.enabled else { return nil }
+        return StageSMS(phone: SMSText.displayPhone(Self.phone), question: view.card?.question, answer: view.card?.answer ?? "")
+    }
+
+    var statusText: String {
+        if let e = view.error {
+            return switch e {
+            case .bridge(.http(let code)): L10n.f("sms.http", code)
+            case .bridge(.webPage): L10n.t("sms.webPage")
+            case .bridge(.tooLarge): L10n.t("sms.tooLarge")
+            case .bridge: L10n.t("sms.unreachable")
+            case .noAnswer: L10n.t("sms.noAnswer")
+            case .notSaved: L10n.t("sms.notSaved")
+            }
+        }
+        let key = switch view.status {
+        case .off: "sms.status.off"
+        case .waiting: "sms.status.waiting"
+        case .answering: "sms.status.answering"
+        case .showing: "sms.status.showing"
+        case .paused: "sms.status.paused"
+        case .error: "sms.status.error"
+        }
+        return L10n.t(key)
+    }
+
+    private func makeDesk() -> AudienceSMS? {
+        guard let url = Self.bridge else { return nil }
+        let folder = URL.applicationSupportDirectory.appending(path: "SMS")
+        let session = URLSession(configuration: .ephemeral)
+        let desk = AudienceSMS(store: SMSStore(url: folder.appending(path: "messages.json")),
+                               receive: { () async throws(SMSError) -> String in try await SMSBridge.receive(url, session: session) },
+                               answer: { q in await SMSController.answer(q) },
+                               changed: { v in Task { @MainActor in SMSController.shared.view = v } })
+        Task { await desk.start() }
+        return desk
+    }
+
+    nonisolated static func answer(_ q: String) async -> String? {
+        let ready: (key: String, talk: Talk, model: String)? = await MainActor.run {
+            guard let key = Keys.read(Provider.openRouter.id), !key.isEmpty, TextNotice.accepted(Provider.openRouter.id),
+                  let talk = SMSController.shared.talk else { return nil }
+            return (key, talk, UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel)
+        }
+        guard let ready else { return nil }
+        let model = OpenRouterModel(model: ready.model, key: ready.key, send: { r in
+            let (d, resp) = try await URLSession.shared.data(for: r)
+            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            return (d, http)
+        })
+        return try? await SMSAnswer.answer(q, talk: ready.talk, model: model)
+    }
+
+    func setEnabled(_ on: Bool) {
+        if on, desk == nil { desk = makeDesk() }
+        guard let desk else { NSSound.beep(); SettingsWindow.show(); return }
+        let s = PresentationController.shared.session
+        talk = s?.talk
+        Task {
+            if let s { await desk.sync(talk: s.state.id.uuidString, running: !s.state.blackout) }
+            await desk.setEnabled(on)
+        }
+    }
+
+    func skip() { Task { await desk?.skip() } }
+
+    func sync(_ s: Session) {
+        talk = s.talk
+        guard let desk else { return }
+        Task { await desk.sync(talk: s.state.id.uuidString, running: !s.state.blackout) }
+    }
+
+    func stop() {
+        let old = desk
+        desk = nil
+        talk = nil
+        view = .off
+        Task { await old?.stop() }
+    }
+}
+
+/// The presenter's SMS line: on/off, what it is doing, Skip.
+struct SMSControls: View {
+    @State private var sms = SMSController.shared
+
+    var body: some View {
+        if sms.configured {
+            HStack(spacing: 8) {
+                Toggle(isOn: Binding(get: { sms.view.enabled }, set: { sms.setEnabled($0) })) {
+                    Label(L10n.t("sms.toggle"), systemImage: "message")
+                }
+                .toggleStyle(.switch)
+                .help(L10n.t("sms.toggleHelp"))
+                if sms.view.enabled {
+                    Text(sms.statusText).foregroundStyle(.secondary).lineLimit(1)
+                    if sms.view.card != nil { Button(L10n.t("sms.skip")) { sms.skip() } }
+                }
+            }
+        }
+    }
+}
+
+/// Settings › Phone, SMS part: the bridge's address (kept in the Keychain: it often carries a token) and the number.
+struct SMSSettings: View {
+    @State private var saved = Keys.has("sms-bridge")
+    @State private var address = ""
+    @State private var phone = SMSController.phone
+
+    var body: some View {
+        Section(L10n.t("sms.section")) {
+            if saved {
+                HStack { Label(L10n.t("sms.bridgeSaved"), systemImage: "checkmark.circle"); Button(L10n.t("settings.removeKey")) { Keys.remove("sms-bridge"); saved = false } }
+            } else {
+                SecureField(L10n.t("sms.bridge"), text: $address).onSubmit { save() }
+                Button(L10n.t("settings.saveKey")) { save() }.disabled(SMSBridge.validURL(address) == nil)
+            }
+            TextField(L10n.t("sms.phone"), text: $phone).onSubmit { UserDefaults.standard.set(phone, forKey: SMSController.phoneKey) }
+                .onChange(of: phone) { UserDefaults.standard.set(phone, forKey: SMSController.phoneKey) }
+            Text(L10n.t("sms.help")).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    func save() {
+        guard SMSBridge.validURL(address) != nil, Keys.save(address.trimmingCharacters(in: .whitespacesAndNewlines), for: "sms-bridge") else { NSSound.beep(); return }
+        address = ""
+        saved = true
     }
 }

@@ -6,7 +6,8 @@ import Foundation
 // relay-probe <relay origin> <host secret> <link file>: Drömmer as the host of presenter-2's relay, with an invented
 // talk. Writes the phone link to <link file>, runs the phone's commands on the session, exits after 20 s.
 let args = CommandLine.arguments
-guard args.count == 4 else { print("usage: relay-probe <origin> <host secret> <link file>"); exit(2) }
+// Optional fourth argument: an SMS bridge stub's URL; one message is fetched, saved and shown (no AI answer).
+guard args.count == 4 || args.count == 5 else { print("usage: relay-probe <origin> <host secret> <link file>"); exit(2) }
 
 actor Live {
     var session = Session(presenting: Talk(settings: TalkSettings(title: "Invented Relay Talk"), slides: [
@@ -58,5 +59,16 @@ await votes.reveal(); await audience.publish()
 print("revealed: \(await votes.poll().counts ?? [])")
 try await Task.sleep(for: .seconds(4))
 await audience.stop()
+if args.count == 5, let bridge = SMSBridge.validURL(args[4]) {
+    let store = SMSStore(url: nil)
+    let session = URLSession(configuration: .ephemeral)
+    let sms = AudienceSMS(store: store, receive: { () async throws(SMSError) -> String in try await SMSBridge.receive(bridge, session: session) },
+                          answer: { _ in nil }, changed: { _ in })
+    await sms.sync(talk: "probe", running: true)
+    await sms.setEnabled(true)
+    await sms.tick()
+    let v = await sms.view
+    print("sms: \(v.status.rawValue), card \"\(v.card?.question ?? "")\", saved \(store.all.map(\.status.rawValue))")
+}
 await host.stop()
 print("stopped")

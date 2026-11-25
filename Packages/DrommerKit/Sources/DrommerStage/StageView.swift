@@ -17,13 +17,16 @@ public struct StageView: View {
     public var compact: Bool
     /// The live poll on a poll slide: its join code, and the result once revealed. Public by construction.
     public var poll: StagePoll?
+    /// Audience SMS: the number to text, and the card on screen. Public by construction.
+    public var sms: StageSMS?
 
     @Namespace private var morph
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(stage: StageState, transition: TransitionStyle, media: StageMediaFiles, player: StagePlayer, compact: Bool = false,
-                poll: StagePoll? = nil) {
+                poll: StagePoll? = nil, sms: StageSMS? = nil) {
         self.poll = poll
+        self.sms = sms
         self.stage = stage
         self.transition = transition
         self.media = media
@@ -58,6 +61,7 @@ public struct StageView: View {
                         .transition(.opacity)
                         .id("insight-\(stage.insight)")
                 }
+                if let sms { SMSOverlay(sms: sms, scale: scale) }
                 Color.black.opacity(stage.blackout ? 1 : 0)
                     .animation(.easeInOut(duration: 0.4), value: stage.blackout)
                     .allowsHitTesting(false)
@@ -312,5 +316,49 @@ struct PollOverlay: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
         }
+    }
+}
+
+/// What the stage may show of the audience SMS: the number, and the current message with its answer.
+public struct StageSMS: Equatable, Sendable {
+    public var phone: String
+    public var question: String?
+    public var answer: String
+    public init(phone: String, question: String?, answer: String) {
+        self.phone = phone
+        self.question = question
+        self.answer = answer
+    }
+}
+
+struct SMSOverlay: View {
+    let sms: StageSMS
+    let scale: CGFloat
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            if let q = sms.question {
+                VStack(alignment: .leading, spacing: 14 * scale) {
+                    Label(q, systemImage: "message.fill").font(.system(size: 36 * scale, weight: .semibold))
+                    if !sms.answer.isEmpty {
+                        Text(sms.answer).font(.system(size: 32 * scale)).foregroundStyle(.white.opacity(0.85))
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(30 * scale)
+                .frame(maxWidth: 900 * scale, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 22 * scale).fill(.black.opacity(0.72)))
+                .padding(60 * scale)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .id(q)
+            } else if !sms.phone.isEmpty {
+                Label(sms.phone, systemImage: "message")
+                    .font(.system(size: 28 * scale, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.7))
+                    .padding(48 * scale)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .animation(.easeInOut(duration: 0.5), value: sms)
     }
 }

@@ -20,7 +20,7 @@ struct PresenterView: View {
                 HStack(alignment: .top, spacing: 20) {
                     VStack(alignment: .leading, spacing: 10) {
                         StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player, compact: true,
-                                  poll: PollController.shared.stage)
+                                  poll: PollController.shared.stage, sms: SMSController.shared.stage)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
@@ -70,6 +70,7 @@ struct TopBar: View {
             }
             Spacer()
             PollControls()
+            SMSControls()
             if let r = controller.lastRequest { Text(r).foregroundStyle(.secondary).lineLimit(1) }
             Toggle(isOn: $controller.allowAgentControl) {
                 Label(L10n.t("presenter.allowAgents"), systemImage: "point.3.connected.trianglepath.dotted")

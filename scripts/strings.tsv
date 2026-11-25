@@ -468,3 +468,23 @@ poll.changed	The question has changed.	Frågan har ändrats.
 poll.closed	Voting is closed.	Röstningen är stängd.
 poll.invalid	Choose a valid answer.	Välj ett giltigt svar.
 poll.full	The question has reached its limit of answers.	Frågan har nått sin svarsgräns.
+sms.toggle	SMS	SMS
+sms.toggleHelp	Show the audience's text messages on the stage, each with a short AI answer.	Visa publikens SMS på scenen, vart och ett med ett kort AI-svar.
+sms.skip	Skip	Hoppa över
+sms.status.off	Off	Av
+sms.status.waiting	Waiting for messages	Väntar på SMS
+sms.status.answering	Answering…	Svarar…
+sms.status.showing	On the stage	På scenen
+sms.status.paused	Paused	Pausat
+sms.status.error	Trying again	Försöker igen
+sms.http	The SMS bridge answered HTTP %d. Check its address and access.	SMS-bryggan svarade med HTTP %d. Kontrollera adress och åtkomst.
+sms.webPage	The SMS bridge returned a web page instead of a message. Check the address.	SMS-bryggan returnerade en webbsida i stället för ett SMS. Kontrollera adressen.
+sms.tooLarge	The bridge's answer was too large to be a text message.	Svaret från SMS-bryggan var för stort för att vara ett SMS.
+sms.unreachable	The SMS bridge doesn't answer. Trying again.	SMS-bryggan svarar inte. Försöker igen.
+sms.noAnswer	No AI answer; the message is shown anyway.	Inget AI-svar; publikens SMS visas ändå.
+sms.notSaved	The message couldn't be saved. Trying again.	SMS:et kunde inte sparas. Försöker igen.
+sms.section	Audience SMS	Publikens SMS
+sms.bridge	SMS bridge address	SMS-bryggans adress
+sms.bridgeSaved	Bridge address saved in the Keychain	Bryggans adress sparad i nyckelringen
+sms.phone	Number the audience texts	Numret publiken skickar till
+sms.help	Your own bridge (for example 46elks and a small script) that hands out one waiting message per request. Answers use your AI key once you have accepted the text notice; without it the messages show without an answer.	Din egen brygga (till exempel 46elks och ett litet skript) som lämnar ut ett väntande SMS per anrop. Svaren använder din AI-nyckel när du har godkänt textmeddelandet; utan den visas SMS:en utan svar.

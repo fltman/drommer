@@ -177,3 +177,18 @@ actor FakeModel: TextModel {
         #expect(RehearsalAnalysis.findLocally("rollercoaster", in: lib) == nil)
     }
 }
+
+@Suite struct SMSAnswerTests {
+    @Test func onlyPublicMaterialGoesToTheService() async throws {
+        let talk = Talk(settings: TalkSettings(title: "Invented", language: "sv"), slides: [
+            Slide(content: SlideContent(title: "Relays", accent: "forward only", notes: ["PRIVATE NOTE"], summary: "What a relay does")),
+        ])
+        let model = FakeModel(#"{"answer": "Det  vidarebefordrar krypterade paket."}"#)
+        let a = try await SMSAnswer.answer("Vad gör reläet?", talk: talk, model: model)
+        #expect(a == "Det vidarebefordrar krypterade paket.")
+        let asked = try #require(await model.asked.first)
+        #expect(asked.user.contains("Relays") && asked.user.contains("Vad gör reläet?"))
+        #expect(!asked.user.contains("PRIVATE NOTE"), "notes are never sent")
+        #expect(asked.system.contains("Swedish"))
+    }
+}
