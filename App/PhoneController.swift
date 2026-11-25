@@ -367,11 +367,7 @@ final class SMSController {
             return (key, talk, UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel)
         }
         guard let ready else { return nil }
-        let model = OpenRouterModel(model: ready.model, key: ready.key, send: { r in
-            let (d, resp) = try await URLSession.shared.data(for: r)
-            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-            return (d, http)
-        })
+        let model = OpenRouterModel(model: ready.model, key: ready.key, send: { r in try await TalkDocument.send(r) })
         return try? await SMSAnswer.answer(q, talk: ready.talk, model: model)
     }
 

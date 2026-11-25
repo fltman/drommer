@@ -1,3 +1,4 @@
+import DrommerAI
 import Foundation
 import Security
 
@@ -7,6 +8,9 @@ enum Keys {
     static var service: String { Bundle.main.bundleIdentifier ?? "com.brattoo.drommer" }
 
     static func read(_ slug: String) -> String? {
+        #if DEBUG
+        if PaidStub.on { return PaidStub.key(slug) }   // never the Keychain
+        #endif
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                 kSecAttrAccount as String: slug, kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
         var out: CFTypeRef?
@@ -18,6 +22,9 @@ enum Keys {
 
     @discardableResult
     static func save(_ key: String, for slug: String) -> Bool {
+        #if DEBUG
+        if PaidStub.on { return false }
+        #endif
         remove(slug)
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: slug,
                                 kSecValueData as String: Data(key.utf8), kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
@@ -25,10 +32,29 @@ enum Keys {
     }
 
     static func remove(_ slug: String) {
+        #if DEBUG
+        if PaidStub.on { return }
+        #endif
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: slug]
         SecItemDelete(q as CFDictionary)
     }
 }
+
+#if DEBUG
+/// Debug builds only, compiled out of Release (scripts/check-debug-only.py checks): `-DrommerTestPaidStub YES` makes a
+/// test copy believe an OpenRouter key is saved, so the price questions can be pictured, and swaps the provider for a
+/// local stub, so even a mistaken Generate never leaves the Mac. In this mode nothing touches the Keychain.
+enum PaidStub {
+    static var on: Bool { UserDefaults.standard.bool(forKey: "DrommerTestPaidStub") }
+    /// A placeholder for OpenRouter only; no other key exists in this mode.
+    static func key(_ slug: String) -> String? { slug == Provider.openRouter.id ? "stub-not-a-key" : nil }
+    /// Every request to a paid or text service is answered here, refused: nothing is sent.
+    static func answer(_ r: URLRequest) -> (Data, HTTPURLResponse) {
+        let body = Data(#"{"error":{"code":503,"message":"Test stub: nothing left this Mac."}}"#.utf8)
+        return (body, HTTPURLResponse(url: r.url ?? URL(fileURLWithPath: "/"), statusCode: 503, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
+    }
+}
+#endif
 
 /// What leaves the Mac is said first (PROVIDERS rule 7), and text requests ask once per service rather than every time
 /// (SIBLINGS, the text exemption): the person ticks it once; it stays in Settings, where it can be taken back.

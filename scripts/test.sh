@@ -12,5 +12,6 @@ cd "$(dirname "$0")/.."
 python3 -I scripts/check-strings.py
 python3 -I scripts/check-snippets.py
 python3 -I scripts/check-relay.py
+python3 -I scripts/check-debug-only.py
 cd Packages/DrommerKit
 env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY swift test "$@"

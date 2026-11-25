@@ -21,6 +21,7 @@ enum PaidAsk {
         a.informativeText = what + "\n\n" + L10n.t("paid.unknownPrice")
         let cancel = a.addButton(withTitle: L10n.t("common.cancel"))
         cancel.keyEquivalent = "\r"
+        cancel.setAccessibilityIdentifier("paidCancel")
         let go = a.addButton(withTitle: button)
         go.keyEquivalent = ""
         if !accepted(service) {
@@ -44,7 +45,11 @@ enum PaidAsk {
 
 @MainActor
 extension TalkDocument {
+    /// Every request to an AI service goes through here (OpenRouter: text, images, vision, credits).
     static func send(_ r: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        #if DEBUG
+        if PaidStub.on { return PaidStub.answer(r) }
+        #endif
         let (d, resp) = try await URLSession.shared.data(for: r)
         guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         return (d, http)
@@ -185,6 +190,7 @@ struct GenerateImageView: View {
                     document.generateImage(for: id, prompt: prompt, fromCurrent: fromCurrent)
                 }
                 .disabled(prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .accessibilityIdentifier("paidGenerate")
             }
         }
         .padding(24)
