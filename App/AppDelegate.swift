@@ -73,7 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private func ask(_ title: String, _ text: String, buttons: [String], style: NSAlert.Style, entry: JournalEntry?) {
         continueEntry = entry
         let w = NSPanel(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
-        w.title = title
+        w.title = title                 // not drawn (the heading says it); what VoiceOver and the Window menu call it
+        w.titleVisibility = .hidden
+        w.titlebarAppearsTransparent = true
         w.isReleasedWhenClosed = false
         w.hidesOnDeactivate = false
         w.contentView = NSHostingView(rootView: ContinueQuestion(title: title, text: text, warning: style == .warning,
