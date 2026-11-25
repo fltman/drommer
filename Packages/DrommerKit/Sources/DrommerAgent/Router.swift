@@ -342,7 +342,15 @@ public enum AgentRouter {
                 guard let op = Operations.endpoints.first(where: { $0.name == (generate ? "generate_image" : "describe_image") }) else { throw .notFound("No such call.") }
                 var checked = body; checked["id"] = doc.agentID
                 do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
-                // Paid: refused as a whole before anything is sent (SIBLINGS "Okänt pris", as Glimmer).
+                // The series' order (SIBLINGS 0e3ae19): schema and what the request points at first, then requirements,
+                // then price; nothing runs before all of them pass.
+                guard let slide = UUID(uuidString: body["slide"] as? String ?? ""), let content = doc.talk.content(of: slide) else {
+                    throw .notFound("No slide \(body["slide"] as? String ?? "") in this talk.")
+                }
+                if !generate || body["fromCurrent"] as? Bool == true {
+                    guard case .image? = content.media else { throw APIError(422, "step_failed", "That slide doesn't show a picture.", reason: "not_an_image") }
+                }
+                // Price: refused as a whole before anything is sent (SIBLINGS "Okänt pris", as Glimmer).
                 guard body["allowPaid"] as? Bool == true, host.hasPaidImageKey else {
                     throw APIError(402, "paid_not_allowed", host.hasPaidImageKey
                         ? "This costs money on the person's OpenRouter key: pass \"allowPaid\": true (ask them first)."
@@ -350,12 +358,6 @@ public enum AgentRouter {
                 }
                 guard body["allowUnknownPrice"] as? Bool == true else {
                     throw APIError(422, "unprocessable", "Drömmer doesn't know the price in advance: pass \"allowUnknownPrice\": true, after asking the person.", reason: "unknown_price")
-                }
-                guard let slide = UUID(uuidString: body["slide"] as? String ?? ""), let content = doc.talk.content(of: slide) else {
-                    throw .notFound("No slide \(body["slide"] as? String ?? "") in this talk.")
-                }
-                if !generate || body["fromCurrent"] as? Bool == true {
-                    guard case .image? = content.media else { throw APIError(422, "step_failed", "That slide doesn't show a picture.", reason: "not_an_image") }
                 }
                 let id: String
                 if generate {

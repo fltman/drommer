@@ -147,7 +147,7 @@ Nothing is needed to build or present a talk. Some features need one of these; `
 
 ## Setting up the phone relay
 
-The phone remote, audience polls and audience SMS need a small server the user runs: Drömmer's own relay (`relay/` in Drömmer's source). It only forwards AES-GCM packets it can't read; the key travels only in the fragment of the link the phone scans. The full setup guide, with fixed versions, sums, checks, TLS and ports, connecting Drömmer, updating and taking it down, is `GET /drommer/relay-setup` (Markdown; the same text as `relay/README.md`). It covers the requirements `relay` and `sms-bridge` above. Show the user each step and run it only after their yes: nothing is installed or deployed for the user without asking, and keys are typed or pasted by the user, never passed through you.
+The phone remote, audience polls and audience SMS need a small server the user runs: Drömmer's own relay (`relay/` in Drömmer's source). It only forwards AES-GCM packets it can't read; the key travels only in the fragment of the link the phone scans. The full setup guide, with fixed versions, sums, checks, TLS and ports, connecting Drömmer, updating and taking it down, is `GET /drommer/relay-setup` (Markdown; the same text as `relay/README.md`), and on the site the manual chapter [Setting up the phone relay](manual/12-setting-up-the-phone-relay.md). It covers the requirements `relay` and `sms-bridge` above. Show the user each step and run it only after their yes: nothing is installed or deployed for the user without asking, and keys are typed or pasted by the user, never passed through you.
 
 ## What the window does that you can't, and why
 

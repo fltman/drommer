@@ -39,4 +39,4 @@ Agents and the other apps can't move a talk you are presenting until you turn on
 
 ## More on the stage
 
-Entrances, the terminal intro, film captions and the hidden easter egg (key **1**) are described in [The stage](12-the-stage.md); the phone remote, audience polls and SMS in [Phone and audience](11-phone-and-audience.md).
+Entrances, the terminal intro, film captions and the hidden easter egg (key **1**) are described in [The stage](13-the-stage.md); the phone remote, audience polls and SMS in [Phone and audience](11-phone-and-audience.md).

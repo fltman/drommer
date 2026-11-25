@@ -15,7 +15,8 @@
     },
     {
       "title": "A stage and a presenter view",
-      "text": "The stage on its own screen; your notes, the next step and the timer in the presenter window. Keys and clickers work, and a crash never loses your place: Continue the Talk picks up on the same step."
+      "text": "The stage on its own screen; your notes, the next step and the timer in the presenter window. Keys and clickers work, and a crash never loses your place: Continue the Talk picks up on the same step.",
+      "screen": "screens/presenter.webp"
     },
     {
       "title": "It listens, and helps",
@@ -35,7 +36,8 @@
     },
     {
       "title": "Polls and questions from the audience",
-      "text": "The audience votes on their own phones with a six-digit code, and texts questions that appear on the stage with a short AI answer."
+      "text": "The audience votes on their own phones with a six-digit code, and texts questions that appear on the stage with a short AI answer.",
+      "screen": "screens/polls.webp"
     },
     {
       "title": "Entrances worth watching",

@@ -509,6 +509,25 @@ struct Client {
         #expect(gen?["paid"] as? Bool == true && gen?["priceKnown"] as? Bool == false && gen?["price"] is NSNull)
     }
 
+    /// SIBLINGS 0e3ae19: schema and what the request points at come before price, so a wrong request is never told
+    /// to pay first.
+    @Test func checksRunSchemaThenTargetThenPrice() {
+        let c = Client()
+        let id = c.newTalk()
+        let empty = UUID().uuidString
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add", "params": ["id": empty, "fields": ["title": "No picture"]]]]])
+        let gen = "/api/v1/documents/\(id)/image-generation", desc = "/api/v1/documents/\(id)/image-description"
+        #expect(c.call("POST", gen, json: ["slide": empty, "prompt": "x", "colour": "red"]).status == 400, "an unknown parameter before price")
+        #expect(c.call("POST", gen, json: ["slide": empty]).status == 400, "a missing prompt before price")
+        #expect(c.call("POST", gen, json: ["slide": UUID().uuidString, "prompt": "x"]).status == 404, "no such slide before price")
+        #expect(c.call("POST", desc, json: ["slide": empty]).status == 422, "no picture before price")
+        #expect(c.call("POST", gen, json: ["slide": empty, "prompt": "x"]).status == 402, "then price")
+        #expect(c.host.paidCalls.isEmpty)
+        // Captions: schema, then the slide, then (in the job) Jämmer, the requirement.
+        #expect(c.call("POST", "/api/v1/documents/\(id)/captions-transcription", json: ["slide": empty, "engine": "loud"]).status == 400)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/captions-transcription", json: ["slide": empty]).status == 422)
+    }
+
     @Test func stoppingAPaidJobAfterItsRequestLeftMayHaveBeenCharged() async {
         let c = Client()
         c.host.holdPaid = true

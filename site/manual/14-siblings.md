@@ -10,7 +10,7 @@ Drömmer opens a copy of the sibling that is already running, or else the newest
 
 ## Jämmer for speech and captions
 
-A film's captions can be transcribed by Jämmer too (see [The stage](12-the-stage.md)).
+A film's captions can be transcribed by Jämmer too (see [The stage](13-the-stage.md)).
 
 
 For Swedish, Drömmer asks Jämmer to turn your speech into text when Jämmer is running (see [Voice](09-voice.md)). Jämmer shows in its own window that it is working for Drömmer, keeps neither the sound nor the text, and can be told not to in its settings.

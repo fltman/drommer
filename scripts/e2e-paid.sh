@@ -30,7 +30,7 @@ echo "agent without allowUnknownPrice: $(curl -s -o /dev/null -w '%{http_code}' 
 # The window: Generate Image… → the prompt → Generate → the price question → Cancel.
 press "Media"; sleep 0.4
 press "Generate Image…"; sleep 0.8
-setfield imagePrompt "A calm invented sky" --no-confirm
+setfield imagePrompt "A calm invented sky"
 press "paidGenerate"; sleep 1
 shot paid-generate.png "Invented Paid Talk"
 front; swift scripts/axbuttons.swift --pid "$PID"

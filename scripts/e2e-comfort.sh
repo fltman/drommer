@@ -40,7 +40,7 @@ echo "start: $(titles)"
 # 12: Move Down twice, then one Undo takes back one move.
 menu "Slide" "Move Down"; sleep 0.3; menu "Slide" "Move Down"; sleep 0.3
 echo "after two Move Down: $(titles)"
-menu "Edit" "Undo Move Down"; sleep 0.4
+menu "Edit" "Undo Move Slide"; sleep 0.4
 echo "after one Undo: $(titles)   (row 12: one step per press when this shows one move back)"
 
 # 57: typing in the inspector's title (not confirmed), Notes tab, back to Slide: the typing is still there.
