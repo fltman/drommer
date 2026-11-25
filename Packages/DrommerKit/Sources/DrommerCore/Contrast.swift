@@ -39,6 +39,8 @@ public enum ThemeColors {
     public static let accent: UInt32 = 0x5B8CFF
     /// For filled surfaces with white text (the default button, your own chat messages).
     public static let accentFill: UInt32 = 0x3D6BE0
+    /// A chosen row: Nattblå at this strength over `panel` keeps `muted` text at 4.9 : 1 (28 % gave 4.1).
+    public static let chosenRowAlpha = 0.18
     public static let error: UInt32 = 0xFF6B6B
     public static let warning: UInt32 = 0xFFB340
     public static let success: UInt32 = 0x4CD787

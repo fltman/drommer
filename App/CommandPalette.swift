@@ -120,9 +120,11 @@ private struct PaletteView: View {
                             // VoiceOver can run a row, and hears which one ↑↓ chose.
                             .accessibilityAddTraits(i == chosen ? [.isButton, .isSelected] : .isButton)
                             .accessibilityAction { chosen = i; runChosen() }
-                            .listRowBackground(i == chosen ? Theme.accent.opacity(0.28) : Color.clear)
+                            .listRowBackground(i == chosen ? Theme.accent.opacity(ThemeColors.chosenRowAlpha) : Color.clear)
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .background(Theme.panel)
                     .onChange(of: chosen) { if list.indices.contains(chosen) { proxy.scrollTo(list[chosen].id) } }
                 }
             }

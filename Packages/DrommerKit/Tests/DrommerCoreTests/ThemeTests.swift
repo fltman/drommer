@@ -26,6 +26,8 @@ struct ThemeTests {
         #expect(Contrast.ratio(T.accent, on) >= 3, "the on chip's border")
         let hover = Contrast.blend(0xFFFFFF, over: T.panel, alpha: 0.08)
         #expect(Contrast.ratio(T.ink, hover) >= 4.5 && Contrast.ratio(T.muted, hover) >= 4.5)
+        let chosen = Contrast.blend(T.accent, over: T.panel, alpha: T.chosenRowAlpha)
+        #expect(Contrast.ratio(T.muted, chosen) >= 4.5 && Contrast.ratio(T.ink, chosen) >= 4.5, "a chosen row's two lines")
         let field = Contrast.blend(T.muted, over: T.panel, alpha: 0.6)
         #expect(Contrast.ratio(field, T.panel) >= 3, "a field's outline")
     }
