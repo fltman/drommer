@@ -2942,6 +2942,23 @@
         }
       }
     },
+    "job.captions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent asked Jämmer to transcribe a film…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En agent bad Jämmer transkribera en film…"
+          }
+        }
+      }
+    },
     "job.handoutPDF": {
       "extractionState": "manual",
       "localizations": {
@@ -4060,6 +4077,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sätt filmens undertexter"
+          }
+        }
+      }
+    },
+    "op.captions_transcribe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribe Film"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transkribera film"
           }
         }
       }

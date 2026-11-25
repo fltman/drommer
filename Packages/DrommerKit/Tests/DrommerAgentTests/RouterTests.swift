@@ -106,6 +106,13 @@ final class FakeHost: AgentHost {
         try document.apply(edits, actionName: "Add Slide from Library", requestedBy: requestedBy)
     }
     let jobs = JobBoard()
+    var transcription: Result<CaptionSet, EditError> = .success(CaptionSet(language: "sv", engine: "pianissimo-sv", cues: [
+        Cue(start: 0, end: 1.2004, text: "Välkomna allihop."), Cue(start: 1.2, end: 2.5, text: "Det här är påhittat.")]))
+    func transcribeFilm(_ document: AgentDocument, asset: String, language: String, engine: String,
+                        progress: @escaping @MainActor (Double) -> Void) async throws(EditError) -> CaptionSet {
+        progress(0.5)
+        return try transcription.get()
+    }
     var pdfGate: CheckedContinuation<Void, Never>?
     var holdPDF = false
     func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data {
@@ -404,6 +411,38 @@ struct Client {
         for _ in 0..<20 { await Task.yield() }
         #expect((c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any])["status"] as? String == "canceled", "a stopped job stays stopped")
         #expect((c.call("GET", "/api/v1/status").object!["jobs"] as! [Any]).isEmpty)
+    }
+
+    @Test func captionsComeBackAsAJobReadyForCaptionsSet() async throws {
+        let c = Client()
+        let id = c.newTalk()
+        let film = try #require(Data(base64Encoded: "AAAAHGZ0eXBpc29tAAACAGlzb21pc28ybXA0MQAAAAhmcmVlAAAA"))
+        let made = c.call("POST", "/api/v1/documents/\(id)/media?name=f.mp4", body: film, headers: ["content-type": "video/mp4"])
+        let asset = try #require((made.object?["asset"] as? [String: Any])?["id"] as? String, "\(String(decoding: made.body, as: UTF8.self))")
+        let slide = UUID().uuidString, plain = UUID().uuidString
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [
+            ["op": "slide_add", "params": ["id": slide, "fields": ["title": "A film", "media": ["kind": "video", "asset": asset]]]],
+            ["op": "slide_add", "params": ["id": plain, "fields": ["title": "Words"]]]]])
+        let start = c.call("POST", "/api/v1/documents/\(id)/captions-transcription", json: ["slide": slide])
+        #expect(start.status == 202, "\(String(decoding: start.body, as: UTF8.self))")
+        let job = (start.object!["job"] as! [String: Any])["id"] as! String
+        for _ in 0..<50 { await Task.yield() }
+        let done = c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
+        let captions = try #require((done["result"] as? [String: Any])?["captions"] as? [String: Any])
+        let cues = captions["cues"] as! [[String: Any]]
+        #expect(cues.map { $0["start"] as? Int } == [0, 1200] && cues.map { $0["end"] as? Int } == [1200, 2500], "ms, never overlapping")
+        // Nothing changed in the talk until captions_set, which takes the result as it is.
+        #expect(c.host.docs[0].talk.asset(asset)?.captions == nil)
+        let set = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "captions_set", "params": ["asset": asset, "language": "sv", "cues": cues]]]])
+        #expect(set.status == 200, "\(String(decoding: set.body, as: UTF8.self))")
+        #expect(c.host.docs[0].talk.asset(asset)?.captions?.cues.count == 2)
+        #expect(c.call("POST", "/api/v1/documents/\(id)/captions-transcription", json: ["slide": plain]).status == 422)
+
+        c.host.transcription = .failure(EditError("busy", "Jämmer is busy: a turn for Glimmer."))
+        let busy = (c.call("POST", "/api/v1/documents/\(id)/captions-transcription", json: ["slide": slide]).object!["job"] as! [String: Any])["id"] as! String
+        for _ in 0..<50 { await Task.yield() }
+        let failed = c.call("GET", "/api/v1/jobs/\(busy)").object!["job"] as! [String: Any]
+        #expect(failed["status"] as? String == "failed" && (failed["error"] as? [String: Any])?["code"] as? String == "busy", "Jämmer's reason comes through")
     }
 
     @Test func mediaIsReadBackAsItIs() {

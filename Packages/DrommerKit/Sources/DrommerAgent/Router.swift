@@ -121,6 +121,9 @@ public protocol AgentHost: AnyObject {
     func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data
     /// Long work agents follow at /api/v1/jobs.
     var jobs: JobBoard { get }
+    /// A film's sound transcribed once by Jämmer: its cues (ms), and the language and engine that made them.
+    func transcribeFilm(_ document: AgentDocument, asset: String, language: String, engine: String,
+                        progress: @escaping @MainActor (Double) -> Void) async throws(EditError) -> CaptionSet
 }
 
 @MainActor
@@ -292,6 +295,35 @@ public enum AgentRouter {
                 }
                 guard let name = doc.redoLast() else { throw .conflict("There is nothing to redo in this talk.") }
                 return .json(["redone": name, "document": summary(doc, host: host)])
+            case ["captions-transcription"]:
+                try only("POST"); try noQuery()
+                let body = try jsonObject(r.body)
+                guard let op = Operations.endpoints.first(where: { $0.name == "captions_transcribe" }) else { throw .notFound("No captions.") }
+                var checked = body; checked["id"] = doc.agentID
+                do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
+                guard let slide = UUID(uuidString: body["slide"] as? String ?? ""), let content = doc.talk.content(of: slide) else {
+                    throw .notFound("No slide \(body["slide"] as? String ?? "") in this talk.")
+                }
+                guard case .video(let asset, _, _)? = content.media else {
+                    throw APIError(422, "step_failed", "That slide doesn't show a film.", reason: "not_a_film")
+                }
+                let language = body["language"] as? String ?? doc.talk.settings.spokenLanguage
+                let engine = body["engine"] as? String ?? "auto"
+                let id = host.jobs.start(kind: "captions_transcribe", label: "job.captions") { [weak host] (h: JobBoard.Handle) async throws(EditError) -> JobBoard.Result in
+                    guard let host else { throw EditError("gone", "Drömmer is closing.") }
+                    let set = try await host.transcribeFilm(doc, asset: asset, language: language, engine: engine) { h.progress($0) }
+                    // Milliseconds, as captions_set takes them (whole, never overlapping after rounding).
+                    var cues: [[String: Any]] = []
+                    var lastEnd = 0
+                    for c in set.cues {
+                        let start = max(lastEnd, Int((c.start * 1000).rounded())), end = Int((c.end * 1000).rounded())
+                        guard end > start else { continue }
+                        cues.append(["start": start, "end": end, "text": c.text])
+                        lastEnd = end
+                    }
+                    return .json(["captions": ["asset": asset, "language": set.language, "engine": set.engine, "cues": cues] as [String: Any]])
+                }
+                return .json(["job": host.jobs.read(id) ?? [:]], status: 202)
             case let rest where rest.count == 2 && rest[0] == "media":
                 try only("GET"); try noQuery()
                 guard let asset = doc.talk.asset(rest[1]), let data = doc.mediaBytes(asset.id) else {

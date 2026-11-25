@@ -53,7 +53,7 @@ public struct JammerFileTranscriber: Sendable {
         switch (http.statusCode, code) {
         case (403, "sibling_transcription_off"?): return .refused("Jämmer doesn't allow siblings to transcribe right now.")
         case (404, _), (405, _): return .unavailable("This Jämmer can't transcribe a whole file yet.")
-        case (409, _): return .unavailable("Jämmer is busy with another transcription; try again in a moment.")
+        case (409, _): return .busy(message.isEmpty ? "Jämmer is busy with another transcription; try again in a moment." : "Jämmer is busy: \(message)")
         case (413, _): return .failed("The film is longer than Jämmer takes (about two hours).")
         case (422, "unsupported_language"?): return .unavailable("Jämmer's engine doesn't take this language; try again with engine auto.")
         case (422, "model_missing"?): return .modelMissing(requirement: err?["requirement"] as? String ?? "", message: message)

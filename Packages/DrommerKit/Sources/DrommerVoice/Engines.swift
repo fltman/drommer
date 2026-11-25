@@ -24,11 +24,24 @@ public enum TranscriptionError: Error, Equatable, Sendable {
     case modelMissing(requirement: String, message: String)
     /// It tried and failed.
     case failed(String)
+    /// The engine is doing another app's transcription (Jämmer: one at a time, 409 busy).
+    case busy(String)
 
     public var message: String {
         switch self {
-        case .unavailable(let m), .refused(let m), .failed(let m): m
+        case .unavailable(let m), .refused(let m), .failed(let m), .busy(let m): m
         case .modelMissing(_, let m): m
+        }
+    }
+
+    /// What an agent gets as the error code (the engine's own, where it gave one).
+    public var code: String {
+        switch self {
+        case .unavailable: "unavailable"
+        case .refused: "sibling_transcription_off"
+        case .modelMissing: "model_missing"
+        case .failed: "failed"
+        case .busy: "busy"
         }
     }
 }

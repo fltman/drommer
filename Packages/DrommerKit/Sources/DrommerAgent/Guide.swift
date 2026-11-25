@@ -71,6 +71,7 @@ public enum Guide {
         | POST | `/api/v1/library/{id}/restore` | Put back a slide taken out of the library since Drömmer started. Answers `201` with `{"restored"}`. |
         | POST | `/api/v1/documents/{id}/library-slides` | Place a library slide in the talk as its own copy: `{"library", "after" or "before"}`. New ids, the media copied in, `origin` pointing back; changing it never changes the library. One undo step. Answers `{"applied": [{"op", "id"}], "document"}`. |
         | POST | `/api/v1/documents/{id}/handout` | The audience handout. `{"format": "html"}` (default) answers with one self-contained HTML page (`text/html`); `{"format": "pdf"}` (16:9, one slide per page, free) starts a job: `202 {"job"}`, then fetch the PDF once from `GET /api/v1/jobs/{id}/result`. Also `"language"` and `"includeSummary"`, both optional. Never notes, the brief, customer context, sources or media descriptions. The header `X-Drommer-Omitted-Media` says how many media couldn't be read. |
+        | POST | `/api/v1/documents/{id}/captions-transcription` | Jämmer listens to a slide's film once: `{"slide", "language"?, "engine"?: "auto"\\|"whisper"\\|"pianissimo"}`. A job (`202 {"job"}`); the finished job's result is `{"captions": {"asset", "language", "engine", "cues": [{"start", "end", "text"}]}}` with times in ms, ready for `captions_set`. Nothing in the talk changes until you call that. Free and local; needs Jämmer running with sibling transcription on. Its refusals come back as the job's `error.code`: `busy`, `sibling_transcription_off`, `model_missing`, `unavailable` (Jämmer not running). `422 not_a_film` when the slide shows no film. |
         | GET | `/api/v1/jobs/{id}` | A job: `{"job": {"id", "kind", "status" (queued, running, done, failed, canceled), "progress" (0…1), "error"?, "result"?}}`. A JSON result comes with the first read that says `done` and is then gone (`"result": {"gone": true, "why": "fetched"}`); a file result names its URL. An unread result expires 10 minutes after the job ends; jobs are kept an hour. A canceled paid job says `mayHaveBeenCharged`. Talk windows show running jobs with a Stop. |
         | GET | `/api/v1/jobs/{id}/result` | The file a finished job made (a PDF), once. `409` when there is none (not done, not a file, or already fetched). |
         | DELETE | `/api/v1/jobs/{id}` | Stop a running job; what it was making is not used. `409` when it had already ended. |
@@ -125,6 +126,7 @@ public enum Guide {
 
         ## Changes
 
+        - 2026-11-25: `captions_transcribe`: a film's captions from Jämmer, as a job, for `captions_set`.
         - 2026-11-25: jobs (`GET`/`DELETE /api/v1/jobs/{id}`, `…/result`); the handout as a PDF (`format: pdf`) is the first.
         - 2026-11-25: `redo`; `media_read` (`GET …/media/{asset}`) reads a picture or film back, which is also how an agent edits one in Glimmer or Flimmer; `library_remove` and `library_restore`.
         - 2026-11-25: `captions_set` gives a film its captions (original or a translation), and a slide's `captionTrack` chooses the track the stage shows.

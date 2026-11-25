@@ -559,3 +559,5 @@ job.handoutPDF	An agent is making the handout PDF…	En agent gör åhörarkopia
 op.job_read	Follow a Job	Följ ett jobb
 op.job_result	Fetch a Job's File	Hämta ett jobbs fil
 op.job_cancel	Stop a Job	Stoppa ett jobb
+job.captions	An agent asked Jämmer to transcribe a film…	En agent bad Jämmer transkribera en film…
+op.captions_transcribe	Transcribe Film	Transkribera film

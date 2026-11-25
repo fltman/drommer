@@ -169,6 +169,19 @@ final class AppAgentHost: AgentHost {
 
     var jobs: JobBoard { AgentServer.shared.jobs }
 
+    func transcribeFilm(_ document: AgentDocument, asset: String, language: String, engine: String,
+                        progress: @escaping @MainActor (Double) -> Void) async throws(EditError) -> CaptionSet {
+        guard let doc = document as? TalkDocument, let file = doc.model.talk.asset(asset)?.file, let data = doc.mediaData(file: file) else {
+            throw EditError("not_found", "That film isn't in the talk any more.")
+        }
+        do {
+            return try await FilmCaptions.captions(of: data, language: language == "en" ? "en-US" : "sv-SE", engine: engine, progress: progress)
+        } catch {
+            if case .modelMissing(let requirement, let message) = error { throw EditError("model_missing", "\(message) (requirement \(requirement))") }
+            throw EditError(error.code, error.message)
+        }
+    }
+
     func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
         guard !PDFMaker.shared.busy else { throw EditError("busy", "Another PDF is being made; try again in a moment.") }

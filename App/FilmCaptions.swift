@@ -32,11 +32,7 @@ final class FilmCaptions {
             }
             guard let audio = await Self.sound(of: data) else { document.model.status = L10n.t("captions.noSound"); return }
             document.model.status = L10n.t("captions.working")
-            let jammer = JammerFileTranscriber(ownBundleID: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer") { r in
-                let (d, resp) = try await URLSession.shared.data(for: r)
-                guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-                return (d, http)
-            }
+            let jammer = Self.jammer()
             do throws(TranscriptionError) {
                 let r = try await jammer.transcribe(audio, contentType: "audio/mp4", language: language) { p in
                     Task { @MainActor in FilmCaptions.shared.progress = p }
@@ -57,6 +53,27 @@ final class FilmCaptions {
     }
 
     func stop() { task?.cancel() }
+
+    nonisolated static func jammer() -> JammerFileTranscriber {
+        JammerFileTranscriber(ownBundleID: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer") { r in
+            let (d, resp) = try await URLSession.shared.data(for: r)
+            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            return (d, http)
+        }
+    }
+
+    /// An agent's captions_transcribe: the same route as the window's button, but the captions are returned, not
+    /// applied (the agent sets them with captions_set). Cancelling the task stops the job in Jämmer.
+    static func captions(of film: Data, language: String, engine: String,
+                         progress: @escaping @MainActor (Double) -> Void) async throws(TranscriptionError) -> CaptionSet {
+        guard let audio = await sound(of: film) else { throw .failed("The film has no sound to transcribe.") }
+        let r = try await jammer().transcribe(audio, contentType: "audio/mp4", language: language, engine: engine) { p in
+            Task { @MainActor in progress(p) }
+        }
+        let cues = Captions.cues(from: r.words)
+        guard !cues.isEmpty else { throw .failed("Jämmer heard no words in the film.") }
+        return CaptionSet(language: String(r.language.prefix(2)), engine: r.engine, cues: cues)
+    }
 
     /// The film's sound as m4a (AAC), in a temporary file only while it is read.
     nonisolated static func sound(of film: Data) async -> Data? {
