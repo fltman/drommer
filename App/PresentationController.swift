@@ -46,6 +46,7 @@ final class PresentationController {
     /// Starts presenting a frozen copy of the document's talk on `screen` (nil: a window on this screen, for rehearsing).
     func start(_ document: TalkDocument, on screen: NSScreen?) {
         guard !isPresenting else { presenterWindow?.makeKeyAndOrderFront(nil); return }
+        (NSApp.delegate as? AppDelegate)?.dismissContinue()
         let talk = document.model.talk
         documentName = document.displayName
         media = writeMedia(for: talk, from: document)

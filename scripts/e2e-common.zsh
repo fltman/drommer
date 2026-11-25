@@ -51,9 +51,9 @@ NSRunningApplication(processIdentifier: pid)?.activate()
 SWIFT
   sleep 1
 }
-# A run that was stopped mid-talk leaves the crash journal, so the next launch asks Continue the Talk or Start Over in
-# an app-modal alert, and every menu item is off behind it (2026-11-25: phase 5 run 3 and phase 6 run 1 stopped on
-# "Play › … is disabled" for this reason). The talk is the test's own invented one: Start Over, and say so.
+# A run that was stopped mid-talk leaves the crash journal, so the next launch asks Continue the Talk or Start Over
+# (2026-11-25: then still an app-modal alert, and phase 5 run 3 and phase 6 run 1 stopped on "Play › … is disabled"
+# behind it; now an ordinary window). The talk is the test's own invented one: Start Over, and say so.
 startover() {
   local said
   idle; front

@@ -43,32 +43,60 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     // MARK: Continue the Talk
 
     /// After a crash or a forced quit mid-talk: Continue the Talk on the same step, or Start Over (IMPROVEMENTS §1).
+    /// An ordinary window, not an app-modal alert: behind a modal one every menu item was off, Quit, Help and Agent
+    /// Access too (2026-11-25; COMFORT). The journal is untouched until a button is pressed, so quitting meanwhile
+    /// still offers it next time; starting another talk puts the question away (`dismissContinue`).
     private func offerToContinue() {
-        let controller = PresentationController.shared
-        switch controller.journal.read() {
+        switch PresentationController.shared.journal.read() {
         case .none:
             return
         case .unreadable(let message):
-            let a = NSAlert()
-            a.alertStyle = .warning
-            a.messageText = L10n.t("continue.unreadableTitle")
-            a.informativeText = message
-            a.addButton(withTitle: L10n.t("common.ok"))
-            a.runModal()
+            ask(L10n.t("continue.unreadableTitle"), message, buttons: ["common.ok"], style: .warning, entry: nil)
         case .entry(let entry):
             let steps = StepRef.steps(of: entry.talk).count
-            let a = NSAlert()
-            a.messageText = L10n.f("continue.title", entry.documentName)
-            a.informativeText = L10n.f("continue.text", min(entry.state.step + 1, steps), steps)
-            a.addButton(withTitle: L10n.t("continue.continue"))
-            a.addButton(withTitle: L10n.t("continue.startOver"))
-            if a.runModal() == .alertFirstButtonReturn {
-                controller.resume(entry)
-            } else {
-                controller.stop()
-                try? controller.journal.clear()
-            }
+            ask(L10n.f("continue.title", entry.documentName), L10n.f("continue.text", min(entry.state.step + 1, steps), steps),
+                buttons: ["continue.continue", "continue.startOver"], style: .informational, entry: entry)
         }
+    }
+
+    private var continueAlert: NSAlert?
+    private var continueEntry: JournalEntry?
+
+    private func ask(_ title: String, _ text: String, buttons: [String], style: NSAlert.Style, entry: JournalEntry?) {
+        let a = NSAlert()
+        a.alertStyle = style
+        a.messageText = title
+        a.informativeText = text
+        for b in buttons { a.addButton(withTitle: L10n.t(b)) }
+        a.layout()
+        for (i, b) in a.buttons.enumerated() {
+            b.tag = i
+            b.target = self
+            b.action = #selector(continueAnswered(_:))
+        }
+        continueAlert = a
+        continueEntry = entry
+        a.window.center()
+        a.window.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func continueAnswered(_ sender: NSButton) {
+        let entry = continueEntry
+        dismissContinue()
+        let controller = PresentationController.shared
+        guard let entry, !controller.isPresenting else { return }
+        if sender.tag == 0 {
+            controller.resume(entry)
+        } else {
+            try? controller.journal.clear()
+        }
+    }
+
+    /// Puts the question away without touching the journal (another talk is starting; it writes its own).
+    func dismissContinue() {
+        continueAlert?.window.orderOut(nil)
+        continueAlert = nil
+        continueEntry = nil
     }
 
     // MARK: App commands from the register
