@@ -216,3 +216,21 @@ func presentedTalk() -> Talk {
         #expect(s.state.transcripts.count == SessionState.keptTranscripts && s.state.transcripts.last?.text == "69")
     }
 }
+
+@Suite struct GlitchTests {
+    @Test func startsOnceAndEndsWithANewPicture() throws {
+        var s = Session(presenting: Talk(slides: [Slide(content: SlideContent(title: "A")), Slide(content: SlideContent(title: "B"))]))
+        let t0 = Date(timeIntervalSince1970: 100)
+        try s.apply(.glitch, at: t0)
+        #expect(s.stage.glitchStartedAt == t0)
+        try s.apply(.glitch, at: t0.addingTimeInterval(5))
+        #expect(s.state.glitchStartedAt == t0, "a second press while it runs does nothing")
+        try s.apply(.glitch, at: t0.addingTimeInterval(Glitch.duration + 1))
+        #expect(s.state.glitchStartedAt == t0.addingTimeInterval(Glitch.duration + 1), "after it ends it can start again")
+        try s.apply(.next)
+        #expect(s.state.glitchStartedAt == nil)
+        try s.apply(.glitch); try s.apply(.glitchStop)
+        #expect(s.state.glitchStartedAt == nil)
+        #expect(Glitch.phase(0) == .subtle && Glitch.phase(14) == .orb && Glitch.phase(51) == .recovery && Glitch.phase(57) == .done)
+    }
+}

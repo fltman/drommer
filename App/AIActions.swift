@@ -167,3 +167,60 @@ struct GenerateImageView: View {
         .frame(width: 480)
     }
 }
+
+/// AI credits in the presenter window (presenter-2 "Krediter"): what is left at OpenRouter, read every minute while a
+/// talk runs and a key is saved. Two free reads; nothing is spent. Click opens the account's billing page.
+@MainActor
+@Observable
+final class CreditsController {
+    static let shared = CreditsController()
+    private(set) var balance: CreditBalance?
+    @ObservationIgnored private var task: Task<Void, Never>?
+
+    func start() {
+        guard task == nil else { return }
+        task = Task {
+            while !Task.isCancelled {
+                if let key = Keys.read(Provider.openRouter.id), !key.isEmpty {
+                    balance = await CreditBalance.fetch(key: key, send: TalkDocument.send)
+                } else {
+                    balance = nil
+                }
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
+    }
+
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+
+    var text: String? {
+        guard let b = balance else { return nil }
+        switch b.status {
+        case .balance, .keyLimit: return b.remainingUSD.map { L10n.f("credits.left", $0) }
+        case .unverified: return L10n.t("credits.unverified")
+        case .unavailable, .notConfigured: return L10n.t("credits.unknown")
+        }
+    }
+
+    var help: String {
+        guard let b = balance else { return "" }
+        if b.limitedByKey, let a = b.accountUSD { return L10n.f("credits.keyLimitHelp", a) }
+        return b.status == .keyLimit ? L10n.t("credits.keyOnlyHelp") : L10n.t("credits.help")
+    }
+}
+
+struct CreditsBadge: View {
+    @State private var credits = CreditsController.shared
+    var body: some View {
+        if let t = credits.text {
+            Button { NSWorkspace.shared.open(CreditBalance.billingPage) } label: {
+                Label(t, systemImage: "creditcard").monospacedDigit()
+            }
+            .buttonStyle(.borderless)
+            .help(credits.help)
+        }
+    }
+}

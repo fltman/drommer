@@ -62,6 +62,9 @@ public struct StageView: View {
                         .id("insight-\(stage.insight)")
                 }
                 if let sms { SMSOverlay(sms: sms, scale: scale) }
+                if let started = stage.glitchStartedAt {
+                    GlitchOverlay(startedAt: started, reduceMotion: reduceMotion).allowsHitTesting(false)
+                }
                 Color.black.opacity(stage.blackout ? 1 : 0)
                     .animation(.easeInOut(duration: 0.4), value: stage.blackout)
                     .allowsHitTesting(false)
@@ -360,5 +363,74 @@ struct SMSOverlay: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .animation(.easeInOut(duration: 0.5), value: sms)
+    }
+}
+
+/// The easter egg (presenter-2 `glitch.ts`), without its sound: the picture corrupts, a red eye watches, and the talk
+/// comes back. Reduce Motion keeps the colours and the eye, without jitter or flicker. The full effect is phase 6's.
+struct GlitchOverlay: View {
+    let startedAt: Date
+    let reduceMotion: Bool
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: false)) { context in
+            let t = context.date.timeIntervalSince(startedAt)
+            let phase = Glitch.phase(t)
+            Canvas { g, size in
+                draw(phase, t: t, in: &g, size: size)
+            }
+        }
+    }
+
+    /// The same numbers for the same tick, so a frame doesn't shimmer when redrawn.
+    func noise(_ a: Int, _ b: Int) -> Double {
+        var x = UInt64(bitPattern: Int64(a &* 73_856_093 ^ b &* 19_349_663))
+        x ^= x >> 33; x = x &* 0xff51afd7ed558ccd; x ^= x >> 33
+        return Double(x % 10_000) / 10_000
+    }
+
+    func draw(_ phase: Glitch.Phase, t: TimeInterval, in g: inout GraphicsContext, size: CGSize) {
+        let tick = Int(t * (reduceMotion ? 0 : 12))
+        let strength: Double = switch phase {
+        case .subtle: 0.15
+        case .code: 0.35
+        case .corrupt: 0.6
+        case .surge: 0.9
+        case .orb, .recovery, .done: 0
+        }
+        if strength > 0 {
+            g.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.red.opacity(strength * 0.3)))
+            // Torn bands across the picture.
+            let bands = Int(4 + strength * 18)
+            for i in 0..<bands where noise(tick, i) < strength || reduceMotion {
+                let y = noise(tick, i + 100) * size.height
+                let h = (2 + noise(tick, i + 200) * 30 * strength) * size.height / 1080
+                let dx = reduceMotion ? 0 : (noise(tick, i + 300) - 0.5) * 120 * strength
+                let colour: Color = noise(tick, i + 400) < 0.5 ? .red : .cyan
+                g.fill(Path(CGRect(x: dx, y: y, width: size.width, height: h)), with: .color(colour.opacity(0.35 * strength)))
+            }
+            // Scanlines.
+            let step = max(3, size.height / 270)
+            var y: CGFloat = 0
+            while y < size.height {
+                g.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.25 * strength)))
+                y += step
+            }
+            if phase == .surge, !reduceMotion, noise(tick, 999) < 0.3 {
+                g.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white.opacity(0.25)))
+            }
+        }
+        if phase == .orb || phase == .recovery {
+            let fade = phase == .recovery ? max(0, 1 - (t - Glitch.recoveryAt) / (Glitch.duration - Glitch.recoveryAt)) : min(1, (t - Glitch.orbAt) / 1.2)
+            g.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.black.opacity(0.96 * fade)))
+            let pulse = reduceMotion ? 1 : 0.8 + 0.2 * sin(t * 2.2)
+            let r = size.height * 0.09 * pulse
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let glow = Path(ellipseIn: CGRect(x: c.x - r * 3, y: c.y - r * 3, width: r * 6, height: r * 6))
+            g.fill(glow, with: .radialGradient(Gradient(colors: [.red.opacity(0.55 * fade), .clear]), center: c, startRadius: r * 0.5, endRadius: r * 3))
+            let eye = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+            g.fill(eye, with: .radialGradient(Gradient(colors: [Color(red: 1, green: 0.85, blue: 0.6).opacity(fade), .red.opacity(fade), Color(red: 0.3, green: 0, blue: 0).opacity(fade)]),
+                                              center: c, startRadius: 0, endRadius: r))
+        }
     }
 }

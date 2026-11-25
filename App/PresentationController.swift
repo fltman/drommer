@@ -54,6 +54,7 @@ final class PresentationController {
         lastRequest = nil
         transition = .dissolve
         openWindows(on: screen)
+        CreditsController.shared.start()
         afterChange()
     }
 
@@ -75,6 +76,7 @@ final class PresentationController {
         PhoneController.shared.disconnect()
         PollController.shared.stop()
         SMSController.shared.stop()
+        CreditsController.shared.stop()
         // Clear everything first: closing the presenter window calls back here (its delegate), and must find nothing to do.
         let stage = stageWindow, presenter = presenterWindow
         stageWindow = nil
@@ -273,6 +275,7 @@ final class PresentationController {
                 default: switch event.charactersIgnoringModifiers?.lowercased() {
                     case "h": .hold
                     case "b": .blackout
+                    case "1": .glitch
                     case "k": .video
                     case "t": .timer
                     default: nil

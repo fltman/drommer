@@ -192,3 +192,19 @@ actor FakeModel: TextModel {
         #expect(asked.system.contains("Swedish"))
     }
 }
+
+@Suite struct CreditTests {
+    func r(_ s: Int, _ json: String) -> (status: Int, body: Data) { (s, Data(json.utf8)) }
+
+    @Test func balanceKeyLimitAndUnknown() {
+        let b = CreditBalance.from(credits: r(200, #"{"data":{"total_credits":20,"total_usage":7.5}}"#), key: r(200, #"{"data":{"limit":null,"limit_remaining":null}}"#))
+        #expect(b.status == .balance && b.remainingUSD == 12.5 && !b.limitedByKey)
+        let k = CreditBalance.from(credits: r(200, #"{"data":{"total_credits":20,"total_usage":7.5}}"#), key: r(200, #"{"data":{"limit":5,"limit_remaining":3}}"#))
+        #expect(k.remainingUSD == 3 && k.limitedByKey && k.accountUSD == 12.5, "the key's lower limit is what the app can spend")
+        let only = CreditBalance.from(credits: r(403, "{}"), key: r(200, #"{"data":{"limit":5,"limit_remaining":-1}}"#))
+        #expect(only.status == .keyLimit && only.remainingUSD == 0)
+        #expect(CreditBalance.from(credits: r(401, "{}"), key: nil).status == .unverified)
+        #expect(CreditBalance.from(credits: nil, key: nil).status == .unavailable)
+        #expect(CreditBalance.from(credits: r(200, #"{"data":{"total_credits":true,"total_usage":1}}"#), key: nil).status == .unavailable)
+    }
+}

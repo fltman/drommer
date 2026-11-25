@@ -63,10 +63,10 @@ final class PhoneController {
         Task { await host.update() }
     }
 
-    /// A phone's command, through the same session as the keys; poll commands go to the poll. The glitch comes in phase 6.
+    /// A phone's command, through the same session as the keys; poll commands go to the poll.
     static func run(_ c: RelayProtocol.Command) -> String? {
         let map: [String: SessionCommand] = ["next": .next, "prev": .prev, "hold": .hold, "blackout": .blackout, "timer": .timer,
-                                             "confirm": .confirm, "dismiss": .dismiss]
+                                             "confirm": .confirm, "dismiss": .dismiss, "glitch": .glitch, "glitch-stop": .glitchStop]
         let polls: [String: PollController.Action] = ["poll-open": .open, "poll-close": .close, "poll-reveal": .reveal, "poll-hide": .hide]
         if let a = polls[c.command] {
             guard PollController.shared.current != nil else { return L10n.t("poll.none") }

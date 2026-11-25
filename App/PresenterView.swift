@@ -69,6 +69,7 @@ struct TopBar: View {
                     .help(L10n.t("presenter.missingMediaHelp"))
             }
             Spacer()
+            CreditsBadge()
             PollControls()
             SMSControls()
             if let r = controller.lastRequest { Text(r).foregroundStyle(.secondary).lineLimit(1) }

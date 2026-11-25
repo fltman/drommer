@@ -1242,6 +1242,108 @@
         }
       }
     },
+    "credits.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is left on your OpenRouter account. Click to open its billing page."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det som finns kvar på ditt OpenRouter-konto. Klicka för att öppna kontots betalsida."
+          }
+        }
+      }
+    },
+    "credits.keyLimitHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the app's key may still spend. The account has $%.2f."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det som appens nyckel får använda. Kontot har %.2f USD."
+          }
+        }
+      }
+    },
+    "credits.keyOnlyHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is left of the key's own limit; the account's balance couldn't be read and may be lower."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det som finns kvar av nyckelns egen gräns; kontots saldo gick inte att läsa och kan vara lägre."
+          }
+        }
+      }
+    },
+    "credits.left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "$%.2f left"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.2f USD kvar"
+          }
+        }
+      }
+    },
+    "credits.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credits unknown"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krediter okända"
+          }
+        }
+      }
+    },
+    "credits.unverified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI key not accepted"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-nyckeln godtas inte"
+          }
+        }
+      }
+    },
     "error.read": {
       "extractionState": "manual",
       "localizations": {

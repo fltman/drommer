@@ -141,6 +141,7 @@ public struct RemoteSnapshot: Encodable, Sendable {
     var count: Int
     var current: Current
     var next: String
+    var glitchStartedAt: Double?
 
     /// From the live session. Times in milliseconds since 1970, as presenter-2 sends them.
     public init(_ s: Session) {
@@ -160,6 +161,7 @@ public struct RemoteSnapshot: Encodable, Sendable {
         suggestion = st.suggestion.map { SuggestionView(target: $0.target, reason: $0.reason, epoch: $0.epoch, utteranceId: $0.utterance) }
         videoWaiting = s.videoWaiting
         detour = st.detour != nil
+        glitchStartedAt = st.glitchStartedAt.map { $0.timeIntervalSince1970 * 1000 }
         title = s.talk.settings.title
         count = s.steps.count
         let c = s.currentContent ?? SlideContent()

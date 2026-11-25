@@ -56,6 +56,8 @@ public struct SessionState: Codable, Equatable, Sendable {
     public var detour: Detour?
     /// A spoken request being looked up in the library.
     public var slideSearch: String?
+    /// The easter egg running since then (presenter-2 `glitchStartedAt`); a new picture or a film ends it.
+    public var glitchStartedAt: Date?
 
     public init(talkID: UUID) {
         id = UUID()
@@ -109,6 +111,30 @@ public enum SessionCommand: Equatable, Sendable {
     /// Drops the suggestion and a library search in flight.
     case dismiss
     case mode(NavigationMode)
+    /// The easter egg (key 1, or the phone): starts once; another press while it runs does nothing.
+    case glitch
+    case glitchStop
+}
+
+/// The easter egg's timing, shared by the stage and the presenter (presenter-2 `shared/glitch.ts`).
+public enum Glitch {
+    public static let orbAt: TimeInterval = 13
+    public static let recoveryAt: TimeInterval = orbAt + 37.8
+    public static let duration: TimeInterval = recoveryAt + 6
+
+    public enum Phase: String, Sendable { case subtle, code, corrupt, surge, orb, recovery, done }
+
+    public static func phase(_ elapsed: TimeInterval) -> Phase {
+        switch max(0, elapsed) {
+        case duration...: .done
+        case recoveryAt...: .recovery
+        case orbAt...: .orb
+        case 10...: .surge
+        case 6...: .corrupt
+        case 3...: .code
+        default: .subtle
+        }
+    }
 }
 
 public enum NavigationMode: String, Codable, Sendable, CaseIterable {
@@ -269,6 +295,15 @@ public struct Session: Equatable, Sendable {
             state.slideSearch = nil
             state.epoch += 1
             state.analyzing = false
+        case .glitch:
+            if state.glitchStartedAt.map({ now.timeIntervalSince($0) >= Glitch.duration }) ?? true {
+                state.glitchStartedAt = now
+                state.suggestion = nil
+                state.epoch += 1
+                state.analyzing = false
+            }
+        case .glitchStop:
+            state.glitchStartedAt = nil
         case .mode(let m):
             state.mode = m
             state.suggestion = nil
@@ -286,6 +321,7 @@ public struct Session: Equatable, Sendable {
     private mutating func show(_ step: Int) {
         state.step = step
         state.detour = nil
+        state.glitchStartedAt = nil
         resetForNewPicture()
     }
 
@@ -358,6 +394,7 @@ public struct Session: Equatable, Sendable {
     private mutating func startVideo() {
         state.videoStarted = true
         state.videoPaused = false
+        state.glitchStartedAt = nil
         state.epoch += 1
     }
 
@@ -394,7 +431,8 @@ public struct Session: Equatable, Sendable {
     public var stage: StageState {
         StageState(step: state.step, count: steps.count, epoch: state.epoch, version: state.version, blackout: state.blackout,
                    insight: state.insight, slide: currentContent.map(StageSlide.init), videoPlaying: videoPlaying,
-                   videoWaiting: videoWaiting, background: talk.appearance.background, transition: talk.appearance.transition)
+                   videoWaiting: videoWaiting, background: talk.appearance.background, transition: talk.appearance.transition,
+                   glitchStartedAt: state.glitchStartedAt)
     }
 }
 
@@ -412,9 +450,12 @@ public struct StageState: Codable, Equatable, Sendable {
     public var videoWaiting: Bool
     public var background: Background
     public var transition: TransitionStyle
+    /// The easter egg, when running: the stage plays it from this moment.
+    public var glitchStartedAt: Date?
 
     public init(step: Int, count: Int, epoch: Int, version: Int, blackout: Bool, insight: String, slide: StageSlide?,
-                videoPlaying: Bool, videoWaiting: Bool, background: Background, transition: TransitionStyle) {
+                videoPlaying: Bool, videoWaiting: Bool, background: Background, transition: TransitionStyle, glitchStartedAt: Date? = nil) {
+        self.glitchStartedAt = glitchStartedAt
         self.step = step
         self.count = count
         self.epoch = epoch

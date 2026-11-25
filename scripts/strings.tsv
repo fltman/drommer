@@ -488,3 +488,9 @@ sms.bridge	SMS bridge address	SMS-bryggans adress
 sms.bridgeSaved	Bridge address saved in the Keychain	Bryggans adress sparad i nyckelringen
 sms.phone	Number the audience texts	Numret publiken skickar till
 sms.help	Your own bridge (for example 46elks and a small script) that hands out one waiting message per request. Answers use your AI key once you have accepted the text notice; without it the messages show without an answer.	Din egen brygga (till exempel 46elks och ett litet skript) som lämnar ut ett väntande SMS per anrop. Svaren använder din AI-nyckel när du har godkänt textmeddelandet; utan den visas SMS:en utan svar.
+credits.left	$%.2f left	%.2f USD kvar
+credits.unverified	AI key not accepted	AI-nyckeln godtas inte
+credits.unknown	Credits unknown	Krediter okända
+credits.help	What is left on your OpenRouter account. Click to open its billing page.	Det som finns kvar på ditt OpenRouter-konto. Klicka för att öppna kontots betalsida.
+credits.keyOnlyHelp	What is left of the key's own limit; the account's balance couldn't be read and may be lower.	Det som finns kvar av nyckelns egen gräns; kontots saldo gick inte att läsa och kan vara lägre.
+credits.keyLimitHelp	What the app's key may still spend. The account has $%.2f.	Det som appens nyckel får använda. Kontot har %.2f USD.
