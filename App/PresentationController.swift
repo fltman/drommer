@@ -31,6 +31,12 @@ final class PresentationController {
     @ObservationIgnored private var stageWindow: NSWindow?
     @ObservationIgnored private var presenterWindow: NSWindow?
     @ObservationIgnored private var keyMonitor: Any?
+    /// The presenting folder (heavy point #3): a few files at once, the rest copied from the saved package in the
+    /// background, and before every change of session the step's own files (PresentingMedia). `show(_:)` is the one
+    /// way a new session reaches the windows, so no path (keys, slide list, ⌘K, phone, agent, voice) skips it.
+    @ObservationIgnored private lazy var presenting = PresentingMedia(folder: mediaFolder)
+    /// The package Continue placed media from (a bookmark from the journal), held open while presenting.
+    @ObservationIgnored private var resumedPackage: URL?
 
     var isPresenting: Bool { session != nil }
 
@@ -49,8 +55,11 @@ final class PresentationController {
         (NSApp.delegate as? AppDelegate)?.dismissContinue()
         let talk = document.model.talk
         documentName = document.displayName
-        media = writeMedia(for: talk, from: document)
-        session = Session(presenting: talk)
+        presenting.start(talk, sources: document.packageMedia, bytes: { [weak document] in document?.mediaData(file: $0) })
+        try? journal.writeSource(document.fileURL.flatMap {
+            try? $0.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess], includingResourceValuesForKeys: nil, relativeTo: nil)
+        })
+        show(Session(presenting: talk))
         allowAgentControl = false
         lastRequest = nil
         transition = .dissolve
@@ -63,10 +72,17 @@ final class PresentationController {
     /// Picks up after a crash or restart (the journal), on the stage screen if there is one.
     func resume(_ entry: JournalEntry) {
         documentName = entry.documentName
-        let files = Dictionary(entry.talk.assets.map { ($0.id, $0.file) }, uniquingKeysWith: { a, _ in a })
-        media = StageMediaFiles(folder: mediaFolder, files: files)
-        missingMedia = entry.talk.assets.filter { media.url($0.id) == nil }.count
-        session = Session(resuming: entry)
+        // The talk's package, if the bookmark still leads to it: what the background copy hadn't placed before the
+        // crash is placed again from there (only what is found nowhere counts as missing).
+        var stale = false
+        if let data = journal.readSource(),
+           let url = try? URL(resolvingBookmarkData: data, options: [.withSecurityScope], relativeTo: nil, bookmarkDataIsStale: &stale),
+           url.startAccessingSecurityScopedResource() {
+            resumedPackage = url
+        }
+        let s = Session(resuming: entry)
+        presenting.resume(entry.talk, sources: resumedPackage.map { [$0.appending(path: TalkPackage.mediaFolder)] } ?? [], at: s)
+        show(s)
         allowAgentControl = false
         openWindows(on: Self.defaultStageScreen)
         afterChange()
@@ -94,7 +110,11 @@ final class PresentationController {
         stage?.close()
         presenter?.close()
         try? journal.clear()
-        try? FileManager.default.removeItem(at: mediaFolder)
+        presenting.stop()
+        media = .none
+        missingMedia = 0
+        resumedPackage?.stopAccessingSecurityScopedResource()
+        resumedPackage = nil
     }
 
     /// The screen that isn't the one with the menu bar, when there is one.
@@ -104,22 +124,15 @@ final class PresentationController {
         return NSScreen.screens.first { $0 != main }
     }
 
-    /// The frozen talk's media as files, so films play from disk and Continue finds them after a crash.
-    private func writeMedia(for talk: Talk, from document: TalkDocument) -> StageMediaFiles {
-        try? FileManager.default.removeItem(at: mediaFolder)
-        try? FileManager.default.createDirectory(at: mediaFolder, withIntermediateDirectories: true)
-        var files: [String: String] = [:]
-        missingMedia = 0
-        for asset in talk.assets {
-            guard let data = document.mediaData(file: asset.file) else { missingMedia += 1; continue }
-            do {
-                try data.write(to: mediaFolder.appending(path: asset.file), options: .atomic)
-                files[asset.id] = asset.file
-            } catch {
-                missingMedia += 1
-            }
+    /// The one way a new session reaches the windows: the stage's files for its step (and the next ones) are put in
+    /// place first, then the session is set, animated or not. Every change of session goes through here.
+    private func show(_ s: Session, animation: Animation? = nil) {
+        presenting.prepare(s)
+        if media.folder != presenting.folder || media.files != presenting.files {
+            media = StageMediaFiles(folder: presenting.folder, files: presenting.files)
         }
-        return StageMediaFiles(folder: mediaFolder, files: files)
+        missingMedia = presenting.missing
+        if let animation { withAnimation(animation) { session = s } } else { session = s }
     }
 
     // MARK: Commands
@@ -134,11 +147,7 @@ final class PresentationController {
         let moved = s.state.step != before
         if moved { transition = s.transition(from: before, to: s.state.step) }
         let effect = transition
-        if moved, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            withAnimation(.easeInOut(duration: StageView.duration(effect))) { session = s }
-        } else {
-            session = s
-        }
+        show(s, animation: moved && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? .easeInOut(duration: StageView.duration(effect)) : nil)
         afterChange()
         return true
     }
@@ -170,20 +179,20 @@ final class PresentationController {
 
     /// A session changed by voice (a transcript added): no animation, journal written.
     func update(_ s: Session) {
-        session = s
+        show(s)
         afterChange()
     }
 
     func setAnalyzing(_ on: Bool, error: String? = nil) {
         guard var s = session else { return }
         s.setAnalyzing(on, error: error)
-        session = s
+        show(s)
     }
 
     func setSlideSearch(_ query: String?) {
         guard var s = session else { return }
         s.setSlideSearch(query)
-        session = s
+        show(s)
     }
 
     /// An analysis made for `epoch`; dropped by the session when the picture has changed since.
@@ -193,11 +202,7 @@ final class PresentationController {
         let hadSuggestion = s.state.suggestion != nil
         guard s.applyAnalysis(a, epoch: epoch, utterance: utterance) else { return }
         if !hadSuggestion, s.state.suggestion != nil { Announce.say(L10n.t("voice.suggestion")) }
-        if s.state.insight != had, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            withAnimation(.easeInOut(duration: 0.6)) { session = s }
-        } else {
-            session = s
-        }
+        show(s, animation: s.state.insight != had && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? .easeInOut(duration: 0.6) : nil)
         afterChange()
     }
 
@@ -205,19 +210,11 @@ final class PresentationController {
     /// the stage first, so it shows like any slide.
     func openDetour(_ found: LibrarySlide, query: String) {
         guard var s = session else { return }
-        for asset in found.assets where media.url(asset.id) == nil {
-            if let data = LibraryController.shared.store.data(asset.file) {
-                try? data.write(to: mediaFolder.appending(path: asset.file), options: .atomic)
-                media.files[asset.id] = asset.file
-            }
-        }
+        let store = LibraryController.shared.store
+        presenting.addDetour(found.assets, sources: [store.mediaFolder]) { store.data($0) }
         do { try s.openDetour(SlideRequest.detour(found, query: query, language: s.talk.settings.language)) } catch { return }
         transition = .dissolve
-        if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            withAnimation(.easeInOut(duration: StageView.duration(.dissolve))) { session = s }
-        } else {
-            session = s
-        }
+        show(s, animation: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .easeInOut(duration: StageView.duration(.dissolve)))
         afterChange()
     }
 

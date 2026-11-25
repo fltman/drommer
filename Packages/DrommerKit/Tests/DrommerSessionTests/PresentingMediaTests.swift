@@ -1,0 +1,159 @@
+import DrommerCore
+import Foundation
+import Testing
+@testable import DrommerSession
+
+/// The presenting folder for a big talk (heavy point #3 of the 250-slide run): a few files at once, the rest in the
+/// background, any jump placing its own first, and Continue after a crash finding everything again.
+@MainActor
+@Suite struct PresentingMediaTests {
+    /// 250 slides with a picture each, saved in a package (tiny invented files, one per slide).
+    struct Fixture {
+        let root: URL, package: URL, folder: URL
+        let talk: Talk
+        var last: String { talk.assets.last!.file }
+
+        init(slides: Int = 250) throws {
+            root = FileManager.default.temporaryDirectory.appending(path: "drommer-presenting-\(UUID().uuidString)")
+            package = root.appending(path: "Big.drommer/media")
+            folder = root.appending(path: "Presenting/media")
+            try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
+            var assets: [MediaAsset] = [], list: [Slide] = []
+            for i in 0..<slides {
+                let file = String(format: "%032x.jpg", i)
+                try Data("invented picture \(i)".utf8).write(to: package.appending(path: file))
+                assets.append(MediaAsset(id: "m-\(i)", kind: .image, name: "p\(i)", file: file, bytes: 20, sha256: file))
+                list.append(Slide(content: SlideContent(title: "Slide \(i + 1)", media: .image(asset: "m-\(i)"))))
+            }
+            var t = Talk(slides: list)
+            t.assets = assets
+            talk = t
+        }
+
+        var placed: Set<String> { Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []) }
+        func remove() { try? FileManager.default.removeItem(at: root) }
+    }
+
+    /// Holds the background copy until the test opens it.
+    final class Gate: @unchecked Sendable {
+        private let lock = NSLock()
+        private var isOpen = false
+        func open() { lock.withLock { isOpen = true } }
+        func wait() async { while !lock.withLock({ isOpen }) { try? await Task.sleep(for: .milliseconds(2)) } }
+    }
+
+    /// The background copy held at its start, as if the Mac were slow.
+    static let held: @Sendable () async -> Void = { try? await Task.sleep(for: .seconds(3600)) }
+
+    @Test func presentPlacesAFewAtOnceAndTheRestInTheBackground() async throws {
+        let f = try Fixture()
+        defer { f.remove() }
+        let media = PresentingMedia(folder: f.folder)
+        // The background copy waits until the first count is made (it could otherwise run ahead of it).
+        let gate = Gate()
+        media.pace = { await gate.wait() }
+        var asked = 0
+        media.start(f.talk, sources: [f.package], bytes: { _ in asked += 1; return nil })
+        #expect(f.placed.count == 4 && asked == 0)   // nothing read into memory: all from the package
+        gate.open()
+        #expect(media.files.count == 250 && media.missing == 0)
+        await media.waitForFill()
+        #expect(f.placed == Set(f.talk.assets.map(\.file)))
+        media.stop()
+        #expect(!FileManager.default.fileExists(atPath: f.folder.path))
+    }
+
+    /// Jumping to the last slide right after Present, while the background copy is still at the start: the step's
+    /// file is there before the stage draws it.
+    @Test func aJumpPlacesItsStepFirst() throws {
+        let f = try Fixture()
+        defer { f.remove() }
+        let media = PresentingMedia(folder: f.folder)
+        media.pace = Self.held
+        media.start(f.talk, sources: [f.package], bytes: { _ in nil })
+        defer { media.stop() }
+        var s = Session(presenting: f.talk)
+        #expect(!f.placed.contains(f.last))
+        try s.apply(.goto(s.steps.count - 1))
+        media.prepare(s)
+        #expect(f.placed.contains(f.last))
+        #expect(f.placed.count == 5)   // the four at once and this one: the background copy hasn't moved
+        try s.apply(.goto(100))
+        media.prepare(s)
+        #expect(f.placed.isSuperset(of: [f.talk.assets[100].file, f.talk.assets[101].file, f.talk.assets[102].file]))
+    }
+
+    /// A crash after 4 of 250 files: Continue places the other 246 again from the package.
+    @Test func continueAfterACrashFindsEveryFile() async throws {
+        let f = try Fixture()
+        defer { f.remove() }
+        let before = PresentingMedia(folder: f.folder)
+        before.pace = Self.held
+        before.start(f.talk, sources: [f.package], bytes: { _ in nil })
+        #expect(f.placed.count == 4)
+        // The app is gone (the folder and the journal stay); the next launch continues at step 120.
+        var s = Session(presenting: f.talk)
+        try s.apply(.goto(120))
+        let after = PresentingMedia(folder: f.folder)
+        after.resume(f.talk, sources: [f.package], at: s)
+        #expect(f.placed.contains(f.talk.assets[120].file))   // this step's at once
+        #expect(after.missing == 0 && after.files.count == 250)
+        await after.waitForFill()
+        #expect(f.placed == Set(f.talk.assets.map(\.file)))
+        after.stop()
+        before.stop()
+    }
+
+    /// Continue when the package can't be reached any more (moved, deleted): what is in the folder shows, the rest is
+    /// counted missing, as before.
+    @Test func continueWithoutThePackageCountsWhatIsMissing() throws {
+        let f = try Fixture(slides: 10)
+        defer { f.remove() }
+        let before = PresentingMedia(folder: f.folder)
+        before.pace = Self.held
+        before.start(f.talk, sources: [f.package], bytes: { _ in nil })
+        let after = PresentingMedia(folder: f.folder)
+        after.resume(f.talk, sources: [], at: Session(presenting: f.talk))
+        #expect(after.missing == 6 && after.files.count == 4)
+        before.stop()
+    }
+
+    /// Media added after the last save isn't in the package: it is written from its bytes at once, wherever it is.
+    @Test func unsavedMediaIsPlacedAtOnce() throws {
+        let f = try Fixture(slides: 20)
+        defer { f.remove() }
+        try FileManager.default.removeItem(at: f.package.appending(path: f.last))   // added since the save
+        let media = PresentingMedia(folder: f.folder)
+        media.pace = Self.held
+        var asked: [String] = []
+        media.start(f.talk, sources: [f.package], bytes: { asked.append($0); return Data("new".utf8) })
+        defer { media.stop() }
+        #expect(asked == [f.last])
+        #expect(f.placed.contains(f.last) && f.placed.count == 5)
+    }
+
+    @Test func aLibrarySlideBringsItsMedia() throws {
+        let f = try Fixture(slides: 2)
+        defer { f.remove() }
+        let library = f.root.appending(path: "Library/media")
+        try FileManager.default.createDirectory(at: library, withIntermediateDirectories: true)
+        try Data("library picture".utf8).write(to: library.appending(path: "lib.jpg"))
+        let media = PresentingMedia(folder: f.folder)
+        media.start(f.talk, sources: [f.package], bytes: { _ in nil })
+        defer { media.stop() }
+        media.addDetour([MediaAsset(id: "m-lib", kind: .image, name: "lib", file: "lib.jpg", bytes: 15, sha256: "lib")],
+                        sources: [library], bytes: { _ in nil })
+        #expect(media.files["m-lib"] == "lib.jpg" && f.placed.contains("lib.jpg"))
+    }
+
+    @Test func theJournalKeepsWhereThePackageIs() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "drommer-journal-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let journal = Journal(folder: folder)
+        #expect(journal.readSource() == nil)
+        try journal.writeSource(Data("a bookmark".utf8))
+        #expect(journal.readSource() == Data("a bookmark".utf8))
+        try journal.clear()
+        #expect(journal.readSource() == nil)
+    }
+}

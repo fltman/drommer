@@ -425,6 +425,19 @@ public struct Session: Equatable, Sendable {
         return current.flatMap { talk.content(of: $0.subslide ?? $0.slide) }
     }
 
+    /// The assets of the current step and the next `ahead` steps (and of a detour's steps): what the stage must have
+    /// as files now, while the presenting folder fills in the background.
+    public func assetIDs(ahead: Int = 2) -> [String] {
+        var contents: [SlideContent] = []
+        if let d = state.detour { contents += d.steps }
+        let from = max(0, state.step)
+        if from < steps.count {
+            contents += steps[from..<min(steps.count, from + ahead + 1)].compactMap { talk.content(of: $0.subslide ?? $0.slide) }
+        }
+        var seen = Set<String>()
+        return contents.flatMap { [$0.media?.assetID, $0.backgroundFilm].compactMap { $0 } }.filter { seen.insert($0).inserted }
+    }
+
     /// The current film doesn't start by itself and hasn't been started yet.
     public var videoWaiting: Bool {
         if case .video(_, let autoplay, _) = currentContent?.media { return !autoplay && !state.videoStarted }

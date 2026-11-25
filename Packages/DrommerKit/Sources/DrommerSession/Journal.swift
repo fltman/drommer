@@ -59,7 +59,24 @@ public struct Journal: Sendable {
         return .entry(entry)
     }
 
+    /// Where the presented talk's package is, as the app's bookmark (opaque here): written once at Present, so
+    /// Continue can place again the media the background copy hadn't placed yet (PresentingMedia.resume). Beside the
+    /// journal, not in it, since the journal is written at every step. Removed with it.
+    public var sourceURL: URL { url.deletingLastPathComponent().appending(path: "session-source.bookmark") }
+
+    public func writeSource(_ bookmark: Data?) throws {
+        guard let bookmark else {
+            if FileManager.default.fileExists(atPath: sourceURL.path) { try FileManager.default.removeItem(at: sourceURL) }
+            return
+        }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try bookmark.write(to: sourceURL, options: [.atomic])
+    }
+
+    public func readSource() -> Data? { try? Data(contentsOf: sourceURL) }
+
     public func clear() throws {
         if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+        try writeSource(nil)
     }
 }

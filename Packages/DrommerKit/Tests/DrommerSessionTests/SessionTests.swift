@@ -15,6 +15,27 @@ func presentedTalk() -> Talk {
 }
 
 @Suite struct SessionTests {
+    /// What the stage needs as files now (heavy point #3: the presenting folder fills in the background, and a step
+    /// change puts these there at once).
+    @Test func theAssetsOfThisStepAndTheNextOnes() throws {
+        let talk = Talk(slides: [
+            Slide(content: SlideContent(title: "One", media: .image(asset: "m-1"))),
+            Slide(content: SlideContent(title: "Two", backgroundFilm: "f-2"), subslides: [
+                Subslide(content: SlideContent(title: "Two a", media: .image(asset: "m-2a"))),
+                Subslide(content: SlideContent(title: "Two b", enabled: false, media: .image(asset: "m-off")))]),
+            Slide(content: SlideContent(title: "Four", media: .image(asset: "m-1"))),
+            Slide(content: SlideContent(title: "Five", media: .image(asset: "m-5"))),
+        ])
+        var s = Session(presenting: talk)
+        #expect(s.assetIDs() == ["m-1", "f-2", "m-2a"])
+        #expect(s.assetIDs(ahead: 0) == ["m-1"])
+        #expect(s.assetIDs(ahead: 3) == ["m-1", "f-2", "m-2a"])   // the same one twice is named once
+        try s.apply(.goto(3))
+        #expect(s.assetIDs() == ["m-1", "m-5"])
+        try s.apply(.goto(4))
+        #expect(s.assetIDs() == ["m-5"])   // the last step: only its own
+    }
+
     @Test func stepsSkipDisabledSlidesAndTheirSubslides() {
         let s = Session(presenting: presentedTalk())
         #expect(s.steps.count == 3 + 0 + 1)

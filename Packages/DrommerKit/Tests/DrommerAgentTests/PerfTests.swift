@@ -46,7 +46,7 @@ import UniformTypeIdentifiers
         return value
     }
 
-    @Test func bigTalk() throws {
+    @Test func bigTalk() async throws {
         var report: [String] = []
         let c = Client()
         let id = c.newTalk()
@@ -98,6 +98,38 @@ import UniformTypeIdentifiers
         try time("package: save again after one small edit", &report) {
             try TalkPackage.wrapper(for: edited, media: read.media).write(to: url, options: .atomic, originalContentsURL: url)
         }
+        // Heavy points #2 and #3: the stage's media folders (the Studio's cache, the presenting folder). Before: every
+        // file read into memory and written; now: copied from the saved package (a clone on APFS), one slide's worth
+        // for the Studio, all of them in the background for presenting.
+        let fresh = try TalkPackage.read(FileWrapper(url: url, options: []))
+        let stageDir = Self.out.appendingPathComponent("stage-media")
+        func emptyStageDir() throws {
+            try? FileManager.default.removeItem(at: stageDir)
+            try FileManager.default.createDirectory(at: stageDir, withIntermediateDirectories: true)
+        }
+        try emptyStageDir()
+        try time("stage folder, before: read + write all 250", &report) {
+            for a in talk.assets { try fresh.media[a.file]?.regularFileContents?.write(to: stageDir.appendingPathComponent(a.file), options: .atomic) }
+        }
+        try emptyStageDir()
+        let sources = [url.appendingPathComponent(TalkPackage.mediaFolder)]
+        _ = time("stage folder, now: one slide (Studio)", &report) {
+            MediaFiles.place(talk.assets[0].file, in: stageDir, from: sources) { nil }
+        }
+        let presenting = PresentingMedia(folder: stageDir)
+        time("present: folder ready for the stage", &report) {
+            presenting.start(talk, sources: sources, bytes: { _ in nil })
+        }
+        let fillStart = ContinuousClock.now
+        await presenting.waitForFill()
+        let fill = ContinuousClock.now - fillStart
+        report.append("present: background copy of the rest".padding(toLength: 46, withPad: " ", startingAt: 0)
+                      + String(format: "%9.1f ms", Double(fill.components.attoseconds) / 1e15 + Double(fill.components.seconds) * 1000))
+        #expect(Set((try? FileManager.default.contentsOfDirectory(atPath: stageDir.path)) ?? []).count == talk.assets.count)
+        var jump = Session(presenting: talk)
+        try jump.apply(.goto(jump.steps.count - 1))
+        time("present: jump to the last step (files placed)", &report) { presenting.prepare(jump) }
+        presenting.stop()
         _ = time("package: touch every media file's bytes", &report) { read.media.values.reduce(0) { $0 + ($1.regularFileContents?.count ?? 0) } }
 
         var session = time("session: start presenting", &report) { Session(presenting: talk) }
