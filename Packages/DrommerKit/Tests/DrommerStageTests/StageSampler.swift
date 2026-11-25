@@ -8,7 +8,9 @@ import SwiftUI
 enum StageSampler {
     static let width = 192, height = 108, columns = 32, rows = 18
 
-    static func sample<V: View>(_ view: V, at time: Double) -> (luminance: FlashCounter.Frame, red: FlashCounter.Frame)? {
+    /// `fine`: 384×216 read on 96×54 cells, one per particle of the swirl, so small spots that flicker aren't averaged away.
+    static func sample<V: View>(_ view: V, at time: Double, fine: Bool = false) -> (luminance: FlashCounter.Frame, red: FlashCounter.Frame)? {
+        let (width, height, columns, rows) = fine ? (384, 216, 96, 54) : (Self.width, Self.height, Self.columns, Self.rows)
         let r = ImageRenderer(content: view.frame(width: CGFloat(width), height: CGFloat(height)))
         r.scale = 1
         guard let cg = r.cgImage else { return nil }
