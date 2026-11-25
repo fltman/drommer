@@ -294,9 +294,16 @@ final class PresentationController {
     var info: PresentationInfo? {
         guard let s = session else { return nil }
         let next: String? = s.steps.indices.contains(s.state.step + 1) ? s.talk.content(of: s.steps[s.state.step + 1].subslide ?? s.steps[s.state.step + 1].slide)?.title : nil
-        return PresentationInfo(documentName: documentName, step: s.state.step, count: s.steps.count, held: s.state.held, blackout: s.state.blackout,
-                                timer: s.state.timer(at: Date()), current: s.currentContent?.title ?? "", next: next, videoWaiting: s.videoWaiting,
-                                videoPlaying: s.videoPlaying, allowAgentControl: allowAgentControl, epoch: s.state.epoch, version: s.state.version)
+        var info = PresentationInfo(documentName: documentName, step: s.state.step, count: s.steps.count, held: s.state.held, blackout: s.state.blackout,
+                                    timer: s.state.timer(at: Date()), current: s.currentContent?.title ?? "", next: next, videoWaiting: s.videoWaiting,
+                                    videoPlaying: s.videoPlaying, allowAgentControl: allowAgentControl, epoch: s.state.epoch, version: s.state.version)
+        info.audience.phones = PhoneController.shared.status.phones
+        info.audience.sms = SMSController.shared.view.status.rawValue
+        info.audience.glitch = s.state.glitchStartedAt.map { Date().timeIntervalSince($0) < Glitch.duration } ?? false
+        if let r = PollController.shared.current {
+            info.audience.poll = .init(code: PollController.shared.status.code, open: r.open, revealed: r.revealed, total: r.total)
+        }
+        return info
     }
 }
 

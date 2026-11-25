@@ -17,6 +17,28 @@ public struct PresentationInfo: Sendable, Equatable {
     public var allowAgentControl: Bool
     public var epoch: Int
     public var version: Int
+    /// What the audience can see anyway: the poll's join code and counts once revealed, phones connected, SMS, the egg.
+    public var audience = Audience()
+
+    public struct Audience: Sendable, Equatable {
+        public var phones = 0
+        public var poll: Poll?
+        public var sms = "off"
+        public var glitch = false
+        public struct Poll: Sendable, Equatable {
+            public var code: String
+            public var open: Bool
+            public var revealed: Bool
+            public var total: Int
+            public init(code: String, open: Bool, revealed: Bool, total: Int) {
+                self.code = code
+                self.open = open
+                self.revealed = revealed
+                self.total = total
+            }
+        }
+        public init() {}
+    }
 
     public init(documentName: String, step: Int, count: Int, held: Bool, blackout: Bool, timer: Double, current: String, next: String?,
                 videoWaiting: Bool, videoPlaying: Bool, allowAgentControl: Bool, epoch: Int, version: Int) {
@@ -38,7 +60,9 @@ public struct PresentationInfo: Sendable, Equatable {
     var json: [String: Any] {
         ["presenting": true, "document": documentName, "step": step, "count": count, "held": held, "blackout": blackout,
          "timer": (timer * 10).rounded() / 10, "current": current, "next": next ?? NSNull(), "videoWaiting": videoWaiting,
-         "videoPlaying": videoPlaying, "allowAgentControl": allowAgentControl, "epoch": epoch, "version": version]
+         "videoPlaying": videoPlaying, "allowAgentControl": allowAgentControl, "epoch": epoch, "version": version,
+         "audience": ["phones": audience.phones, "sms": audience.sms, "glitch": audience.glitch,
+                      "poll": audience.poll.map { ["code": $0.code, "open": $0.open, "revealed": $0.revealed, "total": $0.total] as [String: Any] } ?? NSNull()]]
     }
 }
 

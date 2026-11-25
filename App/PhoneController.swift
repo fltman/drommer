@@ -23,11 +23,20 @@ final class PhoneController {
     static let relayKey = "RelayOrigin"
     static var origin: String? { UserDefaults.standard.string(forKey: relayKey).flatMap { RelayProtocol.origin($0) } }
 
-    var configured: Bool { Self.origin != nil && Keys.has("relay") }
+    /// The relay's server key: the Keychain; in a Debug build a test may pass a throwaway one for a relay on 127.0.0.1
+    /// (`-DrommerTestRelaySecret`), so automatic tests never write to the Keychain.
+    static var secret: String? {
+        #if DEBUG
+        if let t = UserDefaults.standard.string(forKey: "DrommerTestRelaySecret"), origin?.hasPrefix("http://127.0.0.1") == true { return t }
+        #endif
+        return Keys.read("relay").flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    var configured: Bool { Self.origin != nil && Self.secret != nil }
 
     /// Pairs a new room and shows its QR code. Old links stop working.
     func connect() {
-        guard let origin = Self.origin, let secret = Keys.read("relay"), !secret.isEmpty else {
+        guard let origin = Self.origin, let secret = Self.secret else {
             error = L10n.t("phone.notConfigured"); SettingsWindow.show(); return
         }
         disconnect()
@@ -211,7 +220,7 @@ final class PollController {
     }
 
     private func openVoting() {
-        guard let origin = PhoneController.origin, let secret = Keys.read("relay"), !secret.isEmpty else {
+        guard let origin = PhoneController.origin, let secret = PhoneController.secret else {
             error = L10n.t("phone.notConfigured"); return
         }
         error = nil
@@ -300,7 +309,12 @@ final class SMSController {
 
     static let phoneKey = "SMSPhone"
     static var phone: String { UserDefaults.standard.string(forKey: phoneKey) ?? "" }
-    static var bridge: URL? { Keys.read("sms-bridge").flatMap(SMSBridge.validURL) }
+    static var bridge: URL? {
+        #if DEBUG
+        if let t = UserDefaults.standard.string(forKey: "DrommerTestSMSBridge"), t.hasPrefix("http://127.0.0.1") { return SMSBridge.validURL(t) }
+        #endif
+        return Keys.read("sms-bridge").flatMap(SMSBridge.validURL)
+    }
 
     var configured: Bool { Self.bridge != nil }
 
@@ -398,6 +412,7 @@ struct SMSControls: View {
                 }
                 .toggleStyle(.switch)
                 .help(L10n.t("sms.toggleHelp"))
+                .accessibilityIdentifier("smsToggle")
                 if sms.view.enabled {
                     Text(sms.statusText).foregroundStyle(.secondary).lineLimit(1)
                     if sms.view.card != nil { Button(L10n.t("sms.skip")) { sms.skip() } }

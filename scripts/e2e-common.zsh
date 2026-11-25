@@ -21,8 +21,8 @@ fi
 
 idle() { "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders is using the Mac; stopping here." >&2; exit 75; }; }
 PID=""
-launch() {
-  env -u OPENROUTER_API_KEY -u OPENAI_API_KEY "$APP/Contents/MacOS/Drommer" -AppleLanguages '(en)' -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES >>"$OUT/app.log" 2>&1 &
+launch() {  # extra arguments go to the app (Debug-only test settings)
+  env -u OPENROUTER_API_KEY -u OPENAI_API_KEY "$APP/Contents/MacOS/Drommer" -AppleLanguages '(en)' -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES "$@" >>"$OUT/app.log" 2>&1 &
   PID=$!
   echo "$PID" >> "$PIDFILE"
   # A watcher stops the app when this script's process is gone, however it ended.
