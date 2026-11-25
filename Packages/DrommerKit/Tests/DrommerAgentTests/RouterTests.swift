@@ -199,6 +199,15 @@ struct Client {
         #expect(s["port"] as? Int == 9004 && s["pid"] as? Int == 4242)
     }
 
+    @Test func theRelaySetupGuideIsServed() {
+        let c = Client()
+        let r = c.call("GET", "/drommer/relay-setup")
+        let text = String(decoding: r.body, as: UTF8.self)
+        #expect(r.status == 200 && text.hasPrefix("# Setting up a Drömmer relay") && text.contains("SMS_KEY"))
+        #expect(String(decoding: c.call("GET", "/drommer").body, as: UTF8.self).contains("## Setting up the phone relay"))
+        #expect(c.call("POST", "/drommer/relay-setup").status == 405)
+    }
+
     @Test func buildsATalkInOneUndoStep() throws {
         let c = Client()
         let id = c.newTalk()

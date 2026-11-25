@@ -3,6 +3,11 @@ import Foundation
 /// What an agent fetches first (`GET /drommer`, and `site/agents.md`): what Drömmer is and exactly how to drive it.
 /// Made from the register, so it only describes what works.
 public enum Guide {
+    /// The relay's setup guide (a copy of relay/README.md, kept equal by scripts/check-relay.py).
+    public static var relaySetup: String? {
+        Bundle.module.url(forResource: "relay-setup", withExtension: "md").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+    }
+
     public static func text(port: UInt16, appVersion: String) -> String {
         let base = "http://127.0.0.1:\(port)"
         let h = AgentAPI.agentHeader
@@ -52,6 +57,7 @@ public enum Guide {
         | Method | Path | What it does |
         |---|---|---|
         | GET | `\(AgentAPI.guidePath)` | This guide (Markdown). |
+        | GET | `\(AgentAPI.guidePath)/relay-setup` | Setting up the user's own phone relay and its SMS bridge (Markdown; see "Setting up the phone relay"). |
         | GET | `/api/v1/status` | App name, version and bundle id, API version, port, pid, number of open talks, running jobs (`[{"id", "kind", "progress"}]`), `providerKeys` (none yet) and `linkJournal`. |
         | GET | `/api/v1/operations` | Everything this API can do, as JSON: each step operation with its parameters as a closed JSON Schema (`additionalProperties: false`; media settings per kind under `x-byType`, keyed by `x-byTypeKey`), and the calls with an endpoint of their own, which carry `"call": {"method", "path"}` and are not valid in `steps`. |
         | GET | `/api/v1/requirements` | What Drömmer may need installed: nothing yet (`{"items": []}`). |
@@ -123,7 +129,13 @@ public enum Guide {
             }
             s += "- Where: \(r.whereItLives). Remove: \(r.remove).\n\n"
         }
-        s += "Audience SMS needs the user's own SMS bridge (a service such as 46elks and a small script that hands out one waiting message per request); it is a service the user signs up for, not software Drömmer installs.\n"
+        s += """
+
+        ## Setting up the phone relay
+
+        The phone remote, audience polls and audience SMS need a small server the user runs: Drömmer's own relay (`relay/` in Drömmer's source). It only forwards AES-GCM packets it can't read; the key travels only in the fragment of the link the phone scans. The full setup guide, with fixed versions, sums, checks, TLS and ports, connecting Drömmer, updating and taking it down, is `GET /drommer/relay-setup` (Markdown; the same text as `relay/README.md`). It covers the requirements `relay` and `sms-bridge` above. Show the user each step and run it only after their yes: nothing is installed or deployed for the user without asking, and keys are typed or pasted by the user, never passed through you.
+
+        """
         s += Coverage.guideSection
         s += """
 

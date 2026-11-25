@@ -5192,13 +5192,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your own relay (presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link."
+            "value": "Your own relay (Drömmer's relay/, or presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditt eget relä (presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln görs på den här Macen för varje föredrag och följer bara med i mobillänken."
+            "value": "Ditt eget relä (Drömmers relay/ eller presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln görs på den här Macen för varje föredrag och följer bara med i mobillänken."
           }
         }
       }
@@ -7708,13 +7708,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your own bridge (for example 46elks and a small script) that hands out one waiting message per request. Answers use your AI key once you have accepted the text notice; without it the messages show without an answer."
+            "value": "Your own bridge that hands out one waiting message per request: your relay's (https://<relay>/sms/next/<key>, see relay/README.md) with an SMS provider such as 46elks, or a script of your own. Answers use your AI key once you have accepted the text notice; without it the messages show without an answer."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din egen brygga (till exempel 46elks och ett litet skript) som lämnar ut ett väntande SMS per anrop. Svaren använder din AI-nyckel när du har godkänt textmeddelandet; utan den visas SMS:en utan svar."
+            "value": "Din egen brygga som lämnar ut ett väntande SMS per anrop: ditt reläs (https://<relä>/sms/next/<nyckel>, se relay/README.md) med en SMS-tjänst som 46elks, eller ett eget skript. Svaren använder din AI-nyckel när du har godkänt textmeddelandet; utan den visas SMS:en utan svar."
           }
         }
       }

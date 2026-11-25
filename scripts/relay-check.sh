@@ -14,7 +14,8 @@ out=build/relay-check; mkdir -p $out; rm -f $out/link $out/link.audience
 if [[ "${RELAY:-p2}" == own ]]; then
   rm -rf build/relay-own; mkdir -p build/relay-own; cp -R relay/server.mjs relay/package.json relay/public build/relay-own/
   ln -s $P2/node_modules build/relay-own/node_modules
-  (cd build/relay-own && RELAY_SECRET=$secret PORT=$port exec node server.mjs) > $out/relay.log 2>&1 &
+  smskey=$(openssl rand -hex 32)
+  (cd build/relay-own && RELAY_SECRET=$secret SMS_KEY=$smskey PORT=$port exec node server.mjs) > $out/relay.log 2>&1 &
 else
   (cd $P2 && exec node --import tsx "$OLDPWD/scripts/relay/relay.mts" $port $secret) > $out/relay.log 2>&1 &
 fi
@@ -28,7 +29,14 @@ cleanup() { kill $relay $bridge ${host:-} 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
 TRAPZERR() { cleanup; }
 for i in {1..50}; do curl -s -m 0.3 http://127.0.0.1:$port/health >/dev/null && break; sleep 0.2; done
-Packages/DrommerKit/.build/debug/relay-probe http://127.0.0.1:$port $secret $out/link http://127.0.0.1:$smsport/fetch > $out/host.log 2>&1 &
+bridgeurl=http://127.0.0.1:$smsport/fetch
+if [[ "${RELAY:-p2}" == own ]]; then
+  # The relay's own SMS bridge: a provider's webhook posts the text (form fields as 46elks sends them); Drömmer fetches it.
+  [[ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$port/sms/next/wrong-key)" == 404 ]] || { echo "FAIL: a wrong SMS key answered"; exit 1; }
+  curl -sf -X POST --data-urlencode "from=+46700000000" --data-urlencode "to=+46766000000" --data-urlencode "message=What does the relay see? (invented)" http://127.0.0.1:$port/sms/in/$smskey >/dev/null
+  bridgeurl=http://127.0.0.1:$port/sms/next/$smskey
+fi
+Packages/DrommerKit/.build/debug/relay-probe http://127.0.0.1:$port $secret $out/link $bridgeurl > $out/host.log 2>&1 &
 host=$!
 for i in {1..60}; do [[ -s $out/link ]] && break; sleep 0.2; done
 [[ -s $out/link ]] || { echo "Drömmer didn't pair:"; cat $out/host.log; exit 1; }
@@ -50,4 +58,8 @@ if [[ "${RELAY:-p2}" == own ]]; then
     console.log('the phone page reads presenter-2\'s packet');" || { echo "FAIL: the page's crypto"; result=1; }
 fi
 grep -q 'sms: showing, card "What does the relay see? (invented)", saved \["ready"\]' $out/host.log || { echo "FAIL: the SMS wasn't fetched and shown"; result=1; }
+if [[ "${RELAY:-p2}" == own ]]; then
+  [[ -z "$(curl -sf http://127.0.0.1:$port/sms/next/$smskey)" ]] && echo "the relay's SMS bridge handed the text out once" || { echo "FAIL: the SMS was handed out twice"; result=1; }
+  grep -q "+46700000000" $out/host.log && { echo "FAIL: the sender's number reached Drömmer"; result=1; } || true
+fi
 exit $result

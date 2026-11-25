@@ -1,13 +1,17 @@
 # Setting up a Drömmer relay
 
 Drömmer runs on its own. Two features need a small server that you run yourself: your **phone as
-a remote** and **audience polls**. This relay is that server. The Mac and the phones connect out
-to it, and it forwards packets it can't read: the key that encrypts them is made on the Mac for
-each talk and only travels in the link the phone scans. Polls carry only the question, the
-answers and the counts. The relay has no database, no accounts and keeps nothing on disk; a room
-ends when the talk ends, a minute after the Mac goes offline, or after six hours.
+a remote** and **audience polls**; a third, **audience SMS**, can use the same server. This relay
+is that server. The Mac and the phones connect out to it, and it forwards packets it can't read:
+they are encrypted with AES-GCM, and the key is made on the Mac for each talk and only travels in
+the fragment of the link the phone scans (the part after `#`, which a browser never sends to a
+server). Polls carry only the question, the answers and the counts. The relay has no database, no
+accounts and keeps nothing on disk; a room ends when the talk ends, a minute after the Mac goes
+offline, or after six hours.
 
-This guide sets one up, with a check after every step and the answer to expect.
+This guide sets one up, with a check after every step and the answer to expect. An agent shows the
+user each step and runs it only after the user's yes: nothing is installed or deployed for the user
+without asking.
 
 ## First: do you need a relay?
 
@@ -30,6 +34,21 @@ The relay has no database; in its place: never open the relay's own port (4320) 
 only HTTPS through Caddy. A check (a command that only reads) may be run when the user has said
 yes to its step. Every download in this guide is named with its source and its sum or digest:
 show them to the user before anything is fetched, and compare the sum after.
+
+## What this installs
+
+The same entries as Drömmer's install register (`GET /api/v1/requirements`):
+
+- **relay**, your own phone relay. Where it lives: on your server, in the folder you copied relay/ to.
+  Remove: stop it and delete the folder. Check: `curl -sS https://<your relay>/health` → `{"ok":true}`.
+- **sms-bridge**, optional: the relay's SMS bridge and an SMS provider account. Where it lives: in the
+  same relay, turned on by SMS_KEY in its .env; the number lives at your SMS provider. Remove: take
+  SMS_KEY out of .env, restart the relay, and remove the webhook at your SMS provider. Check:
+  `curl -s -o /dev/null -w '%{http_code}' https://<your relay>/sms/next/<SMS_KEY>` → `200`.
+
+Ports: 80 and 443 open to the server (Caddy, with a Let's Encrypt certificate for your domain);
+the relay's own port 4320 is never opened to the outside. TLS is Caddy's; the relay itself speaks
+plain HTTP on 127.0.0.1 or the compose network only.
 
 ## Fixed versions
 
@@ -167,6 +186,28 @@ needs its A record pointing at the Mac and ports 80 and 443 forwarded to it by t
 router. Check, from another computer: `curl -sS https://relay.example.com/health` →
 `{"ok":true}`.
 
+## Audience SMS (optional)
+
+Ask the user: **"Do you want the audience to send questions by SMS during your talks?"** If not,
+skip this section. If so, they need a phone number at an SMS provider that can forward each
+incoming text to a web address (46elks does; it costs money: ask before they sign up).
+
+1. In the relay's folder, add a second key to `.env`, never printed:
+   `( umask 077; echo "SMS_KEY=$(openssl rand -hex 32)" >> .env )`, then restart the relay
+   (`docker compose up -d`, or the `launchctl kickstart` below). Check: `cut -d= -f1 .env` →
+   `RELAY_SECRET`, `RELAY_DOMAIN`, `SMS_KEY`.
+2. At the SMS provider, the user sets the number's incoming-SMS address to
+   `https://relay.example.com/sms/in/<SMS_KEY>` themselves (the relay takes the `message` field of
+   a form post, as 46elks sends it, or of JSON).
+3. In **Drömmer › Settings › Phone**, under Audience SMS, **SMS bridge address**, the user enters
+   `https://relay.example.com/sms/next/<SMS_KEY>` themselves. Drömmer keeps it in the Keychain.
+
+The relay keeps only each message's text, never the sender's number, in memory only: at most 200,
+each for an hour, handed out once. A wrong key answers 404. Caddy keeps no access log by default;
+don't add one, since the SMS addresses hold the key. Check:
+`curl -s -o /dev/null -w '%{http_code}' https://relay.example.com/sms/next/<SMS_KEY>` → `200`
+(run on the server, so the key stays there).
+
 ## Connect Drömmer
 
 In **Drömmer › Settings › Phone**, the user enters `https://relay.example.com` (https, no path)
@@ -178,4 +219,5 @@ when a phone is connected. Without a working relay Drömmer says so and the talk
 Update with the user's Drömmer: copy the new `relay/` over the old (keep `.env`), `npm ci
 --omit=dev` again, and restart (`docker compose up -d`, or `launchctl kickstart -k
 gui/$(id -u)/local.drommer.relay`). Remove: `docker compose down -v` (or unload both launch
-agents and delete their plists), then delete the folders. Nothing else was installed.
+agents and delete their plists), then delete the folders. Nothing else was installed. Remove the SMS
+bridge alone: take `SMS_KEY` out of `.env`, restart, and remove the webhook at the SMS provider.

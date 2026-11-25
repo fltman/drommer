@@ -166,6 +166,10 @@ public enum AgentRouter {
         case ["drommer"], ["drommer.md"]:
             try only("GET"); try noQuery()
             return .text(Guide.text(port: port, appVersion: host.appVersion))
+        case ["drommer", "relay-setup"]:
+            try only("GET"); try noQuery()
+            guard let text = Guide.relaySetup else { throw .notFound("The relay guide isn't in this build.") }
+            return .text(text)
         case ["api", "v1", "status"]:
             try only("GET"); try noQuery()
             return .json(status(port: port, host: host))

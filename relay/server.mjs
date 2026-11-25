@@ -2,7 +2,12 @@
 // (the key is only on the Mac and in the phone link's fragment). Polls have their own public rooms and carry only the
 // question, the answers and the counts. A port of presenter-2's relay-server.ts and audience-relay.ts (same protocol),
 // with no dependencies but `ws`. Run it behind HTTPS. Environment: RELAY_SECRET (at least 32 characters, required),
-// PORT (default 4320), BIND_HOST (default 127.0.0.1).
+// PORT (default 4320), BIND_HOST (default 127.0.0.1), SMS_KEY (optional, at least 32 characters: turns on the audience
+// SMS bridge, below).
+//
+// The SMS bridge (optional): an SMS provider (for example 46elks) posts each incoming text to /sms/in/<SMS_KEY>, and
+// Drömmer fetches one waiting text at a time from /sms/next/<SMS_KEY>, as presenter-2's fetch-messages.php did. Only the
+// message text is kept, never the sender's number; in memory only, at most 200, each for an hour.
 import { createServer } from 'node:http';
 import { randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -23,10 +28,13 @@ const headers = { 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'n
   'Content-Security-Policy': "default-src 'self'; connect-src 'self' wss: ws:; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'" };
 const sameOrigin = (req) => { if (!req.headers.origin) return true; try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; } };
 
-export function createRelayServer(secret) {
+export function createRelayServer(secret, smsKey = '') {
   if (!secret || secret.length < 32) throw new Error('Set RELAY_SECRET to at least 32 characters.');
+  if (smsKey && smsKey.length < 32) throw new Error('Set SMS_KEY to at least 32 characters, or leave it out.');
+  const texts = [];   // { text, at }: the SMS bridge's waiting messages
   const server = createServer((req, res) => {
     const path = (req.url || '/').split('?')[0];
+    if (smsKey && path.startsWith('/sms/')) { sms(req, res, path); return; }
     if (req.method !== 'GET') { res.writeHead(405, headers).end(); return; }
     if (path === '/health') { res.writeHead(200, { ...headers, 'Content-Type': 'application/json' }).end('{"ok":true}'); return; }
     if (path === '/') { res.writeHead(302, { ...headers, Location: '/join' }).end(); return; }
@@ -34,6 +42,31 @@ export function createRelayServer(secret) {
     if (!page) { res.writeHead(404, headers).end(); return; }
     res.writeHead(200, { ...headers, 'Content-Type': page.type }).end(page.body);
   });
+  function sms(req, res, path) {
+    const [, , what, key] = path.split('/');
+    if (!equal(key, smsKey)) { res.writeHead(404, headers).end(); return; }
+    const now = Date.now();
+    while (texts.length && now - texts[0].at > 3600000) texts.shift();
+    if (what === 'next' && req.method === 'GET') {
+      const t = texts.shift();
+      res.writeHead(200, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' }).end(t ? t.text : '');
+      return;
+    }
+    if (what !== 'in' || req.method !== 'POST') { res.writeHead(405, headers).end(); return; }
+    let body = '';
+    req.setEncoding('utf8');
+    req.on('data', (c) => { body += c; if (body.length > 8000) { res.writeHead(413, headers).end(); req.destroy(); } });
+    req.on('end', () => {
+      if (res.writableEnded) return;
+      const form = new URLSearchParams(body);
+      let text = form.get('message') ?? '';
+      if (!text && (req.headers['content-type'] || '').includes('json')) { try { text = String(JSON.parse(body).message ?? ''); } catch { text = ''; } }
+      text = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 1000);
+      if (text) { texts.push({ text, at: Date.now() }); if (texts.length > 200) texts.shift(); }
+      res.writeHead(200, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' }).end('');   // empty: no reply SMS
+    });
+  }
+
   const alive = new WeakSet();
   const wss = new WebSocketServer({ noServer: true, maxPayload: 260000 });
 
@@ -178,5 +211,5 @@ export function createRelayServer(secret) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 4320), host = process.env.BIND_HOST || '127.0.0.1';
-  createRelayServer(process.env.RELAY_SECRET || '').listen(port, host, () => console.log(`Drömmer relay listening on ${host}:${port}. Put HTTPS in front of it.`));
+  createRelayServer(process.env.RELAY_SECRET || '', process.env.SMS_KEY || '').listen(port, host, () => console.log(`Drömmer relay listening on ${host}:${port}. Put HTTPS in front of it.`));
 }

@@ -33,6 +33,33 @@ rules = ["1. Run no command without the user's yes for each step that changes th
 for r in rules: need(r in guide, f"the agent's rule isn't word for word: {r}")
 need("cat .env" in guide and "Never `cat .env`" in guide, "the guide doesn't forbid printing .env")
 need(".env" in read("relay/.gitignore"), ".env isn't ignored")
+# The guide's two copies: served by the app at GET /drommer/relay-setup, and on the site.
+for copy in ["Packages/DrommerKit/Sources/DrommerAgent/Resources/relay-setup.md", "site/relay-setup.md"]:
+    need(read(copy) == guide, f"{copy} isn't the same as relay/README.md (copy it over)")
+# The install register's entries say what the guide says: where it lives, how to remove it, how to check it
+# (compared with the guide's line breaks taken out).
+flat = " ".join(guide.split())
+for rid in ["relay", "sms-bridge"]:
+    m = re.search(r'Requirement\(id: "' + re.escape(rid) + r'".*?modes:', register, re.S)
+    need(m is not None, f"the register has no {rid}")
+    if not m: continue
+    entry = m.group(0)
+    for field in ["whereItLives", "remove"]:
+        v = re.search(field + r': "([^"]+)"', entry)
+        need(v and (v.group(1) in flat or v.group(1)[0].upper() + v.group(1)[1:] in flat), f"{rid}.{field} isn't in the guide word for word")
+    c = re.search(r'check: "(.+?)   →   (.+?)"\)', entry)
+    need(c is not None, f"{rid} has no check")
+    if c:
+        cmd = c.group(1).replace('\\"', '"')
+        need(cmd in flat, f"{rid}'s check command isn't in the guide: {cmd}")
+        need(c.group(2).replace('\\"', '"') in guide, f"{rid}'s check answer isn't in the guide")
+# The SMS bridge: the guide's addresses and key are the server's.
+need("process.env.SMS_KEY" in server and "SMS_KEY" in guide, "SMS_KEY differs between the server and the guide")
+for route in ["/sms/in/", "/sms/next/"]:
+    need(route in guide and f"'{route.split('/')[2]}'" in server, f"{route} differs between the server and the guide")
+need("smsKey.length < 32" in server, "the SMS key's length rule differs")
+need("nothing is installed or deployed for the user\nwithout asking" in guide or "nothing is installed or deployed for the user without asking" in guide.replace("\n", " "), "the guide doesn't say that nothing is installed without asking")
+
 if problems:
     print(f"check-relay: {len(problems)} problem(s)"); [print("  " + p) for p in problems]; sys.exit(1)
 print("check-relay: the guide, compose, the lock file and the register agree with the server")

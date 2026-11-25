@@ -69,5 +69,18 @@ public enum Requirements {
                         "In Drömmer › Settings › Phone, the user enters the relay's https address and pastes the key themselves.",
                     ], check: "curl -sS https://<your relay>/health   →   {\"ok\":true}"),
                     whereItLives: "on your server, in the folder you copied relay/ to", remove: "stop it and delete the folder", modes: ["phone", "polls"]),
+        Requirement(id: "sms-bridge", name: "Audience SMS through your relay", kind: "service",
+                    neededBy: ["audience SMS (the SMS switch in the presenter window)"], required: false,
+                    license: ("MIT", "https://opensource.org/license/mit"),
+                    publisher: "Drömmer (relay/ in Drömmer's source) and an SMS provider of your choice", url: "relay/README.md in Drömmer's source, \"Audience SMS\"", version: "the relay of the same Drömmer version",
+                    checksum: nil, checksumNote: "part of the relay; the SMS provider is a service, not software",
+                    install: .byUser(steps: [
+                        "Have the relay running first (requirement relay).",
+                        "Add SMS_KEY to the relay's .env with `openssl rand -hex 32` (never printed) and restart the relay.",
+                        "At an SMS provider that forwards incoming texts to a web address (46elks does; it costs money), the user sets the number's incoming address to https://<your relay>/sms/in/<SMS_KEY>.",
+                        "In Drömmer › Settings › Phone, under Audience SMS, SMS bridge address, the user enters https://<your relay>/sms/next/<SMS_KEY>.",
+                    ], check: "curl -s -o /dev/null -w '%{http_code}' https://<your relay>/sms/next/<SMS_KEY>   →   200"),
+                    whereItLives: "in the same relay, turned on by SMS_KEY in its .env; the number lives at your SMS provider",
+                    remove: "take SMS_KEY out of .env, restart the relay, and remove the webhook at your SMS provider", modes: ["sms"]),
     ]
 }

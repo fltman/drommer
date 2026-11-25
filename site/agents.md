@@ -43,6 +43,7 @@ curl -s $BASE/api/v1/documents/$ID
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/drommer` | This guide (Markdown). |
+| GET | `/drommer/relay-setup` | Setting up the user's own phone relay and its SMS bridge (Markdown; see "Setting up the phone relay"). |
 | GET | `/api/v1/status` | App name, version and bundle id, API version, port, pid, number of open talks, running jobs (`[{"id", "kind", "progress"}]`), `providerKeys` (none yet) and `linkJournal`. |
 | GET | `/api/v1/operations` | Everything this API can do, as JSON: each step operation with its parameters as a closed JSON Schema (`additionalProperties: false`; media settings per kind under `x-byType`, keyed by `x-byTypeKey`), and the calls with an endpoint of their own, which carry `"call": {"method", "path"}` and are not valid in `steps`. |
 | GET | `/api/v1/requirements` | What Drömmer may need installed: nothing yet (`{"items": []}`). |
@@ -130,7 +131,23 @@ Nothing is needed to build or present a talk. Some features need one of these; `
 - Check: `curl -sS https://<your relay>/health   →   {"ok":true}`
 - Where: on your server, in the folder you copied relay/ to. Remove: stop it and delete the folder.
 
-Audience SMS needs the user's own SMS bridge (a service such as 46elks and a small script that hands out one waiting message per request); it is a service the user signs up for, not software Drömmer installs.
+### `sms-bridge`: Audience SMS through your relay
+
+- Needed by: audience SMS (the SMS switch in the presenter window) (optional).
+- Source: Drömmer (relay/ in Drömmer's source) and an SMS provider of your choice, relay/README.md in Drömmer's source, "Audience SMS", the relay of the same Drömmer version. Licence: MIT (https://opensource.org/license/mit).
+- Checksum: none (part of the relay; the SMS provider is a service, not software).
+- Install (the user does this; show the steps and run nothing without their yes):
+  1. Have the relay running first (requirement relay).
+  2. Add SMS_KEY to the relay's .env with `openssl rand -hex 32` (never printed) and restart the relay.
+  3. At an SMS provider that forwards incoming texts to a web address (46elks does; it costs money), the user sets the number's incoming address to https://<your relay>/sms/in/<SMS_KEY>.
+  4. In Drömmer › Settings › Phone, under Audience SMS, SMS bridge address, the user enters https://<your relay>/sms/next/<SMS_KEY>.
+- Check: `curl -s -o /dev/null -w '%{http_code}' https://<your relay>/sms/next/<SMS_KEY>   →   200`
+- Where: in the same relay, turned on by SMS_KEY in its .env; the number lives at your SMS provider. Remove: take SMS_KEY out of .env, restart the relay, and remove the webhook at your SMS provider.
+
+
+## Setting up the phone relay
+
+The phone remote, audience polls and audience SMS need a small server the user runs: Drömmer's own relay (`relay/` in Drömmer's source). It only forwards AES-GCM packets it can't read; the key travels only in the fragment of the link the phone scans. The full setup guide, with fixed versions, sums, checks, TLS and ports, connecting Drömmer, updating and taking it down, is `GET /drommer/relay-setup` (Markdown; the same text as `relay/README.md`). It covers the requirements `relay` and `sms-bridge` above. Show the user each step and run it only after their yes: nothing is installed or deployed for the user without asking, and keys are typed or pasted by the user, never passed through you.
 
 ## What the window does that you can't, and why
 

@@ -449,7 +449,7 @@ phone.notYet	That control isn't available in Drömmer yet.	Den kontrollen finns 
 phone.relay	Relay	Relä
 phone.address	Relay address	Reläets adress
 phone.secret	Relay server key	Reläets servernyckel
-phone.relayHelp	Your own relay (presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link.	Ditt eget relä (presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln görs på den här Macen för varje föredrag och följer bara med i mobillänken.
+phone.relayHelp	Your own relay (Drömmer's relay/, or presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link.	Ditt eget relä (Drömmers relay/ eller presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln görs på den här Macen för varje föredrag och följer bara med i mobillänken.
 poll.votes	Votes: %d	Röster: %d
 poll.openVoting	Open Voting	Öppna röstningen
 poll.closeVoting	Close Voting	Stäng röstningen
@@ -481,7 +481,7 @@ sms.section	Audience SMS	Publikens SMS
 sms.bridge	SMS bridge address	SMS-bryggans adress
 sms.bridgeSaved	Bridge address saved in the Keychain	Bryggans adress sparad i nyckelringen
 sms.phone	Number the audience texts	Numret publiken skickar till
-sms.help	Your own bridge (for example 46elks and a small script) that hands out one waiting message per request. Answers use your AI key once you have accepted the text notice; without it the messages show without an answer.	Din egen brygga (till exempel 46elks och ett litet skript) som lämnar ut ett väntande SMS per anrop. Svaren använder din AI-nyckel när du har godkänt textmeddelandet; utan den visas SMS:en utan svar.
+sms.help	Your own bridge that hands out one waiting message per request: your relay's (https://<relay>/sms/next/<key>, see relay/README.md) with an SMS provider such as 46elks, or a script of your own. Answers use your AI key once you have accepted the text notice; without it the messages show without an answer.	Din egen brygga som lämnar ut ett väntande SMS per anrop: ditt reläs (https://<relä>/sms/next/<nyckel>, se relay/README.md) med en SMS-tjänst som 46elks, eller ett eget skript. Svaren använder din AI-nyckel när du har godkänt textmeddelandet; utan den visas SMS:en utan svar.
 credits.left	$%.2f left	%.2f USD kvar
 credits.unverified	AI key not accepted	AI-nyckeln godtas inte
 credits.unknown	Credits unknown	Krediter okända

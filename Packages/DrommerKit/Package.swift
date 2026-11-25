@@ -24,7 +24,8 @@ let package = Package(
         // The live session: a pure reducer over the frozen talk, its projections and the crash journal.
         .target(name: "DrommerSession", dependencies: ["DrommerCore"]),
         // The local agent API: parsing, security rules, the operation register, the router and the guide.
-        .target(name: "DrommerAgent", dependencies: ["DrommerCore", "DrommerSession"]),
+        // The relay's setup guide is served at GET /drommer/relay-setup: a copy of relay/README.md (scripts/check-relay.py).
+        .target(name: "DrommerAgent", dependencies: ["DrommerCore", "DrommerSession"], resources: [.copy("Resources/relay-setup.md")]),
         // What the audience sees: the stage scene, its media, backgrounds and transitions (SwiftUI, AVFoundation, WebKit).
         .target(name: "DrommerStage", dependencies: ["DrommerCore", "DrommerSession"],
                 linkerSettings: [.linkedFramework("AVFoundation"), .linkedFramework("WebKit"), .linkedFramework("CoreImage")]),
