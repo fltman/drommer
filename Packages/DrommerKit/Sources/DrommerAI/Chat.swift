@@ -61,6 +61,9 @@ public enum EditorChat {
         public var heldBack: [String]
         /// The model's reply before the checks, for evaluation.
         public var modelReply: String
+        /// Stop was pressed, but an answer had already come (FLASH-AND-STOP-REVIEW S3): it is shown as stopped, and
+        /// its edits are offered, never applied by themselves.
+        public var stopped = false
     }
 
     /// The register's steps as tools: `<name>` with its closed JSON Schema (SIBLINGS §3 names: `^[a-zA-Z0-9_-]{1,64}$`).
@@ -109,14 +112,29 @@ public enum EditorChat {
         var edits: [TalkEdit] = []
         var done: [String] = []
         var text = ""
+        // Once an answer has come, a Stop keeps it (shown as stopped, its edits offered, not applied); before that, a
+        // Stop is just a stop.
+        var arrived = false
+        func stoppedOutcome() -> Outcome {
+            let (reply, held) = checkReply(text, edits: edits, done: done, message: message, talk: talk)
+            return Outcome(edits: edits, done: done, reply: reply, heldBack: held, modelReply: text, stopped: true)
+        }
         for _ in 0..<maxRounds {
-            if isCanceled() { throw AIError(.canceled, "Stopped.") }
-            let reply = try await model.complete(messages: messages, tools: tools)
+            if isCanceled() {
+                if arrived { return stoppedOutcome() }
+                throw AIError(.canceled, "Stopped.")
+            }
+            let reply: ChatReply
+            do throws(AIError) { reply = try await model.complete(messages: messages, tools: tools) } catch {
+                if error.kind == .canceled, arrived { return stoppedOutcome() }
+                throw error
+            }
+            arrived = true
             messages.append(reply.message)
             text = reply.text
             if reply.toolCalls.isEmpty { break }
             for call in reply.toolCalls {
-                if isCanceled() { throw AIError(.canceled, "Stopped.") }
+                if isCanceled() { return stoppedOutcome() }
                 let args = (try? JSONSerialization.jsonObject(with: Data(call.arguments.utf8))) as? [String: Any] ?? [:]
                 let result: String
                 if opNames.contains(call.name) {
@@ -135,6 +153,8 @@ public enum EditorChat {
                 messages.append(["role": "tool", "tool_call_id": call.id, "content": result])
             }
         }
+        // Stop pressed during the last round: the answer came anyway; it is kept, not applied.
+        if isCanceled() { return stoppedOutcome() }
         let (reply, held) = checkReply(text, edits: edits, done: done, message: message, talk: talk)
         return Outcome(edits: edits, done: done, reply: reply, heldBack: held, modelReply: text)
     }

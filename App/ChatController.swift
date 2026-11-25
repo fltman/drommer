@@ -18,6 +18,12 @@ final class ChatController {
         /// The operations done in this turn, by their undo names.
         var done: [String] = []
         var heldBack = 0
+        /// An answer that came after Stop (S3): its edits, offered with Apply, never applied by themselves.
+        var offered: [TalkEdit] = []
+        var offeredNames: [String] = []
+        /// For the conversation's history once the offered edits are applied.
+        var message = ""
+        var modelReply = ""
     }
 
     private(set) var turns: [Turn] = []
@@ -26,6 +32,8 @@ final class ChatController {
     private(set) var error: String?
     @ObservationIgnored private var history: [[String: Any]] = []
     @ObservationIgnored private var canceled = CancelFlag()
+    /// The request in flight: Stop cancels it, so it stops at once (S3), not only before the next round.
+    @ObservationIgnored private var task: Task<Void, Never>?
     weak var document: TalkDocument?
 
     /// Kept for the next round of the conversation (presenter-2 kept 60 messages per talk).
@@ -38,7 +46,10 @@ final class ChatController {
         func set() { lock.withLock { value = true } }
     }
 
-    func stop() { canceled.set() }
+    func stop() {
+        canceled.set()
+        task?.cancel()
+    }
 
     func send() {
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -57,13 +68,14 @@ final class ChatController {
         nonisolated(unsafe) let operations = EditorChat.operationTools(Operations.all.map { ($0.name, $0.description, $0.params.json) })
         let readers = ChatReaders.app(library: LibraryController.shared.library, archive: ArchiveAccess.archive)
         nonisolated(unsafe) let history = self.history
-        Task {
+        task = Task {
             do throws(AIError) {
                 let outcome = try await EditorChat.run(message: message, history: history, talk: talk, language: language, model: model,
                                                        operations: operations, readers: readers, toEdits: Self.toEdits, isCanceled: { flag.isSet })
                 finish(outcome, message: message, doc: doc)
             } catch {
                 running = false
+                task = nil
                 if error.kind == .canceled {
                     turns.append(Turn(role: .app, text: L10n.t("chat.stopped")))
                 } else {
@@ -80,7 +92,16 @@ final class ChatController {
 
     private func finish(_ o: EditorChat.Outcome, message: String, doc: TalkDocument) {
         running = false
+        task = nil
         let names = o.done.map { L10n.t("op.\($0)") }
+        if o.stopped {
+            // The answer came after Stop: shown as stopped; its changes wait for Apply (or nothing, if it made none).
+            guard !o.edits.isEmpty else { turns.append(Turn(role: .app, text: L10n.t("chat.stopped"))); return }
+            turns.append(Turn(role: o.reply.isEmpty ? .app : .assistant, text: o.reply.isEmpty ? L10n.f("chat.didChanges", names.count) : o.reply,
+                              heldBack: o.heldBack.count, offered: o.edits, offeredNames: names, message: message, modelReply: o.modelReply))
+            Announce.say(L10n.t("chat.stoppedOffered"))
+            return
+        }
         if !o.edits.isEmpty {
             do { try doc.apply(o.edits, actionName: L10n.t("undo.chatBuild"), separate: true) } catch {
                 self.error = L10n.f("status.refused", error.message)
@@ -94,6 +115,23 @@ final class ChatController {
         Announce.say(text)
         history.append(["role": "user", "content": message])
         history.append(["role": "assistant", "content": o.modelReply])
+        if history.count > Self.keptMessages { history.removeFirst(history.count - Self.keptMessages) }
+    }
+
+    /// Apply on an answer that came after Stop: its changes as one step now, if they still fit the talk.
+    func applyOffered(_ id: UUID) {
+        guard let i = turns.firstIndex(where: { $0.id == id }), !turns[i].offered.isEmpty, let doc = document else { return }
+        let t = turns[i]
+        do {
+            try doc.apply(t.offered, actionName: L10n.t("undo.chatBuild"), separate: true)
+        } catch {
+            self.error = L10n.f("status.refused", error.message)
+            return
+        }
+        turns[i].done = t.offeredNames
+        turns[i].offered = []
+        history.append(["role": "user", "content": t.message])
+        history.append(["role": "assistant", "content": t.modelReply])
         if history.count > Self.keptMessages { history.removeFirst(history.count - Self.keptMessages) }
     }
 

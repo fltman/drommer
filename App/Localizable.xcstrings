@@ -800,6 +800,40 @@
         }
       }
     },
+    "chat.applyOffered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd"
+          }
+        }
+      }
+    },
+    "chat.applyOfferedHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makes this answer's changes after all, as one step (Edit › Undo takes them back)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gör svarets ändringar ändå, som ett steg (Redigera › Ångra tar tillbaka dem)."
+          }
+        }
+      }
+    },
     "chat.assistant": {
       "extractionState": "manual",
       "localizations": {
@@ -1044,13 +1078,47 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stopped. Nothing was changed."
+            "value": "Stopped. Nothing was changed; a request that had already left may still be charged."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stoppat. Inget ändrades."
+            "value": "Stoppat. Inget ändrades; en förfrågan som redan hade gått iväg kan ändå debiteras."
+          }
+        }
+      }
+    },
+    "chat.stoppedNotApplied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped: %lld changes not made"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppat: %lld ändringar inte gjorda"
+          }
+        }
+      }
+    },
+    "chat.stoppedOffered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped, but the answer had already come. Its changes are not made; Apply makes them."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppat, men svaret hade redan kommit. Dess ändringar görs inte; Använd gör dem."
           }
         }
       }

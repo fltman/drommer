@@ -21,6 +21,33 @@ final class ScriptedModel: ToolModel, @unchecked Sendable {
     }
 }
 
+final class StopFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var on: Bool { get { lock.withLock { value } } set { lock.withLock { value = newValue } } }
+}
+
+/// Answers its turns; on call number `stopAt` the person presses Stop while the request is out: the answer still comes
+/// (as a request that had already been answered), or, with `throwsWhenStopped`, the request is cancelled.
+final class StoppingModel: ToolModel, @unchecked Sendable {
+    let name = "stopping"
+    private let lock = NSLock()
+    private var turns: [ChatReply]
+    private var calls = 0
+    let stopAt: Int, flag: StopFlag, throwsWhenStopped: Bool
+    init(_ turns: [ChatReply], stopAt: Int, flag: StopFlag, throwsWhenStopped: Bool = false) {
+        self.turns = turns; self.stopAt = stopAt; self.flag = flag; self.throwsWhenStopped = throwsWhenStopped
+    }
+    func complete(messages: [[String: Any]], tools: [[String: Any]]) async throws(AIError) -> ChatReply {
+        let (n, next): (Int, ChatReply?) = lock.withLock { calls += 1; return (calls, turns.isEmpty ? nil : turns.removeFirst()) }
+        if n == stopAt {
+            flag.on = true
+            if throwsWhenStopped { throw AIError(.canceled, "Stopped.") }
+        }
+        return next ?? ChatReply(text: "", toolCalls: [], message: ["role": "assistant", "content": ""])
+    }
+}
+
 func call(_ name: String, _ args: [String: Any], id: String = UUID().uuidString) -> ToolCall {
     ToolCall(id: id, name: name, arguments: String(decoding: try! JSONSerialization.data(withJSONObject: args), as: UTF8.self))
 }
@@ -98,6 +125,33 @@ nonisolated(unsafe) let ops = EditorChat.operationTools([("slide_add", "Add a sl
         await #expect(throws: AIError.self) {
             try await EditorChat.run(message: "go", history: [], talk: Talk(), language: "en", model: model, operations: ops, readers: .none, toEdits: toEdits, isCanceled: { true })
         }
+    }
+
+    /// Stop pressed while the last request was out, and its answer came anyway (FLASH-AND-STOP-REVIEW S3): the answer
+    /// is kept as stopped and its edits are offered, not applied. It used to be applied as if nothing had been pressed.
+    @Test func stopDuringTheLastRoundKeepsTheAnswerUnapplied() async throws {
+        let stop = StopFlag()
+        let model = StoppingModel([reply("", [call("slide_add", ["fields": ["title": "Kept"]])]), reply("Added a slide.")], stopAt: 2, flag: stop)
+        let o = try await EditorChat.run(message: "go", history: [], talk: Talk(), language: "en", model: model, operations: ops, readers: .none,
+                                         toEdits: toEdits, isCanceled: { stop.on })
+        #expect(o.stopped)
+        #expect(o.edits.count == 1 && o.done == ["slide_add"])
+        #expect(o.reply == "Added a slide.")
+    }
+
+    /// Stop cancels the request in flight: before any answer, that is a plain stop; after one, the first answer is kept.
+    @Test func stopCancellingTheRequest() async throws {
+        let first = StopFlag()
+        let none = StoppingModel([], stopAt: 1, flag: first, throwsWhenStopped: true)
+        await #expect(throws: AIError.self) {
+            try await EditorChat.run(message: "go", history: [], talk: Talk(), language: "en", model: none, operations: ops, readers: .none,
+                                     toEdits: toEdits, isCanceled: { first.on })
+        }
+        let second = StopFlag()
+        let one = StoppingModel([reply("", [call("slide_add", ["fields": ["title": "Kept"]])])], stopAt: 2, flag: second, throwsWhenStopped: true)
+        let o = try await EditorChat.run(message: "go", history: [], talk: Talk(), language: "en", model: one, operations: ops, readers: .none,
+                                         toEdits: toEdits, isCanceled: { second.on })
+        #expect(o.stopped && o.edits.count == 1)
     }
 
     @Test func theTalkGoesInTheSystemPromptPrivateFieldsShort() {

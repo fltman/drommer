@@ -378,7 +378,11 @@ chat.send	Send	Skicka
 chat.sendHelp	Sends the message (Return). ⇧Return makes a new line.	Skickar meddelandet (Retur). ⇧Retur ger en ny rad.
 chat.stop	Stop	Stoppa
 chat.stopHelp	Stops the chat; nothing it hasn't finished is changed.	Stoppar chatten; det den inte hunnit göra klart ändras inte.
-chat.stopped	Stopped. Nothing was changed.	Stoppat. Inget ändrades.
+chat.stopped	Stopped. Nothing was changed; a request that had already left may still be charged.	Stoppat. Inget ändrades; en förfrågan som redan hade gått iväg kan ändå debiteras.
+chat.stoppedOffered	Stopped, but the answer had already come. Its changes are not made; Apply makes them.	Stoppat, men svaret hade redan kommit. Dess ändringar görs inte; Använd gör dem.
+chat.stoppedNotApplied	Stopped: %lld changes not made	Stoppat: %lld ändringar inte gjorda
+chat.applyOffered	Apply	Använd
+chat.applyOfferedHelp	Makes this answer's changes after all, as one step (Edit › Undo takes them back).	Gör svarets ändringar ändå, som ett steg (Redigera › Ångra tar tillbaka dem).
 chat.noKey	The chat needs an OpenRouter key (Settings › AI Services).	Chatten behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).
 chat.nothingChanged	Nothing in the talk was changed.	Inget i föredraget ändrades.
 chat.didChanges	Made %lld changes; Edit › Undo takes them all back.	Gjorde %lld ändringar; Redigera › Ångra tar tillbaka alla.

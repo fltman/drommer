@@ -15,7 +15,7 @@ struct ChatView: View {
                             Text(L10n.t("chat.empty")).foregroundStyle(.secondary).padding(.top, 20)
                         }
                         ForEach(chat.turns) { t in
-                            TurnView(turn: t).id(t.id)
+                            TurnView(turn: t) { chat.applyOffered(t.id) }.id(t.id)
                         }
                         if chat.running {
                             HStack { ProgressView().controlSize(.small); Text(L10n.t("chat.working")).foregroundStyle(.secondary) }
@@ -52,6 +52,8 @@ struct ChatView: View {
 
 struct TurnView: View {
     let turn: ChatController.Turn
+    /// Apply on an answer that came after Stop (its changes wait for the person).
+    var apply: () -> Void = {}
 
     /// Who said it, for VoiceOver (the screen shows it only by colour and side).
     private var roleName: String {
@@ -76,6 +78,15 @@ struct TurnView: View {
             }
             if turn.heldBack > 0 {
                 Label(L10n.t("chat.heldBack"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+            }
+            if !turn.offered.isEmpty {
+                HStack(spacing: 8) {
+                    Label(L10n.f("chat.stoppedNotApplied", turn.offered.count), systemImage: "pause.circle").font(.caption).foregroundStyle(.secondary)
+                    Button(L10n.t("chat.applyOffered"), action: apply)
+                        .controlSize(.small)
+                        .help(L10n.t("chat.applyOfferedHelp"))
+                        .accessibilityIdentifier("chatApplyOffered")
+                }
             }
         }
         .accessibilityElement(children: .contain)
