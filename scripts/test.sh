@@ -3,6 +3,11 @@
 #   scripts/test.sh                      everything
 #   DROMMER_WRITE_GUIDE=1 scripts/test.sh   also rewrites site/agents.md from the guide
 set -eu
+# One heavy build or test suite at a time across the series' sessions: the series' build lock (the-apps
+# tools/with-build-lock.sh), taken here so no caller can forget it. Take it before the GUI lock, never inside it.
+if [ -z "${DROMMER_BUILD_LOCKED:-}" ] && [ -x "$HOME/Projekt/the-apps/tools/with-build-lock.sh" ]; then
+  DROMMER_BUILD_LOCKED=1 exec "$HOME/Projekt/the-apps/tools/with-build-lock.sh" drommer-native-1a --wait 1800 -- "$0" "$@"
+fi
 cd "$(dirname "$0")/.."
 python3 -I scripts/check-strings.py
 python3 -I scripts/check-snippets.py

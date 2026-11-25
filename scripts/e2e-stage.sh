@@ -42,7 +42,9 @@ press "Done"; sleep 0.5
 
 # Presenting: the terminal types and moves on by itself; then Particle Swirl on the stage; then the captioned film.
 post /api/v1/documents/$D/steps '{"steps": [{"op": "appearance_set", "params": {"transition": "particles"}}]}' >/dev/null
+menuis off "Play" "Stop Presenting"
 menu "Play" "Present"; sleep 1.5
+menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Play" "Connect Phone…"
 press "Present"; sleep 1
 shot stage-terminal.png "Stage"
 waitfor 'd["step"] == 1' 8
@@ -56,5 +58,6 @@ shot stage-captions.png "Stage"
 waitfor 'd["current"] == "A film"' 3
 
 menu "Play" "Stop Presenting"; sleep 1
+menuis off "Play" "Next Step"
 quitapp
 echo "e2e-stage: done"

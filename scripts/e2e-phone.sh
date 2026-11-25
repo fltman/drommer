@@ -35,9 +35,11 @@ post /api/v1/documents/$D/steps '{"steps": [
   {"op": "slide_add", "params": {"fields": {"title": "A quick poll", "media": {"kind": "poll", "question": "Coffee or tea?", "options": ["Coffee", "Tea"]}}}},
   {"op": "slide_add", "params": {"fields": {"title": "Thanks"}}}]}' | j '"slides:", d["document"]["slides"]'
 
+menuis off "Play" "Stop Presenting"
 menu "Play" "Present"; sleep 1.5
 press "Present"; sleep 2
 waitfor 'd["presenting"]' 5
+menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Play" "Connect Phone…"
 
 # The phone: Connect Phone… shows the QR code; the link is copied, a stand-in phone moves the talk.
 menu "Play" "Connect Phone…"; sleep 2
@@ -77,6 +79,7 @@ waitfor 'not d["audience"]["glitch"]' 5
 echo "the easter egg ran and stopped from the phone"
 
 menu "Play" "Stop Presenting"; sleep 1
+menuis off "Play" "Next Step"
 waitfor 'not d["presenting"]' 5
 quitapp
 echo "e2e-phone: done"

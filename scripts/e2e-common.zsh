@@ -63,6 +63,15 @@ findport() {
   return 1
 }
 menu() { idle; front; "$TOOLS/safemenu/safemenu" --pid "$PID" "$@"; }
+# menuis on|off <path…>: the item reads as enabled (or not) through accessibility without its menu being opened,
+# which is how a test and VoiceOver's item chooser see it; nothing is pressed (safemenu --check).
+menuis() {
+  local want=$1; shift
+  local r=0
+  "$TOOLS/safemenu/safemenu" --pid "$PID" --check "$@" >/dev/null 2>&1 || r=$?
+  if [[ $want == on && $r -eq 0 ]] || [[ $want == off && $r -eq 3 ]]; then echo "menu ${(j: › :)@}: $want"; return 0; fi
+  echo "FAIL: menu ${(j: › :)@} should be $want (safemenu --check exit $r)"; exit 1
+}
 setfield() { idle; front; swift scripts/axset.swift --pid "$PID" "$1" "$2"; }
 press() { idle; front; swift scripts/axpress.swift --pid "$PID" "$1"; }
 shot() {  # shot <file> <window title prefix>: the largest on-screen window of this pid with that title
