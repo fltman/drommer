@@ -14,9 +14,8 @@ enum LibraryWindow {
                              backing: .buffered, defer: false)
             w.title = L10n.t("library.title")
             w.isReleasedWhenClosed = false
-            w.setFrameAutosaveName("LibraryWindow")
             w.host(LibraryView())
-            w.contentMinSize = NSSize(width: 600, height: 380)
+            w.restoreFrame("LibraryWindow", minimum: NSSize(width: 600, height: 380), otherwise: NSSize(width: 720, height: 520))
             if w.frame.origin == .zero { w.center() }
             window = w
         }

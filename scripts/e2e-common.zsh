@@ -79,6 +79,9 @@ j() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 post() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$2" "$BASE$1"; }
 quitapp() {
   menu "Drömmer" "Quit Drömmer" || true
+  # The test's talks are invented and unsaved: macOS asks about them; they are thrown away (only this pid's own dialog).
+  sleep 1
+  kill -0 $PID 2>/dev/null && { swift scripts/axpress.swift --pid "$PID" "Discard Changes" 2>/dev/null || swift scripts/axpress.swift --pid "$PID" "Delete" 2>/dev/null || true; }
   for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
   kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu (a dialog may be open)" || { echo "quit from the menu"; rm -f "$PIDFILE"; }
 }

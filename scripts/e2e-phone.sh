@@ -33,7 +33,7 @@ D=$(post /api/v1/documents '{"name": "Invented Phone Talk"}' | j 'd["document"][
 post /api/v1/documents/$D/steps '{"steps": [
   {"op": "slide_add", "params": {"fields": {"title": "Welcome", "notes": ["Say hello to the room"]}}},
   {"op": "slide_add", "params": {"fields": {"title": "A quick poll", "media": {"kind": "poll", "question": "Coffee or tea?", "options": ["Coffee", "Tea"]}}}},
-  {"op": "slide_add", "params": {"fields": {"title": "Thanks"}}}]}' | j '"slides:", len(d["document"]["slides"])'
+  {"op": "slide_add", "params": {"fields": {"title": "Thanks"}}}]}' | j '"slides:", d["document"]["slides"]'
 
 menu "Play" "Present"; sleep 1.5
 press "Present"; sleep 2

@@ -28,6 +28,8 @@ struct StageExit: ViewModifier, Animatable {
             content.scaleEffect(1 + 0.035 * p).offset(x: -direction * 0.07 * size.width * p).opacity(1 - 0.5 * p)
         case .cinema:
             content.scaleEffect(1 + 0.07 * p).brightness(-0.5 * p)
+        case .particles:   // the swirl carries it; the scene itself only at the very start
+            content.opacity(1 - ParticleSwirl.smooth(0, 0.12, p))
         default:   // Dream Light
             content.scaleEffect(1 + 0.035 * p).blur(radius: 10 * scale * p).opacity(1 - p)
         }
@@ -62,6 +64,8 @@ struct StageEntrance: ViewModifier, Animatable {
         case .cinema:
             content.scaleEffect(1 + 0.07 * q)
                 .mask(Rectangle().frame(width: size.width, height: size.height * p).frame(width: size.width, height: size.height))
+        case .particles:
+            content.opacity(ParticleSwirl.smooth(0.88, 1, p))
         default:   // Dream Light
             content.scaleEffect(1 + 0.025 * q).blur(radius: 10 * scale * q).opacity(p)
         }
@@ -116,5 +120,84 @@ struct PrismLight: View, Animatable {
             .opacity(opacity)
             .blendMode(.screen)
             .frame(width: size.width, height: size.height)
+    }
+}
+
+/// Particle Swirl (presenter-2 `particles`, done there in WebGL): both scenes are sampled into a grid of colours; the
+/// grid bursts out in a turning swirl with depth and gathers again into the next scene, its colours crossing over on
+/// the way. The scenes themselves are shown only at the very start and end, so it begins and ends on the pictures.
+struct ParticleGrid: Equatable, @unchecked Sendable {
+    static let columns = 96, rows = 54
+    /// RGBA per cell, premultiplied, 0…1.
+    var cells: [SIMD4<Float>]
+
+    /// A view rendered small and read back; nil when it can't be (then Dream Light runs instead).
+    @MainActor
+    static func sample<V: View>(_ view: V) -> ParticleGrid? {
+        let r = ImageRenderer(content: view.frame(width: CGFloat(columns), height: CGFloat(rows)))
+        r.scale = 1
+        guard let cg = r.cgImage else { return nil }
+        var bytes = [UInt8](repeating: 0, count: columns * rows * 4)
+        guard let ctx = CGContext(data: &bytes, width: columns, height: rows, bitsPerComponent: 8, bytesPerRow: columns * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: columns, height: rows))
+        var cells = [SIMD4<Float>](repeating: .zero, count: columns * rows)
+        for i in 0..<(columns * rows) {
+            // CGContext rows run bottom-up; the grid runs top-down.
+            let y = rows - 1 - i / columns, x = i % columns
+            let o = (y * columns + x) * 4
+            cells[i] = SIMD4(Float(bytes[o]), Float(bytes[o + 1]), Float(bytes[o + 2]), Float(bytes[o + 3])) / 255
+        }
+        return ParticleGrid(cells: cells)
+    }
+}
+
+struct ParticleSwirl: View, Animatable {
+    var progress: Double
+    var direction: Double
+    var from: ParticleGrid
+    var to: ParticleGrid
+
+    nonisolated var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    static func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double {
+        let t = min(1, max(0, (x - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+    }
+
+    var body: some View {
+        Canvas { g, size in
+            let p = progress
+            let burst = sin(.pi * p)                       // 0 → 1 → 0
+            let mix = Self.smooth(0.35, 0.65, p)           // colours cross in the middle
+            let visible = min(1, p / 0.08, (1 - p) / 0.08)
+            guard visible > 0 else { return }
+            let cw = size.width / CGFloat(ParticleGrid.columns), ch = size.height / CGFloat(ParticleGrid.rows)
+            let cx = size.width / 2, cy = size.height / 2
+            let turn = direction * 2.4 * burst + direction * .pi * 2 * Self.smooth(0, 1, p) * 0.25
+            for row in 0..<ParticleGrid.rows {
+                for col in 0..<ParticleGrid.columns {
+                    let i = row * ParticleGrid.columns + col
+                    let a = from.cells[i], b = to.cells[i]
+                    let c = a + (b - a) * Float(mix)
+                    guard c.w > 0.02 else { continue }
+                    // Every particle its own lift and depth, from its place (no randomness between frames).
+                    let seed = Double((i &* 2_654_435_761) % 1000) / 1000
+                    let x0 = (CGFloat(col) + 0.5) * cw - cx, y0 = (CGFloat(row) + 0.5) * ch - cy
+                    let r = (x0 * x0 + y0 * y0).squareRoot()
+                    let angle = atan2(y0, x0) + turn * (0.6 + 0.8 * seed)
+                    let out = 1 + burst * (0.35 + 0.9 * seed)
+                    let depth = 1 + burst * (seed - 0.3) * 1.6
+                    let x = cx + cos(angle) * r * out * depth, y = cy + sin(angle) * r * out * depth - burst * 40 * (seed - 0.5)
+                    let s = max(cw, ch) * (1 + 0.8 * burst * seed) * depth
+                    let alpha = Double(c.w) * visible
+                    let colour = Color(.sRGB, red: Double(c.x / max(c.w, 0.001)), green: Double(c.y / max(c.w, 0.001)), blue: Double(c.z / max(c.w, 0.001)), opacity: alpha)
+                    g.fill(Path(CGRect(x: x - s / 2, y: y - s / 2, width: s, height: s)), with: .color(colour))
+                }
+            }
+        }
     }
 }

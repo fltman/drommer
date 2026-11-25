@@ -12,4 +12,16 @@ extension NSWindow {
         contentViewController = hosting
         setFrame(frame, display: false)
     }
+
+    /// Restores the window's saved frame, but never smaller than `minimum`: a frame saved while a window had shrunk
+    /// (the library at 42×0, found 2026-11-25 in the phase 4 test) would otherwise come back every launch.
+    func restoreFrame(_ name: String, minimum: NSSize, otherwise size: NSSize) {
+        setFrameAutosaveName(name)
+        contentMinSize = minimum
+        let content = contentRect(forFrameRect: frame).size
+        if content.width < minimum.width || content.height < minimum.height {
+            setContentSize(size)
+            center()
+        }
+    }
 }

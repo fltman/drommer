@@ -9,9 +9,10 @@ final class TalkWindowController: NSWindowController, NSMenuItemValidation {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 760),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
-        window.minSize = NSSize(width: 760, height: 480)
         window.host(StudioView(model: document.model, document: document))
-        window.setFrameAutosaveName("TalkWindow")
+        // The list, the canvas and the inspector side by side need about 1000 points; at 780 the inspector was cut off
+        // on the right (its tabs, the chat's Send; found in the phase 4 test with a frame saved at the old minimum).
+        window.restoreFrame("TalkWindow", minimum: NSSize(width: 1000, height: 560), otherwise: NSSize(width: 1180, height: 760))
         window.tabbingMode = .preferred
         super.init(window: window)
         window.center()

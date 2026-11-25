@@ -28,6 +28,7 @@ public struct StageView: View {
     @State private var progress: Double = 1
     @State private var running: TransitionStyle = .dissolve
     @State private var direction: Double = 1
+    @State private var swirl: (from: ParticleGrid, to: ParticleGrid)?
 
     struct Outgoing: Equatable {
         var slide: StageSlide
@@ -75,6 +76,10 @@ public struct StageView: View {
                             .id(stage.step)
                             .transition(outgoing == nil ? .opacity : .identity)
                     }
+                    if outgoing != nil, running == .particles, let swirl {
+                        ParticleSwirl(progress: progress, direction: direction, from: swirl.from, to: swirl.to)
+                            .allowsHitTesting(false)
+                    }
                     if outgoing != nil, running == .prism {
                         PrismLight(progress: progress, direction: direction, size: geo.size).allowsHitTesting(false)
                     }
@@ -112,7 +117,16 @@ public struct StageView: View {
             let next = stage.slide.map { Outgoing(slide: $0, step: new, videoPlaying: stage.videoPlaying) }
             defer { shown = next }
             guard !morphing, !reduceMotion, let leaving = shown, leaving.step != new else { return }
-            running = transition == .particles || transition == .auto ? .dissolve : transition   // Particle Swirl: Dream Light until it lands
+            running = transition == .auto ? .dissolve : transition
+            swirl = nil
+            let filmOrPage = [leaving.slide.media, next?.slide.media].contains { if case .video? = $0 { true } else if case .web? = $0 { true } else { false } }
+            if running == .particles, filmOrPage { running = .dissolve }
+            if running == .particles {
+                // Sampled at the grid's own size; a scene that can't be drawn this way (a film, a page) gets Dream Light.
+                let small = { (o: Outgoing) in SlideScene(slide: o.slide, step: o.step, media: media, player: player, compact: true,
+                                                         videoPlaying: false, scale: CGFloat(ParticleGrid.columns) / 1920, morph: nil) }
+                if let next, let a = ParticleGrid.sample(small(leaving)), let b = ParticleGrid.sample(small(next)) { swirl = (a, b) } else { running = .dissolve }
+            }
             direction = new < old ? -1 : 1
             var quiet = Transaction()
             quiet.disablesAnimations = true

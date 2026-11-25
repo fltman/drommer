@@ -248,9 +248,8 @@ final class PresentationController {
                          backing: .buffered, defer: false)
         p.title = L10n.f("presenter.windowTitle", documentName)
         p.host(PresenterView())
-        p.contentMinSize = NSSize(width: 900, height: 600)
         p.isReleasedWhenClosed = false
-        p.setFrameAutosaveName("PresenterWindow")
+        p.restoreFrame("PresenterWindow", minimum: NSSize(width: 900, height: 600), otherwise: NSSize(width: 1100, height: 720))
         if p.frame.origin == .zero { p.center() }
         p.delegate = PresenterWindowDelegate.shared
         p.makeKeyAndOrderFront(nil)
