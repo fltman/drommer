@@ -2,9 +2,10 @@
 # Performance with a big invented talk, part 2 (windows, ≤6 min): the 250-slide talk scripts/perf.sh made
 # (build/perf/Big Invented Talk.drommer, invented text and generated pictures), opened in a run copy of today's build.
 # Measures how long the talk takes to open, memory (physical footprint) at each stage, scrolling the slide list, the
-# stage's transitions (Next ×20), and a save after one small edit. Frame hitches come from Instruments' Animation
-# Hitches trace when xctrace may attach (it needs developer mode or Anders's yes); the main thread's answers to
-# GET /api/v1/status every 20 ms (scripts/perf-poll.py) are measured either way. Drömmer's own windows only; nothing
+# stage's transitions (Next ×20), and a save after one small edit. Hitches are measured as the main thread's answers
+# to GET /api/v1/status (scripts/perf-poll.py), each phase twice, polled every 20 ms and every 200 ms, since the polls
+# are main-thread work themselves. Instruments (xctrace --attach) needs Developer Mode, which stays off (a security
+# setting), so it is tried only with DROMMER_XCTRACE=1 on a Mac where that is already allowed. Drömmer's own windows only; nothing
 # is pictured. Under the GUI lock, Anders idle 90 s, after scripts/perf.sh (not under the GUI lock):
 #   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-perf.sh
 set -euo pipefail
@@ -31,7 +32,8 @@ mem() { say "memory ${(r:22:)1} $("$BIN/footprint" "$PID")"; }
 poll() { python3 -I scripts/perf-poll.py "$BASE" "$1" "$2" "$OUT/poll-$2.txt" | tee -a "$REPORT"; }
 # trace <name> <seconds>: Animation Hitches attached to the app, in the background; TRACE_PID is its pid, or empty
 # when xctrace can't attach (then said once and not tried again). A watchdog stops it 40 s after its limit.
-XCTRACE_OK=1; TRACE_PID=""
+XCTRACE_OK=${DROMMER_XCTRACE:-0}; TRACE_PID=""
+(( XCTRACE_OK )) || say "xctrace: not tried (Developer Mode stays off); hitches from the main thread's answers only"
 trace() {
   TRACE_PID=""
   (( XCTRACE_OK )) || return 0
@@ -52,7 +54,23 @@ endtrace() {
   [[ -d "$OUT/$1.trace" ]] && say "trace: $OUT/$1.trace" || say "trace $1: none written ($(tail -1 "$OUT/$1.xctrace.log"))"
 }
 
-launch; findport || { echo "no agent API" >&2; exit 1; }
+# hitches <label> <since>: the Debug build's frame gaps (-DrommerTestHitchMeter) counted since the snapshot <since>
+# (from snap); the worst gap is the worst since launch, as the meter never resets.
+snap() { curl -s "$BASE/api/v1/status" | j 'json.dumps(d.get("debug", {}).get("hitches", {}))'; }
+hitches() {
+  python3 -I - "$BASE" "$1" "$2" <<'PY2' | tee -a "$REPORT"
+import json, sys, urllib.request
+base, label, a = sys.argv[1], sys.argv[2], json.loads(sys.argv[3] or "{}")
+b = json.load(urllib.request.urlopen(base + "/api/v1/status")).get("debug", {}).get("hitches")
+if not b or not a:
+    print("%-34s no hitch meter in this build" % label)
+else:
+    d = {k: b[k] - a.get(k, 0) for k in ("frames", "over50ms", "over100ms", "over250ms", "pauses")}
+    print("%-34s %5d frames  >50 ms: %3d  >100 ms: %3d  >250 ms: %3d  (worst since launch %.0f ms)" % (
+        label, d["frames"], d["over50ms"], d["over100ms"], d["over250ms"], b["worstMs"]))
+PY2
+}
+launch -DrommerTestHitchMeter YES; findport || { echo "no agent API" >&2; exit 1; }
 mem "at launch"
 idle; front
 # Opening: from Launch Services' open (as a double-click in the Finder) until the talk's window is there, then until
@@ -69,13 +87,17 @@ say "open: the API lists 250 slides $(( i * 50 )) ms or less after the window"
 poll 5 "settling after open"
 mem "after open"
 
-# Scrolling the slide list, top to bottom and back, 4 s each way.
+# Scrolling the slide list, top to bottom and back, 4 s each way; twice (polled every 20 ms, then every 200 ms).
 idle; front
-trace scroll 14
-python3 -I scripts/perf-poll.py "$BASE" 10 "scrolling (main thread)" "$OUT/poll-scroll.txt" >"$OUT/poll-scroll.line" &
-POLL=$!
-"$BIN/axscroll" --pid "$PID" "Big Invented Talk" 160 8 | tee -a "$REPORT" || say "the slide list couldn't be scrolled"
-wait $POLL; cat "$OUT/poll-scroll.line" | tee -a "$REPORT"
+trace scroll 24
+for every in 20 200; do
+  python3 -I scripts/perf-poll.py "$BASE" 10 "scrolling, polled every ${every} ms" "$OUT/poll-scroll-$every.txt" $every >"$OUT/poll-scroll.line" &
+  POLL=$!
+  S0=$(snap)
+  "$BIN/axscroll" --pid "$PID" "Big Invented Talk" 160 8 | tee -a "$REPORT" || say "the slide list couldn't be scrolled"
+  hitches "frames, scrolling (poll ${every} ms)" "$S0"
+  wait $POLL; cat "$OUT/poll-scroll.line" | tee -a "$REPORT"
+done
 endtrace scroll
 mem "after scrolling"
 
@@ -84,9 +106,11 @@ menu "Play" "Present"; sleep 1.5
 press "preflightPresent"; sleep 2.5
 press "allowAgentControl"; sleep 0.5
 cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/api/v1/presentation/commands"; }
-trace present 22
-python3 -I scripts/perf-poll.py "$BASE" 16 "transitions (main thread)" "$OUT/poll-present.txt" >"$OUT/poll-present.line" &
+trace present 40
+for every in 20 200; do
+python3 -I scripts/perf-poll.py "$BASE" 16 "transitions, polled every ${every} ms" "$OUT/poll-present-$every.txt" $every >"$OUT/poll-present.line" &
 POLL=$!
+S0=$(snap)
 for n in {1..20}; do
   s=$(python3 -I -c 'import time; print(time.time_ns())')
   cmd '{"command": "next"}' >/dev/null
@@ -94,8 +118,11 @@ for n in {1..20}; do
   echo "next $n: $(( (e - s) / 1000000 )) ms" >> "$OUT/next.txt"
   sleep 0.7
 done
+hitches "frames, Next ×20 (poll ${every} ms)" "$S0"
 wait $POLL; cat "$OUT/poll-present.line" | tee -a "$REPORT"
-say "next: worst $(sort -t: -k2 -n "$OUT/next.txt" | tail -1)"
+say "next (polled every ${every} ms): worst $(sort -t: -k2 -n "$OUT/next.txt" | tail -1)"; rm -f "$OUT/next.txt"
+cmd '{"command": "goto", "step": 0}' >/dev/null 2>&1 || true; sleep 1
+done
 endtrace present
 mem "while presenting"
 menu "Play" "Stop Presenting"; sleep 1.5
@@ -104,8 +131,9 @@ mem "after presenting"
 # A save after one small edit (the agent API's slide_update, then File › Save), with the main thread polled through
 # the edit, any autosave it starts, and the save.
 FIRST=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides"][0]["id"]' 2>/dev/null || true)
-python3 -I scripts/perf-poll.py "$BASE" 14 "edit + save (main thread)" "$OUT/poll-save.txt" >"$OUT/poll-save.line" &
+python3 -I scripts/perf-poll.py "$BASE" 14 "edit + save, polled every 20 ms" "$OUT/poll-save.txt" 20 >"$OUT/poll-save.line" &
 POLL=$!
+S0=$(snap)
 sleep 1
 if [[ -n "$FIRST" ]]; then
   post "/api/v1/documents/$D/steps" '{"steps": [{"op": "slide_update", "params": {"id": "'$FIRST'", "fields": {"title": "Invented slide 1, edited"}}}]}' >/dev/null
@@ -113,6 +141,7 @@ else say "no first slide id; the edit is the talk settings' title"; fi
 sleep 2
 menu "File" "Save"
 wait $POLL; cat "$OUT/poll-save.line" | tee -a "$REPORT"
+hitches "frames, edit + save" "$S0"
 mem "after saving"
 python3 -I - "$TALK" <<'PY' | tee -a "$REPORT"
 import json, os, sys

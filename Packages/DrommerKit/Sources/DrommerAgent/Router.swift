@@ -85,9 +85,16 @@ public protocol AgentDocument: AnyObject {
     func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset
 }
 
+public extension AgentHost {
+    var debugStatus: [String: Any]? { nil }
+}
+
 /// The running app, as the API sees it.
 @MainActor
 public protocol AgentHost: AnyObject {
+    /// Measurements a Debug build adds to GET /api/v1/status under "debug" (its hitch meter); nil, and absent from
+    /// the status, otherwise. Release never has it (the default below; the app's own is inside #if DEBUG).
+    var debugStatus: [String: Any]? { get }
     var appVersion: String { get }
     var bundleID: String { get }
     var processID: Int32 { get }
@@ -550,6 +557,12 @@ public enum AgentRouter {
     }
 
     public static func status(port: UInt16, host: AgentHost) -> [String: Any] {
+        var d = plainStatus(port: port, host: host)
+        if let debug = host.debugStatus { d["debug"] = debug }
+        return d
+    }
+
+    static func plainStatus(port: UInt16, host: AgentHost) -> [String: Any] {
         ["app": ["name": AgentAPI.appName, "displayName": AgentAPI.displayName, "version": host.appVersion, "bundleID": host.bundleID],
          "api": AgentAPI.version, "port": Int(port), "pid": Int(host.processID),
          "documents": host.openDocuments.count,

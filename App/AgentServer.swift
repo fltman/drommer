@@ -128,6 +128,9 @@ final class AppAgentHost: AgentHost {
     var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }
     var bundleID: String { Bundle.main.bundleIdentifier ?? "com.brattoo.drommer" }
     var processID: Int32 { ProcessInfo.processInfo.processIdentifier }
+    #if DEBUG
+    var debugStatus: [String: Any]? { DrommerTestHitchMeter.shared.status }
+    #endif
 
     /// Talk documents, frontmost first.
     var talks: [TalkDocument] {

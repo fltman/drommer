@@ -53,6 +53,7 @@ final class FakeDocument: AgentDocument {
 
 @MainActor
 final class FakeHost: AgentHost {
+    var debugStatus: [String: Any]?
     var installedRequirements: [String: Bool] = ["apple-speech-en-US": true]
     let appVersion = "0.1.0"
     let bundleID = "com.brattoo.drommer.debug"
@@ -197,6 +198,16 @@ struct Client {
         let app = s["app"] as! [String: Any]
         #expect(app["name"] as? String == "Drommer" && app["bundleID"] as? String == "com.brattoo.drommer.debug")
         #expect(s["port"] as? Int == 9004 && s["pid"] as? Int == 4242)
+        #expect(s["debug"] == nil)   // only a Debug build's hitch meter adds it
+    }
+
+    @Test func aDebugBuildsMeterShowsInTheStatus() {
+        let c = Client()
+        var gaps = FrameGaps()
+        for t in [0.0, 0.016, 0.032, 0.132] { gaps.frame(at: t) }
+        c.host.debugStatus = ["hitches": gaps.json]
+        let h = (c.call("GET", "/api/v1/status").object!["debug"] as? [String: Any])?["hitches"] as? [String: Any]
+        #expect(h?["frames"] as? Int == 4 && h?["over50ms"] as? Int == 1 && h?["worstMs"] as? Double == 100)
     }
 
     @Test func theRelaySetupGuideIsServed() {
