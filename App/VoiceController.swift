@@ -172,7 +172,13 @@ final class VoiceController {
             } else if useAI {
                 result = .failure(AIError(.noKey, L10n.t("voice.noKey")))
             } else {
-                result = .success(RehearsalAnalysis.analyze(text, current: current, next: next))
+                var words = RehearsalAnalysis.Words()
+                words.advanceReason = L10n.t("rehearsal.advanceReason")
+                words.stayReason = L10n.t("rehearsal.stayReason")
+                words.advanceCoach = L10n.t("rehearsal.advanceCoach")
+                words.stayCoach = L10n.t("rehearsal.stayCoach")
+                words.libraryReason = L10n.t("rehearsal.libraryReason")
+                result = .success(RehearsalAnalysis.analyze(text, current: current, next: next, words: words))
             }
             guard number == analysisNumber else { return }
             switch result {

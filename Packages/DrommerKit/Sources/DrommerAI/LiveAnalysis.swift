@@ -126,7 +126,17 @@ public enum LiveAnalysis {
 /// The deliberately limited rehearsal engine (presenter-2 `demoAnalysis`): reproducible, no AI. A move is suggested
 /// when the utterance is the next step's cue, or a transition phrase meets one of its keywords.
 public enum RehearsalAnalysis {
-    public static func analyze(_ text: String, current: SlideContent?, next: SlideContent?) -> Analysis {
+    /// The engine's own words, in the window's language (the app passes them from its string catalog).
+    public struct Words: Sendable {
+        public var advanceReason = "The transition points to the next step."
+        public var stayReason = "Staying with the current point."
+        public var advanceCoach = "Let the new thought land before you show the next step."
+        public var stayCoach = "Take your time; the picture can stay."
+        public var libraryReason = "An explicit request for a library slide."
+        public init() {}
+    }
+
+    public static func analyze(_ text: String, current: SlideContent?, next: SlideContent?, words: Words = Words()) -> Analysis {
         let lower = text.lowercased(with: Locale(identifier: "sv"))
         let strip: (String) -> String = { $0.lowercased(with: Locale(identifier: "sv")).replacingOccurrences(of: "[.!?]", with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces) }
         let exact = next.map { !$0.cue.isEmpty && strip(text) == strip($0.cue) } ?? false
@@ -134,11 +144,11 @@ public enum RehearsalAnalysis {
         let topic = next?.keywords.contains { !$0.isEmpty && lower.contains($0.lowercased()) } ?? false
         // An explicit request for a library slide, in Swedish or English, found without AI.
         if let request = libraryRequest(text) {
-            return Analysis(advance: false, reason: "An explicit request for a library slide.", slideRequest: request)
+            return Analysis(advance: false, reason: words.libraryReason, slideRequest: request)
         }
         let advance = next != nil && (exact || (transition && topic)) && !InsightFilter.isExplicitHold(text)
-        return Analysis(advance: advance, reason: advance ? "The transition points to the next step." : "Staying with the current point.",
-                        insight: "", coach: advance ? "Let the new thought land before you show the next step." : "Take your time; the picture can stay.",
+        return Analysis(advance: advance, reason: advance ? words.advanceReason : words.stayReason,
+                        insight: "", coach: advance ? words.advanceCoach : words.stayCoach,
                         question: current?.question ?? "", answer: "")
     }
 }

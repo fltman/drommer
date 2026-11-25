@@ -4030,6 +4030,91 @@
         }
       }
     },
+    "rehearsal.advanceCoach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let the new thought land before you show the next step."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låt den nya tanken landa innan du visar nästa steg."
+          }
+        }
+      }
+    },
+    "rehearsal.advanceReason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transition points to the next step."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Övergången pekar mot nästa steg."
+          }
+        }
+      }
+    },
+    "rehearsal.libraryReason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You asked for a library slide."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bad om en biblioteksslide."
+          }
+        }
+      }
+    },
+    "rehearsal.stayCoach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take your time; the picture can stay."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta tid för resonemanget. Bilden kan ligga kvar."
+          }
+        }
+      }
+    },
+    "rehearsal.stayReason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staying with the current point."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vi stannar i det pågående resonemanget."
+          }
+        }
+      }
+    },
     "settings.audience": {
       "extractionState": "manual",
       "localizations": {

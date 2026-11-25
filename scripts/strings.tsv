@@ -370,3 +370,8 @@ settings.engineMacNone	This Mac doesn't do this language	Den här Macen klarar i
 settings.engineJammer	Jämmer	Jämmer
 settings.jammerRunning	Running: Swedish goes there when this Mac can't	Igång: svenska går dit när Macen inte kan
 settings.jammerNotRunning	Not running	Inte igång
+rehearsal.advanceReason	The transition points to the next step.	Övergången pekar mot nästa steg.
+rehearsal.stayReason	Staying with the current point.	Vi stannar i det pågående resonemanget.
+rehearsal.advanceCoach	Let the new thought land before you show the next step.	Låt den nya tanken landa innan du visar nästa steg.
+rehearsal.stayCoach	Take your time; the picture can stay.	Ta tid för resonemanget. Bilden kan ligga kvar.
+rehearsal.libraryReason	You asked for a library slide.	Du bad om en biblioteksslide.

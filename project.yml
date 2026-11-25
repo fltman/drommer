@@ -70,6 +70,8 @@ targets:
     info:
       path: App/Info.plist
       properties:
+        # The menu bar shows CFBundleName: "Drömmer" for people; the executable and bundle id stay ASCII (like Jämmer).
+        CFBundleName: Drömmer
         CFBundleDisplayName: Drömmer
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, sv]
