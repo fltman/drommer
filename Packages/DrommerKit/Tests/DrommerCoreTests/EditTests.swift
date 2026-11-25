@@ -136,3 +136,16 @@ func patch(_ f: (inout SlidePatch) -> Void) -> SlidePatch {
         #expect(set.cues(track: "en")?.first?.text == "Hi" && set.cues(track: "de") == nil)
     }
 }
+
+@Suite struct SafeNameTests {
+    @Test func namesBecomeSafeFileNames() {
+        #expect(SafeName.file("Q3/Q4: plan\\draft", fallback: "x") == "Q3Q4 plandraft")
+        #expect(SafeName.file("..hidden.png", fallback: "x") == "hidden.png")
+        #expect(SafeName.file("two\nlines\u{7}.pdf", fallback: "x") == "twolines.pdf")
+        #expect(SafeName.file("  ../  ", fallback: "Talk") == "Talk")
+        #expect(SafeName.file("Cafe\u{301}", fallback: "x") == "Café" && SafeName.file("Cafe\u{301}", fallback: "x").unicodeScalars.count == 4, "NFC")
+        let long = SafeName.file(String(repeating: "a", count: 300) + ".pdf", fallback: "x")
+        #expect(long.count == SafeName.limit && long.hasSuffix(".pdf"))
+        #expect(SafeName.file(String(repeating: "b", count: 300), fallback: "x").count == SafeName.limit)
+    }
+}

@@ -141,7 +141,7 @@ struct ShareView: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [pdf ? .pdf : .html]
         let base = document.model.talk.settings.title.isEmpty ? document.displayName ?? "Talk" : document.model.talk.settings.title
-        panel.nameFieldStringValue = base + (pdf ? ".pdf" : ".html")
+        panel.nameFieldStringValue = SafeName.file(base + (pdf ? ".pdf" : ".html"), fallback: pdf ? "Talk.pdf" : "Talk.html")
         // Each kind of export remembers its own folder (COMFORT 70).
         let key = pdf ? "ShareFolderPDF" : "ShareFolderWeb"
         if let dir = UserDefaults.standard.url(forKey: key) { panel.directoryURL = dir }

@@ -60,7 +60,7 @@ final class LinkedEdits {
         do {
             let folder = URL.applicationSupportDirectory.appending(path: "Linked/\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let url = folder.appending(path: asset.name.isEmpty ? asset.file : asset.name)
+            let url = folder.appending(path: SafeName.file(asset.name, fallback: asset.file))
             try data.write(to: url)
             let link = Link(document: document, slide: slide, asset: assetID, url: url, sibling: slug, sha: asset.sha256)
             watch(link)
