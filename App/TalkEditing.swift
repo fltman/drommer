@@ -113,6 +113,27 @@ extension TalkDocument {
         }
     }
 
+    /// Whether the pasteboard holds slides or files that Paste Here can take.
+    var canPasteHere: Bool {
+        NSPasteboard.general.availableType(from: [NSPasteboard.PasteboardType(SlideClip.type.identifier), .fileURL]) != nil
+    }
+
+    /// Paste Here on the empty part of the slide list: what was copied goes at the end of the talk, as main slides.
+    func pasteHere() {
+        let pb = NSPasteboard.general
+        if let data = pb.data(forType: NSPasteboard.PasteboardType(SlideClip.type.identifier)),
+           var clip = try? JSONDecoder().decode(SlideClip.self, from: data) {
+            clip.subslides = false
+            model.selected = []
+            pasteClip(clip)
+        } else if let urls = pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
+            model.selected = []
+            dropFiles(urls, as: .newSlides)
+        } else {
+            NSSound.beep()
+        }
+    }
+
     /// Pastes after the selection, with new ids and any media the talk lacks; one step.
     func pasteClip(_ clip: SlideClip) {
         let talk = model.talk

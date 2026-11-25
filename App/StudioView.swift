@@ -145,11 +145,20 @@ struct SlideList: View {
             ForEach(rows) { row in
                 SlideRow(content: row.content, number: row.number, indented: row.parent != nil)
                     .tag(row.id)
-                    .contextMenu { CommandItems(document: document, select: row.id, model: model) }
             }
             .onMove { from, to in document.moveRows(from, to: to, rows: rows) }
         }
         .listStyle(.sidebar)
+        // A row: the slide commands for it (or the selection it is in). The empty part of the list: Paste Here and
+        // Add Slide, at the end of the talk (COMFORT 33).
+        .contextMenu(forSelectionType: UUID.self) { ids in
+            if let one = ids.first {
+                CommandItems(document: document, select: ids.count == 1 ? one : (ids.first { model.selected.contains($0) } ?? one), model: model)
+            } else {
+                Button(L10n.t("studio.pasteHere")) { document.pasteHere() }.disabled(!document.canPasteHere)
+                Button(L10n.t("cmd.slide.add")) { model.selected = []; document.perform("slide.add") }
+            }
+        }
         .onDeleteCommand { document.perform("slide.delete") }
         .onCopyCommand { document.copySelection() }
         .onCutCommand { document.cutSelection() }

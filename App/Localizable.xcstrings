@@ -1072,6 +1072,23 @@
         }
       }
     },
+    "cmd.app.palette": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command Palette…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommandopalett…"
+          }
+        }
+      }
+    },
     "cmd.file.importPresenter2": {
       "extractionState": "manual",
       "localizations": {
@@ -4540,6 +4557,57 @@
         }
       }
     },
+    "palette.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return runs it, Esc closes."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retur kör, Esc stänger."
+          }
+        }
+      }
+    },
+    "palette.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No command matches."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget kommando passar."
+          }
+        }
+      }
+    },
+    "palette.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a command"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriv ett kommando"
+          }
+        }
+      }
+    },
     "phone.address": {
       "extractionState": "manual",
       "localizations": {
@@ -7800,6 +7868,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Talaranteckningar"
+          }
+        }
+      }
+    },
+    "studio.pasteHere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste Here"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klistra in här"
           }
         }
       }

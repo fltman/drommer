@@ -248,6 +248,8 @@ public enum Operations {
         Command(id: "library.show", menu: "window", operation: nil, key: "l", modifiers: [.command, .shift]),
         // Keynote's Show Inspector is ⌥⌘I. A view, never an undo step (COMFORT 11).
         Command(id: "view.inspector", menu: "view", operation: nil, key: "i", modifiers: [.command, .option]),
+        // Every command in the menus, found by typing (COMFORT 5).
+        Command(id: "app.palette", menu: "view", operation: nil, key: "k", modifiers: [.command]),
         Command(id: "talk.settings", menu: "file", operation: "talk_set", key: nil, modifiers: []),
         Command(id: "file.share", menu: "file", operation: "handout_export", key: nil, modifiers: []),
         Command(id: "file.importPresenter2", menu: "file", operation: nil, key: nil, modifiers: []),

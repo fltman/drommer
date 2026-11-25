@@ -540,3 +540,8 @@ ai.stopped	Stopped. Nothing was changed.	Stoppat. Inget ändrades.
 ai.stoppedPaid	Stopped. OpenRouter may still charge for the request that had left; what comes back is not used.	Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade gått; det som kommer tillbaka används inte.
 settings.intensityHelp	Double-click or ⌥-click to go back to the default.	Dubbelklicka eller ⌥-klicka för att gå tillbaka till standardvärdet.
 undo.resetIntensity	Reset Colour Strength	Återställ färgstyrka
+cmd.app.palette	Command Palette…	Kommandopalett…
+palette.placeholder	Type a command	Skriv ett kommando
+palette.none	No command matches.	Inget kommando passar.
+palette.help	Return runs it, Esc closes.	Retur kör, Esc stänger.
+studio.pasteHere	Paste Here	Klistra in här

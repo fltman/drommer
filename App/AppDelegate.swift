@@ -86,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         case "present.listen": VoiceController.shared.toggleListening()
         case "file.importPresenter2": importPresenter2()
         case "library.show": LibraryWindow.show()
+        case "app.palette": CommandPalette.show()
         default: NSSound.beep()
         }
     }

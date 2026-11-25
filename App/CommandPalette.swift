@@ -1,0 +1,159 @@
+import AppKit
+import DrommerCore
+import SwiftUI
+
+/// View › Command Palette… (⌘K, COMFORT 5): every command in the menu bar, found by typing. It reads the menus
+/// themselves, so it reaches every command they have, with the same validation and the same reason when one is off,
+/// and runs the item exactly as the menu would. The menus are read before the panel takes the keyboard, while the
+/// window the person was working in is still the key window; the panel never becomes the main window, so that
+/// window's commands still reach it.
+@MainActor
+enum CommandPalette {
+    private static var panel: PalettePanel?
+
+    static func show() {
+        if let panel, panel.isVisible { panel.close(); return }
+        let items = snapshot()
+        let host = NSApp.mainWindow ?? NSApp.keyWindow
+        let p = PalettePanel(contentRect: NSRect(x: 0, y: 0, width: 560, height: 380), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        p.titlebarAppearsTransparent = true
+        p.titleVisibility = .hidden
+        p.isReleasedWhenClosed = false
+        p.isMovableByWindowBackground = true
+        p.contentViewController = NSHostingController(rootView: PaletteView(entries: items.map(\.entry)) { id in
+            run(items.first { $0.entry.id == id }?.item)
+        } close: {
+            panel?.close()
+        })
+        if let frame = host?.frame {
+            p.setFrameTopLeftPoint(NSPoint(x: frame.midX - 280, y: frame.maxY - 90))
+        } else {
+            p.center()
+        }
+        panel = p
+        p.makeKeyAndOrderFront(nil)
+    }
+
+    private static func run(_ item: NSMenuItem?) {
+        panel?.close()
+        guard let item, let action = item.action else { return }
+        // After the panel is gone, so the command finds the window it was meant for.
+        DispatchQueue.main.async { NSApp.sendAction(action, to: item.target, from: item) }
+    }
+
+    /// Every leaf of the menu bar that does something, validated as the menu would be now.
+    private static func snapshot() -> [(entry: PaletteEntry, item: NSMenuItem)] {
+        var out: [(PaletteEntry, NSMenuItem)] = []
+        func walk(_ menu: NSMenu, path: [String]) {
+            for item in menu.items where !item.isSeparatorItem && !item.isHidden {
+                if let sub = item.submenu {
+                    if sub !== NSApp.servicesMenu { walk(sub, path: path + [item.title]) }
+                    continue
+                }
+                guard let action = item.action, item.representedObject as? String != "app.palette", !(item.representedObject is NSWindow) else { continue }
+                let target = NSApp.target(forAction: action, to: item.target, from: item)
+                var enabled = target != nil
+                if enabled, let v = target as? NSMenuItemValidation { enabled = v.validateMenuItem(item) }
+                else if enabled, let v = target as? NSUserInterfaceValidations { enabled = v.validateUserInterfaceItem(item) }
+                let title = item.title
+                let m = item.keyEquivalentModifierMask
+                let key = PaletteEntry.shortcut(key: item.keyEquivalent, control: m.contains(.control), option: m.contains(.option),
+                                                shift: m.contains(.shift), command: m.contains(.command))
+                let entry = PaletteEntry(id: out.count, title: title, path: (path + [title]).joined(separator: " › "),
+                                         enabled: enabled, reason: enabled ? nil : item.toolTip, shortcut: key)
+                out.append((entry, item))
+            }
+        }
+        for top in NSApp.mainMenu?.items ?? [] { if let sub = top.submenu { walk(sub, path: [top.title]) } }
+        return out
+    }
+}
+
+/// Takes the keyboard but never becomes the main window, so the talk window stays the one commands act on.
+final class PalettePanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+    override func resignKey() {
+        super.resignKey()
+        close()   // clicking elsewhere puts it away, as Spotlight does
+    }
+    override func cancelOperation(_ sender: Any?) { close() }
+}
+
+private struct PaletteView: View {
+    let entries: [PaletteEntry]
+    let run: (Int) -> Void
+    let close: () -> Void
+    @State private var query = ""
+    @State private var chosen = 0
+    @FocusState private var focused: Bool
+
+    private var rows: [PaletteEntry] { CommandSearch.rank(query, in: entries, limit: entries.count) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TextField(L10n.t("palette.placeholder"), text: $query)
+                .textFieldStyle(.plain)
+                .font(.title2)
+                .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 10)
+                .focused($focused)
+                .onSubmit { runChosen() }
+                .onKeyPress(.downArrow) { move(1); return .handled }
+                .onKeyPress(.upArrow) { move(-1); return .handled }
+                .onKeyPress(.escape) { close(); return .handled }
+                .onChange(of: query) { chosen = 0 }
+            Divider()
+            let list = rows
+            if list.isEmpty {
+                Text(L10n.t("palette.none")).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollViewReader { proxy in
+                    List(Array(list.enumerated()), id: \.element.id) { i, e in
+                        PaletteRowView(entry: e, selected: i == chosen)
+                            .id(e.id)
+                            .contentShape(Rectangle())
+                            .onTapGesture { chosen = i; runChosen() }
+                            .listRowBackground(i == chosen ? Color.accentColor.opacity(0.18) : Color.clear)
+                    }
+                    .listStyle(.plain)
+                    .onChange(of: chosen) { if list.indices.contains(chosen) { proxy.scrollTo(list[chosen].id) } }
+                }
+            }
+            Text(L10n.t("palette.help")).font(.caption).foregroundStyle(.secondary).padding(8)
+        }
+        .frame(width: 560, height: 380)
+        .onAppear { focused = true }
+    }
+
+    private func move(_ by: Int) {
+        let n = rows.count
+        guard n > 0 else { return }
+        chosen = (chosen + by + n) % n
+    }
+
+    private func runChosen() {
+        let list = rows
+        guard list.indices.contains(chosen) else { NSSound.beep(); return }
+        let e = list[chosen]
+        guard e.enabled else { NSSound.beep(); return }   // the row already says why
+        run(e.id)
+    }
+}
+
+private struct PaletteRowView: View {
+    let entry: PaletteEntry
+    let selected: Bool
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(entry.title).foregroundStyle(entry.enabled ? .primary : .secondary)
+                Text(entry.reason ?? entry.path).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer()
+            if let key = entry.shortcut { Text(key).font(.callout.monospaced()).foregroundStyle(.secondary) }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+}
