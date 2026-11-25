@@ -211,6 +211,39 @@ Kept out of the first version unless Anders says otherwise: the live agents demo
 - `scripts/e2e-jammer.sh <jämmer guest pid> <port>` (≤4 min, against a Jämmer guest Jämmer's session starts): an agent's `captions_transcribe` job and its captions set with `captions_set`, then the window's Transcribe Again stopped from the footer while Jämmer works (a 4-minute invented `say` clip). Guest 2 at 15:35 went unused: Anders was at the Mac; next try when he has been away a while, with the paid check below. Captions from the window already passed live at 15:12; Stop → DELETE is unit-tested.
 - Generate Image / Describe Image: only the price question and Cancel (nothing paid without Anders's yes in the window).
 
+## 7. Phase 7: the plan (planning only until Anders says yes)
+
+Nothing here builds for release, signs, notarizes, pushes or publishes. Those steps are under "Release" and each
+waits for Anders's yes in this window.
+
+**Can be done now** (tests and GUI under the series' rules):
+1. Last automated runs: `e2e-paid.sh` (the price questions and Cancel, through the Debug-only paid stub) and the Stop run of
+   `e2e-jammer.sh` (a Jämmer guest from Jämmer's session), when Anders has been away a while.
+2. Site pictures: `e2e-screens.sh` for the presenter, the stage and a poll (≤6 min, Drömmer's own windows, invented talk);
+   then `hero` and `screens` in `site/app.json`.
+3. Manual pass: every chapter against the app as it is now (Help › Agent Access, ⌘K, Paste Here, Continue the Talk as a
+   window, the presenter's poll row, captions from Jämmer, what costs money). FAQ the same. `site/agents.md` is generated.
+4. `site/app.json`: features brought up to date (the agent splash, ⌘K, film captions, the phone and polls).
+5. Site check: the-apps' `build.mjs --strict` on a scratch copy (never rebuilding the-apps' own `site/dist`), zero warnings.
+6. Comfort: all 77 rows of COMFORT.md are ok or fixed (docs/COMFORT-REVIEW.md); a last pass over what is new since
+   (splash, palette, Continue window, footer job line, paid stub only in Debug).
+7. Film (FILMS.md, Glimmer's film as the model): `script.json` and the shot scripts, leading with what is new: an agent
+   building a talk through the local API (real requests), Listen with insights in your own words, the phone and a poll,
+   captions from Jämmer and Edit in Glimmer. Pictures only of Drömmer's own windows. Voice (ElevenLabs `eleven_v4`, his
+   cloned voice) and music cost money and need his yes and his track.
+8. Housekeeping: LICENSE (MIT, added 2026-11-25), README status, third-party notes (the relay's `ws` and Node; Apple's
+   speech models are fetched by macOS), the version (0.1.0, build 1).
+
+**Release** (each step only after Anders's yes in this window, in this order):
+1. A Release build (`scripts/build.sh Release`, under the build lock).
+2. `strings` on the Release binary finds no `DrommerTest…` and no `PaidStub` (the Debug-only hooks; the source check
+   `scripts/check-debug-only.py` runs in every test).
+3. Signing with Developer ID, notarizing, stapling (they touch keys: his yes).
+4. A last smoke test of the signed app (launch, the splash, a talk from the agent API, present in a window).
+5. Push, the GitHub release with the notarized app, and the site through the-apps' `publish-site.sh` (publication: his
+   yes).
+6. The film published with the site (only after he has seen it).
+
 ## 5. Risks
 
 - **Transitions as good as the web's.** The particle swirl and morph are what people remember; Metal makes them cheaper, but matching the look takes iteration on the real projector.
