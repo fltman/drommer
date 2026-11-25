@@ -2189,7 +2189,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld saker lämnades ute eller ändrades:"
+            "value": "%lld saker utelämnades eller ändrades:"
           }
         }
       }
@@ -7368,13 +7368,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Between “%@” and “%@”, as the stage plays it."
+            "value": "Between “%1$@” and “%2$@”, as the stage plays it."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mellan ”%@” och ”%@”, som scenen spelar den."
+            "value": "Mellan ”%1$@” och ”%2$@”, som scenen spelar den."
           }
         }
       }
@@ -7544,7 +7544,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sparade ”%1$@”; %2$lld media kunde inte läsas och lämnades ute."
+            "value": "Sparade ”%1$@”; %2$lld mediefiler kunde inte läsas och utelämnades."
           }
         }
       }
@@ -8224,7 +8224,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld filer var inte bilder eller filmer och lämnades ute."
+            "value": "%lld filer var inte bilder eller filmer och utelämnades."
           }
         }
       }

@@ -143,7 +143,7 @@ import.none	No talks found.	Inga föredrag hittades.
 import.import	Import	Importera
 import.failedTitle	Couldn't import from presenter-2.	Kunde inte importera från presenter-2.
 import.reportTitle	“%@” is imported	”%@” är importerat
-import.reportText	%lld things were left out or changed:	%lld saker lämnades ute eller ändrades:
+import.reportText	%lld things were left out or changed:	%lld saker utelämnades eller ändrades:
 op.library_search	Search the Library	Sök i biblioteket
 op.library_read	Read a Library Slide	Läs en biblioteksslide
 op.library_save	Save Slide to Library	Spara slide i biblioteket
@@ -156,7 +156,7 @@ cmd.file.share	Share with Audience…	Dela med publiken…
 cmd.view.inspector	Show Inspector	Visa inspektören
 reason.oneSlide	Select one slide.	Markera en slide.
 status.savedToLibrary	Saved “%@” to the library.	Sparade ”%@” i biblioteket.
-status.notMedia	%lld files weren't images or films and were left out.	%lld filer var inte bilder eller filmer och lämnades ute.
+status.notMedia	%lld files weren't images or films and were left out.	%lld filer var inte bilder eller filmer och utelämnades.
 studio.manySelected	Several slides are selected. Choose one to see it here.	Flera slides är markerade. Välj en för att se den här.
 studio.canvas	The slide as the audience will see it	Sliden som publiken kommer att se den
 inspector.nothing	Select one slide to change it here.	Markera en slide för att ändra den här.
@@ -295,7 +295,7 @@ share.summaryHelp	They are your private preparation; they go in only when you ti
 share.savePDF	Save as PDF…	Spara som PDF…
 share.saveWeb	Save as Web Page…	Spara som webbsida…
 share.saved	Saved “%@”.	Sparade ”%@”.
-share.savedOmitted	Saved “%1$@”; %2$lld media couldn't be read and were left out.	Sparade ”%1$@”; %2$lld media kunde inte läsas och lämnades ute.
+share.savedOmitted	Saved “%1$@”; %2$lld media couldn't be read and were left out.	Sparade ”%1$@”; %2$lld mediefiler kunde inte läsas och utelämnades.
 share.failed	Couldn't save the handout.	Kunde inte spara utskicket.
 library.title	Slide Library	Slidebibliotek
 library.row	%lld subslides	%lld subslides
@@ -489,7 +489,7 @@ credits.help	What is left on your OpenRouter account. Click to open its billing 
 credits.keyOnlyHelp	What is left of the key's own limit; the account's balance couldn't be read and may be lower.	Det som finns kvar av nyckelns egen gräns; kontots saldo gick inte att läsa och kan vara lägre.
 credits.keyLimitHelp	What the app's key may still spend. The account has $%.2f.	Det som appens nyckel får använda. Kontot har %.2f USD.
 settings.tryTransition	Try	Prova
-settings.tryBetween	Between “%@” and “%@”, as the stage plays it.	Mellan ”%@” och ”%@”, som scenen spelar den.
+settings.tryBetween	Between “%1$@” and “%2$@”, as the stage plays it.	Mellan ”%1$@” och ”%2$@”, som scenen spelar den.
 settings.tryNeedsTwo	Add two slides to try the entrance.	Lägg till två slides för att prova övergången.
 stage.thinking	Thinking	Thinking
 cmd.media.editInGlimmer	Edit in Glimmer	Redigera i Glimmer

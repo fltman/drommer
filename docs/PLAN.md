@@ -225,6 +225,11 @@ waits for Anders's yes in this window.
    window, the presenter's poll row, captions from Jämmer, what costs money). FAQ the same. `site/agents.md` is generated.
 4. `site/app.json`: features brought up to date (the agent splash, ⌘K, film captions, the phone and polls).
 5. Site check: the-apps' `build.mjs --strict` on a scratch copy (never rebuilding the-apps' own `site/dist`), zero warnings.
+5b. Swedish in the GUI (a run with `-AppleLanguages '(sv)'`): the longest button and menu labels fit without being cut:
+   "Importera föredrag från presenter-2…" (36), "Föreslå för föredraget överst" (29), "Transkribera igen med Jämmer"
+   (28), "Föredragets inställningar…" (26), "Spara slide i biblioteket" and "Starta eller stoppa tiden" (25),
+   "Radera från biblioteket…", "Tillbaka till föredraget", "Spela eller pausa filmen", "Använd på den här sliden" (24),
+   and the presenter's top bar with "Tillåt agentstyrning" at the window's narrowest (900 pt).
 6. Comfort: all 77 rows of COMFORT.md are ok or fixed (docs/COMFORT-REVIEW.md); a last pass over what is new since
    (splash, palette, Continue window, footer job line, paid stub only in Debug).
 7. Film (FILMS.md, Glimmer's film as the model): `script.json` and the shot scripts, leading with what is new: an agent
