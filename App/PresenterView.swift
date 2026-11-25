@@ -306,6 +306,7 @@ struct VoiceBar: View {
                 .frame(width: 240)
                 .onSubmit { voice.typed(line); line = "" }
                 .help(L10n.t("voice.typeHelp"))
+                .accessibilityIdentifier("rehearseLine")
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 8)

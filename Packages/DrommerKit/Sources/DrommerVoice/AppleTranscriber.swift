@@ -49,10 +49,12 @@ public struct AppleTranscriber: TurnTranscriber {
             switch kind {
             case .transcriber:
                 let module = SpeechTranscriber(locale: l, preset: .transcription)
-                text = try await Self.run(module, results: module.results.map { $0.isFinal ? String($0.text.characters) : nil }, turn: turn)
+                text = try await Self.run(module, results: module.results.map { Piece(final: $0.isFinal, text: String($0.text.characters)) }, turn: turn)
             case .dictation:
-                let module = DictationTranscriber(locale: l, preset: .shortDictation)
-                text = try await Self.run(module, results: module.results.map { $0.isFinal ? String($0.text.characters) : nil }, turn: turn)
+                // .longDictation: with .shortDictation only volatile results came when a turn ended, never a final one
+                // (found 2026-11-25 on Swedish; every turn came back empty).
+                let module = DictationTranscriber(locale: l, preset: .longDictation)
+                text = try await Self.run(module, results: module.results.map { Piece(final: $0.isFinal, text: String($0.text.characters)) }, turn: turn)
             }
             let name = kind == .transcriber ? "this Mac (SpeechTranscriber)" : "this Mac (dictation)"
             return TurnText(text: text, engine: name, milliseconds: max(0, Int(Date().timeIntervalSince(turn.endedAt) * 1000)))
@@ -63,17 +65,24 @@ public struct AppleTranscriber: TurnTranscriber {
         }
     }
 
-    /// Feeds one turn to an analyzer with this module and collects the final text.
-    static func run<M: SpeechModule, S: AsyncSequence & Sendable>(_ module: M, results: S, turn: AudioTurn) async throws -> String where S.Element == String? {
+    struct Piece: Sendable { var final: Bool; var text: String }
+
+    /// Feeds one turn to an analyzer with this module and collects the final text; if an engine gives no final
+    /// result for a stretch, its last volatile one stands for it.
+    static func run<M: SpeechModule, S: AsyncSequence & Sendable>(_ module: M, results: S, turn: AudioTurn) async throws -> String where S.Element == Piece {
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [module]),
               let buffer = convert(turn.samples, to: format) else {
             throw TranscriptionError.failed("The audio couldn't be prepared for speech recognition.")
         }
         let analyzer = SpeechAnalyzer(modules: [module])
         let collect = Task { () -> String in
-            var parts: [String] = []
-            for try await r in results { if let r, !r.isEmpty { parts.append(r) } }
-            return parts.joined(separator: " ")
+            var finals: [String] = []
+            var pending = ""
+            for try await r in results {
+                if r.final { if !r.text.isEmpty { finals.append(r.text) }; pending = "" } else { pending = r.text }
+            }
+            if !pending.isEmpty { finals.append(pending) }
+            return finals.joined(separator: " ")
         }
         let (input, feed) = AsyncStream<AnalyzerInput>.makeStream()
         feed.yield(AnalyzerInput(buffer: buffer))

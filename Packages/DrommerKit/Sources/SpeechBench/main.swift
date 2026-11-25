@@ -67,7 +67,10 @@ func wer(_ ref: [String], _ hyp: [String]) -> (errors: Int, words: Int) {
 }
 
 let samples = try load16k(audioURL)
-var detector = TurnDetector()
+var settings = TurnDetector.Settings()
+settings.cutAtQuietest = ProcessInfo.processInfo.environment["CUT"] == "quiet"
+if let q = ProcessInfo.processInfo.environment["QUIET_MS"].flatMap(Double.init) { settings.quietLength = q }
+var detector = TurnDetector(settings: settings)
 var turns: [[Float]] = []
 for start in stride(from: 0, to: samples.count, by: 1600) {
     if case .turn(let t) = detector.push(Array(samples[start..<min(start + 1600, samples.count)])) { turns.append(t) }
@@ -95,6 +98,6 @@ for (i, t) in turns.enumerated() {
 let (errors, count) = wer(words(reference), words(heard.joined(separator: " ")))
 let sorted = times.sorted()
 let p95 = sorted.isEmpty ? 0 : sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.95))]
-print(String(format: "\n%@ %@: %d turns, WER %.1f %% (%d/%d words), time to text median %d ms, p95 %d ms",
-             engineName, language, turns.count, count == 0 ? 0 : 100 * Double(errors) / Double(count), errors, count,
+print(String(format: "\n%@ %@ (%@ cut): %d turns, WER %.1f %% (%d/%d words), time to text median %d ms, p95 %d ms",
+             engineName, language, settings.cutAtQuietest ? "quietest" : "hard", turns.count, count == 0 ? 0 : 100 * Double(errors) / Double(count), errors, count,
              sorted.isEmpty ? 0 : sorted[sorted.count / 2], p95))

@@ -33,6 +33,12 @@ public struct TurnDetector: Sendable {
         public var longest: Double = 8_000
         /// Silence this long with too little speech is dropped, in ms.
         public var clearAfter: Double = 2_000
+        /// A long turn is cut at its quietest moment in the last `searchWindow` ms before `longest`, instead of exactly
+        /// at the limit, and the rest begins the next turn (measured against the hard cut in docs/SPEECH.md).
+        public var cutAtQuietest = true
+        public var searchWindow: Double = 2_000
+        /// The quiet stretch looked for, in ms: long enough to be a pause between words, not the closure inside one.
+        public var quietLength: Double = 120
         public init() {}
     }
 
@@ -61,13 +67,43 @@ public struct TurnDetector: Sendable {
         buffer += block
         if loud { voiced += ms; silence = 0; speaking = true } else { silence += ms }
         let total = Double(buffer.count) / AudioTurn.sampleRate * 1000
-        if voiced >= settings.minVoiced, silence >= settings.pause || total >= settings.longest {
+        if voiced >= settings.minVoiced, silence >= settings.pause {
             let turn = buffer
             reset()
             return .turn(turn)
         }
+        if voiced >= settings.minVoiced, total >= settings.longest {
+            guard settings.cutAtQuietest else {
+                let turn = buffer
+                reset()
+                return .turn(turn)
+            }
+            let cut = Self.quietestCut(buffer, searchFrom: max(0, buffer.count - Int(settings.searchWindow / 1000 * AudioTurn.sampleRate)), length: settings.quietLength)
+            let turn = Array(buffer[..<cut])
+            let rest = Array(buffer[cut...])
+            reset()
+            buffer = rest
+            // The carried-over audio is speech that has begun.
+            voiced = Double(rest.count) / AudioTurn.sampleRate * 1000
+            speaking = !rest.isEmpty
+            return .turn(turn)
+        }
         if silence >= settings.clearAfter { reset(); return .none }
         return started ? .started : .none
+    }
+
+    /// The middle of the quietest window of `length` ms at or after `searchFrom`: where a cut loses the least of a word.
+    static func quietestCut(_ b: [Float], searchFrom: Int, length: Double) -> Int {
+        let w = max(16, Int(length / 1000 * AudioTurn.sampleRate)), step = max(8, w / 4)
+        var best = b.count, bestEnergy = Float.greatestFiniteMagnitude
+        var i = searchFrom
+        while i + w <= b.count {
+            var e: Float = 0
+            for k in i..<(i + w) { e += b[k] * b[k] }
+            if e < bestEnergy { bestEnergy = e; best = i + w / 2 }
+            i += step
+        }
+        return min(max(1, best), b.count)
     }
 
     public mutating func reset() {

@@ -185,15 +185,20 @@ final class VoiceController {
         }
     }
 
-    /// An explicit spoken request: the AI picks the slide from the whole library; it shows on top of the talk.
+    /// An explicit spoken request: with live analysis the AI picks the slide from the whole library; without it the
+    /// library's own search does, on this Mac. It shows on top of the talk.
     private func findLibrarySlide(_ request: String, epoch: Int) async {
-        guard let model = model(), let talk = controller.session?.talk else { return }
+        guard let talk = controller.session?.talk else { return }
         controller.setSlideSearch(request)
         let found: LibrarySlide?
-        do { found = try await SlideRequest.find(request, in: LibraryController.shared.library, language: talk.settings.language, model: model) } catch {
-            controller.setSlideSearch(nil)
-            controller.setAnalyzing(false, error: error.message)
-            return
+        if liveAnalysis, let model = model() {
+            do { found = try await SlideRequest.find(request, in: LibraryController.shared.library, language: talk.settings.language, model: model) } catch {
+                controller.setSlideSearch(nil)
+                controller.setAnalyzing(false, error: error.message)
+                return
+            }
+        } else {
+            found = RehearsalAnalysis.findLocally(request, in: LibraryController.shared.library)
         }
         guard controller.session?.state.epoch == epoch, controller.session?.state.slideSearch == request else { return }
         controller.setSlideSearch(nil)

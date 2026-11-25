@@ -132,10 +132,38 @@ public enum RehearsalAnalysis {
         let exact = next.map { !$0.cue.isEmpty && strip(text) == strip($0.cue) } ?? false
         let transition = text.range(of: #"(?i)(?:nu |låt oss|tänk om|gå vidare|nästa|let's|let us|moving on|next|now we)"#, options: .regularExpression) != nil
         let topic = next?.keywords.contains { !$0.isEmpty && lower.contains($0.lowercased()) } ?? false
+        // An explicit request for a library slide, in Swedish or English, found without AI.
+        if let request = libraryRequest(text) {
+            return Analysis(advance: false, reason: "An explicit request for a library slide.", slideRequest: request)
+        }
         let advance = next != nil && (exact || (transition && topic)) && !InsightFilter.isExplicitHold(text)
         return Analysis(advance: advance, reason: advance ? "The transition points to the next step." : "Staying with the current point.",
                         insight: "", coach: advance ? "Let the new thought land before you show the next step." : "Take your time; the picture can stay.",
                         question: current?.question ?? "", answer: "")
+    }
+}
+
+extension RehearsalAnalysis {
+    /// "visa sliden om barnskyddsteamet", "kan vi ta fram bilden på berg- och dalbanan", "show me the slide about the
+    /// rollercoaster": the subject, in the speaker's words. Only an explicit request to show a slide counts.
+    public static func libraryRequest(_ text: String) -> String? {
+        let patterns = [
+            #"(?i)\b(?:visa|ta fram|plocka fram)\s+(?:mig\s+|oss\s+)?(?:sliden|bilden)\s+(?:om|med|på)\s+(.+)$"#,
+            #"(?i)\bshow\s+(?:me\s+|us\s+)?the\s+(?:slide|picture)\s+(?:about|with|of|on)\s+(.+)$"#,
+        ]
+        for p in patterns {
+            guard let re = try? NSRegularExpression(pattern: p), let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+                  let r = Range(m.range(at: 1), in: text) else { continue }
+            let subject = text[r].trimmingCharacters(in: CharacterSet(charactersIn: " .!?,")).trimmingCharacters(in: .whitespaces)
+            if !subject.isEmpty { return String(subject.prefix(120)) }
+        }
+        return nil
+    }
+
+    /// The library slide for a request found on this Mac (no AI): the best match of the library's own search.
+    public static func findLocally(_ request: String, in library: Library) -> LibrarySlide? {
+        let allowed = Set(SlideRequest.requestable(library).map(\.id))
+        return library.search(request).first { allowed.contains($0.id) }
     }
 }
 

@@ -17,10 +17,28 @@ func block(_ loud: Bool) -> [Float] { (0..<1600).map { loud ? 0.1 * sin(Float($0
     }
 
     @Test func aLongTurnIsCutAtEightSeconds() {
-        var d = TurnDetector()
+        var settings = TurnDetector.Settings()
+        settings.cutAtQuietest = false
+        var d = TurnDetector(settings: settings)
         var cut = 0
         for i in 0..<85 { if case .turn = d.push(block(true)) { cut = i } }
         #expect(cut == 79, "the 80th block of 100 ms reaches 8 s")
+    }
+
+    @Test func aLongTurnIsCutAtItsQuietestMomentAndTheRestCarriesOn() {
+        var d = TurnDetector()
+        // 6 s of voice, a 150 ms dip, then voice on past the 8 s limit.
+        var blocks = Array(repeating: block(true), count: 60)
+        blocks.append((0..<2400).map { _ in Float(0.0005) })
+        blocks += Array(repeating: block(true), count: 30)
+        var turns: [[Float]] = []
+        for b in blocks { if case .turn(let t) = d.push(b) { turns.append(t) } }
+        for _ in 0..<8 { if case .turn(let t) = d.push(block(false)) { turns.append(t) } }
+        #expect(turns.count == 2)
+        let first = Double(turns.first?.count ?? 0) / AudioTurn.sampleRate
+        #expect(first > 6.0 && first < 6.2, "cut inside the dip at about 6.07 s, not at 8 s (\(first))")
+        let total = turns.reduce(0) { $0 + $1.count }
+        #expect(total >= 60 * 1600 + 2400 + 30 * 1600, "nothing is lost: the rest begins the next turn")
     }
 
     @Test func silenceAloneIsCleared() {

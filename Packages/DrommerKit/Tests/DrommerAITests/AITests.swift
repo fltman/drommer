@@ -157,3 +157,23 @@ actor FakeModel: TextModel {
         await #expect(throws: AIError.self) { try await OpenRouterModel(model: "m", key: "") { _ in throw URLError(.badURL) }.completeJSON(system: "", user: "", maxTokens: 1) }
     }
 }
+
+
+@Suite struct LocalRequestTests {
+    @Test func explicitRequestsAreFoundWithoutAI() {
+        #expect(RehearsalAnalysis.libraryRequest("Visa sliden om barnskyddsteamet.") == "barnskyddsteamet")
+        #expect(RehearsalAnalysis.libraryRequest("Kan vi ta fram bilden på berg- och dalbanan?") == "berg- och dalbanan")
+        #expect(RehearsalAnalysis.libraryRequest("Show me the slide about the rollercoaster") == "the rollercoaster")
+        #expect(RehearsalAnalysis.libraryRequest("Som ni ser på bilden är det svårt") == nil, "pointing at the picture is no request")
+        #expect(RehearsalAnalysis.libraryRequest("Nästa bild, tack") == nil)
+        let a = RehearsalAnalysis.analyze("Visa sliden om teamet", current: nil, next: SlideContent(title: "Next", cue: "Visa sliden om teamet"))
+        #expect(a.slideRequest == "teamet" && !a.advance)
+    }
+
+    @Test func theLibrarysOwnSearchPicksTheSlide() {
+        let lib = Library(slides: [LibrarySlide(slide: Slide(content: SlideContent(title: "Barnskyddsteamet")), assets: []),
+                                   LibrarySlide(slide: Slide(content: SlideContent(title: "Barnskydd quiz", media: .poll(question: "?", options: ["a", "b"]))), assets: [])])
+        #expect(RehearsalAnalysis.findLocally("barnskydsteamet", in: lib)?.title == "Barnskyddsteamet")
+        #expect(RehearsalAnalysis.findLocally("rollercoaster", in: lib) == nil)
+    }
+}
