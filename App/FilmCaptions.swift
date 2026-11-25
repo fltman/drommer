@@ -94,11 +94,12 @@ struct CaptionControls: View {
         HStack {
             if captions.working == asset {
                 ProgressView(value: captions.progress).frame(maxWidth: 140)
-                Button(L10n.t("captions.stop")) { captions.stop() }
+                Button(L10n.t("captions.stop")) { captions.stop() }.accessibilityIdentifier("captionsStop")
             } else {
                 Button(L10n.t(set == nil ? "captions.transcribe" : "captions.again")) { captions.transcribe(document, slide: slide, asset: asset) }
                     .disabled(captions.working != nil)
                     .help(L10n.t("captions.help"))
+                    .accessibilityIdentifier("captionsTranscribe")
             }
         }
     }

@@ -257,7 +257,7 @@ struct Footer: View {
             .fixedSize()
             if model.aiWork != nil {
                 ProgressView().controlSize(.mini)
-                Button(L10n.t("ai.stop")) { document.stopAI() }.controlSize(.small).help(L10n.t("ai.stopHelp"))
+                Button(L10n.t("ai.stop")) { document.stopAI() }.controlSize(.small).help(L10n.t("ai.stopHelp")).accessibilityIdentifier("jobStop")
             }
             if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail) }
             Spacer(minLength: 8)
