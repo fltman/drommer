@@ -1,3 +1,4 @@
+import DrommerCore
 import Foundation
 import Testing
 @testable import DrommerVoice
@@ -143,5 +144,78 @@ struct Stub: TurnTranscriber {
     @Test func nothingWhenAllFail() async {
         let o = await EngineChain([Stub(id: "a", result: .failure(.unavailable("no")))]).transcribe(AudioTurn(samples: [0], language: "sv-SE"))
         #expect(o.text == nil && o.skipped.count == 1)
+    }
+}
+
+/// A Jämmer that takes whole files as jobs, for the file route's client.
+final class FakeFileJammer: @unchecked Sendable {
+    let lock = NSLock()
+    var log: [String] = []
+    var polls = 0
+    var uploaded = Data()
+    var fail: (Int, String)?
+    func handle(_ r: URLRequest) -> (Data, HTTPURLResponse) {
+        let path = r.url!.path, q = r.url!.query ?? ""
+        lock.withLock { log.append("\(r.httpMethod ?? "GET") \(path)\(q.isEmpty ? "" : "?" + q)") }
+        func ok(_ s: Int, _ o: Any) -> (Data, HTTPURLResponse) {
+            (try! JSONSerialization.data(withJSONObject: o), HTTPURLResponse(url: r.url!, statusCode: s, httpVersion: nil, headerFields: nil)!)
+        }
+        if path == "/api/v1/status" {
+            return r.url!.port == 9003 ? ok(200, ["app": ["name": "Jammer", "bundleID": "com.brattoo.jammer.debug"]]) : ok(404, [:])
+        }
+        #expect(r.value(forHTTPHeaderField: "X-Sibling") == "drommer" && r.value(forHTTPHeaderField: "X-Jammer-Agent") == "1")
+        if let fail { return ok(fail.0, ["error": ["code": fail.1, "message": "no", "requirement": "kb-whisper-small"]]) }
+        switch (r.httpMethod, path) {
+        case ("POST", "/api/v1/uploads"): return ok(201, ["upload": ["id": "u1", "size": 0]])
+        case ("PUT", "/api/v1/uploads/u1"):
+            lock.withLock { uploaded.append(r.httpBody ?? Data()) }
+            return ok(200, ["upload": ["id": "u1", "size": uploaded.count]])
+        case ("POST", "/api/v1/transcribe/file"): return ok(202, ["job": ["id": "j1", "status": "queued", "progress": 0]])
+        case ("GET", "/api/v1/jobs/j1"):
+            let n = lock.withLock { polls += 1; return polls }
+            if n < 3 { return ok(200, ["job": ["id": "j1", "status": "running", "progress": 0.5]]) }
+            return ok(200, ["job": ["id": "j1", "status": "done", "progress": 1, "result": [
+                "words": [["text": "Hej", "start": 0.0, "end": 0.4, "confidence": 0.9], ["text": "alla.", "start": 0.4, "end": 0.9, "confidence": 0.9]],
+                "text": "Hej alla.", "engine": "pianissimo", "model": "pianissimo-sv", "language": "sv-SE"]]])
+        case ("DELETE", "/api/v1/jobs/j1"): return ok(200, [:])
+        default: return ok(404, ["error": ["code": "not_found", "message": "?"]])
+        }
+    }
+}
+
+@Suite struct JammerFileTests {
+    func client(_ j: FakeFileJammer) -> JammerFileTranscriber {
+        var c = JammerFileTranscriber(ownBundleID: "com.brattoo.drommer.debug") { r in j.handle(r) }
+        c.pollInterval = .milliseconds(1)
+        return c
+    }
+
+    @Test func aSmallFileGoesInTheBodyAndTheWordsComeBack() async throws {
+        let j = FakeFileJammer()
+        let r = try await client(j).transcribe(Data(repeating: 1, count: 1000), contentType: "audio/mp4", language: "sv-SE")
+        #expect(r.words.map(\.text) == ["Hej", "alla."] && r.engine == "pianissimo-sv")
+        #expect(j.log.contains("POST /api/v1/transcribe/file?language=sv-SE&engine=auto"))
+        #expect(!j.log.contains { $0.contains("uploads") }, "no upload for a small file")
+        #expect(Captions.cues(from: r.words).first?.text == "Hej alla.")
+    }
+
+    @Test func aBigFileGoesInChunksNeverAsAPath() async throws {
+        let j = FakeFileJammer()
+        var c = client(j); c.directLimit = 100; c.chunkSize = 64
+        let audio = Data((0..<300).map { UInt8($0 % 256) })
+        _ = try await c.transcribe(audio, contentType: "audio/mp4", language: "sv-SE")
+        #expect(j.uploaded == audio)
+        #expect(j.log.filter { $0.hasPrefix("PUT /api/v1/uploads/u1?offset=") }.count == 5)
+        #expect(j.log.contains("PUT /api/v1/uploads/u1?offset=256"))
+    }
+
+    @Test func refusalsAreNamed() async {
+        let j = FakeFileJammer(); j.fail = (403, "sibling_transcription_off")
+        await #expect(throws: TranscriptionError.refused("Jämmer doesn't allow siblings to transcribe right now.")) {
+            try await client(j).transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE")
+        }
+        j.fail = (422, "model_missing")
+        do { _ = try await client(j).transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE"); Issue.record("should throw") }
+        catch { if case .modelMissing(let req, _) = error { #expect(req == "kb-whisper-small") } else { Issue.record("\(error)") } }
     }
 }
