@@ -12,7 +12,7 @@ Set up by the coordinator (the-apps) on 2026-11-25, on Anders's word: "vi tar dr
 | Team | Brattoo AB (V783A2L763) |
 | Agent API | `127.0.0.1:9004`, fallback 9401–9419, header `X-Drommer-Agent: 1` |
 | Site | `drommer.brattoo.com` (not created yet) |
-| Accent colour | to be decided by Anders |
+| Accent colour | night blue #5b8cff (Anders 2026-11-25); icon in `design/icon/` |
 | Licence | MIT, free |
 | Languages | English and Swedish from the start |
 

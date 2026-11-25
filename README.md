@@ -4,6 +4,6 @@ A native macOS presentation app: build a talk with the slide library and a chat,
 
 Drömmer is the fourth app in the Brattoo series, beside Glimmer (images), Flimmer (video) and Jämmer (audio). It is built on Anders Bjarby's web prototype **presenter-2** (`~/Projekt/presenter-2`), the way Glimmer and Flimmer were built on their web versions.
 
-Status (2026-11-25): the project folder is set up. Nothing is built. Start with `docs/START.md`.
+Status (2026-11-25): the plan is approved (`docs/PLAN.md`); phase 0 is next. Start with `docs/START.md`.
 
 Free and open source (MIT). English and Swedish.

@@ -1,0 +1,234 @@
+# Drömmer: architecture and phase plan
+
+Status: **approved as the basis, 2026-11-25** (the coordinator the same day; Anders's answers in §0 and §6). Phase 0 is next.
+Sources: presenter-2 at `1eb056c`, read only (VISION, README, IMPROVEMENTS, EDITOR_AUDIT, AUDIENCE_POLLS, AUDIENCE_SMS, MOBILE_RELAY, `shared/`, `server/session.ts`, `server/relay-server.ts`, `server/phone-relay.ts`, `server/editor-chat.ts`, `server/audio-turns.ts`, `server/linkedin.ts`), the series rules in `the-apps` (SIBLINGS, PROVIDERS, COMFORT, FILMS, site/CONTRACT), and the plans of Glimmer and Jämmer for form. `.env` and `.local/` in presenter-2 were not opened. References to the web code are written `p2/<path>`.
+
+## 0. Decisions already made (START.md)
+
+| | |
+|---|---|
+| Name | Drömmer (`Drommer` in API and identifiers; "Drömmer" only in `CFBundleDisplayName` and text) |
+| Bundle id | `com.brattoo.drommer`, Debug `.debug`, guest `.debug.guest` |
+| Team | Brattoo AB (V783A2L763) |
+| Agent API | `127.0.0.1:9004`, fallback 9401–9419, header `X-Drommer-Agent: 1` |
+| Platform | macOS 27, Apple silicon, Swift 6, Xcode 27, XcodeGen, like the siblings |
+| Licence | MIT, free; AI with the user's own keys |
+| Languages | English and Swedish from the start, string catalogs |
+| Accent | night blue **#5b8cff** (Anders 2026-11-25); also the site's `--accent` and the breathing glow |
+| Icon | a presentation screen on a tripod, neon, no moon (Anders chose variant A, 2026-11-25): `design/icon/`, and `the-apps/icons/drommer` (2469543). Generated with the series' `neon.py` and masked with `mask.sh` |
+| First surface | **Presenting** (Anders 2026-11-25) |
+| Phone, polls, SMS | in the first version, in **phase 5** as planned (Anders 2026-11-25) |
+| presenter-2 | **Drömmer replaces it** (Anders 2026-11-25): presenter-2 is frozen at `1eb056c` as the reference and is used until Drömmer holds a real talk; nothing more is built in it |
+
+## 1. What presenter-2 is, and what is *not* copied
+
+presenter-2 is about 9k lines: a React stage, editor and phone page, and an Express/WebSocket server that owns the session. Most of its complexity exists because a browser is the host:
+
+| presenter-2 does | Drömmer does instead |
+|---|---|
+| A local Node server owns the session; presenter view, stage and phone are browser tabs that talk to it over WebSocket, with role tokens so the stage never sees private data. | One process. The session is a `@MainActor` value with a pure reducer (port of `p2/server/session.ts`); the presenter window and the stage window observe it directly. The public projection (`publicState`) stays as a type, so the stage *cannot* be handed private fields, and the phone gets its own projection (`RemoteSnapshot`). |
+| The stage is a browser window the user drags to the projector and clicks **Start** in, for fullscreen and for permission to play sound. | The app picks the display (`NSScreen`), opens the stage borderless fullscreen there, and plays video with sound without a click. A "Show stage on" menu lists the screens; the presenter window stays on the laptop. |
+| Live state is in server memory; a restart loses position, poll results and insights (IMPROVEMENTS §1). | A **session journal** from the first phase: frozen version of the talk, step, timer, published insight, poll tallies. After a crash or restart: **Continue the Talk** or **Start Over**; old phone and voice commands stay invalid (new epoch). |
+| Effects in CSS, WebGL and html-to-image capture (particle swirl, prism, glitch, scanlines). | Core Animation for morph and glides, Metal for the particle swirl (the slide is rendered to a texture directly, no DOM capture), SwiftUI shader effects for glitch, scanlines, prism and dream light. Reduce Motion respected everywhere. |
+| Steps are a flat list with `parentId` reconstructed from legacy names (`p2/shared/editor.ts:editorSteps`). | Slide and subslide are separate types with stable UUIDs from the start (EDITOR_AUDIT "data model" points 1–4). |
+| Library slide and its use in a talk share data unless copied. | A library slide is placed into a talk as a **local copy with a link to its origin**; editing the copy never changes the library or another talk. |
+| Source text, notes and audience text mixed in `notes` for imported slides. | Separate fields: source text, speaker notes, audience question, cue, media description, source URL. |
+| Keys in `.env`, sent from the Node server. | Keys in the Keychain per PROVIDERS rule 1, sent only with each call. |
+| Editor chat tools are a hand-written list (`p2/server/editor-chat.ts:25`). | The chat's tools are generated from the **operation register**, the same one that drives menus, ⌘K, App Intents and the agent API. |
+
+Kept as they are, because they were decided in trying it (VISION "Beslut från provningen", EDITOR_AUDIT "Beslut som fortsätter gälla"): the stage shows only media, QR, optional title and big live insights; no automatic reading aloud of slides; only **manual** and **assisted** navigation (AI never moves without confirmation, except an explicit spoken request for a library slide); insights are 3–10 words with verbatim support from the last utterance; private support never reaches the stage; one video player and one audio source on the stage.
+
+## 2. Architecture
+
+```
+┌──────────────────────────── Drömmer.app (SwiftUI + AppKit) ─────────────────────────────┐
+│  Studio window (DocumentGroup)   Presenter window   Stage window (chosen screen)        │
+│  slide tree · canvas · chat      now/next · notes   media · QR · title · insight        │
+│  inspector · library             timer · support    transitions · backgrounds           │
+└──────┬───────────────────────────────┬──────────────────────────┬────────────────────────┘
+       │                               │                          │
+┌──────▼───────┐  ┌────────────────────▼─────┐  ┌─────────────────▼──────┐  ┌──────────────┐
+│ DrommerCore  │  │ DrommerSession           │  │ DrommerStage           │  │ DrommerAgent │
+│ talk model,  │◀─│ state + reducer, epochs, │─▶│ scene graph, morph,    │  │ register,    │
+│ library,     │  │ command ids, projections,│  │ Metal particles,       │  │ HTTP server, │
+│ edits, undo, │  │ journal, timer           │  │ shaders, AVPlayer,     │  │ guide, jobs, │
+│ .drommer,    │  └──────┬──────────┬────────┘  │ WKWebView slides       │  │ requirements │
+│ p2 importer  │         │          │           └────────────────────────┘  └──────────────┘
+└──────────────┘  ┌──────▼──────┐ ┌─▼─────────────────┐  ┌──────────────────────────────┐
+                  │ DrommerVoice│ │ DrommerRemote     │  │ DrommerAI                    │
+                  │ mic, turns, │ │ relay host (WSS,  │  │ provider register, insight/  │
+                  │ local + cloud│ │ AES-GCM), polls,  │  │ coach/analysis, editor chat, │
+                  │ transcription│ │ SMS bridge        │  │ image, describe, translate   │
+                  └─────────────┘ └───────────────────┘  └──────────────────────────────┘
+```
+
+### 2.1 Project layout
+
+```
+drommer-native/
+  project.yml                  XcodeGen; .xcodeproj is generated, not committed
+  App/                         SwiftUI scenes, windows, menus, settings
+  Packages/DrommerKit/
+    Sources/DrommerCore/       model, edits, undo, .drommer format, presenter-2 importer (pure Swift)
+    Sources/DrommerSession/    session reducer, projections, journal
+    Sources/DrommerStage/      stage rendering, transitions, effects
+    Sources/DrommerVoice/      microphone, turn detection, transcription engines
+    Sources/DrommerRemote/     relay host, audience polls, SMS bridge client
+    Sources/DrommerAI/         providers, prompts, chat loop
+    Sources/DrommerAgent/      operation register, AgentServer, guide, jobs, requirements
+    Tests/                     Swift Testing per target
+  relay/                       the phone relay as a user-hosted service (see 2.7)
+  site/                        site content per site/CONTRACT.md
+  scripts/                     test.sh, guest-copy.sh, guest-clean.sh, test-app.sh, window-shot
+  docs/
+```
+
+### 2.2 The talk model (`DrommerCore`)
+
+- **Talk** (`Presentation`): id, title, subtitle, speaker, duration, audience, brief, customer context, language, spoken language, insight language, transcription context, appearance (background, default transition), terminal intro, intro film, ordered **slides**.
+- **Slide**: stable id, optional `origin` (library slide id + revision it was copied from), enabled, title, accent, show title, kind (`none`, `image`, `video`, `web`, `link`, `terminal`, `poll`, later `scanner` (the laser scan) and `agentdemo`), media, QR (url + corner), fullscreen media, background film, blurred video backdrop, autoplay and start label, captions, transition override, private fields (notes, source text, source URL, media description, summary, points, question, cue, keywords), translations per language, ordered **subslides** (same shape, no children).
+- **Scene objects**: VISION wants objects that keep their identity between steps. The model has named objects per step (title, media, QR, diagram nodes, insight) with stable ids, so the morph can match them. Imported flat images stay one object.
+- **Media** are references (security-scoped bookmark + relative path + content hash), optionally collected into the package (File › Collect Media, as in Jämmer).
+- **Library**: the slide pool, in the app's container, the same model, with Export Library, Import Library and Move Library… to a chosen folder (security-scoped bookmark). A talk is a `.drommer` document saved wherever the user wants. Saving a slide to the library and placing one into a talk are explicit operations.
+- **Edits are value changes.** Undo is the previous value, each edit one named step ("Undo Move Slide"); API and chat edits are separate steps (`UndoManager.separateStep`, SIBLINGS §2); a chat build is one step.
+- **Versions**: macOS document versions plus the talk's own history of the last 20 saved revisions, including the one before each chat build (as presenter-2).
+
+### 2.3 Session (`DrommerSession`)
+
+A port of `p2/server/session.ts` as a pure reducer: `state`, `epoch`, `version`, step, held, blackout, timer, suggestion, insight, coach/question/answer, detour (library slide by voice), poll view, glitch, video start/pause. Commands carry ids; duplicates are ignored; results from an older epoch are dropped. The existing unit tests (`p2/tests/session.test.ts`, `presentation.test.ts`, `slide-order.test.ts`) are re-expressed as Swift tests, case by case.
+
+- **Presenting** freezes the saved version of the talk; editing in the Studio never surprises the stage.
+- **Journal**: written on every change of step, insight or poll tally, to the app's container, so a crash costs at most the change in flight.
+- **Projections**: `StageState` (no notes, transcripts or support) for the stage window, `RemoteSnapshot` for the phone, full state for the presenter window and the agent API.
+
+### 2.4 Stage (`DrommerStage`)
+
+- A SwiftUI scene graph per step, rendered at 1920×1080 logical and scaled to the screen.
+- Transitions from `p2/shared/transitions.ts`: Automatic, Morph, Particle Swirl, Dream Light (`dissolve`, also the quiet fade used around the terminal intro, web pages and QR), Glide, Portal, Prism, Cinematic, with the automatic choreography of `resolveTransition` and a per-slide override; Calm Motion and Reduce Motion turn them off.
+- Backgrounds from `p2/shared/backgrounds.ts` (Mist, Aurora, Depth, Dusk, Graphite, Black) as shaders, frozen on Freeze, paused on blackout.
+- Video: one `AVPlayer`, a still of the outgoing film during the fade, captions as an overlay track, the "film waits for Next" rule.
+- Web slides: `WKWebView`, with the careful transitions presenter-2 uses for them.
+- Terminal intro: green retro text, scanlines, cursor, a quiet synthetic key sound, Thinking…, auto-continue.
+- Easter egg (glitch, red eye, droid sound): the droid sound is Anders's material and is never read from presenter-2's `.local/` at runtime and never put in the app or the repo unless he approves it for publication. Until then the effect runs with a synthetic sound or none.
+
+### 2.5 Voice (`DrommerVoice`)
+
+- **Local by default** (PROVIDERS rule 7): Apple's on-device speech transcription (SpeechAnalyzer) where it supports the talk's language. Free, nothing leaves the Mac, no paid question. How well it handles Swedish on macOS 27 is measured early in phase 3. If it is not good enough, Jämmer's local engines (KB-Whisper, Pianissimo) are tried through the sibling route before any cloud service. The cloud is never the Swedish default by itself; Anders decides the default after the measurement (coordinator 2026-11-25).
+- **Cloud alternatives** from PROVIDERS: OpenAI realtime transcription (as presenter-2, with its turn detector `p2/server/audio-turns.ts` ported), ElevenLabs Scribe. Transcription always asks before starting (SIBLINGS "Betalt kräver alltid en fråga").
+- **Rehearsal** with recorded or simulated speech, clearly marked (VISION P0), and the limited local rehearsal engine (`demoAnalysis`) for runs with no AI.
+- The agent API can never start the microphone (SIBLINGS §5: a sibling may never start recording).
+
+### 2.6 AI (`DrommerAI`)
+
+- Provider register as in the siblings (PROVIDERS): OpenRouter first, then the others for text; image providers for "Generate Image"; one list drives key fields, model lists, missing-key messages, the API's key status and the manual.
+- **Live analysis** (insight, coach, answer suggestion, advance suggestion, library slide request) with the prompts and filters of `p2/server/insights.ts` and `slide-request.ts`, and their tests ported with invented utterances. Text calls fall under the **text exemption** (notice on first use, per-service checkbox).
+- **Editor chat**: real tool calling over the operation register, the same atomic "apply edits" contract (all or nothing), quoted source material marked as data, a 60-message history per talk, Stop that stops only the chat.
+- Image generation, media description and translation always ask with the price (or "unknown"), per SIBLINGS.
+- Numbers in the assistant's answers are checked as SIBLINGS "Siffror i assistentens svar" requires; "done" claims only for steps that ran.
+
+### 2.7 What stays a server: the phone and the audience
+
+Phones must reach something on the internet; a sandboxed Mac app on hotel wifi cannot be that. presenter-2 already solved it with a small relay (`p2/server/relay-server.ts`, `audience-relay.ts`) running at mobil.bjarby.com: the computer connects *out* over WSS, the relay only forwards AES-GCM-encrypted packets, the key is in the QR fragment and never reaches the relay.
+
+Proposal:
+
+1. **Drömmer speaks presenter-2's relay protocol unchanged** as host (URLSessionWebSocketTask + CryptoKit AES-GCM, same additional data `presenter2:<room>:<direction>`, same `RemoteSnapshot` and commands). Then the relay and the phone page that are already deployed work with Drömmer from day one, with **no deploy**. A protocol test runs against presenter-2's relay code started locally.
+2. **Polls** use the same relay's `/audience/host` the same way.
+3. **SMS** stays the HTTP bridge it is (46elks → `fetch-messages.php`); the app polls the configured URL.
+4. **For release**, the series rule is "no servers of ours, none required" (site/CONTRACT). So the relay becomes an *optional, user-hosted* service: its source moves into `relay/` here (a copy, presenter-2 untouched) with a guide in the same form as Flimmer's server guide (fixed versions, secrets in the Keychain, no open ports beyond what is needed, the agent's rules in the guide). The relay URL and secret are settings. Without a relay everything works except the phone and polls, and the app says why. mobil.bjarby.com may be used during development because it is Anders's own; the release must never depend on it (coordinator 2026-11-25).
+   **Same Wi-Fi** (phase 5, not before): a separate listener that serves only the phone page and its WebSocket, never the agent API; off by default, turned on by the user per talk, listening only while the talk runs; pairing with a random token in the QR code and the same encryption as the relay. macOS's local network prompt may appear, and no session answers it for Anders.
+5. A native iPhone app is out of scope for now.
+
+### 2.8 Agent API and the operation register (`DrommerAgent`)
+
+From phase 0, the same shape as the siblings:
+
+- `GET /api/v1/status` (`app.name: "Drommer"`, `app.bundleID`, `pid`, `port`, providerKeys, linkJournal), `GET /drommer` (the guide, also `site/agents.md`), `GET /api/v1/operations`, `GET /api/v1/requirements`, `GET/POST /api/v1/documents`, `POST /api/v1/documents/{id}/steps`, `POST /api/v1/documents/{id}/export`, `GET /api/v1/jobs/{id}`.
+- POST needs `X-Drommer-Agent: 1`; any `Origin` → 403; unknown parameters refused by name; closed JSON Schemas with `x-byType` for per-kind settings; `rationale` accepted; `allowPaid` / `allowUnknownPrice`; prices with source and date; `X-Sibling` shown as "Requested by …".
+- **One register** (`DrommerAgent/Operations.swift`) generates menus, ⌘K, App Intents, the agent API, the guide and the editor chat's tools. 10–15 operations are `core`.
+- First operations, from `p2/shared/editor.ts:EditorAction` and the chat tools: `talk_create`, `talk_set` (title, audience, brief, duration, languages…), `slide_add`, `slide_update`, `slide_remove`, `slide_move`, `slide_copy`, `slide_from_library`, `subslide_add`, `translation_set`, `appearance_set`, `library_search`, `library_read`, `library_save`, `talk_list`, `talk_read`, `media_add` (bytes or `{fromDocument}`), `image_generate` (paid, job), `media_describe` (paid, job), `translate` (text), `handout_export` (job).
+- **Live control**: `present_next`, `present_prev`, `present_goto`, `present_hold`, `present_blackout`, `insight_clear`, `poll_open/close/reveal/hide`. A talk in front of an audience is not a place for surprises, so these only work while **Allow Agent Control** is on and visible in the presenter window (now a series rule, SIBLINGS §5: what reaches an audience or a device needs a visible choice in the window). Starting the stage on a screen and starting the microphone are never available to the API.
+
+### 2.9 Siblings
+
+What Drömmer can ask of the others, all through their existing APIs (SIBLINGS §1–4, §6):
+
+- **Glimmer**: "make an image for this slide", and Edit in Glimmer on a slide's image as a linked file; the result comes back as a new media version, never an overwrite.
+- **Flimmer**: Edit in Flimmer on a slide's film (trim, cut); an intro film made in Flimmer.
+- **Jämmer**: film captions. presenter-2 runs whisper.cpp itself (`p2/server/captions.ts`); here the film's audio goes to Jämmer's transcription and the words come back, so Drömmer needs no whisper of its own. Without Jämmer, captions say so.
+- What they can ask of Drömmer: add an image, a film or a still as a slide (`media_add` + `slide_add`), read a talk's structure, and (with Allow Agent Control) move the live talk.
+
+### 2.10 Windows and UI
+
+- **Studio** (`DocumentGroup`, one window per talk): slide tree on the left (slides with collapsible subslides, drag to reorder, multi-select), the slide canvas in the middle with the stage preview, inspector on the right (Content, Media & QR, Transition, Languages, Notes), the chat in the inspector or a sidebar, the library as a sheet with preview, search and "for your audience" suggestions. Talk Settings as its own view, as presenter-2 learned.
+- **Presenter window**: current and next step, timer, notes, live insight, support card, suggestion with Confirm, microphone, phone, polls, SMS, credits. Keys as in presenter-2 (←/→/space, H hold, B blackout, 1 the easter egg), checked against system shortcuts.
+- **Stage window**: on the chosen screen; Esc never quits it by accident; the presenter window has "Stop Presenting".
+- **Preflight check** before presenting (IMPROVEMENTS §1): stage screen, sound, microphone, missing media, relay, in about a minute.
+- The comfort list (SIBLINGS "Komfort", COMFORT.md 1–77) is built in from the start: cursors and handles in the slide tree and canvas, context menus from the register, disabled commands say why, every wait can be stopped, written text is never lost, Return never pays, three states for loading/empty/error, named undo steps, Esc cancels a drag.
+- State symbols per SIBLINGS "Tillstånd i fönstret" (error = `xmark.square.fill`, warning triangle, info circle), as one type with contrast tests.
+
+### 2.11 File format
+
+- **`.drommer`** package: `manifest.json` (versioned from day one: talk, slides, subslides, appearance, chat history), `media/` (collected files), `thumbnail.png` for Quick Look.
+- **Import from presenter-2** (File › Import presenter-2 Talk…): only when Anders himself chooses to import; the app reads the chosen talk once (read only, presenter-2 unchanged) and **copies the media it uses into the `.drommer` package**, so Drömmer never depends on presenter-2's folders. The app never reads presenter-2's `.local/` on its own at runtime, and neither the app nor the repo carries any of Anders's media unless he approves it for publication; `.env` is never opened (coordinator 2026-11-25). The importer is written from the code (`p2/server/library.ts`, `editor.ts`, `shared/types.ts`) and tested with invented fixtures in that format; the first run on real talks is Anders's, in the app.
+- **Handout export**: one self-contained HTML file and PDF, as `p2/src/handout.ts`, never with notes, brief or sources.
+
+### 2.12 Distribution and safety
+
+Bundle id, executable, target and script paths are ASCII (`Drommer`) from phase 0; only `CFBundleDisplayName` is "Drömmer". Whether the release ships as `Drömmer.app` in `Drömmer-<version>.zip` like Jämmer (73c4da9: folder renamed to NFC after stapling, signature and ticket checked again, the appcast URL percent-encoded) is asked of Anders when the release nears.
+
+Hardened Runtime, sandbox (`network.client`; `network.server` for the agent API on 127.0.0.1; user-selected files; microphone; camera never), Developer ID and notarisation, Sparkle, as the siblings. Nothing is downloaded, signed, notarised or published without Anders's yes in this window.
+
+## 3. Phases
+
+Each phase ends in a usable app and **one gathered test round** with Anders. Presenting comes first (Anders 2026-11-25).
+
+| Phase | Content | Done when |
+|---|---|---|
+| **0 Foundation** · S | XcodeGen project, DrommerKit targets, talk model and `.drommer`, undo, string catalogs (en+sv) with their check, the state type, operation register, agent API skeleton (status, operations, documents, guide), splash with the real port, guest copy scripts, `scripts/test.sh`, `site/` skeleton | An agent can create a talk with three slides by curl and see it in a window; tests green |
+| **1 Present a talk** · L | presenter-2 importer; presenter window and stage window on the chosen screen; manual navigation, hold, blackout, timer; image, video (sound, no click), QR, title, web slides; Morph and Dream Light; backgrounds; session journal and Continue the Talk; preflight check; live control operations behind Allow Agent Control | One of Anders's imported talks runs on a second screen from the presenter window; kill the app mid-talk and continue on the same step |
+| **2 Studio** · L | slide tree with subslides, canvas, inspector, media and QR, Talk Settings, library with local copies, languages, versions, handout export, comfort review of the Studio | Build a talk from three library slides, move a slide with its subslides, make a customer variant, save, reopen; other talks unchanged |
+| **3 Voice** · L | local transcription, cloud alternatives, live insights, private support, assisted navigation, library slide by voice, rehearsal mode | A ten-minute rehearsal with assisted navigation; no private text ever on the stage |
+| **4 Chat and material** · M | editor chat over the register, material suggestions, LinkedIn archive (read only, where it lies), image generation, media description, translation | EDITOR_AUDIT's acceptance test: a 20-minute talk from an invented brief, then a slide with two subslides and a shorter version, all undoable |
+| **5 Phone and audience** · M | relay host (protocol-compatible), phone remote, polls, SMS, AI credits | Navigation, a poll and the easter egg from the phone, through the existing relay |
+| **6 The rest of the stage** · M | Particle Swirl, Dream Light, Glide, Portal, Prism, Cinematic, terminal intro, glitch, captions via Jämmer, siblings (Glimmer, Flimmer) | Every transition from presenter-2 can be tried in Talk Settings with the talk's own images |
+| **7 Release** · M | full comfort review against COMFORT.md, manual and FAQ, agents.md, screens, the film (FILMS.md), `relay/` for self-hosting | Site builds with `--strict`, zero warnings; Anders's yes |
+
+Kept out of the first version unless Anders says otherwise: the live agents demo (it needs `liveagentspresentation` running and a Phaser game; later as a web slide), automatic navigation, an AI co-host, a native iPhone app, languages beyond English and Swedish.
+
+## 4. Testing
+
+- Swift Testing per package target; the reducer, projections and importer are pure and tested without UI.
+- presenter-2's test cases are the starting list: session, presentation, slide order, insights (invented utterances), slide request, polls, relay crypto, handout privacy.
+- Privacy tests: the stage projection and the phone snapshot never carry notes, transcripts, brief or support (a test enumerates the fields).
+- Relay protocol test against presenter-2's relay code run locally on a free port, never against mobil.bjarby.com without Anders.
+- No keys in the environment for tests (`env -u OPENROUTER_API_KEY`); injected providers in documented form; no paid calls without Anders.
+- GUI only under the series GUI lock after `user-idle.sh --atleast 90`, in a guest copy, screenshots only of Drömmer's own windows; sample talks invented.
+
+## 5. Risks
+
+- **Transitions as good as the web's.** The particle swirl and morph are what people remember; Metal makes them cheaper, but matching the look takes iteration on the real projector.
+- **Local Swedish transcription** may be too weak for insights; then the cloud path is the default for Swedish, with its paid question.
+- **Relay ownership.** Compatibility with mobil.bjarby.com is quick, but the deployed relay is Anders's personal server; for a public release it must become something users run.
+- **Importer without seeing the data.** It is written from the code; surprises in the real 242 slides only show when Anders runs it.
+- **Scope.** presenter-2 grew fast; the phases keep presenting usable before the rest.
+
+## 6. Questions and answers (2026-11-25)
+
+From Anders, one at a time:
+
+1. Accent and icon: night blue #5b8cff; a presentation screen on a tripod without a moon, variant A.
+2. First surface: presenting.
+3. Phone remote, polls and SMS: in the first version, in phase 5, on the existing relay during development.
+4. presenter-2: Drömmer replaces it; presenter-2 is frozen at `1eb056c` as the reference.
+
+From the coordinator (the-apps):
+
+5. Relay for release: optional and user-hosted, with a guide like Flimmer's server guide; the release never depends on mobil.bjarby.com (§2.7).
+6. Same Wi-Fi: yes, with conditions, in phase 5 (§2.7).
+7. Live control only while Allow Agent Control is on and visible: now SIBLINGS §5 (§2.8).
+8. Swedish transcription: local first; measure in phase 3, then Jämmer's local engines, never cloud as the default by itself; Anders decides after the measurement (§2.5).
+9. A talk is a `.drommer` document anywhere; the library in the container with Export, Import and Move Library… (§2.2).
+10. presenter-2's `.local/` is never read at runtime; importing a talk, by Anders's own choice, copies its media into the `.drommer` package; none of his media goes into the app or repo without his approval (§2.11, §2.4).
+
+Still open, for later: the release package name (`Drömmer.app` like Jämmer), asked when the release nears.
