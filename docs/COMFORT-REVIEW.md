@@ -84,5 +84,14 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 76 | Haptik vid snäpp | – |
 | 77 | Sent resultat tar inte markeringen | ok (analysresultat från en äldre epok släpps; bild och översättning ändrar inte markeringen) |
 
-Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36, 7, 55, 17, 65. Kvar som fel, i den ordning de ska tas: 5 (⌘K), 33 (Klistra in
-här). De med ? tas i nästa GUI-prov.
+Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36, 7, 55, 17, 65, 5 (⌘K) och 33 (Klistra in här),
+båda i 633c20c. Inga rader står kvar som fel.
+
+Efter genomgången (fas 7, 2026-11-25), det som tillkommit:
+- Startrutan för agenter: Stäng är standardknapp, Esc stänger, Kopiera ⇧⌘C med kvitto i 2 s, "Visa vid start" går att stänga av (som syskonen).
+- ⌘K: Esc stänger, Retur kör, ett klick utanför stänger; ett kommando som inte kan köras säger varför.
+- Fortsätt föredraget: ett eget fönster i stället för en appmodal fråga, så menyerna (Avsluta, Hjälp) fungerar medan den står öppen; Retur fortsätter, ingen Esc (den skulle behöva välja).
+- Jobb som agenter startar (PDF, textning, bilder) syns i varje föredragsfönsters statusrad med Stoppa.
+- Rad 59 gäller också agentens generate_image: ångra tar bort bilden från sliden, gör om tar tillbaka den medan föredraget är öppet.
+
+Raderna med ? prövas i ett GUI-prov när Anders har varit borta en stund: 12, 21, 23, 27, 38, 41, 48, 57, 62, 74.

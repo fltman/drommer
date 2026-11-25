@@ -181,7 +181,7 @@ final class AppAgentHost: AgentHost {
         do throws(AIError) { data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: TalkDocument.send) }
         catch { throw EditError("service_failed", error.message) }
         guard !handle.isCanceled else { throw EditError("canceled", "Stopped; what came back isn't used.") }
-        // What was paid for goes on the slide as one step (undo takes it off; the asset stays in the talk).
+        // What was paid for goes on the slide as one step (undo takes it off; redo brings it back while the talk is open).
         let asset = try TalkPackage.asset(for: data, name: "generated.png")
         doc.storeMedia(data, file: asset.file)
         var patch = SlidePatch()
