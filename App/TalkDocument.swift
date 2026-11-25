@@ -25,6 +25,8 @@ final class TalkModel {
 @MainActor
 final class TalkDocument: NSDocument, AgentDocument {
     let model = TalkModel()
+    /// This talk's editor chat.
+    let chat = ChatController()
     /// The package's media files, by file name.
     private(set) var media: [String: FileWrapper] = [:]
     let agentID = UUID().uuidString
@@ -34,6 +36,11 @@ final class TalkDocument: NSDocument, AgentDocument {
     var openedAtLaunch = false
 
     override class var autosavesInPlace: Bool { true }
+
+    override init() {
+        super.init()
+        chat.document = self
+    }
 
     override func makeWindowControllers() {
         addWindowController(TalkWindowController(document: self))

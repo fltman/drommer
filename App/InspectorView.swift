@@ -142,7 +142,11 @@ struct InspectorView: View {
             switch content.media {
             case .image(let a):
                 LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)
-                Button(L10n.t("inspector.chooseImage")) { document.chooseMedia(for: id, films: false) }
+                HStack {
+                    Button(L10n.t("inspector.chooseImage")) { document.chooseMedia(for: id, films: false) }
+                    Button(L10n.t("ai.generateImage")) { generate(hasImage: true) }.help(L10n.t("ai.generateHelp"))
+                    Button(L10n.t("ai.describe")) { document.describeImage(for: id) }.help(L10n.t("ai.describeHelp"))
+                }
                 Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
             case .video(let a, let autoplay, let startLabel):
                 LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)
@@ -172,6 +176,7 @@ struct InspectorView: View {
                 Text(L10n.t("inspector.pollRules")).font(.caption).foregroundStyle(.secondary)
             case nil:
                 Text(L10n.t("inspector.noMedia")).foregroundStyle(.secondary)
+                Button(L10n.t("ai.generateImage")) { generate(hasImage: false) }.help(L10n.t("ai.generateHelp"))
             }
         }
         Section(L10n.t("inspector.backgroundFilm")) {
@@ -183,6 +188,10 @@ struct InspectorView: View {
                 }
             }
         }
+    }
+
+    func generate(hasImage: Bool) {
+        document.showSheet { close in GenerateImageView(document: document, id: id, hasImage: hasImage, close: close) }
     }
 
     func bool(_ key: KeyPath<SlideContent, Bool>, _ undo: String, _ set: @escaping (inout SlidePatch, Bool) -> Void) -> Binding<Bool> {
@@ -243,6 +252,7 @@ struct InspectorView: View {
                 ForEach(others, id: \.self) { Text(L10n.t("language.\($0)")).tag($0) }
             }
             Text(L10n.f("inspector.versionHelp", L10n.t("language.\(talk.settings.language)"))).font(.caption).foregroundStyle(.secondary)
+            Button(L10n.t("ai.translate")) { document.translate(id, to: lang) }.help(L10n.t("ai.translateHelp"))
             CommitField(label: L10n.t("inspector.title"), value: t.title ?? "", prompt: content.title) { v in
                 document.updateTranslation(id, language: lang) { $0.title = v.isEmpty ? nil : v }
             }

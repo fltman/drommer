@@ -65,6 +65,8 @@ targets:
         # Calls to siblings on 127.0.0.1 (SIBLINGS §1).
         com.apple.security.network.client: true
         com.apple.security.files.user-selected.read-write: true
+        # The LinkedIn archive's folder, chosen once in Settings and read where it lies (a security-scoped bookmark).
+        com.apple.security.files.bookmarks.app-scope: true
         # The microphone, only when the presenter turns listening on in the presenter window (never for an agent).
         com.apple.security.device.audio-input: true
     info:

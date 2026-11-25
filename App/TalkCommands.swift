@@ -156,7 +156,7 @@ extension TalkDocument {
         showSheet { close in ShareView(document: self, close: close) }
     }
 
-    private func showSheet<V: View>(_ make: (@escaping () -> Void) -> V) {
+    func showSheet<V: View>(_ make: (@escaping () -> Void) -> V) {
         guard let window = windowControllers.first?.window, window.attachedSheet == nil else { return }
         let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
         sheet.contentViewController = NSHostingController(rootView: make { [weak window, weak sheet] in

@@ -26,6 +26,7 @@ struct SettingsView: View {
         TabView {
             ServicesTab().tabItem { Label(L10n.t("settings.tabServices"), systemImage: "key") }
             VoiceTab().tabItem { Label(L10n.t("settings.tabVoice"), systemImage: "waveform") }
+            MaterialTab().tabItem { Label(L10n.t("settings.tabMaterial"), systemImage: "archivebox") }
         }
         .padding(20)
         .frame(width: 560, height: 460)
@@ -77,6 +78,32 @@ struct ServicesTab: View {
         guard !k.isEmpty, Keys.save(k, for: Provider.openRouter.id) else { NSSound.beep(); return }
         draft = ""
         saved = true
+    }
+}
+
+/// The LinkedIn archive's folder (read where it lies, read only) and the unknown-price ticks, which can be taken back.
+struct MaterialTab: View {
+    @State private var folder = ArchiveAccess.folder?.path
+    @State private var image = PaidAsk.accepted("openrouter-image")
+    @State private var vision = PaidAsk.accepted("openrouter-vision")
+
+    var body: some View {
+        Form {
+            Section(L10n.t("settings.archive")) {
+                LabeledContent(L10n.t("settings.archiveFolder"), value: folder ?? L10n.t("inspector.none"))
+                HStack {
+                    Button(L10n.t("settings.archiveChoose")) { ArchiveAccess.choose(); folder = ArchiveAccess.folder?.path }
+                    if folder != nil { Button(L10n.t("settings.archiveForget")) { ArchiveAccess.forget(); folder = nil } }
+                }
+                Text(L10n.t("settings.archiveHelp")).font(.caption).foregroundStyle(.secondary)
+            }
+            Section(L10n.t("settings.paid")) {
+                Toggle(L10n.t("settings.paidImage"), isOn: Binding(get: { image }, set: { image = $0; PaidAsk.set("openrouter-image", $0) }))
+                Toggle(L10n.t("settings.paidVision"), isOn: Binding(get: { vision }, set: { vision = $0; PaidAsk.set("openrouter-vision", $0) }))
+                Text(L10n.t("settings.paidHelp")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
     }
 }
 

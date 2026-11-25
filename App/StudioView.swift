@@ -29,19 +29,39 @@ struct StudioView: View {
                 Footer(model: model)
             }
             .inspector(isPresented: $showInspector) {
-                Group {
-                    if let id = model.selection, let content = model.talk.content(of: id) {
-                        InspectorView(document: document, id: id, content: content, talk: model.talk)
-                    } else {
-                        EmptyState(text: L10n.t("inspector.nothing"))
-                    }
-                }
-                .inspectorColumnWidth(min: 280, ideal: 320, max: 460)
+                InspectorPane(model: model, document: document)
+                    .inspectorColumnWidth(min: 280, ideal: 340, max: 520)
             }
         }
         .navigationTitle(model.talk.settings.title.isEmpty ? document.displayName : model.talk.settings.title)
         .onReceive(NotificationCenter.default.publisher(for: .toggleInspector)) { note in
             if (note.object as? NSWindow) == document.windowControllers.first?.window { showInspector.toggle() }
+        }
+    }
+}
+
+/// The inspector's two parts: the selected slide, and the chat, which works with or without a selection.
+struct InspectorPane: View {
+    @Bindable var model: TalkModel
+    let document: TalkDocument
+    @State private var showChat = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("", selection: $showChat) {
+                Text(L10n.t("inspector.part.slide")).tag(false)
+                Text(L10n.t("inspector.part.chat")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding([.horizontal, .top], 10)
+            if showChat {
+                ChatView(chat: document.chat)
+            } else if let id = model.selection, let content = model.talk.content(of: id) {
+                InspectorView(document: document, id: id, content: content, talk: model.talk)
+            } else {
+                EmptyState(text: L10n.t("inspector.nothing"))
+            }
         }
     }
 }

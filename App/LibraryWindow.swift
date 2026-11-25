@@ -1,4 +1,5 @@
 import AppKit
+import DrommerAI
 import DrommerCore
 import SwiftUI
 
@@ -64,6 +65,7 @@ struct LibraryView: View {
                 }
                 .frame(minWidth: 300)
             }
+            SuggestionsBar(frontTalk: frontTalk)
             HStack {
                 if frontTalk == nil { Text(L10n.t("library.noTalk")).font(.caption).foregroundStyle(.secondary) }
                 Spacer()
@@ -149,5 +151,70 @@ struct LibraryDetail: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+
+/// "For your audience" (presenter-2 `MaterialSuggestions`): library slides and the speaker's own posts that would add
+/// to the talk in front, each with why, an angle, and Add (at the suggested place). A text request.
+struct SuggestionsBar: View {
+    let frontTalk: TalkDocument?
+    @State private var suggestions: [MaterialSuggestions.Suggestion] = []
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Button(L10n.t("suggest.button")) { suggest() }.disabled(frontTalk == nil || working)
+                    .help(L10n.t("suggest.help"))
+                if working { ProgressView().controlSize(.small) }
+                if let error { Label(error, systemImage: "xmark.square.fill").font(.caption).lineLimit(2) }
+            }
+            ForEach(suggestions) { s in
+                HStack(alignment: .top) {
+                    Image(systemName: s.source == .library ? "rectangle.on.rectangle" : "text.bubble").foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.title).bold()
+                        Text(s.reason).font(.caption)
+                        if !s.angle.isEmpty { Text(s.angle).font(.caption).foregroundStyle(.secondary) }
+                    }
+                    Spacer()
+                    Button(L10n.t("suggest.add")) { add(s) }
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+    }
+
+    func suggest() {
+        guard let doc = frontTalk, let key = doc.openRouterKey else { error = L10n.t("chat.noKey"); return }
+        guard ChatNotice.accept() else { return }
+        working = true; error = nil
+        let talk = doc.model.talk, library = LibraryController.shared.library
+        let posts = (try? ArchiveAccess.archive?.search(talk.settings.audience + " " + talk.settings.title)) ?? []
+        let model = OpenRouterModel(model: UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel, key: key, send: TalkDocument.send)
+        Task {
+            do throws(AIError) {
+                suggestions = try await MaterialSuggestions.suggest(talk: talk, library: library, posts: posts, model: model)
+                if suggestions.isEmpty { error = L10n.t("suggest.none") }
+            } catch {
+                self.error = error.message
+            }
+            working = false
+        }
+    }
+
+    func add(_ s: MaterialSuggestions.Suggestion) {
+        guard let doc = frontTalk else { return }
+        switch s.source {
+        case .library:
+            guard let id = UUID(uuidString: s.id) else { return }
+            try? LibraryController.shared.place(id, in: doc, placement: s.after.map { .after($0) } ?? .end, separate: false)
+        case .linkedin:
+            guard let archive = ArchiveAccess.archive else { error = L10n.t("archive.notThere"); return }
+            doc.addSlide(fromPost: s.id, archive: archive, after: s.after)
+        }
+        suggestions.removeAll { $0.id == s.id }
     }
 }

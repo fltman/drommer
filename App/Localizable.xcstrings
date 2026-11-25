@@ -154,6 +154,278 @@
         }
       }
     },
+    "ai.describe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe with AI"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriv med AI"
+          }
+        }
+      }
+    },
+    "ai.describeHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writes what the picture shows into the private notes, after a question with the price."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriver vad bilden visar i de privata anteckningarna, efter en fråga med priset."
+          }
+        }
+      }
+    },
+    "ai.describing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describing the picture…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriver bilden…"
+          }
+        }
+      }
+    },
+    "ai.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't finish: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunde inte slutföra: %@"
+          }
+        }
+      }
+    },
+    "ai.fromCurrent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start from the slide's current picture"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utgå från slidens nuvarande bild"
+          }
+        }
+      }
+    },
+    "ai.generateHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makes an image with AI, after a question with the price."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gör en bild med AI, efter en fråga med priset."
+          }
+        }
+      }
+    },
+    "ai.generateImage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate Image…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generera bild…"
+          }
+        }
+      }
+    },
+    "ai.generated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image is on the slide."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilden ligger på sliden."
+          }
+        }
+      }
+    },
+    "ai.generating": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generating the image…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genererar bilden…"
+          }
+        }
+      }
+    },
+    "ai.imagePrompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe the image"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriv bilden"
+          }
+        }
+      }
+    },
+    "ai.imageSheetTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate Image"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generera bild"
+          }
+        }
+      }
+    },
+    "ai.translate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate with AI"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Översätt med AI"
+          }
+        }
+      }
+    },
+    "ai.translateHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fills this version from the slide's base text; you can change it after."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fyller den här versionen från slidens grundtext; du kan ändra den efteråt."
+          }
+        }
+      }
+    },
+    "ai.translating": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translating…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Översätter…"
+          }
+        }
+      }
+    },
+    "archive.choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the folder with linkedin.db."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj mappen med linkedin.db."
+          }
+        }
+      }
+    },
+    "archive.notThere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That folder has no linkedin.db."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den mappen har ingen linkedin.db."
+          }
+        }
+      }
+    },
     "background.aurora": {
       "extractionState": "manual",
       "localizations": {
@@ -252,6 +524,227 @@
           "stringUnit": {
             "state": "translated",
             "value": "Djup"
+          }
+        }
+      }
+    },
+    "chat.didChanges": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made %lld changes; Edit › Undo takes them all back."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gjorde %lld ändringar; Redigera › Ångra tar tillbaka alla."
+          }
+        }
+      }
+    },
+    "chat.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gjort: %@"
+          }
+        }
+      }
+    },
+    "chat.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask the chat to build or change the talk, for example “Build a 20-minute talk from the brief, using slides from my library.” Every change it makes is one step in Edit › Undo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Be chatten bygga eller ändra föredraget, till exempel ”Bygg ett föredrag på 20 minuter utifrån briefen, med slides ur mitt bibliotek.” Varje ändring den gör är ett steg i Redigera › Ångra."
+          }
+        }
+      }
+    },
+    "chat.heldBack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something in the answer was held back because it couldn't be checked."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Något i svaret hölls tillbaka eftersom det inte gick att kontrollera."
+          }
+        }
+      }
+    },
+    "chat.noKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The chat needs an OpenRouter key (Settings › AI Services)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chatten behöver en OpenRouter-nyckel (Inställningar › AI-tjänster)."
+          }
+        }
+      }
+    },
+    "chat.nothingChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in the talk was changed."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget i föredraget ändrades."
+          }
+        }
+      }
+    },
+    "chat.prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message the chat"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriv till chatten"
+          }
+        }
+      }
+    },
+    "chat.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skicka"
+          }
+        }
+      }
+    },
+    "chat.sendHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends the message (Return). ⇧Return makes a new line."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skickar meddelandet (Retur). ⇧Retur ger en ny rad."
+          }
+        }
+      }
+    },
+    "chat.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopp"
+          }
+        }
+      }
+    },
+    "chat.stopHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stops the chat; nothing it hasn't finished is changed."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppar chatten; inget den inte hunnit klart ändras."
+          }
+        }
+      }
+    },
+    "chat.stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped. Nothing was changed."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppat. Inget ändrades."
+          }
+        }
+      }
+    },
+    "chat.working": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Working on it…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbetar…"
           }
         }
       }
@@ -1425,6 +1918,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alternativ, ett per rad"
+          }
+        }
+      }
+    },
+    "inspector.part.chat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chatt"
+          }
+        }
+      }
+    },
+    "inspector.part.slide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide"
           }
         }
       }
@@ -2857,6 +3384,40 @@
         }
       }
     },
+    "notice.archive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excerpts from your LinkedIn archive (your own posts and articles, never other people's) go with it when the chat looks there."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utdrag ur ditt LinkedIn-arkiv (dina egna inlägg och artiklar, aldrig andras) skickas med när chatten letar där."
+          }
+        }
+      }
+    },
+    "notice.chatTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The chat sends text to OpenRouter"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chatten skickar text till OpenRouter"
+          }
+        }
+      }
+    },
     "notice.textAccept": {
       "extractionState": "manual",
       "localizations": {
@@ -3210,6 +3771,159 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ångra"
+          }
+        }
+      }
+    },
+    "paid.describe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriv"
+          }
+        }
+      }
+    },
+    "paid.describeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe the picture with OpenRouter?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriva bilden med OpenRouter?"
+          }
+        }
+      }
+    },
+    "paid.describeWhat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's private notes."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens privata anteckningar."
+          }
+        }
+      }
+    },
+    "paid.generate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generera"
+          }
+        }
+      }
+    },
+    "paid.imageTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate an image with OpenRouter?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generera en bild med OpenRouter?"
+          }
+        }
+      }
+    },
+    "paid.imageWhat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your description (and the current picture, if you chose it) goes to OpenRouter's image model %@, a paid call on your key."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din beskrivning (och den nuvarande bilden, om du valde det) skickas till OpenRouters bildmodell %@, ett betalt anrop på din nyckel."
+          }
+        }
+      }
+    },
+    "paid.tickFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick that you understand the price isn't known in advance; nothing was started."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kryssa i att du förstår att priset inte är känt i förväg; inget startades."
+          }
+        }
+      }
+    },
+    "paid.understandUnknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I understand the price isn't known in advance"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jag förstår att priset inte är känt i förväg"
+          }
+        }
+      }
+    },
+    "paid.unknownPrice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The price isn't known in advance: OpenRouter charges your own key for what the model uses. Source: openrouter.ai."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priset är inte känt i förväg: OpenRouter debiterar din egen nyckel för det modellen använder. Källa: openrouter.ai."
           }
         }
       }
@@ -4115,6 +4829,91 @@
         }
       }
     },
+    "settings.archive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LinkedIn Archive"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LinkedIn-arkiv"
+          }
+        }
+      }
+    },
+    "settings.archiveChoose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Archive Folder…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj arkivmapp…"
+          }
+        }
+      }
+    },
+    "settings.archiveFolder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapp"
+          }
+        }
+      }
+    },
+    "settings.archiveForget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glöm"
+          }
+        }
+      }
+    },
+    "settings.archiveHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The folder with linkedin.db from linkedinexporter. Drömmer only reads it, where it lies, and only your own posts and articles."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mappen med linkedin.db från linkedinexporter. Drömmer läser den bara, där den ligger, och bara dina egna inlägg och artiklar."
+          }
+        }
+      }
+    },
     "settings.audience": {
       "extractionState": "manual",
       "localizations": {
@@ -4574,6 +5373,74 @@
         }
       }
     },
+    "settings.paid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid Steps"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betalda steg"
+          }
+        }
+      }
+    },
+    "settings.paidHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every paid step still asks each time; these ticks only say you know the price can't be shown first."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje betalt steg frågar ändå varje gång; kryssen säger bara att du vet att priset inte kan visas först."
+          }
+        }
+      }
+    },
+    "settings.paidImage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I understand image generation's price isn't known in advance"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jag förstår att bildgenereringens pris inte är känt i förväg"
+          }
+        }
+      }
+    },
+    "settings.paidVision": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I understand picture descriptions' price isn't known in advance"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jag förstår att bildbeskrivningarnas pris inte är känt i förväg"
+          }
+        }
+      }
+    },
     "settings.privateHelp": {
       "extractionState": "manual",
       "localizations": {
@@ -4672,6 +5539,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Underrubrik"
+          }
+        }
+      }
+    },
+    "settings.tabMaterial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Material"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Material"
           }
         }
       }
@@ -5220,6 +6104,74 @@
         }
       }
     },
+    "suggest.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till"
+          }
+        }
+      }
+    },
+    "suggest.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggest for the Talk in Front"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Föreslå för föredraget överst"
+          }
+        }
+      }
+    },
+    "suggest.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library slides and your own posts that would add to the talk for its audience, each with why."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteksslides och dina egna inlägg som skulle tillföra föredraget för dess publik, med motivering."
+          }
+        }
+      }
+    },
+    "suggest.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing new to suggest."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget nytt att föreslå."
+          }
+        }
+      }
+    },
     "transition.auto": {
       "extractionState": "manual",
       "localizations": {
@@ -5475,6 +6427,23 @@
         }
       }
     },
+    "undo.chatBuild": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes by Chat"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändringar av chatten"
+          }
+        }
+      }
+    },
     "undo.chooseFilm": {
       "extractionState": "manual",
       "localizations": {
@@ -5539,6 +6508,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ändra längd"
+          }
+        }
+      }
+    },
+    "undo.fromPost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide from Post"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide från inlägg"
           }
         }
       }
@@ -5896,6 +6882,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ändra övergång"
+          }
+        }
+      }
+    },
+    "undo.translate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Översätt"
           }
         }
       }

@@ -1,0 +1,168 @@
+import AppKit
+import DrommerAI
+import DrommerCore
+import SwiftUI
+
+/// A paid step never starts without a question that shows the price — here always "not known in advance", with the
+/// rule and the source — and the person's own yes (SIBLINGS "Betalt kräver alltid en fråga", "Okänt pris"). Cancel is
+/// the default, so Return never pays (COMFORT 60). The unknown-price tick is made once per service and stays in
+/// Settings, where it can be taken back; the unknown-price line shows every time.
+@MainActor
+enum PaidAsk {
+    static func key(_ service: String) -> String { "UnknownPriceAccepted.\(service)" }
+    static func accepted(_ service: String) -> Bool { UserDefaults.standard.bool(forKey: key(service)) }
+    static func set(_ service: String, _ on: Bool) { UserDefaults.standard.set(on, forKey: key(service)) }
+
+    /// `service` e.g. "openrouter-image". Returns true only on the person's yes.
+    static func confirm(title: String, what: String, service: String, button: String) -> Bool {
+        let a = NSAlert()
+        a.alertStyle = .warning
+        a.messageText = title
+        a.informativeText = what + "\n\n" + L10n.t("paid.unknownPrice")
+        let cancel = a.addButton(withTitle: L10n.t("common.cancel"))
+        cancel.keyEquivalent = "\r"
+        let go = a.addButton(withTitle: button)
+        go.keyEquivalent = ""
+        if !accepted(service) {
+            a.showsSuppressionButton = true
+            a.suppressionButton?.title = L10n.t("paid.understandUnknown")
+        }
+        guard a.runModal() == .alertSecondButtonReturn else { return false }
+        if !accepted(service) {
+            guard a.suppressionButton?.state == .on else {
+                let n = NSAlert()
+                n.messageText = L10n.t("paid.tickFirst")
+                n.addButton(withTitle: L10n.t("common.ok"))
+                n.runModal()
+                return false
+            }
+            set(service, true)
+        }
+        return true
+    }
+}
+
+@MainActor
+extension TalkDocument {
+    static func send(_ r: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let (d, resp) = try await URLSession.shared.data(for: r)
+        guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        return (d, http)
+    }
+
+    var openRouterKey: String? { Keys.read(Provider.openRouter.id).flatMap { $0.isEmpty ? nil : $0 } }
+
+    /// Generate Image… : asks with the price, makes the image, puts it on the slide as one step (what was paid for stays).
+    func generateImage(for id: UUID, prompt: String, fromCurrent: Bool) {
+        guard let key = openRouterKey else { model.status = L10n.t("chat.noKey"); SettingsWindow.show(); return }
+        guard PaidAsk.confirm(title: L10n.t("paid.imageTitle"), what: L10n.f("paid.imageWhat", ImageAI.defaultModel), service: "openrouter-image", button: L10n.t("paid.generate")) else { return }
+        let base: Data? = fromCurrent ? model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) : nil
+        model.status = L10n.t("ai.generating")
+        Task {
+            do throws(AIError) {
+                let data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: Self.send)
+                setMedia(data, name: "generated.png", on: id)
+                model.status = L10n.t("ai.generated")
+            } catch {
+                model.status = L10n.f("ai.failed", error.message)
+            }
+        }
+    }
+
+    /// Describe with AI: the image goes to the service, so it asks every time.
+    func describeImage(for id: UUID) {
+        guard let key = openRouterKey else { model.status = L10n.t("chat.noKey"); SettingsWindow.show(); return }
+        guard let data = model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) else { NSSound.beep(); return }
+        guard PaidAsk.confirm(title: L10n.t("paid.describeTitle"), what: L10n.t("paid.describeWhat"), service: "openrouter-vision", button: L10n.t("paid.describe")) else { return }
+        let language = model.talk.settings.language
+        model.status = L10n.t("ai.describing")
+        Task {
+            do throws(AIError) {
+                let text = try await ImageAI.describe(data, language: language, model: UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel, key: key, send: Self.send)
+                update(id, "undo.mediaDescription") { $0.mediaDescription = text }
+                model.status = nil
+            } catch {
+                model.status = L10n.f("ai.failed", error.message)
+            }
+        }
+    }
+
+    /// Translate with AI: a text request (the notice once per service).
+    func translate(_ id: UUID, to language: String) {
+        guard let key = openRouterKey else { model.status = L10n.t("chat.noKey"); SettingsWindow.show(); return }
+        guard ChatNotice.accept(), let content = model.talk.content(of: id) else { return }
+        let textModel = OpenRouterModel(model: UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel, key: key, send: Self.send)
+        model.status = L10n.t("ai.translating")
+        Task {
+            do throws(AIError) {
+                let t = try await Translation.translate(content, to: language, model: textModel)
+                try? apply([.setTranslation(id: id, language: language, translation: t)], actionName: L10n.t("undo.translate"), separate: true)
+                model.status = nil
+            } catch {
+                model.status = L10n.f("ai.failed", error.message)
+            }
+        }
+    }
+
+    /// A slide from one of the speaker's own posts: its text as the source, its link, its stored media (the first as
+    /// the slide's picture, the rest as subslides), all as one step (presenter-2 `LinkedInArchive.actions`).
+    func addSlide(fromPost id: String, archive: LinkedInArchive, after: UUID?) {
+        guard let post = try? archive.post(id) else { NSSound.beep(); return }
+        var edits: [TalkEdit] = []
+        var talk = model.talk
+        var media: [Media] = []
+        for url in post.media.prefix(20) {
+            guard let data = try? Data(contentsOf: url, options: .mappedIfSafe), let asset = try? TalkPackage.asset(for: data, name: url.lastPathComponent) else { continue }
+            storeMedia(data, file: asset.file)
+            if talk.asset(asset.id) == nil { edits.append(.addAsset(asset)); talk.assets.append(asset) }
+            media.append(asset.kind == .image ? .image(asset: asset.id) : .video(asset: asset.id, autoplay: true, startLabel: ""))
+        }
+        let main = UUID()
+        var p = SlidePatch()
+        p.title = String(post.title.prefix(100)); p.sourceText = String(post.body.prefix(Limits.longText)); p.sourceURL = post.url
+        p.showTitle = media.isEmpty; p.media = .some(media.first)
+        edits.append(.addSlide(id: main, parent: nil, placement: after.map { .after($0) } ?? .end, patch: p))
+        for (i, m) in media.dropFirst().enumerated() {
+            var sp = SlidePatch()
+            sp.title = "\(post.title.prefix(80)) · \(i + 2)"; sp.showTitle = false; sp.media = .some(m); sp.sourceURL = post.url
+            edits.append(.addSlide(id: UUID(), parent: main, placement: .end, patch: sp))
+        }
+        do {
+            try apply(edits, actionName: L10n.t("undo.fromPost"), separate: false)
+            model.selection = main
+        } catch {
+            model.status = L10n.f("status.refused", error.message)
+        }
+    }
+}
+
+/// Generate Image… : a prompt, optionally from the slide's current picture. Generate isn't the default (Return never
+/// starts a paid step); the price question comes after.
+struct GenerateImageView: View {
+    let document: TalkDocument
+    let id: UUID
+    let hasImage: Bool
+    let close: () -> Void
+    @State private var prompt = ""
+    @State private var fromCurrent = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.t("ai.imageSheetTitle")).font(.title2.bold())
+            TextField(L10n.t("ai.imagePrompt"), text: $prompt, axis: .vertical).lineLimit(3...8)
+            if hasImage { Toggle(L10n.t("ai.fromCurrent"), isOn: $fromCurrent) }
+            Text(L10n.t("paid.unknownPrice")).font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Spacer()
+                Button(L10n.t("common.cancel"), role: .cancel) { close() }.keyboardShortcut(.cancelAction)
+                Button(L10n.t("paid.generate")) {
+                    close()
+                    document.generateImage(for: id, prompt: prompt, fromCurrent: fromCurrent)
+                }
+                .disabled(prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding(24)
+        .frame(width: 480)
+    }
+}
