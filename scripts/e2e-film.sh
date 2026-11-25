@@ -25,7 +25,7 @@ curl -s "$BASE/api/v1/presentation" | j '"still on step", d["step"], "(a suggest
 # Drömmer stops mid-talk (as a crash would): the next start asks.
 kill -9 $PID; sleep 1
 launch; sleep 3
-shot continue-window.png ""
+shot continue-window.png "Continue the talk"
 swift scripts/axbuttons.swift --pid "$PID" || true
 front; swift scripts/axpress.swift --pid "$PID" "Start Over" || true
 findport || true
