@@ -247,3 +247,19 @@ final class FakeFileJammer: @unchecked Sendable {
         #expect(j.lock.withLock { j.log.contains("DELETE /api/v1/jobs/j1") }, "Stop in Drömmer stops the job in Jämmer")
     }
 }
+
+/// FLASH-AND-STOP-REVIEW S4: a turn heard before Stop Listening can't start an analysis or reach the stage after it.
+@Suite struct ListenGateTests {
+    @Test func aTurnFromBeforeStopIsTooLate() {
+        var gate = ListenGate()
+        let ticket = gate.start()
+        #expect(gate.admits(ticket))
+        gate.stop()
+        #expect(!gate.admits(ticket))      // still being transcribed when Stop came: too late
+        let again = gate.start()           // listening again: the old turn stays too late
+        #expect(!gate.admits(ticket) && gate.admits(again))
+        #expect(gate.admits(nil))          // a typed rehearsal line is never too late
+        gate.stop()
+        #expect(gate.current == nil)
+    }
+}

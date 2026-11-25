@@ -126,3 +126,27 @@ public enum WAV {
         return d
     }
 }
+
+/// Which listening a turn belongs to (FLASH-AND-STOP-REVIEW S4). Stop Listening starts a new one, so a turn heard
+/// before Stop that is still being transcribed, or its analysis still out, can tell it is too late: it may stay in the
+/// transcript, but no new Live Analysis starts for it and nothing from it reaches the stage. A line typed for
+/// rehearsal carries no ticket and is never too late.
+public struct ListenGate: Sendable, Equatable {
+    public struct Ticket: Sendable, Equatable { let number: Int }
+    private var number = 0
+    public private(set) var on = false
+
+    public init() {}
+
+    /// The microphone is on: turns heard from now carry this ticket.
+    public mutating func start() -> Ticket { number += 1; on = true; return Ticket(number: number) }
+    /// Stop Listening (and Stop Presenting): every earlier ticket is too late from now.
+    public mutating func stop() { number += 1; on = false }
+    /// The ticket of the listening going on now, if any.
+    public var current: Ticket? { on ? Ticket(number: number) : nil }
+    /// Whether work for `ticket` may still start an analysis or reach the stage (nil: a typed rehearsal line).
+    public func admits(_ ticket: Ticket?) -> Bool {
+        guard let ticket else { return true }
+        return on && ticket.number == number
+    }
+}

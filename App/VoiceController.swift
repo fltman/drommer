@@ -27,7 +27,12 @@ final class VoiceController {
     @ObservationIgnored private var engineAudio: AVAudioEngine?
     /// Turns wait here and go to the engine one at a time (Jämmer takes one turn at a time); at most two wait, the
     /// oldest is dropped (a turn that old would only bring a stale suggestion).
-    @ObservationIgnored private var waiting: [(AudioTurn, Int)] = []
+    @ObservationIgnored private var waiting: [(AudioTurn, Int, ListenGate.Ticket?)] = []
+    /// Which listening a turn belongs to: after Stop Listening, a turn still being transcribed or analysed starts no
+    /// analysis and reaches nothing on the stage (S4).
+    @ObservationIgnored private var gate = ListenGate()
+    /// Analyses still out, by number: Stop cancels them (a paid request stops at once).
+    @ObservationIgnored private var analyses: [Int: Task<Void, Never>] = [:]
     @ObservationIgnored private var working = false
     @ObservationIgnored private var analysisNumber = 0
     @ObservationIgnored private let audioQueue = DispatchQueue(label: "drommer.voice")
@@ -104,6 +109,7 @@ final class VoiceController {
         do {
             try e.start()
             engineAudio = e
+            _ = gate.start()
             listening = .listening
             warmUp(language)
         } catch {
@@ -131,6 +137,10 @@ final class VoiceController {
     }
 
     func stop() {
+        gate.stop()
+        for t in analyses.values { t.cancel() }
+        analyses.removeAll()
+        controller.setAnalyzing(false)
         waiting.removeAll()
         engineAudio?.inputNode.removeTap(onBus: 0)
         engineAudio?.stop()
@@ -142,14 +152,14 @@ final class VoiceController {
 
     private func heard(_ turn: AudioTurn) {
         guard controller.isPresenting else { return }
-        waiting.append((turn, controller.session?.state.epoch ?? 0))
+        waiting.append((turn, controller.session?.state.epoch ?? 0, gate.current))
         if waiting.count > 2 { waiting.removeFirst(waiting.count - 2) }
         nextTurn()
     }
 
     private func nextTurn() {
         guard !working, !waiting.isEmpty, case .listening = listening else { return }
-        let (turn, epoch) = waiting.removeFirst()
+        let (turn, epoch, ticket) = waiting.removeFirst()
         working = true
         Task {
             let outcome = await chain().transcribe(turn)
@@ -158,7 +168,7 @@ final class VoiceController {
             if let text = outcome.text, !text.text.isEmpty {
                 engine = text.engine
                 lastTurnMilliseconds = text.milliseconds
-                utterance(text.text, source: .live, epoch: epoch)
+                utterance(text.text, source: .live, epoch: epoch, ticket: ticket)
             } else if outcome.text == nil {
                 engine = nil
             }
@@ -175,10 +185,12 @@ final class VoiceController {
 
     /// Records the utterance and analyses it. A newer utterance supersedes an analysis still running; a result made for
     /// an older picture is dropped by the session (presenter-2 `analysisNumber` and epochs).
-    private func utterance(_ text: String, source: Transcript.Source, epoch: Int) {
+    private func utterance(_ text: String, source: Transcript.Source, epoch: Int, ticket: ListenGate.Ticket? = nil) {
         guard var s = controller.session else { return }
         s.addTranscript(Transcript(text: text, source: source, step: s.state.step))
         controller.update(s)
+        // Heard before Stop Listening: it stays in the transcript, but starts no analysis (S4).
+        guard gate.admits(ticket) else { return }
         analysisNumber += 1
         let number = analysisNumber
         let talk = s.talk
@@ -187,7 +199,8 @@ final class VoiceController {
         let recent = s.state.transcripts.suffix(6).map(\.text)
         let useAI = liveAnalysis && source != .rehearsal
         controller.setAnalyzing(true)
-        Task {
+        analyses[number] = Task {
+            defer { analyses[number] = nil }
             let result: Result<Analysis, AIError>
             if useAI, let model = model() {
                 do throws(AIError) { result = .success(try await LiveAnalysis.analyze(text, talk: talk, current: current, next: next, recent: recent, model: model)) }
@@ -203,11 +216,12 @@ final class VoiceController {
                 words.libraryReason = L10n.t("rehearsal.libraryReason")
                 result = .success(RehearsalAnalysis.analyze(text, current: current, next: next, words: words))
             }
-            guard number == analysisNumber else { return }
+            // Superseded by a newer utterance, or Listen stopped meanwhile: nothing reaches the stage.
+            guard number == analysisNumber, gate.admits(ticket), !Task.isCancelled else { return }
             switch result {
             case .success(let a):
                 controller.applyAnalysis(a, epoch: epoch, utterance: text)
-                if let request = a.slideRequest { await findLibrarySlide(request, epoch: epoch) }
+                if let request = a.slideRequest { await findLibrarySlide(request, epoch: epoch, ticket: ticket) }
             case .failure(let e):
                 controller.setAnalyzing(false, error: e.message)
             }
@@ -216,7 +230,7 @@ final class VoiceController {
 
     /// An explicit spoken request: with live analysis the AI picks the slide from the whole library; without it the
     /// library's own search does, on this Mac. It shows on top of the talk.
-    private func findLibrarySlide(_ request: String, epoch: Int) async {
+    private func findLibrarySlide(_ request: String, epoch: Int, ticket: ListenGate.Ticket?) async {
         guard let talk = controller.session?.talk else { return }
         controller.setSlideSearch(request)
         let found: LibrarySlide?
@@ -231,6 +245,7 @@ final class VoiceController {
         }
         guard controller.session?.state.epoch == epoch, controller.session?.state.slideSearch == request else { return }
         controller.setSlideSearch(nil)
+        guard gate.admits(ticket), !Task.isCancelled else { return }   // Listen stopped while it searched (S4)
         if let found {
             controller.openDetour(found, query: request)
         } else {
