@@ -154,6 +154,23 @@
         }
       }
     },
+    "ai.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another AI step is running in this window; stop it or wait."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett annat AI-steg pågår i det här fönstret; stoppa det eller vänta."
+          }
+        }
+      }
+    },
     "ai.describe": {
       "extractionState": "manual",
       "localizations": {
@@ -354,6 +371,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Det här behöver en OpenRouter-nyckel (Inställningar › AI-tjänster)."
+          }
+        }
+      }
+    },
+    "ai.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa"
+          }
+        }
+      }
+    },
+    "ai.stopHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stops this AI step only; the chat and other windows go on."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppar bara det här AI-steget; chatten och andra fönster fortsätter."
+          }
+        }
+      }
+    },
+    "ai.stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped. Nothing was changed."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppat. Inget ändrades."
+          }
+        }
+      }
+    },
+    "ai.stoppedPaid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped. OpenRouter may still charge for the request that had left; what comes back is not used."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade gått; det som kommer tillbaka används inte."
           }
         }
       }

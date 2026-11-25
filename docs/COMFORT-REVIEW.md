@@ -12,7 +12,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 4 | Kontextmenyer ur registret | ok (slidelistans kontextmeny och menyraden byggs ur `Operations.commands`) |
 | 5 | ⌘K når alla kommandon | fel (ingen palett än; registret finns, så den byggs därur) |
 | 6 | Avstängt kommando säger varför | ok (`TalkDocument.availability` ger skälet; menyns hjälptext; frågas igen vid körning) |
-| 7 | Varje väntan kan stoppas | fel (chatten, undertexterna och SMS stoppas; Generate Image, Describe och Translate har ingen Stopp) |
+| 7 | Varje väntan kan stoppas | rättat (Stopp i sidfoten för Generate Image, Describe och Translate; stoppar bara det fönstrets AI-steg, med en vanlig Task så att avbrottet når URLSession; ett stoppat betalt anrop säger att det kan ha debiterats och resultatet används inte) |
 | 8 | Skriven text går aldrig förlorad | ok för chatten (meddelandet står kvar utan nyckel, fas 4-provet) och fälten (utkast committas när fältet lämnas); repetitionsraden ? |
 | 9 | Ett reglagedrag är ett ångrasteg | ok (styrkereglaget committar när draget slutar) |
 | 10 | Avbruten dialog lämnar inga steg | ok (Generate Image och de betalda frågorna gör inget vid Avbryt) |
@@ -84,6 +84,5 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 76 | Haptik vid snäpp | – |
 | 77 | Sent resultat tar inte markeringen | ok (analysresultat från en äldre epok släpps; bild och översättning ändrar inte markeringen) |
 
-Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36. Kvar som fel, i den ordning de ska tas:
-7 (Stopp för bild, beskrivning och översättning), 55 (kvitton), 5 (⌘K), 17 och 65 (styrkereglaget), 33 (Klistra in
+Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36, 7. Kvar som fel, i den ordning de ska tas: 55 (kvitton), 5 (⌘K), 17 och 65 (styrkereglaget), 33 (Klistra in
 här). De med ? tas i nästa GUI-prov.

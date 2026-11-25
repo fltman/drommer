@@ -533,3 +533,8 @@ cmd.present.blackout	Black Stage	Svart scen
 cmd.present.timer	Start or Stop Timer	Starta eller stoppa tiden
 cmd.present.film	Play or Pause Film	Spela eller pausa filmen
 cmd.present.listen	Listen	Lyssna
+ai.busy	Another AI step is running in this window; stop it or wait.	Ett annat AI-steg pågår i det här fönstret; stoppa det eller vänta.
+ai.stop	Stop	Stoppa
+ai.stopHelp	Stops this AI step only; the chat and other windows go on.	Stoppar bara det här AI-steget; chatten och andra fönster fortsätter.
+ai.stopped	Stopped. Nothing was changed.	Stoppat. Inget ändrades.
+ai.stoppedPaid	Stopped. OpenRouter may still charge for the request that had left; what comes back is not used.	Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade gått; det som kommer tillbaka används inte.

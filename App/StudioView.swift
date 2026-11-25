@@ -26,7 +26,7 @@ struct StudioView: View {
                     EmptyState(text: L10n.t(model.talk.slides.isEmpty ? "studio.empty" : (model.selected.count > 1 ? "studio.manySelected" : "studio.noSelection")))
                         .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true }
                 }
-                Footer(model: model)
+                Footer(model: model, document: document)
             }
             .inspector(isPresented: $showInspector) {
                 InspectorPane(model: model, document: document)
@@ -233,6 +233,7 @@ struct EmptyState: View {
 /// The agent API's address and what happened last (a sibling's request, a refused change, a save to the library).
 struct Footer: View {
     let model: TalkModel
+    let document: TalkDocument
     @State private var server = AgentServer.shared
 
     var body: some View {
@@ -245,6 +246,10 @@ struct Footer: View {
                 }
             }
             .fixedSize()
+            if model.aiWork != nil {
+                ProgressView().controlSize(.mini)
+                Button(L10n.t("ai.stop")) { document.stopAI() }.controlSize(.small).help(L10n.t("ai.stopHelp"))
+            }
             if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail) }
             Spacer(minLength: 8)
             Text(L10n.f("footer.slides", model.talk.slides.count, model.talk.slides.reduce(0) { $0 + $1.subslides.count }))

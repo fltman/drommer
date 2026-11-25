@@ -30,7 +30,16 @@ media() { curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides
 echo "before: $(media)"
 
 menu "Slide" "Edit in Glimmer"; sleep 3
+shot drommer-handed-over.png "Invented Glimmer Talk"
 gshot glimmer-linked.png "sky"
+# No linked window, no change: stop before touching Glimmer's other windows.
+swift - "$GPID" <<'SWIFT' || { echo "Glimmer opened no linked window; nothing pressed there" >&2; quitapp; exit 1; }
+import CoreGraphics
+let pid = Int32(CommandLine.arguments[1])!
+let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+let found = list.contains { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && (($0[kCGWindowName as String] as? String) ?? "").hasPrefix("sky") }
+exit(found ? 0 : 1)
+SWIFT
 gmenu "Image" "Flip Horizontal"; sleep 0.8
 gmenu "File" "Save Back to sky.png"; sleep 2.5
 gshot glimmer-saved.png "sky"

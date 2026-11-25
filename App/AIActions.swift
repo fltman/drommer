@@ -52,19 +52,41 @@ extension TalkDocument {
 
     var openRouterKey: String? { Keys.read(Provider.openRouter.id).flatMap { $0.isEmpty ? nil : $0 } }
 
+    /// One AI step per window; Stop in the footer cancels that step and nothing else (COMFORT 7): not the chat, not
+    /// captions, not another window. A plain Task, never detached, so the cancel reaches URLSession's request.
+    func runAI(_ label: String, paid: Bool, _ work: @escaping @MainActor () async -> Void) {
+        guard model.aiWork == nil else { model.status = L10n.t("ai.busy"); NSSound.beep(); return }
+        model.aiWork = AIWork(label: label, paid: paid)
+        model.status = L10n.t(label)
+        model.aiTask = Task { [weak self] in
+            await work()
+            self?.model.aiWork = nil
+            self?.model.aiTask = nil
+        }
+    }
+
+    func stopAI() {
+        guard let work = model.aiWork else { return }
+        model.aiTask?.cancel()
+        model.aiTask = nil
+        model.aiWork = nil
+        // A paid request that already left may be charged; whatever comes back is not used.
+        model.status = L10n.t(work.paid ? "ai.stoppedPaid" : "ai.stopped")
+    }
+
     /// Generate Image… : asks with the price, makes the image, puts it on the slide as one step (what was paid for stays).
     func generateImage(for id: UUID, prompt: String, fromCurrent: Bool) {
         guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(.services); return }
         guard PaidAsk.confirm(title: L10n.t("paid.imageTitle"), what: L10n.f("paid.imageWhat", ImageAI.defaultModel), service: "openrouter-image", button: L10n.t("paid.generate")) else { return }
         let base: Data? = fromCurrent ? model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) : nil
-        model.status = L10n.t("ai.generating")
-        Task {
+        runAI("ai.generating", paid: true) { [self] in
             do throws(AIError) {
                 let data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: Self.send)
+                guard !Task.isCancelled else { return }
                 setMedia(data, name: "generated.png", on: id)
                 model.status = L10n.t("ai.generated")
             } catch {
-                model.status = L10n.f("ai.failed", error.message)
+                if !Task.isCancelled { model.status = L10n.f("ai.failed", error.message) }
             }
         }
     }
@@ -75,14 +97,16 @@ extension TalkDocument {
         guard let data = model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) else { NSSound.beep(); return }
         guard PaidAsk.confirm(title: L10n.t("paid.describeTitle"), what: L10n.t("paid.describeWhat"), service: "openrouter-vision", button: L10n.t("paid.describe")) else { return }
         let language = model.talk.settings.language
-        model.status = L10n.t("ai.describing")
-        Task {
+        runAI("ai.describing", paid: true) { [self] in
             do throws(AIError) {
                 let text = try await ImageAI.describe(data, language: language, model: UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel, key: key, send: Self.send)
-                update(id, "undo.mediaDescription") { $0.mediaDescription = text }
+                guard !Task.isCancelled else { return }
+                var p = SlidePatch()
+                p.mediaDescription = text
+                try? apply([.updateSlide(id: id, patch: p)], actionName: L10n.t("undo.mediaDescription"), separate: true)
                 model.status = nil
             } catch {
-                model.status = L10n.f("ai.failed", error.message)
+                if !Task.isCancelled { model.status = L10n.f("ai.failed", error.message) }
             }
         }
     }
@@ -92,14 +116,14 @@ extension TalkDocument {
         guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(.services); return }
         guard ChatNotice.accept(), let content = model.talk.content(of: id) else { return }
         let textModel = OpenRouterModel(model: UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel, key: key, send: Self.send)
-        model.status = L10n.t("ai.translating")
-        Task {
+        runAI("ai.translating", paid: false) { [self] in
             do throws(AIError) {
                 let t = try await Translation.translate(content, to: language, model: textModel)
+                guard !Task.isCancelled else { return }
                 try? apply([.setTranslation(id: id, language: language, translation: t)], actionName: L10n.t("undo.translate"), separate: true)
                 model.status = nil
             } catch {
-                model.status = L10n.f("ai.failed", error.message)
+                if !Task.isCancelled { model.status = L10n.f("ai.failed", error.message) }
             }
         }
     }

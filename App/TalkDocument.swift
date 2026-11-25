@@ -18,6 +18,16 @@ final class TalkModel {
     }
     /// A line in the window's footer, e.g. "Requested by Flimmer".
     var status: String?
+    /// The AI step this window is waiting for (Generate Image, Describe, Translate), with Stop in the footer.
+    var aiWork: AIWork?
+    @ObservationIgnored var aiTask: Task<Void, Never>?
+}
+
+struct AIWork: Equatable {
+    /// Catalog key of what it is doing.
+    var label: String
+    /// A paid step: stopping it after the request left may still be charged (SIBLINGS §2 mayHaveBeenCharged).
+    var paid: Bool
 }
 
 /// A talk on disk: a `.drommer` package (DrommerCore `TalkPackage`). Every change goes through `apply`, whether it
