@@ -75,6 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     @objc func performAppCommand(_ sender: NSMenuItem) {
         switch sender.representedObject as? String {
         case "present.stop": PresentationController.shared.stop()
+        case "present.phone": PresentationController.shared.showPhone()
         case "file.importPresenter2": importPresenter2()
         case "library.show": LibraryWindow.show()
         default: NSSound.beep()
@@ -84,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         guard item.action == #selector(performAppCommand(_:)) else { return true }
         switch item.representedObject as? String {
-        case "present.stop":
+        case "present.stop", "present.phone":
             let on = PresentationController.shared.isPresenting
             item.toolTip = on ? nil : L10n.t("reason.notPresenting")
             return on

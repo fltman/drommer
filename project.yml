@@ -40,6 +40,8 @@ targets:
         product: DrommerVoice
       - package: DrommerKit
         product: DrommerAI
+      - package: DrommerKit
+        product: DrommerRemote
     settings:
       base:
         # ASCII in every technical name; "Drömmer" only in CFBundleDisplayName (PLAN §2.12).

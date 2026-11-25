@@ -19,7 +19,8 @@ struct PresenterView: View {
                 Divider()
                 HStack(alignment: .top, spacing: 20) {
                     VStack(alignment: .leading, spacing: 10) {
-                        StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player, compact: true)
+                        StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player, compact: true,
+                                  poll: PollController.shared.stage)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
@@ -68,6 +69,7 @@ struct TopBar: View {
                     .help(L10n.t("presenter.missingMediaHelp"))
             }
             Spacer()
+            PollControls()
             if let r = controller.lastRequest { Text(r).foregroundStyle(.secondary).lineLimit(1) }
             Toggle(isOn: $controller.allowAgentControl) {
                 Label(L10n.t("presenter.allowAgents"), systemImage: "point.3.connected.trianglepath.dotted")
@@ -76,6 +78,8 @@ struct TopBar: View {
             .help(L10n.t("presenter.allowAgentsHelp"))
             .accessibilityLabel(L10n.t("presenter.allowAgents"))
             .accessibilityIdentifier("allowAgentControl")
+            Button(L10n.t("presenter.phone"), systemImage: "iphone") { controller.showPhone() }
+                .help(L10n.t("presenter.phoneHelp"))
             Button(L10n.t("presenter.stop")) { controller.stop() }
                 .help(L10n.t("presenter.stopHelp"))
         }

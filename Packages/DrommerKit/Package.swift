@@ -2,7 +2,7 @@
 import PackageDescription
 
 // Everything in Drömmer that can be tested without a window. The app (App/) is AppKit + SwiftUI on top.
-// Targets come with the phase that fills them (docs/PLAN.md §2.1): Remote later.
+// Every target of docs/PLAN.md §2.1 is here.
 let package = Package(
     name: "DrommerKit",
     platforms: [.macOS("27.0")],
@@ -13,8 +13,10 @@ let package = Package(
         .library(name: "DrommerStage", targets: ["DrommerStage"]),
         .library(name: "DrommerVoice", targets: ["DrommerVoice"]),
         .library(name: "DrommerAI", targets: ["DrommerAI"]),
+        .library(name: "DrommerRemote", targets: ["DrommerRemote"]),
         .executable(name: "speech-bench", targets: ["SpeechBench"]),
         .executable(name: "ai-probe", targets: ["AIProbe"]),
+        .executable(name: "relay-probe", targets: ["RelayProbe"]),
     ],
     targets: [
         // The talk model, its edits (pure value changes; undo is the previous value) and the .drommer package.
@@ -36,6 +38,11 @@ let package = Package(
         // The live analysis: insights with presenter-2's filters, private support, navigation intent, library requests.
         .target(name: "DrommerAI", dependencies: ["DrommerCore", "DrommerSession"]),
         .testTarget(name: "DrommerAITests", dependencies: ["DrommerAI", "DrommerCore", "DrommerSession"]),
+        // The phone and the audience: presenter-2's relay protocol (host side), the phone's snapshot, polls, SMS.
+        .target(name: "DrommerRemote", dependencies: ["DrommerCore", "DrommerSession"]),
+        // Drömmer as relay host against presenter-2's relay run on this Mac (scripts/relay-check.sh).
+        .executableTarget(name: "RelayProbe", dependencies: ["DrommerRemote", "DrommerSession", "DrommerCore"]),
+        .testTarget(name: "DrommerRemoteTests", dependencies: ["DrommerRemote", "DrommerCore", "DrommerSession"]),
         .testTarget(name: "DrommerStageTests", dependencies: ["DrommerStage", "DrommerCore", "DrommerSession"]),
         .testTarget(name: "DrommerCoreTests", dependencies: ["DrommerCore"]),
         .testTarget(name: "DrommerSessionTests", dependencies: ["DrommerSession", "DrommerCore"]),

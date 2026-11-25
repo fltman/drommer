@@ -150,6 +150,7 @@ struct GenerateImageView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.t("ai.imageSheetTitle")).font(.title2.bold())
             TextField(L10n.t("ai.imagePrompt"), text: $prompt, axis: .vertical).lineLimit(3...8)
+                .accessibilityIdentifier("imagePrompt")
             if hasImage { Toggle(L10n.t("ai.fromCurrent"), isOn: $fromCurrent) }
             Text(L10n.t("paid.unknownPrice")).font(.caption).foregroundStyle(.secondary)
             HStack {

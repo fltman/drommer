@@ -15,11 +15,15 @@ public struct StageView: View {
     public var player: StagePlayer
     /// The presenter's preview: smaller, no live web page.
     public var compact: Bool
+    /// The live poll on a poll slide: its join code, and the result once revealed. Public by construction.
+    public var poll: StagePoll?
 
     @Namespace private var morph
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(stage: StageState, transition: TransitionStyle, media: StageMediaFiles, player: StagePlayer, compact: Bool = false) {
+    public init(stage: StageState, transition: TransitionStyle, media: StageMediaFiles, player: StagePlayer, compact: Bool = false,
+                poll: StagePoll? = nil) {
+        self.poll = poll
         self.stage = stage
         self.transition = transition
         self.media = media
@@ -37,6 +41,10 @@ public struct StageView: View {
                                videoPlaying: stage.videoPlaying, scale: scale, morph: morphing ? morph : nil)
                         .id(stage.step)
                         .transition(entrance)
+                }
+                if let poll, case .poll(let question, let options)? = stage.slide?.media {
+                    PollOverlay(poll: poll, question: question, options: options, scale: scale)
+                        .transition(.opacity)
                 }
                 if !stage.insight.isEmpty {
                     Text(stage.insight)
@@ -239,6 +247,70 @@ extension QRPosition {
         case .topRight: .topTrailing
         case .bottomLeft: .bottomLeading
         case .bottomRight: .bottomTrailing
+        }
+    }
+}
+
+/// What the stage may show of a live poll: the join link and code, how many have voted, and counts once revealed.
+public struct StagePoll: Equatable, Sendable {
+    public var joinLink: String?
+    public var code: String
+    public var open: Bool
+    public var total: Int
+    public var counts: [Int]?
+    public init(joinLink: String?, code: String, open: Bool, total: Int, counts: [Int]?) {
+        self.joinLink = joinLink
+        self.code = code
+        self.open = open
+        self.total = total
+        self.counts = counts
+    }
+}
+
+/// Over a poll slide: while voting is open, the QR code and the six digits; after Show Result, bars in place of the list.
+struct PollOverlay: View {
+    let poll: StagePoll
+    let question: String
+    let options: [String]
+    let scale: CGFloat
+
+    var body: some View {
+        ZStack {
+            if let counts = poll.counts, counts.count == options.count {
+                let most = max(1, counts.max() ?? 1)
+                VStack(alignment: .leading, spacing: 26 * scale) {
+                    Text(question).font(.system(size: 64 * scale, weight: .semibold))
+                    ForEach(Array(options.enumerated()), id: \.offset) { i, o in
+                        VStack(alignment: .leading, spacing: 8 * scale) {
+                            HStack {
+                                Text(o).font(.system(size: 40 * scale))
+                                Spacer()
+                                Text(poll.total > 0 ? "\(Int((Double(counts[i]) / Double(poll.total) * 100).rounded())) %" : "0 %")
+                                    .font(.system(size: 40 * scale, weight: .bold).monospacedDigit())
+                            }
+                            GeometryReader { g in
+                                Capsule().fill(Color.accentColor)
+                                    .frame(width: max(8 * scale, g.size.width * CGFloat(counts[i]) / CGFloat(most)))
+                            }
+                            .frame(height: 22 * scale)
+                        }
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(120 * scale)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .background(Color.black.opacity(0.92))
+            } else if poll.open, let link = poll.joinLink, let qr = QRImage.make(link) {
+                VStack(spacing: 12 * scale) {
+                    Image(nsImage: qr).interpolation(.none).resizable().frame(width: 260 * scale, height: 260 * scale)
+                        .padding(12 * scale).background(RoundedRectangle(cornerRadius: 14 * scale).fill(.white))
+                    Text(poll.code.enumerated().map { $0.offset == 3 ? " \($0.element)" : "\($0.element)" }.joined())
+                        .font(.system(size: 54 * scale, weight: .bold, design: .monospaced)).foregroundStyle(.white)
+                    Text("\(poll.total)").font(.system(size: 34 * scale, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.7))
+                }
+                .padding(60 * scale)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            }
         }
     }
 }

@@ -72,6 +72,8 @@ final class PresentationController {
     func stop() {
         guard isPresenting else { return }
         VoiceController.shared.stop()
+        PhoneController.shared.disconnect()
+        PollController.shared.stop()
         // Clear everything first: closing the presenter window calls back here (its delegate), and must find nothing to do.
         let stage = stageWindow, presenter = presenterWindow
         stageWindow = nil
@@ -197,6 +199,19 @@ final class PresentationController {
         let film: URL? = if case .video(let asset, _, _) = s.currentContent?.media { media.url(asset) } else { nil }
         player.sync(url: film, playing: s.videoPlaying)
         try? journal.write(JournalEntry(documentName: documentName, talk: s.talk, state: s.state))
+        PollController.shared.select(s)
+        PhoneController.shared.update()
+    }
+
+    /// Connect Phone…: a sheet on the presenter window with the QR code.
+    func showPhone() {
+        guard let window = presenterWindow, window.attachedSheet == nil else { return }
+        let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+        sheet.contentViewController = NSHostingController(rootView: PhoneView { [weak window, weak sheet] in
+            if let sheet { window?.endSheet(sheet) }
+        })
+        window.makeKeyAndOrderFront(nil)
+        window.beginSheet(sheet)
     }
 
     // MARK: Windows
@@ -302,7 +317,8 @@ struct StageWindowView: View {
 
     var body: some View {
         if let s = controller.session {
-            StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player)
+            StageView(stage: s.stage, transition: controller.transition, media: controller.media, player: controller.player,
+                      poll: PollController.shared.stage)
                 .ignoresSafeArea()
                 .onHover { inside in if inside { NSCursor.setHiddenUntilMouseMoves(true) } }
         } else {

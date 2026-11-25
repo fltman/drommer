@@ -238,6 +238,8 @@ public enum Operations {
         // Keynote's Play Slideshow is ⌥⌘P.
         Command(id: "present.start", menu: "play", operation: nil, key: "p", modifiers: [.command, .option]),
         Command(id: "present.stop", menu: "play", operation: nil, key: ".", modifiers: [.command]),
+        // The phone as a remote over the person's own relay; never from the API.
+        Command(id: "present.phone", menu: "play", operation: nil, key: nil, modifiers: []),
     ]
 
     /// Shortcuts macOS or every Mac app reserves (COMFORT 14): a command may never take one.

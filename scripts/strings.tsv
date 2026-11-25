@@ -434,3 +434,37 @@ suggest.button	Suggest for the Talk in Front	Föreslå för föredraget överst
 suggest.help	Library slides and your own posts that would add to the talk for its audience, each with why.	Biblioteksslides och dina egna inlägg som skulle tillföra föredraget för dess publik, med motivering.
 suggest.add	Add	Lägg till
 suggest.none	Nothing new to suggest.	Inget nytt att föreslå.
+cmd.present.phone	Connect Phone…	Anslut mobil…
+presenter.phone	Phone	Mobil
+presenter.phoneHelp	Use your phone as a remote: scan a code to see notes and move the talk.	Använd mobilen som fjärrkontroll: skanna en kod för att se anteckningar och styra föredraget.
+settings.tabPhone	Phone	Mobil
+phone.title	Connect Phone	Anslut mobil
+phone.qr	QR code for the phone link	QR-kod för mobillänken
+phone.connected	Phones connected: %d	Anslutna mobiler: %d
+phone.privateLink	The link is private: it holds the key to this talk's remote. Anyone with it can move the talk until you make a new code.	Länken är privat: den innehåller nyckeln till föredragets fjärrkontroll. Den som har den kan styra föredraget tills du gör en ny kod.
+phone.copyLink	Copy Link	Kopiera länk
+phone.newCode	New Code	Ny kod
+phone.newCodeHelp	Makes a new room and key; old links stop working.	Gör ett nytt rum och en ny nyckel; gamla länkar slutar fungera.
+phone.pairing	Connecting to the relay…	Ansluter till reläet…
+phone.tryAgain	Try Again	Försök igen
+phone.disconnect	Disconnect Phones	Koppla från mobiler
+phone.notConfigured	Set up a relay in Settings › Phone first.	Ställ först in ett relä under Inställningar › Mobil.
+phone.badAddress	The relay address must be https:// with no path.	Reläets adress måste börja med https:// och sakna sökväg.
+phone.unreachable	The relay couldn't be reached. The talk goes on on this Mac.	Reläet gick inte att nå. Föredraget fortsätter på den här Macen.
+phone.notYet	That control isn't available in Drömmer yet.	Den kontrollen finns inte i Drömmer ännu.
+phone.relay	Relay	Relä
+phone.address	Relay address	Reläets adress
+phone.secret	Relay server key	Reläets servernyckel
+phone.relayHelp	Your own relay (presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link.	Ditt eget relä (presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln görs på den här Macen för varje föredrag och följer bara med i mobillänken.
+poll.votes	Votes: %d	Röster: %d
+poll.openVoting	Open Voting	Öppna röstningen
+poll.closeVoting	Close Voting	Stäng röstningen
+poll.showResult	Show Result	Visa resultatet
+poll.hideResult	Hide Result	Dölj resultatet
+poll.reset	Start Over	Börja om
+poll.resetHelp	Forgets this poll's votes and starts a new round.	Glömmer frågans röster och börjar en ny omgång.
+poll.none	No poll is open.	Ingen publikfråga är öppen.
+poll.changed	The question has changed.	Frågan har ändrats.
+poll.closed	Voting is closed.	Röstningen är stängd.
+poll.invalid	Choose a valid answer.	Välj ett giltigt svar.
+poll.full	The question has reached its limit of answers.	Frågan har nått sin svarsgräns.

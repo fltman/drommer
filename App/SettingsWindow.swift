@@ -27,6 +27,7 @@ struct SettingsView: View {
             ServicesTab().tabItem { Label(L10n.t("settings.tabServices"), systemImage: "key") }
             VoiceTab().tabItem { Label(L10n.t("settings.tabVoice"), systemImage: "waveform") }
             MaterialTab().tabItem { Label(L10n.t("settings.tabMaterial"), systemImage: "archivebox") }
+            PhoneTab().tabItem { Label(L10n.t("settings.tabPhone"), systemImage: "iphone") }
         }
         .padding(20)
         .frame(width: 560, height: 460)
