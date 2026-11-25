@@ -63,7 +63,16 @@ struct TalkSettingsView: View {
                             Slider(value: Binding(get: { intensity ?? Double(a.background.intensity) }, set: { intensity = $0 }), in: 0...100) { editing in
                                 if !editing, let v = intensity { intensity = nil; document.updateAppearance("undo.background") { $0.intensity = Int(v.rounded()) } }
                             }
-                            Text("\(Int((intensity ?? Double(a.background.intensity)).rounded())) %").monospacedDigit().frame(width: 44, alignment: .trailing)
+                            // Double-click or ⌥-click puts it back to the default, as one named step (COMFORT 65).
+                            .simultaneousGesture(TapGesture(count: 2).onEnded { resetIntensity(a) })
+                            .simultaneousGesture(TapGesture().onEnded { if NSEvent.modifierFlags.contains(.option) { resetIntensity(a) } })
+                            .help(L10n.t("settings.intensityHelp"))
+                            // The value can be typed too, and changed with ↑↓ (COMFORT 17).
+                            CommitNumber(value: Int((intensity ?? Double(a.background.intensity)).rounded()), range: 0...100) { v in
+                                document.updateAppearance("undo.background") { $0.intensity = v }
+                            }
+                            .frame(width: 52)
+                            Text(verbatim: "%").foregroundStyle(.secondary)
                         }
                     }
                     Toggle(L10n.t("settings.moving"), isOn: Binding(get: { a.background.moving }, set: { v in document.updateAppearance("undo.background") { $0.moving = v } }))
@@ -83,6 +92,13 @@ struct TalkSettingsView: View {
             .padding(16)
         }
         .frame(width: 560, height: 620)
+    }
+
+    func resetIntensity(_ a: DrommerCore.Appearance) {
+        intensity = nil
+        let standard = DrommerCore.Background().intensity
+        guard a.background.intensity != standard else { return }
+        document.updateAppearance("undo.resetIntensity") { $0.intensity = standard }
     }
 
     func languagePicker(_ key: String, _ value: String, _ field: WritableKeyPath<SettingsPatch, String?>) -> some View {

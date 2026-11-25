@@ -15,6 +15,7 @@ cd "$(dirname "$0")/.."
 SRC="$PWD/build/dd/Build/Products/Debug/Drommer.app"
 OUT="$PWD/build/guest/Drommer.app"
 [[ -d "$SRC" ]] || { echo "Build the app first (scripts/build.sh)." >&2; exit 1; }
+for i in {1..150}; do [[ -d "$PWD/build/.building" ]] || break; sleep 2; done   # never copy a half-written build
 mkdir -p "$PWD/build/guest"
 if [[ -d "$OUT" ]]; then mv "$OUT" "$PWD/build/guest/old-$$.app"; fi   # replaced, not deleted in place
 cp -R "$SRC" "$OUT"

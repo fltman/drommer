@@ -6393,6 +6393,23 @@
         }
       }
     },
+    "settings.intensityHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-click or ⌥-click to go back to the default."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dubbelklicka eller ⌥-klicka för att gå tillbaka till standardvärdet."
+          }
+        }
+      }
+    },
     "settings.jammerNotRunning": {
       "extractionState": "manual",
       "localizations": {
@@ -8497,6 +8514,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ändra fråga"
+          }
+        }
+      }
+    },
+    "undo.resetIntensity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Colour Strength"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Återställ färgstyrka"
           }
         }
       }

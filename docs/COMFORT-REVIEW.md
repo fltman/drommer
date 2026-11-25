@@ -22,7 +22,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 14 | Kortkommandon krockar inte, med test | ok (`reservedShortcuts` och testet i DrommerAgentTests) |
 | 15 | Ett verktyg tar inte ett annats | – |
 | 16 | Spara och Exportera föreslår namn och ändelse | ok (utdelningen: föredragets titel och .pdf/.html, nu genom `SafeName`, 2a3668e) |
-| 17 | Sifferfält tar inskrivning; reglage har värdefält | fel (styrkereglaget visar värdet men har inget fält) |
+| 17 | Sifferfält tar inskrivning; reglage har värdefält | rättat (styrkereglaget har ett fält som tar inskrivning och ↑↓, `CommitNumber`) |
 | 18 | Värden visas medan man drar | ok (styrkan i procent) |
 | 19 | Sökning förlåter stavfel och accenter | ok (`Search` viker accenter och bredd, tål ett stavfel) |
 | 20 | Svenska läcker inte ut | ok (katalogkontroll; repetitionsorden rättade i fas 3) |
@@ -70,7 +70,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 62 | Panel via kortkommando sätter markören i fältet | ? (Slide Library med ⇧⌘L) |
 | 63 | Samma tangent ny rad och skicka | ok i chatten (Return skickar, ⇧Return ny rad); jämförs med syskonen ? |
 | 64 | Autokomplettering | – |
-| 65 | Reglage återställs med dubbelklick eller ⌥-klick | fel (styrkereglaget) |
+| 65 | Reglage återställs med dubbelklick eller ⌥-klick | rättat (styrkereglaget, som ett namngivet steg) |
 | 66 | Mellanslag spelar i varje spelare | – (mellanslag är Nästa under presentationen, K spelar filmen; Studion spelar inte film) |
 | 67 | Lokala lägen syns och kan nollställas | ok (Tillåt agentstyrning är av vid varje start; prisbockarna syns i Inställningar) |
 | 68 | Inställningar landar på rätt flik | rättat (saknat relä eller SMS-brygga landar på Mobil, saknad nyckel på AI-tjänster; menyn behåller senaste fliken) |
@@ -84,5 +84,5 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 76 | Haptik vid snäpp | – |
 | 77 | Sent resultat tar inte markeringen | ok (analysresultat från en äldre epok släpps; bild och översättning ändrar inte markeringen) |
 
-Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36, 7, 55. Kvar som fel, i den ordning de ska tas: 5 (⌘K), 17 och 65 (styrkereglaget), 33 (Klistra in
+Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36, 7, 55, 17, 65. Kvar som fel, i den ordning de ska tas: 5 (⌘K), 33 (Klistra in
 här). De med ? tas i nästa GUI-prov.

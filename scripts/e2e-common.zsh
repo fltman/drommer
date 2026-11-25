@@ -3,6 +3,14 @@
 # window on the main screen; no sound; invented material; pictures of Drömmer's own windows only; menu presses via
 # safemenu, button presses via axpress (AXPress); the app is quit from its menu, and only the pid started here is stopped.
 APP="${APP:-$PWD/build/dd/Build/Products/Debug/Drommer.app}"
+# Each run starts its own copy of the app, taken when no build is writing it (scripts/build.sh's marker), so a
+# rebuild during the run can't change the program under it.
+for i in {1..150}; do [[ -d build/.building ]] || break; sleep 2; done
+[[ -d build/.building ]] && { echo "a build is still running; try later" >&2; exit 75; }
+if [[ "$APP" == "$PWD/build/dd/Build/Products/Debug/Drommer.app" ]]; then
+  RUNCOPY="$PWD/build/run-copy/$(basename "${OUT:-run}")/Drommer.app"
+  rm -rf "$RUNCOPY"; mkdir -p "${RUNCOPY:h}"; cp -R "$APP" "$RUNCOPY"; APP="$RUNCOPY"
+fi
 TOOLS="$HOME/Projekt/the-apps/tools"
 H=(-H 'X-Drommer-Agent: 1')
 [[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }

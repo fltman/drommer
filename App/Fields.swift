@@ -73,3 +73,39 @@ struct CommitURL: View {
         return true
     }
 }
+
+/// A whole number typed or stepped with ↑↓ (COMFORT 17): committed on Return or when the field is left, as one step;
+/// Esc lets the draft go; a value outside the range is clamped.
+struct CommitNumber: View {
+    let value: Int
+    let range: ClosedRange<Int>
+    let commit: (Int) -> Void
+    @State private var draft: String?
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TextField("", text: Binding(get: { draft ?? String(value) }, set: { draft = $0 }))
+            .multilineTextAlignment(.trailing)
+            .monospacedDigit()
+            .focused($focused)
+            .onSubmit { done() }
+            .onChange(of: focused) { if !focused { done() } }
+            .onExitCommand { draft = nil }
+            .onKeyPress(.upArrow) { step(1); return .handled }
+            .onKeyPress(.downArrow) { step(-1); return .handled }
+    }
+
+    func step(_ d: Int) {
+        let v = min(range.upperBound, max(range.lowerBound, (Int(draft ?? "") ?? value) + d))
+        draft = nil
+        if v != value { commit(v) }
+    }
+
+    func done() {
+        guard let d = draft else { return }
+        draft = nil
+        guard let n = Int(d.trimmingCharacters(in: .whitespaces)) else { NSSound.beep(); return }
+        let v = min(range.upperBound, max(range.lowerBound, n))
+        if v != value { commit(v) }
+    }
+}
