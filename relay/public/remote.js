@@ -31,11 +31,14 @@ setInterval(() => {
   const ms = snapshot.elapsed + (snapshot.runningSince ? Date.now() - snapshot.runningSince : 0);
   const sec = Math.floor(ms / 1000); $('clock').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }, 500);
+// Replay guard: this page's own id and a count that only goes up; the Mac refuses a count it has seen (a relay that
+// keeps a packet can't play it again).
+const phone = randomId(); let seq = 0;
 async function command(name) {
   if (!online || !snapshot || waiting) return;
   const id = 'phone-' + randomId();
   waiting = id; enable();
-  ws.send(JSON.stringify({ type: 'command', packet: await encryptRelay(key, room, 'phone', { type: 'command', id, epoch: snapshot.epoch, command: name }) }));
+  ws.send(JSON.stringify({ type: 'command', packet: await encryptRelay(key, room, 'phone', { type: 'command', id, epoch: snapshot.epoch, command: name, phone, seq: ++seq }) }));
   setTimeout(() => { if (waiting === id) { waiting = null; enable(); } }, 6000);
 }
 const map = { prev: 'prev', nextButton: 'next', confirm: 'confirm', dismiss: 'dismiss', hold: 'hold', blackout: 'blackout', timer: 'timer', pollOpen: 'poll-open', pollClose: 'poll-close', pollReveal: 'poll-reveal', pollHide: 'poll-hide', glitch: 'glitch' };

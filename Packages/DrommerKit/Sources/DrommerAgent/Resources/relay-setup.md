@@ -196,17 +196,36 @@ incoming text to a web address (46elks does; it costs money: ask before they sig
    `( umask 077; echo "SMS_KEY=$(openssl rand -hex 32)" >> .env )`, then restart the relay
    (`docker compose up -d`, or the `launchctl kickstart` below). Check: `cut -d= -f1 .env` →
    `RELAY_SECRET`, `RELAY_DOMAIN`, `SMS_KEY`.
-2. At the SMS provider, the user sets the number's incoming-SMS address to
-   `https://relay.example.com/sms/in/<SMS_KEY>` themselves (the relay takes the `message` field of
-   a form post, as 46elks sends it, or of JSON).
+2. At the SMS provider, the user sets the number's incoming-SMS address themselves. If the provider
+   takes a user name and password in the address, use
+   `https://sms:<SMS_KEY>@relay.example.com/sms/in`: it is sent as a Basic `Authorization` header,
+   which Caddy never logs, so the key stays out of every log. Otherwise
+   `https://relay.example.com/sms/in/<SMS_KEY>`. The relay takes the `message` field of a form post,
+   as 46elks sends it, or of JSON.
 3. In **Drömmer › Settings › Phone**, under Audience SMS, **SMS bridge address**, the user enters
    `https://relay.example.com/sms/next/<SMS_KEY>` themselves. Drömmer keeps it in the Keychain.
 
 The relay keeps only each message's text, never the sender's number, in memory only: at most 200,
-each for an hour, handed out once. A wrong key answers 404. Caddy keeps no access log by default;
-don't add one, since the SMS addresses hold the key. Check:
+each for an hour, handed out once; invisible direction marks are stripped from the text. A wrong key
+answers 404. Caddy keeps no access log by default; don't add one. With the key in the path, one
+place still sees it: when the relay is down, Caddy's error line for that request carries the
+address (compose keeps at most 10 MB of logs and rotates them). Check:
 `curl -s -o /dev/null -w '%{http_code}' https://relay.example.com/sms/next/<SMS_KEY>` → `200`
 (run on the server, so the key stays there).
+
+## What it holds back
+
+- **Floods.** Each address may hold 60 connections (10 not yet past their first message, which
+  must come within 2 seconds), 5000 in all; the Mac never counts against these, so a flood
+  can't lock it out. Phones and voters may send at most 16 KB per message, a few per second.
+- **Guessed poll codes.** After 20 wrong codes from one address in ten minutes, that address can't
+  join for the rest of the ten minutes; and at most 90 joins per minute per address. The limits
+  are generous because a venue's Wi-Fi puts a whole audience behind one address.
+- **What it can't stop.** Polls are anonymous: someone with the code and many addresses can still
+  vote many times. Use polls for a show of hands, not for a decision.
+- **Replays.** Each phone page counts its commands, and Drömmer refuses a count it has seen, so
+  a packet kept and sent again does nothing. The relay serves the phone page itself, so run your
+  own relay: whoever runs it is trusted with that page.
 
 ## Connect Drömmer
 

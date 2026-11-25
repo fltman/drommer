@@ -10,3 +10,5 @@ button:disabled { opacity: .4; } .status { font-size: 14px; color: var(--dim); m
 .option { width: 100%; margin: 8px 0; text-align: left; padding: 0 16px; } .option.chosen { outline: 2px solid var(--accent); }
 .bar { height: 10px; background: var(--accent); border-radius: 5px; margin: 4px 0 10px; } .timer { font-variant-numeric: tabular-nums; font-size: 28px; }
 input { width: 100%; font-size: 28px; letter-spacing: 6px; text-align: center; padding: 12px; border-radius: 12px; border: 0; background: #1d2233; color: var(--fg); }
+
+.row.gap { margin-top: 12px; }

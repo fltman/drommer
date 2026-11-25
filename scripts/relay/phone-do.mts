@@ -15,7 +15,7 @@ const sendNext = async () => {
   if (n >= commands.length) return done(true, `sent ${commands.join(', ')}`);
   const id = `e2e-phone-${Date.now()}-${n}`.padEnd(16, '0');
   sentAt = n;
-  ws.send(JSON.stringify({ type: 'command', packet: await encryptRelay(key, room, 'phone', { type: 'command', id, epoch, command: commands[n] }) }));
+  ws.send(JSON.stringify({ type: 'command', packet: await encryptRelay(key, room, 'phone', { type: 'command', id, epoch, command: commands[n], phone: '0e2e0000000000000000aaaa', seq: n + 1 }) }));
 };
 ws.on('open', () => ws.send(JSON.stringify({ room, token })));
 ws.on('message', async raw => {

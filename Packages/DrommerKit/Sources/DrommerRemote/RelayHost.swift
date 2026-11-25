@@ -25,6 +25,7 @@ public actor RelayHost {
     private var room = RelayProtocol.secret()
     private var token = RelayProtocol.secret()
     private var key = RelayProtocol.secret()
+    private var replay = RelayProtocol.ReplayGuard()
     private var socket: URLSessionWebSocketTask?
     private var stopped = true
     private var connected = false
@@ -119,6 +120,7 @@ public actor RelayHost {
             guard let p = o["packet"] as? [String: Any], let iv = p["iv"] as? String, let data = p["data"] as? String,
                   let plain = try? RelayProtocol.decrypt(.init(iv: iv, data: data), secret: key, room: room, direction: .phone),
                   let command = RelayProtocol.command(from: plain) else { return }   // Authentication failure: ignored, never run.
+            guard replay.accept(command) else { return }   // a packet played again: ignored, no answer
             // Serial: the actor runs one command at a time; the session's ids stop a retried command moving twice.
             let error = await run(command)
             var ack: [String: Any] = ["type": "ack", "id": command.id]

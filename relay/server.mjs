@@ -25,8 +25,27 @@ const files = {
 };
 const pages = Object.fromEntries(Object.entries(files).map(([path, [file, type]]) => [path, { body: readFileSync(here(file)), type }]));
 const headers = { 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store',
-  'Content-Security-Policy': "default-src 'self'; connect-src 'self' wss: ws:; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'" };
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" };
+// The pages may talk only to this relay: 'self', and its own wss:// (older Safari doesn't count wss as 'self').
+const pageCSP = (host) => {
+  const own = /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(host || '') ? ` wss://${host}` : '';
+  return `default-src 'self'; connect-src 'self'${own}; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`;
+};
+// Limits per client address (behind Caddy: the address Caddy saw). Generous: a venue's Wi-Fi puts a whole audience
+// behind one address.
+const LIMITS = { open: 60, pending: 10, joinsPerMinute: 90, failedCodes: 20, failedWindow: 600000, helloMs: 2000 };
+const bidi = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 const sameOrigin = (req) => { if (!req.headers.origin) return true; try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; } };
+
+/** The client's address: the socket's, or, when the socket comes from a proxy on this machine or a private network
+ *  (Caddy in compose), the last address that proxy put in X-Forwarded-For. */
+export function clientAddress(req) {
+  const socket = String(req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
+  const proxied = /^(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|::1$|f[cd])/i.test(socket);
+  if (!proxied) return socket;
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+  return (forwarded.at(-1) || socket).replace(/^::ffff:/, '');
+}
 
 export function createRelayServer(secret, smsKey = '') {
   if (!secret || secret.length < 32) throw new Error('Set RELAY_SECRET to at least 32 characters.');
@@ -40,11 +59,19 @@ export function createRelayServer(secret, smsKey = '') {
     if (path === '/') { res.writeHead(302, { ...headers, Location: '/join' }).end(); return; }
     const page = pages[path];
     if (!page) { res.writeHead(404, headers).end(); return; }
-    res.writeHead(200, { ...headers, 'Content-Type': page.type }).end(page.body);
+    res.writeHead(200, { ...headers, 'Content-Security-Policy': pageCSP(req.headers.host), 'Content-Type': page.type }).end(page.body);
   });
+  // The key in the Authorization header (Bearer, or Basic with any user name: https://sms:KEY@host/sms/in) stays out
+  // of URLs and so out of every log; the key as the last path segment (/sms/in/KEY) still works.
+  function smsKeyOf(req, pathKey) {
+    const auth = String(req.headers.authorization || '');
+    if (auth.startsWith('Bearer ')) return auth.slice(7);
+    if (auth.startsWith('Basic ')) { const d = Buffer.from(auth.slice(6), 'base64').toString('utf8'); return d.slice(d.indexOf(':') + 1); }
+    return pathKey;
+  }
   function sms(req, res, path) {
-    const [, , what, key] = path.split('/');
-    if (!equal(key, smsKey)) { res.writeHead(404, headers).end(); return; }
+    const [, , what, pathKey] = path.split('/');
+    if (!equal(smsKeyOf(req, pathKey), smsKey)) { res.writeHead(404, headers).end(); return; }
     const now = Date.now();
     while (texts.length && now - texts[0].at > 3600000) texts.shift();
     if (what === 'next' && req.method === 'GET') {
@@ -55,20 +82,26 @@ export function createRelayServer(secret, smsKey = '') {
     if (what !== 'in' || req.method !== 'POST') { res.writeHead(405, headers).end(); return; }
     let body = '';
     req.setEncoding('utf8');
-    req.on('data', (c) => { body += c; if (body.length > 8000) { res.writeHead(413, headers).end(); req.destroy(); } });
+    req.on('data', (c) => { if (res.headersSent) return; body += c; if (body.length > 8000) { res.writeHead(413, headers).end(); req.destroy(); } });
     req.on('end', () => {
       if (res.writableEnded) return;
       const form = new URLSearchParams(body);
       let text = form.get('message') ?? '';
       if (!text && (req.headers['content-type'] || '').includes('json')) { try { text = String(JSON.parse(body).message ?? ''); } catch { text = ''; } }
-      text = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 1000);
+      text = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(bidi, '').trim().slice(0, 1000);
       if (text) { texts.push({ text, at: Date.now() }); if (texts.length > 200) texts.shift(); }
       res.writeHead(200, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' }).end('');   // empty: no reply SMS
     });
   }
 
   const alive = new WeakSet();
-  const wss = new WebSocketServer({ noServer: true, maxPayload: 260000 });
+  // The Mac's connections may carry a snapshot with pictures; a phone's or voter's never needs more than 16 KB.
+  const hosts = new WebSocketServer({ noServer: true, maxPayload: 260000 });
+  const guests = new WebSocketServer({ noServer: true, maxPayload: 16384 });
+  const everyone = () => [...hosts.clients, ...guests.clients];
+  const addresses = new Map();   // address → { open, pending, joins: [time], fails: [time] }
+  const account = (a) => { let r = addresses.get(a); if (!r) { r = { open: 0, pending: 0, joins: [], fails: [] }; addresses.set(a, r); } return r; };
+  const recent = (list, ms) => { const now = Date.now(); while (list.length && now - list[0] > ms) list.shift(); return list.length; };
 
   // The private phone rooms.
   const rooms = new Map();
@@ -81,17 +114,24 @@ export function createRelayServer(secret, smsKey = '') {
 
   server.on('upgrade', (req, socket, head) => {
     const kind = { '/relay/host': 'host', '/relay/phone': 'phone', '/audience/host': 'pollHost', '/audience/join': 'voter' }[req.url];
-    if (!kind || wss.clients.size >= 5000 || !sameOrigin(req)) { socket.destroy(); return; }
-    if ((kind === 'host' || kind === 'pollHost') && !equal(req.headers.authorization, `Bearer ${secret}`)) { socket.destroy(); return; }
-    wss.handleUpgrade(req, socket, head, (ws) => {
-      alive.add(ws); ws.on('pong', () => alive.add(ws)); ws.on('error', () => ws.close());
-      const timeout = setTimeout(() => ws.close(4001), 5000);
-      ws.on('close', () => clearTimeout(timeout));
+    if (!kind || !sameOrigin(req)) { socket.destroy(); return; }
+    const isHost = kind === 'host' || kind === 'pollHost';
+    // The Mac is checked first and never counts against the guests' limits, so a flood can't lock it out.
+    if (isHost && !equal(req.headers.authorization, `Bearer ${secret}`)) { socket.destroy(); return; }
+    const address = clientAddress(req), a = isHost ? null : account(address);
+    if (a && (guests.clients.size >= 5000 || a.open >= LIMITS.open || a.pending >= LIMITS.pending)) { socket.destroy(); return; }
+    (isHost ? hosts : guests).handleUpgrade(req, socket, head, (ws) => {
+      if (a) { a.open++; a.pending++; }
+      let pending = true;
+      const settle = () => { if (pending && a) a.pending--; pending = false; };
+      alive.add(ws); ws.on('pong', () => alive.add(ws)); ws.on('error', () => ws.terminate());
+      const timeout = setTimeout(() => ws.terminate(), LIMITS.helloMs);
+      ws.on('close', () => { clearTimeout(timeout); settle(); if (a) a.open--; });
       ws.once('message', (raw) => {
-        clearTimeout(timeout);
-        let hello; try { hello = JSON.parse(raw.toString()); } catch { ws.close(4001); return; }
-        if (!hello || typeof hello !== 'object' || Array.isArray(hello)) { ws.close(4001); return; }
-        if (kind === 'host' || kind === 'phone') phoneRoom(ws, kind === 'host', hello); else pollRoom(ws, kind === 'pollHost', hello);
+        clearTimeout(timeout); settle();
+        let hello; try { hello = JSON.parse(raw.toString()); } catch { ws.terminate(); return; }
+        if (!hello || typeof hello !== 'object' || Array.isArray(hello)) { ws.terminate(); return; }
+        if (kind === 'host' || kind === 'phone') phoneRoom(ws, kind === 'host', hello); else pollRoom(ws, kind === 'pollHost', hello, a);
       });
     });
   });
@@ -141,14 +181,14 @@ export function createRelayServer(secret, smsKey = '') {
   function publicPoll(p) {
     if (p === null) return null;
     if (!p || typeof p.question !== 'string' || !p.question.trim() || p.question.length > 180 || !Array.isArray(p.options) || p.options.length < 2 || p.options.length > 6
-      || p.options.some((o) => typeof o !== 'string' || !o.trim() || o.length > 80) || !/^[a-zA-Z0-9-]{16,100}$/.test(p.id)
+      || p.options.some((o) => typeof o !== 'string' || !o.trim() || o.length > 80) || typeof p.id !== 'string' || !/^[a-zA-Z0-9-]{16,100}$/.test(p.id)
       || typeof p.open !== 'boolean' || typeof p.revealed !== 'boolean' || !Number.isInteger(p.total) || p.total < 0 || p.total > 5000) throw new Error('bad poll');
     if (p.revealed && (!Array.isArray(p.counts) || p.counts.length !== p.options.length || p.counts.some((n) => !Number.isInteger(n) || n < 0) || p.counts.reduce((a, b) => a + b, 0) !== p.total)) throw new Error('bad result');
     return { id: p.id, question: p.question.trim(), options: p.options.map((o) => o.trim()), language: p.language === 'en' ? 'en' : 'sv',
       open: p.open, revealed: p.revealed, total: p.total, counts: p.revealed ? [...p.counts] : null };
   }
 
-  function pollRoom(ws, host, hello) {
+  function pollRoom(ws, host, hello, a) {
     let room; const connection = randomUUID();
     if (host) {
       if (!token(hello.room) || !token(hello.token)) { ws.close(4001); return; }
@@ -163,9 +203,14 @@ export function createRelayServer(secret, smsKey = '') {
       room.host = ws; room.offlineAt = 0;
       send(ws, { type: 'ready', code: room.code });
     } else {
-      if (typeof hello.code !== 'string' || !/^\d{6}$/.test(hello.code) || !token(hello.voter)) { ws.close(4001); return; }
+      if (typeof hello.code !== 'string' || !/^\d{6}$/.test(hello.code) || !token(hello.voter)) { ws.terminate(); return; }
+      // Guessing codes costs: a few wrong ones per address, then nothing for ten minutes. Joins per minute are capped
+      // too (every join may bring a new anonymous voter).
+      if (recent(a.fails, LIMITS.failedWindow) >= LIMITS.failedCodes || recent(a.joins, 60000) >= LIMITS.joinsPerMinute) { ws.close(4008, 'Too many tries. Wait a little.'); return; }
+      a.joins.push(Date.now());
       room = codes.get(hello.code);
-      if (!room || room.expires <= Date.now() || room.clients.size >= 500) { ws.close(4001, 'The code isn’t active, or the room is full.'); return; }
+      if (!room || room.expires <= Date.now()) { a.fails.push(Date.now()); ws.close(4001, 'The code isn’t active, or the room is full.'); return; }
+      if (room.clients.size >= 500) { ws.close(4001, 'The code isn’t active, or the room is full.'); return; }
       room.clients.set(connection, { ws, voter: hello.voter });
       send(ws, room.host ? { type: 'snapshot', poll: room.poll } : { type: 'offline' }, 100000);
     }
@@ -186,7 +231,7 @@ export function createRelayServer(secret, smsKey = '') {
           const c = current.clients.get(m.connection);
           if (c) send(c.ws, { type: 'ack', id: m.id, error: typeof m.error === 'string' ? m.error.slice(0, 200) : undefined }, 100000);
         }
-      } else if (m.type === 'vote' && /^[a-zA-Z0-9-]{16,100}$/.test(m.id) && typeof m.pollId === 'string' && Number.isInteger(m.option)) {
+      } else if (m.type === 'vote' && typeof m.id === 'string' && /^[a-zA-Z0-9-]{16,100}$/.test(m.id) && typeof m.pollId === 'string' && m.pollId.length <= 100 && Number.isInteger(m.option)) {
         if (!current.host) { send(ws, { type: 'offline' }); return; }
         if (!current.poll?.open || m.pollId !== current.poll.id || m.option < 0 || m.option >= current.poll.options.length) {
           send(ws, { type: 'ack', id: m.id, error: 'closed' }, 100000); return;
@@ -201,11 +246,12 @@ export function createRelayServer(secret, smsKey = '') {
   }
 
   const sweep = setInterval(() => {
-    for (const ws of wss.clients) { if (!alive.has(ws)) ws.terminate(); else { alive.delete(ws); ws.ping(); } }
+    for (const ws of everyone()) { if (!alive.has(ws)) ws.terminate(); else if (ws.readyState === WebSocket.OPEN) { alive.delete(ws); ws.ping(); } }
+    for (const [address, r] of addresses) if (!r.open && !recent(r.joins, 60000) && !recent(r.fails, LIMITS.failedWindow)) addresses.delete(address);
     for (const [id, r] of rooms) if (r.expires <= Date.now() || (r.offlineAt && Date.now() - r.offlineAt > 60000)) closeRoom(id, r);
     for (const [id, r] of polls) if (r.expires <= Date.now() || (r.offlineAt && Date.now() - r.offlineAt > 60000)) closePoll(id, r);
   }, 15000); sweep.unref();
-  server.on('close', () => { clearInterval(sweep); for (const ws of wss.clients) ws.terminate(); wss.close(); });
+  server.on('close', () => { clearInterval(sweep); for (const ws of everyone()) ws.terminate(); hosts.close(); guests.close(); });
   return server;
 }
 

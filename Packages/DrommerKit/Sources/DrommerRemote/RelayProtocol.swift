@@ -13,7 +13,11 @@ public enum RelayProtocol {
     /// 32 random bytes as hex (presenter-2 `relaySecret`): rooms, tokens and keys alike.
     public static func secret() -> String {
         var b = [UInt8](repeating: 0, count: 32)
-        _ = SecRandomCopyBytes(kSecRandomDefault, b.count, &b)
+        if SecRandomCopyBytes(kSecRandomDefault, b.count, &b) != errSecSuccess {
+            // Never all zeros: the system's generator is cryptographic on Apple's systems too.
+            var g = SystemRandomNumberGenerator()
+            b = (0..<32).map { _ in UInt8.random(in: 0...255, using: &g) }
+        }
         return b.map { String(format: "%02x", $0) }.joined()
     }
 
@@ -76,6 +80,37 @@ public enum RelayProtocol {
         public var id: String
         public var epoch: Int
         public var command: String
+        /// The phone page's own random id and its count, which only goes up (the replay guard). Empty and 0 from a
+        /// page that doesn't send them (presenter-2's own phone page, on its relay).
+        public var phone: String = ""
+        public var seq: Int = 0
+    }
+
+    /// A relay that keeps a phone's packet could send it again: each phone page's count must go up, and a count it has
+    /// already used is refused (poll commands too). Remembers the last 64 phone pages, more than a talk sees. A page
+    /// without a count (presenter-2's) is held to its command ids instead: the last 64 are refused a second time.
+    public struct ReplayGuard: Sendable {
+        private var last: [String: Int] = [:]
+        private var order: [String] = []
+        private var ids: [String] = []
+        public init() {}
+
+        public mutating func accept(_ c: Command) -> Bool {
+            if c.phone.isEmpty {
+                guard !ids.contains(c.id) else { return false }
+                ids.append(c.id)
+                if ids.count > 64 { ids.removeFirst() }
+                return true
+            }
+            if let seen = last[c.phone] {
+                guard c.seq > seen else { return false }
+            } else {
+                order.append(c.phone)
+                if order.count > 64 { last[order.removeFirst()] = nil }
+            }
+            last[c.phone] = c.seq
+            return true
+        }
     }
 
     /// A decrypted phone message, checked as presenter-2 checks it; anything else is ignored, never executed.
@@ -84,7 +119,12 @@ public enum RelayProtocol {
               let id = o["id"] as? String, id.range(of: "^[a-zA-Z0-9-]{16,100}$", options: .regularExpression) != nil,
               let epoch = (o["epoch"] as? NSNumber).flatMap({ CFGetTypeID($0) == CFBooleanGetTypeID() ? nil : $0 }), epoch.doubleValue == epoch.doubleValue.rounded(),
               let command = o["command"] as? String, remoteCommands.contains(command) else { return nil }
-        return Command(id: id, epoch: epoch.intValue, command: command)
+        guard o["phone"] != nil || o["seq"] != nil else { return Command(id: id, epoch: epoch.intValue, command: command) }
+        // Both or neither, and well-formed when sent.
+        guard let phone = o["phone"] as? String, phone.range(of: "^[a-f0-9]{16,64}$", options: .regularExpression) != nil,
+              let seq = (o["seq"] as? NSNumber).flatMap({ CFGetTypeID($0) == CFBooleanGetTypeID() ? nil : $0 }),
+              seq.doubleValue == seq.doubleValue.rounded(), seq.doubleValue >= 1, seq.doubleValue < 1e12 else { return nil }
+        return Command(id: id, epoch: epoch.intValue, command: command, phone: phone, seq: seq.intValue)
     }
 
     /// The phone link: the relay's own page, with room, token and key in the fragment (never sent to the relay).

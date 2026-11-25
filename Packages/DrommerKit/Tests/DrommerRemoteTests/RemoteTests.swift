@@ -35,6 +35,29 @@ import Testing
         #expect(cmd(["type": "snapshot", "id": "abcdefghijklmnop", "epoch": 1, "command": "next"]) == nil)
     }
 
+    @Test func replayedCommandsAreRefused() {
+        func cmd(_ o: [String: Any]) -> RelayProtocol.Command? { RelayProtocol.command(from: try! JSONSerialization.data(withJSONObject: o)) }
+        let phone = "0123456789abcdef01234567"
+        var guard_ = RelayProtocol.ReplayGuard()
+        let one = cmd(["type": "command", "id": "abcdefghijklmnop", "epoch": 1, "command": "poll-open", "phone": phone, "seq": 1])!
+        let two = cmd(["type": "command", "id": "abcdefghijklmnoq", "epoch": 1, "command": "next", "phone": phone, "seq": 2])!
+        do { let ok = guard_.accept(one); #expect(ok) }
+        do { let ok = guard_.accept(two); #expect(ok) }
+        do { let ok = guard_.accept(one); #expect(!ok, "a poll command played again") }
+        do { let ok = guard_.accept(two); #expect(!ok, "the same count twice") }
+        let other = cmd(["type": "command", "id": "abcdefghijklmnor", "epoch": 1, "command": "next", "phone": "fedcba9876543210fedcba98", "seq": 1])!
+        do { let ok = guard_.accept(other); #expect(ok, "another page counts from 1 on its own") }
+        // presenter-2's page sends no count: its ids are held instead.
+        let legacy = cmd(["type": "command", "id": "legacy-command-01", "epoch": 1, "command": "poll-reveal"])!
+        do { let ok = guard_.accept(legacy); #expect(ok) }
+        do { let ok = guard_.accept(legacy); #expect(!ok) }
+        // Half a guard, or a malformed one, is refused outright.
+        #expect(cmd(["type": "command", "id": "abcdefghijklmnop", "epoch": 1, "command": "next", "phone": phone]) == nil)
+        #expect(cmd(["type": "command", "id": "abcdefghijklmnop", "epoch": 1, "command": "next", "phone": "XYZ", "seq": 1]) == nil)
+        #expect(cmd(["type": "command", "id": "abcdefghijklmnop", "epoch": 1, "command": "next", "phone": phone, "seq": 0]) == nil)
+        #expect(cmd(["type": "command", "id": "abcdefghijklmnop", "epoch": 1, "command": "next", "phone": phone, "seq": true]) == nil)
+    }
+
     @Test func relayAddresses() {
         #expect(RelayProtocol.origin("https://relay.example.com") == "https://relay.example.com")
         #expect(RelayProtocol.origin("https://relay.example.com/") == "https://relay.example.com")
