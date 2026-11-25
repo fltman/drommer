@@ -66,8 +66,11 @@ final class FilmCaptions {
     /// applied (the agent sets them with captions_set). Cancelling the task stops the job in Jämmer.
     static func captions(of film: Data, language: String, engine: String,
                          progress: @escaping @MainActor (Double) -> Void) async throws(TranscriptionError) -> CaptionSet {
+        // The requirement first (SIBLINGS 0e3ae19): no sound is exported when no Jämmer answers.
+        let jammer = jammer()
+        guard await jammer.isAvailable() else { throw .unavailable("Jämmer is not running.") }
         guard let audio = await sound(of: film) else { throw .failed("The film has no sound to transcribe.") }
-        let r = try await jammer().transcribe(audio, contentType: "audio/mp4", language: language, engine: engine) { p in
+        let r = try await jammer.transcribe(audio, contentType: "audio/mp4", language: language, engine: engine) { p in
             Task { @MainActor in progress(p) }
         }
         let cues = Captions.cues(from: r.words)

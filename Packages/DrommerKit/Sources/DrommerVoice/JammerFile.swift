@@ -62,6 +62,9 @@ public struct JammerFileTranscriber: Sendable {
         }
     }
 
+    /// Whether a Jämmer of the same kind answers (the requirement), asked before any work is done.
+    public func isAvailable() async -> Bool { await turns.findPort() != nil }
+
     /// Sends the audio (directly, or in chunks), waits for the job and returns the words. `progress` gets 0…1.
     /// Cancelling the task stops the job in Jämmer.
     public func transcribe(_ audio: Data, contentType: String, language: String, engine: String = "auto",
