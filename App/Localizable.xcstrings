@@ -426,6 +426,23 @@
         }
       }
     },
+    "ai.translationKept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used the translation already made of this text; nothing new was paid for."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använde översättningen som redan gjorts av den här texten; inget nytt betalades."
+          }
+        }
+      }
+    },
     "archive.choose": {
       "extractionState": "manual",
       "localizations": {

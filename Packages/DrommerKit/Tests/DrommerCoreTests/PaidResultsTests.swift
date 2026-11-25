@@ -21,6 +21,25 @@ struct PaidResultsTests {
         #expect(after.keeping(kept).assets.filter { $0.id == gen.id }.count == 1, "never twice")
     }
 
+    /// S2: a translation that came back is kept (a Stop after it came doesn't lose what was paid for), for the same
+    /// slide, language and text only, and never put into the talk by itself.
+    @Test func aTranslationThatCameIsKeptForTheSameText() throws {
+        let slide = UUID()
+        let content = SlideContent(title: "Hej", notes: ["En anteckning"])
+        var kept = PaidResults()
+        #expect(kept.translation(of: content, slide: slide, language: "en") == nil)
+        let t = SlideTranslation(title: "Hello")
+        kept.keep(t, of: content, slide: slide, language: "en")
+        #expect(kept.translation(of: content, slide: slide, language: "en") == t)
+        #expect(kept.translation(of: content, slide: slide, language: "de") == nil)
+        #expect(kept.translation(of: content, slide: UUID(), language: "en") == nil)
+        var changed = content
+        changed.title = "Hej igen"
+        #expect(kept.translation(of: changed, slide: slide, language: "en") == nil)   // the text changed: ask again
+        let talk = try Talk().applying([.addSlide(id: slide, parent: nil, placement: .end, patch: SlidePatch())])
+        #expect(talk.keeping(kept) == talk)                                         // not applied by itself
+    }
+
     @Test func aDescriptionStaysWithItsPicture() throws {
         let pic = asset("m-pic")
         let talk = try Talk().applying([.addAsset(pic)])

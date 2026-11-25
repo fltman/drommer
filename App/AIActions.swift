@@ -121,14 +121,23 @@ extension TalkDocument {
         }
     }
 
-    /// Translate with AI: a text request (the notice once per service).
+    /// Translate with AI: a paid text request under the text exemption (the notice once per service, no price
+    /// question). What comes back is kept (S2): a Stop after it came doesn't apply it, and asking again for the same
+    /// text uses it instead of paying again.
     func translate(_ id: UUID, to language: String) {
+        guard let content = model.talk.content(of: id) else { return }
+        if let kept = keptTranslation(of: content, slide: id, language: language) {
+            try? apply([.setTranslation(id: id, language: language, translation: kept)], actionName: L10n.t("undo.translate"), separate: true)
+            model.receipt(L10n.t("ai.translationKept"))
+            return
+        }
         guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(.services); return }
-        guard ChatNotice.accept(), let content = model.talk.content(of: id) else { return }
+        guard ChatNotice.accept() else { return }
         let textModel = OpenRouterModel(model: UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel, key: key, send: Self.send)
-        runAI("ai.translating", paid: false) { [self] in
+        runAI("ai.translating", paid: true) { [self] in
             do throws(AIError) {
                 let t = try await Translation.translate(content, to: language, model: textModel)
+                keepPaid(translation: t, of: content, slide: id, language: language)
                 guard !Task.isCancelled else { return }
                 try? apply([.setTranslation(id: id, language: language, translation: t)], actionName: L10n.t("undo.translate"), separate: true)
                 model.status = nil

@@ -181,6 +181,16 @@ final class TalkDocument: NSDocument, AgentDocument {
     /// The person removed these (Remove Unused…): no longer kept.
     func forgetPaid(_ ids: [String]) { paid.forget(ids) }
 
+    /// Keeps a translation the paid text service sent (S2), for the same text: not applied by itself.
+    func keepPaid(translation: SlideTranslation, of source: SlideContent, slide: UUID, language: String) {
+        paid.keep(translation, of: source, slide: slide, language: language)
+    }
+
+    /// A translation already paid for, of exactly this slide text.
+    func keptTranslation(of source: SlideContent, slide: UUID, language: String) -> SlideTranslation? {
+        paid.translation(of: source, slide: slide, language: language)
+    }
+
     /// Keeps what a paid vision call said with its picture.
     func keepPaid(description: String, for assetID: String) {
         paid.keep(description: description, for: assetID)
