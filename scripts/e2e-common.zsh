@@ -2,7 +2,7 @@
 # The rules: the series' GUI lock is held; Anders has been idle 90 s before each step; the stage only ever opens in a
 # window on the main screen; no sound; invented material; pictures of Drömmer's own windows only; menu presses via
 # safemenu, button presses via axpress (AXPress); the app is quit from its menu, and only the pid started here is stopped.
-APP="$PWD/build/dd/Build/Products/Debug/Drommer.app"
+APP="${APP:-$PWD/build/dd/Build/Products/Debug/Drommer.app}"
 TOOLS="$HOME/Projekt/the-apps/tools"
 H=(-H 'X-Drommer-Agent: 1')
 [[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }
@@ -74,6 +74,20 @@ SWIFT
   if [[ "$wid" != 0 ]]; then
     screencapture -x -o -l "$wid" "$OUT/$1" 2>/dev/null && echo "picture: $OUT/$1" || echo "window $wid (\"$2\") couldn't be pictured"
   else echo "no window \"$2\" to picture"; fi
+}
+shotsheet() {  # shotsheet <file>: this pid's untitled window wider than 300 points (a sheet such as Talk Settings)
+  local wid
+  wid=$(swift - "$PID" <<'SWIFT'
+import CoreGraphics
+import Foundation
+let pid = Int32(CommandLine.arguments[1])!
+let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+func width(_ w: [String: Any]) -> Double { (w[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0 }
+let match = list.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && (($0[kCGWindowName as String] as? String) ?? "").isEmpty && width($0) > 300 }.max { width($0) < width($1) }
+print(match?[kCGWindowNumber as String] as? Int ?? 0)
+SWIFT
+)
+  if [[ "$wid" != 0 ]]; then screencapture -x -o -l "$wid" "$OUT/$1" 2>/dev/null && echo "picture: $OUT/$1"; else echo "no sheet to picture"; fi
 }
 j() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 post() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$2" "$BASE$1"; }
