@@ -1,5 +1,7 @@
 import AppKit
 import DrommerCore
+import DrommerSession
+import DrommerStage
 import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
@@ -68,6 +70,7 @@ struct TalkSettingsView: View {
                     Picker(L10n.t("settings.transition"), selection: Binding(get: { a.transition }, set: { v in document.updateAppearance("undo.transition") { $0.transition = v } })) {
                         ForEach(TransitionStyle.allCases, id: \.self) { Text(L10n.t("transition.\($0.rawValue)")).tag($0) }
                     }
+                    TransitionTryout(document: document, talk: document.model.talk)
                 }
             }
             .formStyle(.grouped)
@@ -77,7 +80,7 @@ struct TalkSettingsView: View {
             }
             .padding(16)
         }
-        .frame(width: 560, height: 520)
+        .frame(width: 560, height: 620)
     }
 
     func languagePicker(_ key: String, _ value: String, _ field: WritableKeyPath<SettingsPatch, String?>) -> some View {
@@ -215,6 +218,45 @@ final class PDFMaker: NSObject, WKNavigationDelegate {
             job?.done(false)
             job = nil
             web = nil
+        }
+    }
+}
+
+/// Try the talk's entrance between two of its own slides (pictures first), as the stage will play it.
+struct TransitionTryout: View {
+    let document: TalkDocument
+    let talk: Talk
+    @State private var second = false
+    @State private var player = StagePlayer()
+
+    var pair: [Slide] {
+        let enabled = talk.slides.filter(\.content.enabled)
+        let pictures = enabled.filter { if case .image? = $0.content.media { true } else { false } }
+        return Array((pictures.count >= 2 ? pictures : enabled).prefix(2))
+    }
+
+    var body: some View {
+        let p = pair
+        if p.count == 2 {
+            let to = second ? 1 : 0
+            let effect = Transitions.resolve(style: talk.appearance.transition, from: p[1 - to].content, to: p[to].content, sameSlide: false, chapter: to)
+            HStack(alignment: .center, spacing: 12) {
+                StageView(stage: StageState(step: to, count: 2, epoch: 0, version: 0, blackout: false, insight: "", slide: StageSlide(p[to].content),
+                                            videoPlaying: false, videoWaiting: false, background: talk.appearance.background, transition: effect),
+                          transition: effect, media: document.stageMedia, player: player, compact: true)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .frame(height: 126)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                VStack(alignment: .leading, spacing: 6) {
+                    Button(L10n.t("settings.tryTransition")) {
+                        withAnimation(.easeInOut(duration: StageView.duration(effect))) { second.toggle() }
+                    }
+                    .accessibilityIdentifier("tryTransition")
+                    Text(L10n.f("settings.tryBetween", p[0].content.title, p[1].content.title)).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        } else {
+            Text(L10n.t("settings.tryNeedsTwo")).font(.caption).foregroundStyle(.secondary)
         }
     }
 }

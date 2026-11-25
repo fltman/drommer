@@ -6359,6 +6359,57 @@
         }
       }
     },
+    "settings.tryBetween": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Between “%@” and “%@”, as the stage plays it."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mellan ”%@” och ”%@”, som scenen spelar den."
+          }
+        }
+      }
+    },
+    "settings.tryNeedsTwo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add two slides to try the entrance."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till två slides för att prova övergången."
+          }
+        }
+      }
+    },
+    "settings.tryTransition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova"
+          }
+        }
+      }
+    },
     "settings.windowTitle": {
       "extractionState": "manual",
       "localizations": {

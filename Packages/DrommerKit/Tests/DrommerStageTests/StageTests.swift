@@ -1,5 +1,6 @@
 import DrommerCore
 import Foundation
+import SwiftUI
 import Testing
 @testable import DrommerStage
 
@@ -30,5 +31,50 @@ import Testing
 
     @Test func entrancesTakeWhatVisionAsks() {
         for t in TransitionStyle.allCases { #expect((0.5...0.9).contains(StageView.duration(t))) }
+    }
+}
+
+@MainActor
+@Suite struct TransitionRenderTests {
+    let size = CGSize(width: 192, height: 108)
+
+    var picture: some View {
+        ZStack {
+            LinearGradient(colors: [.blue, .orange], startPoint: .topLeading, endPoint: .bottomTrailing)
+            Circle().fill(.white).frame(width: 40, height: 40).offset(x: 30, y: -10)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    func pixels<V: View>(_ v: V) -> [UInt8] {
+        let r = ImageRenderer(content: v.frame(width: size.width, height: size.height).background(Color.black))
+        r.scale = 1
+        guard let cg = r.cgImage, let data = cg.dataProvider?.data else { return [] }
+        return Array(Data(referencing: data))
+    }
+
+    func difference(_ a: [UInt8], _ b: [UInt8]) -> Double {
+        guard a.count == b.count, !a.isEmpty else { return 1 }
+        return Double(zip(a, b).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) }) / Double(a.count * 255)
+    }
+
+    @Test func everyEffectStartsAndEndsOnThePicture() {
+        let plain = pixels(picture)
+        var middles: [TransitionStyle: [UInt8]] = [:]
+        for e in [TransitionStyle.dissolve, .glide, .portal, .prism, .cinema] {
+            for d in [1.0, -1.0] {
+                let enteredDone = pixels(picture.modifier(StageEntrance(effect: e, progress: 1, direction: d, size: size, scale: 0.1)))
+                let exitStart = pixels(picture.modifier(StageExit(effect: e, progress: 0, direction: d, size: size, scale: 0.1)))
+                #expect(difference(enteredDone, plain) < 0.01, "\(e) \(d): the entrance ends on the picture")
+                #expect(difference(exitStart, plain) < 0.01, "\(e) \(d): the exit starts from the picture")
+            }
+            let mid = pixels(picture.modifier(StageEntrance(effect: e, progress: 0.5, direction: 1, size: size, scale: 0.1)))
+            #expect(difference(mid, plain) > 0.02, "\(e): halfway is visibly on its way")
+            middles[e] = mid
+        }
+        let effects = Array(middles.keys)
+        for i in effects.indices { for j in effects.indices where j > i {
+            #expect(difference(middles[effects[i]]!, middles[effects[j]]!) > 0.01, "\(effects[i]) and \(effects[j]) look alike halfway")
+        } }
     }
 }

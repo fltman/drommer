@@ -494,3 +494,6 @@ credits.unknown	Credits unknown	Krediter okända
 credits.help	What is left on your OpenRouter account. Click to open its billing page.	Det som finns kvar på ditt OpenRouter-konto. Klicka för att öppna kontots betalsida.
 credits.keyOnlyHelp	What is left of the key's own limit; the account's balance couldn't be read and may be lower.	Det som finns kvar av nyckelns egen gräns; kontots saldo gick inte att läsa och kan vara lägre.
 credits.keyLimitHelp	What the app's key may still spend. The account has $%.2f.	Det som appens nyckel får använda. Kontot har %.2f USD.
+settings.tryTransition	Try	Prova
+settings.tryBetween	Between “%@” and “%@”, as the stage plays it.	Mellan ”%@” och ”%@”, som scenen spelar den.
+settings.tryNeedsTwo	Add two slides to try the entrance.	Lägg till två slides för att prova övergången.

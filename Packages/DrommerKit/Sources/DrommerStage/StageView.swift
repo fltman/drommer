@@ -22,6 +22,18 @@ public struct StageView: View {
 
     @Namespace private var morph
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The scene leaving while the next one enters (every effect but Morph runs on two layers driven by one progress).
+    @State private var outgoing: Outgoing?
+    @State private var shown: Outgoing?
+    @State private var progress: Double = 1
+    @State private var running: TransitionStyle = .dissolve
+    @State private var direction: Double = 1
+
+    struct Outgoing: Equatable {
+        var slide: StageSlide
+        var step: Int
+        var videoPlaying: Bool
+    }
 
     public init(stage: StageState, transition: TransitionStyle, media: StageMediaFiles, player: StagePlayer, compact: Bool = false,
                 poll: StagePoll? = nil, sms: StageSMS? = nil) {
@@ -39,11 +51,33 @@ public struct StageView: View {
             let scale = min(geo.size.width / 1920, geo.size.height / 1080)
             ZStack {
                 StageBackground(background: stage.background, paused: stage.blackout)
-                if let slide = stage.slide {
-                    SlideScene(slide: slide, step: stage.step, media: media, player: player, compact: compact,
-                               videoPlaying: stage.videoPlaying, scale: scale, morph: morphing ? morph : nil)
-                        .id(stage.step)
-                        .transition(entrance)
+                if morphing || reduceMotion {
+                    if let slide = stage.slide {
+                        SlideScene(slide: slide, step: stage.step, media: media, player: player, compact: compact,
+                                   videoPlaying: stage.videoPlaying, scale: scale, morph: morphing ? morph : nil)
+                            .id(stage.step)
+                            .transition(reduceMotion ? .identity : .opacity)
+                    }
+                } else {
+                    if let o = outgoing {
+                        SlideScene(slide: o.slide, step: o.step, media: media, player: player, compact: compact,
+                                   videoPlaying: o.videoPlaying, scale: scale, morph: nil)
+                            .modifier(StageExit(effect: running, progress: progress, direction: direction, size: geo.size, scale: scale))
+                            .id("out-\(o.step)")
+                            .transition(.identity)
+                            .allowsHitTesting(false)
+                    }
+                    if let slide = stage.slide {
+                        SlideScene(slide: slide, step: stage.step, media: media, player: player, compact: compact,
+                                   videoPlaying: stage.videoPlaying, scale: scale, morph: nil)
+                            .modifier(StageEntrance(effect: outgoing == nil ? .dissolve : running, progress: outgoing == nil ? 1 : progress,
+                                                    direction: direction, size: geo.size, scale: scale))
+                            .id(stage.step)
+                            .transition(outgoing == nil ? .opacity : .identity)
+                    }
+                    if outgoing != nil, running == .prism {
+                        PrismLight(progress: progress, direction: direction, size: geo.size).allowsHitTesting(false)
+                    }
                 }
                 if let poll, case .poll(let question, let options)? = stage.slide?.media {
                     PollOverlay(poll: poll, question: question, options: options, scale: scale)
@@ -73,44 +107,43 @@ public struct StageView: View {
             .clipped()
         }
         .background(Color.black)
+        .onAppear { shown = stage.slide.map { Outgoing(slide: $0, step: stage.step, videoPlaying: stage.videoPlaying) } }
+        .onChange(of: stage.step) { old, new in
+            let next = stage.slide.map { Outgoing(slide: $0, step: new, videoPlaying: stage.videoPlaying) }
+            defer { shown = next }
+            guard !morphing, !reduceMotion, let leaving = shown, leaving.step != new else { return }
+            running = transition == .particles || transition == .auto ? .dissolve : transition   // Particle Swirl: Dream Light until it lands
+            direction = new < old ? -1 : 1
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) {
+                outgoing = leaving
+                progress = 0
+            }
+            // The next frame, so the scenes are on screen at 0 before they move.
+            DispatchQueue.main.async {
+                withAnimation(.timingCurve(0.2, 0.8, 0.2, 1, duration: Self.duration(running))) {
+                    progress = 1
+                } completion: {
+                    if progress == 1 { outgoing = nil }
+                }
+            }
+        }
         .accessibilityElement(children: .contain)
     }
 
     var morphing: Bool { transition == .morph && !reduceMotion }
 
-    var entrance: AnyTransition {
-        if reduceMotion { return .identity }
-        switch transition {
-        case .morph: return .opacity
-        default: return .dreamLight
-        }
-    }
-
     /// How long an entrance takes: big changes 500–900 ms (VISION), Dream Light a long breath.
     public static func duration(_ t: TransitionStyle) -> Double {
         switch t {
-        case .morph: 0.75
-        case .auto: 0.75
-        default: 0.9
+        case .morph, .auto: 0.75
+        // presenter-2's code runs these 1050 ms; its VISION asks 500–900 ms for big changes, and VISION wins.
+        case .dissolve, .glide, .portal, .prism, .cinema, .particles: 0.9
         }
     }
 }
 
-extension AnyTransition {
-    /// Dream Light: soft focus and a long exhalation (presenter-2 `dissolve`).
-    static var dreamLight: AnyTransition {
-        .modifier(active: SoftFocus(radius: 28, opacity: 0, scale: 1.03), identity: SoftFocus(radius: 0, opacity: 1, scale: 1))
-    }
-}
-
-struct SoftFocus: ViewModifier {
-    var radius: CGFloat
-    var opacity: Double
-    var scale: CGFloat
-    func body(content: Content) -> some View {
-        content.blur(radius: radius).opacity(opacity).scaleEffect(scale)
-    }
-}
 
 /// One step's scene.
 struct SlideScene: View {
