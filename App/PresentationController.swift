@@ -274,8 +274,13 @@ final class PresentationController {
         w.orderFront(nil)
         stageWindow = w
 
-        let p = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable],
+        let p = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
                          backing: .buffered, defer: false)
+        // The talk window's shape: no title band, the title small at the top left beside the window buttons, the top bar
+        // right under them (SwiftUI's safe area keeps it out of the band, so its presses aren't eaten).
+        p.titlebarAppearsTransparent = true
+        p.toolbarStyle = .unifiedCompact
+        p.toolbar = NSToolbar(identifier: "Presenter")
         p.title = L10n.f("presenter.windowTitle", documentName)
         p.darkChrome()   // the presenter follows the theme; the stage keeps the talk's own design
         p.host(PresenterView())
