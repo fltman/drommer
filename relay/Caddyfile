@@ -1,0 +1,8 @@
+{
+	skip_install_trust
+}
+
+{$RELAY_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy {$RELAY_UPSTREAM}
+}

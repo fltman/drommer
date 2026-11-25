@@ -60,14 +60,14 @@ public enum Requirements {
         Requirement(id: "relay", name: "Your own phone relay", kind: "tool",
                     neededBy: ["Connect Phone…", "audience polls (Open Voting)"], required: false,
                     license: ("MIT", "https://opensource.org/license/mit"),
-                    publisher: "Drömmer (relay/ in Drömmer's source)", url: "relay/README.md in Drömmer's source", version: "the relay of the same Drömmer version",
+                    publisher: "Drömmer (relay/ in Drömmer's source)", url: "relay/README.md in Drömmer's source", version: "the relay of the same Drömmer version (Node.js 26.13.1, ws 8.21.3, Caddy 2.11.9)",
                     checksum: nil, checksumNote: "the relay is built from Drömmer's own source at the same commit; its dependencies are pinned in relay/package-lock.json",
                     install: .byUser(steps: [
-                        "On a server you run, with HTTPS in front: install Node.js 22 LTS or later from nodejs.org.",
-                        "Copy relay/ from Drömmer's source at the same version, then run `npm ci` in it (the lock file pins every dependency).",
-                        "Start it with a server key of at least 32 characters: `RELAY_SECRET=<key> PORT=4320 npm start` (it listens on 127.0.0.1; put HTTPS in front).",
-                        "In Drömmer › Settings › Phone, enter the relay's https address and the same key.",
-                    ], check: "curl -s https://<your relay>/health   →   {\"ok\":true}"),
+                        "Follow relay/README.md in Drömmer's source (the same version): Linux or a VPS with compose, or a Mac with launchd; Node.js 26.13.1 and Caddy 2.11.9, each checked against its published sum or image digest.",
+                        "Copy relay/ to the server and run `npm ci --omit=dev` in it: the lock file allows only ws 8.21.3.",
+                        "Make .env with RELAY_SECRET from `openssl rand -hex 32` (mode 600, never printed) and RELAY_DOMAIN, then start it behind Caddy; the relay's own port 4320 is never opened to the outside.",
+                        "In Drömmer › Settings › Phone, the user enters the relay's https address and pastes the key themselves.",
+                    ], check: "curl -sS https://<your relay>/health   →   {\"ok\":true}"),
                     whereItLives: "on your server, in the folder you copied relay/ to", remove: "stop it and delete the folder", modes: ["phone", "polls"]),
     ]
 }
