@@ -8,7 +8,12 @@ import SwiftUI
 enum SettingsWindow {
     private static var window: NSWindow?
 
-    static func show() {
+    enum Tab: String { case services, voice, material, phone }
+
+    /// Opens Settings on the tab that the asking feature needs (COMFORT 68): a missing key lands on AI Services, a
+    /// missing relay or SMS bridge on Phone.
+    static func show(_ tab: Tab? = nil) {
+        if let tab { SettingsModel.shared.tab = tab }
         if window == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 460), styleMask: [.titled, .closable], backing: .buffered, defer: false)
             w.title = L10n.t("settings.windowTitle")
@@ -21,13 +26,21 @@ enum SettingsWindow {
     }
 }
 
+@MainActor
+@Observable
+final class SettingsModel {
+    static let shared = SettingsModel()
+    var tab: SettingsWindow.Tab = .services
+}
+
 struct SettingsView: View {
+    @State private var model = SettingsModel.shared
     var body: some View {
-        TabView {
-            ServicesTab().tabItem { Label(L10n.t("settings.tabServices"), systemImage: "key") }
-            VoiceTab().tabItem { Label(L10n.t("settings.tabVoice"), systemImage: "waveform") }
-            MaterialTab().tabItem { Label(L10n.t("settings.tabMaterial"), systemImage: "archivebox") }
-            PhoneTab().tabItem { Label(L10n.t("settings.tabPhone"), systemImage: "iphone") }
+        TabView(selection: $model.tab) {
+            ServicesTab().tabItem { Label(L10n.t("settings.tabServices"), systemImage: "key") }.tag(SettingsWindow.Tab.services)
+            VoiceTab().tabItem { Label(L10n.t("settings.tabVoice"), systemImage: "waveform") }.tag(SettingsWindow.Tab.voice)
+            MaterialTab().tabItem { Label(L10n.t("settings.tabMaterial"), systemImage: "archivebox") }.tag(SettingsWindow.Tab.material)
+            PhoneTab().tabItem { Label(L10n.t("settings.tabPhone"), systemImage: "iphone") }.tag(SettingsWindow.Tab.phone)
         }
         .padding(20)
         .frame(width: 560, height: 460)

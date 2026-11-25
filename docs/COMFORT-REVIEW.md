@@ -1,0 +1,89 @@
+# COMFORT.md rad 1–77 för Drömmer
+
+Genomgång 2026-11-25 av koden, med det som GUI-proven i fas 1–5 har visat. Läge: **ok** (redan bra), **rättat** (med
+commit), **fel** (finns kvar, åtgärd nämnd), **–** (mönstret gäller inte Drömmer), **?** (inte kontrollerat i appen än:
+kräver ett GUI-prov, och står inte som ok förrän det är gjort).
+
+| # | Mönster (kort) | Drömmer |
+|---|---|---|
+| 1 | Pekaren visar vad ett tryck gör | – (inga handtag eller zoner; listor och knappar) |
+| 2 | Handtag syns och går att träffa | – |
+| 3 | Osynliga zoner | – |
+| 4 | Kontextmenyer ur registret | ok (slidelistans kontextmeny och menyraden byggs ur `Operations.commands`) |
+| 5 | ⌘K når alla kommandon | fel (ingen palett än; registret finns, så den byggs därur) |
+| 6 | Avstängt kommando säger varför | ok (`TalkDocument.availability` ger skälet; menyns hjälptext; frågas igen vid körning) |
+| 7 | Varje väntan kan stoppas | fel (chatten, undertexterna och SMS stoppas; Generate Image, Describe och Translate har ingen Stopp) |
+| 8 | Skriven text går aldrig förlorad | ok för chatten (meddelandet står kvar utan nyckel, fas 4-provet) och fälten (utkast committas när fältet lämnas); repetitionsraden ? |
+| 9 | Ett reglagedrag är ett ångrasteg | ok (styrkereglaget committar när draget slutar) |
+| 10 | Avbruten dialog lämnar inga steg | ok (Generate Image och de betalda frågorna gör inget vid Avbryt) |
+| 11 | Visningsläge är aldrig ett ångrasteg | ok (Inspector, Library) |
+| 12 | Upprepade piltangenter är ett steg | ? (Move Up/Down med ⌥⌘↑ blir ett steg per tryck; avsiktligt eller inte, prövas) |
+| 13 | Sena resultat blir egna steg | ok (API, chatten, översättning, bild: `separateStep`) |
+| 14 | Kortkommandon krockar inte, med test | ok (`reservedShortcuts` och testet i DrommerAgentTests) |
+| 15 | Ett verktyg tar inte ett annats | – |
+| 16 | Spara och Exportera föreslår namn och ändelse | ok (utdelningen: föredragets titel och .pdf/.html, nu genom `SafeName`, 2a3668e) |
+| 17 | Sifferfält tar inskrivning; reglage har värdefält | fel (styrkereglaget visar värdet men har inget fält) |
+| 18 | Värden visas medan man drar | ok (styrkan i procent) |
+| 19 | Sökning förlåter stavfel och accenter | ok (`Search` viker accenter och bredd, tål ett stavfel) |
+| 20 | Svenska läcker inte ut | ok (katalogkontroll; repetitionsorden rättade i fas 3) |
+| 21 | Hovring och pekande hand | ? |
+| 22 | Dra och släpp, filer var som helst | ok (filer på listan blir slides, på duken blir slidens bild; fönstret i övrigt ?) |
+| 23 | Fokus hoppar inte och syns | ? |
+| 24 | Reducera rörelse | ok (övergångar, terminalintro, påskägg, insikter; render-testet) |
+| 25 | Paneler från menyraden | ok (View › Show Inspector, Window › Slide Library) |
+| 26 | Delete gör det man väntar sig | ok i slidelistan (`onDeleteCommand`); biblioteket ? |
+| 27 | Dialoger minns värden; första fältet har fokus | ? |
+| 28 | Nivåmätare där ljud blandas | – (inget ljud blandas; mikrofonens nivå i Lyssna ?) |
+| 29 | Styrplattan | – |
+| 30 | Namngivna, översatta ångrasteg | ok (alla operationer och kommandon har namn; check-strings fäller ett namnlöst, af5c3f5) |
+| 31 | Egen ångrastack i fönstrets UndoManager | ok (en enda UndoManager per dokument) |
+| 32 | Åtgärd på flera markerade är ett steg | ok (radera, duplicera, flytta, släpp av flera filer) |
+| 33 | Klipp ut, Kopiera, Klistra in | ok för slides (egen pastebordstyp); "Klistra in här" på tom yta fel |
+| 34 | Listor med tangentbordet; Quick Look | delvis (↑↓ och ⇧ i listan; mellanslag ger ingen Quick Look) |
+| 35 | Piltangenter knuffar objekt | – (ingen fri yta) |
+| 36 | Lägets kommandon i menyraden | fel (under presentationen finns Håll, Svart, Tid, Film och påskägget bara som tangenter och knappar, inte i Spela upp-menyn) |
+| 37 | En kontextmeny per objekt | ok |
+| 38 | Klick markerar, dubbelklick öppnar | ? |
+| 39 | Samma operation samma väg | ok (allt går genom `TalkEdit` och `TalkDocument.apply`) |
+| 40 | Zoom och ⌘F i vyn framme | – (ingen text att söka i fönstret; bibliotekets sökfält) |
+| 41 | Esc avbryter gester | ? (omordning i listan är systemets) |
+| 42 | Esc stänger varje ark | rättat (Talk Settings stängdes inte med Esc; nu gör det det; de andra arken hade redan Esc) |
+| 43 | Esc i ett fält släpper utkastet | ok (`CommitField` `onExitCommand`) |
+| 44 | Fönstrets tangenter tar inte fokuserad kontrolls | ok (presentationens tangenter lämnar ett redigerbart textfält) |
+| 45 | Pekaren fastnar aldrig | – (inga egna pekare; scenen döljer pekaren tills musen rör sig) |
+| 46 | Lagerritade knappar | – |
+| 47 | Läsläge och lås syns | – |
+| 48 | Förbudspekare vid otillåtet släpp | ? |
+| 49 | Laddar, tomt och fel är tre lägen | delvis (Anslut mobil: ansluter, fel, klar; biblioteket ?) |
+| 50 | Ett fel har en väg vidare | delvis (Anslut mobil: Försök igen; nyckel saknas öppnar Inställningar på rätt flik) |
+| 51 | Obestämt förlopp står aldrig på 0 % | ok (parkoppling obestämd; undertexter med andel) |
+| 52 | Nätknapp visar väntan inom 100 ms, inget andra klick | ok (Open Voting, Suggest, chatten stängs av medan de väntar) |
+| 53 | Ändringar mot servern i ordning | ok (mobilens kommandon ett i taget med kvittens) |
+| 54 | Vägrad ändring backar med besked | ok (mobilens kvittens bär felet) |
+| 55 | Kvitton lika överallt och försvinner | fel (Kopierad står kvar; statusraden försvinner inte av sig själv) |
+| 56 | Ändring utom synhåll ger notis med vägen | delvis (Redigera i Glimmer säger i statusraden att versionen kom tillbaka) |
+| 57 | Osparade formulär överlever flikbyte | ? |
+| 58 | Fält användaren skrivit fylls aldrig tyst | ok (översättning skriver bara översättningen, aldrig grundfälten) |
+| 59 | Det man betalat för ligger kvar | delvis (en genererad bild finns i dokumentets media så länge det är öppet och Gör om tar tillbaka den; ingen "Lägg till igen") |
+| 60 | Return väljer aldrig det som kostar | ok (PaidAsk: Avbryt är förval, Return betalar aldrig; fas 4-provet) |
+| 61 | Innehåll som visas en gång | ok (mobillänken går att kopiera och göra om; inget visas bara en gång) |
+| 62 | Panel via kortkommando sätter markören i fältet | ? (Slide Library med ⇧⌘L) |
+| 63 | Samma tangent ny rad och skicka | ok i chatten (Return skickar, ⇧Return ny rad); jämförs med syskonen ? |
+| 64 | Autokomplettering | – |
+| 65 | Reglage återställs med dubbelklick eller ⌥-klick | fel (styrkereglaget) |
+| 66 | Mellanslag spelar i varje spelare | – (mellanslag är Nästa under presentationen, K spelar filmen; Studion spelar inte film) |
+| 67 | Lokala lägen syns och kan nollställas | ok (Tillåt agentstyrning är av vid varje start; prisbockarna syns i Inställningar) |
+| 68 | Inställningar landar på rätt flik | rättat (saknat relä eller SMS-brygga landar på Mobil, saknad nyckel på AI-tjänster; menyn behåller senaste fliken) |
+| 69 | Bilder som inte laddar har feltillstånd | delvis (scenen visar en filmsymbol för saknad film; saknade media räknas i förkontrollen) |
+| 70 | Sparpaneler som ark, egen mapp per export | ok (webb och PDF minns var sin mapp) |
+| 71 | Öppningspanel och släpp från Finder | ok (bilder och filmer går att släppa på duken och listan) |
+| 72 | Radering frågar lika; små raderingar ångras | ok (slides raderas utan fråga och ångras) |
+| 73 | Kopiera-knapp för adresser | ok (agentraden i Help › Agents…, mobillänken) |
+| 74 | Autoscroll vid dra mot kanten | ? |
+| 75 | Små objekt ger handtagen plats | – |
+| 76 | Haptik vid snäpp | – |
+| 77 | Sent resultat tar inte markeringen | ok (analysresultat från en äldre epok släpps; bild och översättning ändrar inte markeringen) |
+
+Rättat i denna genomgång: 42 och 68 (commit nedan). Kvar som fel, i den ordning de ska tas: 36 (Spela upp-menyn),
+7 (Stopp för bild, beskrivning och översättning), 55 (kvitton), 5 (⌘K), 17 och 65 (styrkereglaget), 33 (Klistra in
+här). De med ? tas i nästa GUI-prov.

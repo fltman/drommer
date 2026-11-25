@@ -254,7 +254,7 @@ final class VoiceController {
         guard on else { liveAnalysis = false; return }
         guard Keys.has(Provider.openRouter.id) else {
             controller.setAnalyzing(false, error: L10n.t("voice.noKey"))
-            SettingsWindow.show()
+            SettingsWindow.show(.services)
             return
         }
         if !TextNotice.accepted(Provider.openRouter.id) {

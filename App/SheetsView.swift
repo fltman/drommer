@@ -77,6 +77,8 @@ struct TalkSettingsView: View {
             HStack {
                 Spacer()
                 Button(L10n.t("common.done")) { close() }.keyboardShortcut(.defaultAction)
+                // Esc closes it too (COMFORT 42): its changes are already undoable steps, so nothing is lost.
+                Button("") { close() }.keyboardShortcut(.cancelAction).frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
             }
             .padding(16)
         }

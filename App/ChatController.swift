@@ -43,7 +43,7 @@ final class ChatController {
     func send() {
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !running, let doc = document else { return }
-        guard let key = Keys.read(Provider.openRouter.id), !key.isEmpty else { error = L10n.t("chat.noKey"); SettingsWindow.show(); return }
+        guard let key = Keys.read(Provider.openRouter.id), !key.isEmpty else { error = L10n.t("chat.noKey"); SettingsWindow.show(.services); return }
         guard ChatNotice.accept() else { return }
         error = nil
         running = true

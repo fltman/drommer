@@ -37,7 +37,7 @@ final class PhoneController {
     /// Pairs a new room and shows its QR code. Old links stop working.
     func connect() {
         guard let origin = Self.origin, let secret = Self.secret else {
-            error = L10n.t("phone.notConfigured"); SettingsWindow.show(); return
+            error = L10n.t("phone.notConfigured"); SettingsWindow.show(.phone); return
         }
         disconnect()
         pairing = true
@@ -374,7 +374,7 @@ final class SMSController {
 
     func setEnabled(_ on: Bool) {
         if on, desk == nil { desk = makeDesk() }
-        guard let desk else { NSSound.beep(); SettingsWindow.show(); return }
+        guard let desk else { NSSound.beep(); SettingsWindow.show(.phone); return }
         let s = PresentationController.shared.session
         talk = s?.talk
         Task {
