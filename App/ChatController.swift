@@ -113,8 +113,8 @@ enum ChatNotice {
         let a = NSAlert()
         a.messageText = L10n.t("notice.chatTitle")
         a.informativeText = L10n.t("notice.textBody") + (ArchiveAccess.archive == nil ? "" : "\n\n" + L10n.t("notice.archive"))
-        a.addButton(withTitle: L10n.t("common.cancel"))
-        a.addButton(withTitle: L10n.t("notice.textAccept"))
+        a.addCancelButton()
+        a.addRiskyButton(L10n.t("notice.textAccept"))   // sends text to a service: the person's click, not Return
         guard a.runModal() == .alertSecondButtonReturn else { return false }
         TextNotice.set(Provider.openRouter.id, true)
         if ArchiveAccess.archive != nil { UserDefaults.standard.set(true, forKey: "ArchiveNoticeAccepted") }

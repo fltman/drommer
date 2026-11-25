@@ -2296,6 +2296,23 @@
         }
       }
     },
+    "import.reportListLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What was left out or changed"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det som utelämnades eller ändrades"
+          }
+        }
+      }
+    },
     "import.reportText": {
       "extractionState": "manual",
       "localizations": {

@@ -19,11 +19,8 @@ extension TalkDocument {
         a.alertStyle = .warning
         a.messageText = L10n.f("generated.removeTitle", unused.count)
         a.informativeText = L10n.t("generated.removeText")
-        let cancel = a.addButton(withTitle: L10n.t("common.cancel"))
-        cancel.keyEquivalent = "\r"
-        let remove = a.addButton(withTitle: L10n.t("generated.removeButton"))
-        remove.keyEquivalent = ""
-        remove.hasDestructiveAction = true
+        a.addCancelButton()
+        a.addRiskyButton(L10n.t("generated.removeButton"), destructive: true)
         let ids = unused.map(\.id)
         let go: (NSApplication.ModalResponse) -> Void = { [weak self] response in
             guard let self, response == .alertSecondButtonReturn else { return }

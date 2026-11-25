@@ -215,6 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         text.isEditable = false
         let scroll = NSScrollView(frame: text.frame)
         scroll.documentView = text
+        scroll.setAccessibilityLabel(L10n.t("import.reportListLabel"))
         scroll.hasVerticalScroller = true
         a.accessoryView = scroll
         a.addButton(withTitle: L10n.t("common.ok"))

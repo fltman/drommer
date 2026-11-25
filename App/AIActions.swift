@@ -19,11 +19,9 @@ enum PaidAsk {
         a.alertStyle = .warning
         a.messageText = title
         a.informativeText = what + "\n\n" + L10n.t("paid.unknownPrice")
-        let cancel = a.addButton(withTitle: L10n.t("common.cancel"))
-        cancel.keyEquivalent = "\r"
+        let cancel = a.addCancelButton()
         cancel.setAccessibilityIdentifier("paidCancel")
-        let go = a.addButton(withTitle: button)
-        go.keyEquivalent = ""
+        a.addRiskyButton(button)   // it costs money: never on Return
         if !accepted(service) {
             a.showsSuppressionButton = true
             a.suppressionButton?.title = L10n.t("paid.understandUnknown")
@@ -177,12 +175,15 @@ struct GenerateImageView: View {
     let close: () -> Void
     @State private var prompt = ""
     @State private var fromCurrent = false
+    @FocusState private var promptFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.t("ai.imageSheetTitle")).font(.title2.bold())
             TextField(L10n.t("ai.imagePrompt"), text: $prompt, axis: .vertical).lineLimit(3...8)
                 .accessibilityIdentifier("imagePrompt")
+                .focused($promptFocused)
+                .onAppear { promptFocused = true }   // the sheet exists to type into it
             if hasImage { Toggle(L10n.t("ai.fromCurrent"), isOn: $fromCurrent) }
             Text(L10n.t("paid.unknownPrice")).font(.caption).foregroundStyle(.secondary)
             HStack {

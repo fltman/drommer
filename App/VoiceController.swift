@@ -261,8 +261,8 @@ final class VoiceController {
             let a = NSAlert()
             a.messageText = L10n.t("notice.textTitle")
             a.informativeText = L10n.t("notice.textBody")
-            a.addButton(withTitle: L10n.t("common.cancel"))
-            a.addButton(withTitle: L10n.t("notice.textAccept"))
+            a.addCancelButton()
+            a.addRiskyButton(L10n.t("notice.textAccept"))
             guard a.runModal() == .alertSecondButtonReturn else { return }
             TextNotice.set(Provider.openRouter.id, true)
         }

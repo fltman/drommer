@@ -102,10 +102,8 @@ struct LibraryView: View {
         a.alertStyle = .warning
         a.messageText = L10n.f("library.deleteTitle", e.title.isEmpty ? L10n.t("studio.untitledSlide") : e.title)
         a.informativeText = L10n.t("library.deleteText")
-        a.addButton(withTitle: L10n.t("common.cancel"))
-        let delete = a.addButton(withTitle: L10n.t("library.deleteButton"))
-        delete.hasDestructiveAction = true
-        delete.keyEquivalent = ""
+        a.addCancelButton()
+        a.addRiskyButton(L10n.t("library.deleteButton"), destructive: true)
         if a.runModal() == .alertSecondButtonReturn {
             LibraryController.shared.remove(e.id)
             if selection == e.id { selection = nil }

@@ -605,3 +605,4 @@ status.kindError	Error	Fel
 status.kindWarning	Warning	Varning
 status.kindSuccess	Done	Klart
 status.kindLine	%1$@: %2$@	%1$@: %2$@
+import.reportListLabel	What was left out or changed	Det som utelämnades eller ändrades
