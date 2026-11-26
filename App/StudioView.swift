@@ -58,8 +58,8 @@ struct StudioView: View {
         .background(Theme.background)
         .background(GeometryReader { g in
             Color.clear
-                .onAppear { model.narrow = g.size.width < 1080 }
-                .onChange(of: g.size.width) { model.narrow = g.size.width < 1080 }
+                .onAppear { setNarrow(g.size.width) }
+                .onChange(of: g.size.width) { setNarrow(g.size.width) }
         })
         .tint(Theme.accent)   // Nattblå as the tint: text buttons and picker values are drawn in it (5.7 : 1); segmented controls, which put white text on it, take the fill themselves
         .onAppear { updateSubtitle() }
@@ -69,10 +69,23 @@ struct StudioView: View {
         }
     }
 
+    /// Narrow only when it changes, and after this layout pass: state set while the window lays out re-renders the
+    /// slide list while its table is still loading ("reentrant operation in its NSTableView delegate", 3 s after
+    /// opening the 250-slide talk).
+    func setNarrow(_ width: CGFloat) {
+        let narrow = width < 1080
+        guard narrow != model.narrow else { return }
+        DispatchQueue.main.async { if model.narrow != narrow { model.narrow = narrow } }
+    }
+
     /// "5 slides · 20 min", small beside the talk's name at the top left (Glimmer: the size and zoom beside its name).
+    /// Set only when it changes, after this pass (the title bar lays out again when it is set).
     func updateSubtitle() {
         let t = model.talk
-        document.windowControllers.first?.window?.subtitle = L10n.f("studio.subtitle", t.slides.count, t.settings.duration)
+        let subtitle = L10n.f("studio.subtitle", t.slides.count, t.settings.duration)
+        DispatchQueue.main.async {
+            if let w = document.windowControllers.first?.window, w.subtitle != subtitle { w.subtitle = subtitle }
+        }
     }
 }
 

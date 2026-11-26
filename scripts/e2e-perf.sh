@@ -87,6 +87,20 @@ else:
 PY2
 }
 launch -DrommerTestHitchMeter YES; findport || { echo "no agent API" >&2; exit 1; }
+# Everything after this needs the guest frontmost (safemenu, axpress: frontmost pid only). An app that holds the focus
+# (Terminal left in front, 2026-11-26) can refuse it: stop now, and say so, rather than after a minute of waiting.
+front
+frontmost=$(swift - <<'SWIFT'
+import AppKit
+let a = NSWorkspace.shared.frontmostApplication
+print("\(a?.processIdentifier ?? 0) \(a?.localizedName ?? "?")")
+SWIFT
+)
+if [[ "${frontmost%% *}" != "$PID" ]]; then
+  say "the guest can't come to the front: ${frontmost#* } holds the focus. Leave the Finder in front before stepping away, then run again."
+  stopapp; sleep 1; scripts/guest-clean.sh >/dev/null 2>&1
+  exit 75
+fi
 mem "at launch"
 S_OPEN=$(snap)
 # The agent server's idle close, both ways, in the background while the run goes on (about 50 s).
@@ -286,6 +300,8 @@ dupslides=$(curl -s "$BASE/api/v1/documents" | j 'next((x["slides"] for x in d["
 
 wait $IDLE 2>/dev/null; cat "$OUT/idle.txt" | tee -a "$REPORT"
 quitapp
+# AppKit's warning that a table view was changed during its own update (a future assert): how often this run.
+say "NSTableView reentrancy warnings: $(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null || echo 0)"
 # The guest's own container goes again (scripts/guest-clean.sh: only com.brattoo.drommer.debug.guest).
 sleep 1
 scripts/guest-clean.sh >/dev/null 2>&1 && say "guest cleaned" || say "guest not cleaned (still running?)"
