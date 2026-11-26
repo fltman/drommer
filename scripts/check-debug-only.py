@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Test hooks are compiled out of Release: every use of a `DrommerTest…` launch argument (and type, such as
-DrommerTestHitchMeter), of `PaidStub`, and of the host's `debugStatus` (the status endpoint's "debug" field) in App/
+DrommerTestHitchMeter), of `PaidStub`, and of the host's `debugStatus` (the status endpoint's "debug" field) and `debugAction` (the
+POST /api/v1/debug/{name} test hooks) in App/
 must sit inside an `#if DEBUG` block (with no `#else` branch between). Run by scripts/test.sh. A Release binary isn't
 built here (no release builds without Anders's yes), so this reads the source, the only place they can come from."""
 import os, re, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-pattern = re.compile(r'DrommerTest[A-Za-z]+|\bPaidStub\b|\bdebugStatus\b')
+pattern = re.compile(r'DrommerTest[A-Za-z]+|\bPaidStub\b|\bdebugStatus\b|\bdebugAction\b')
 problems = []
 for name in sorted(os.listdir(os.path.join(root, "App"))):
     if not name.endswith(".swift"):

@@ -130,6 +130,18 @@ final class AppAgentHost: AgentHost {
     var processID: Int32 { ProcessInfo.processInfo.processIdentifier }
     #if DEBUG
     var debugStatus: [String: Any]? { DrommerTestHitchMeter.shared.status }
+
+    /// e2e-perf's first write of a new talk: saves it (Save As) to a fixed file in this app's own container, without a
+    /// panel, through the same save path a person's save takes (on another thread). Debug only.
+    func debugAction(_ name: String, document: AgentDocument?) -> [String: Any]? {
+        guard name == "save-to-container", let doc = document as? TalkDocument, let type = doc.fileType else { return nil }
+        let url = FileManager.default.temporaryDirectory.appending(path: "first-write-\(doc.agentID).drommer")
+        try? FileManager.default.removeItem(at: url)
+        doc.save(to: url, ofType: type, for: .saveAsOperation) { error in
+            if let error { NSLog("debug save-to-container failed: %@", error.localizedDescription) }
+        }
+        return ["saving": url.lastPathComponent]
+    }
     #endif
 
     /// Talk documents, frontmost first.

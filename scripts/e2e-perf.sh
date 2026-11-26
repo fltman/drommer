@@ -2,7 +2,8 @@
 # Performance with a big invented talk, part 2 (windows, ≤6 min): the 250-slide talk scripts/perf.sh made
 # (build/perf/Big Invented Talk.drommer, invented text and generated pictures), opened in a run copy of today's build.
 # Measures how long the talk takes to open, memory (physical footprint) at each stage, scrolling the slide list, the
-# stage's transitions (Next ×20), and a save after one small edit. Hitches are measured as the main thread's answers
+# stage's transitions (Next ×20), a save after one small edit, and a new talk's first write (120 photos, every byte new,
+# through the Debug save hook). Hitches are measured as the main thread's answers
 # to GET /api/v1/status (scripts/perf-poll.py), each phase twice, polled every 20 ms and every 200 ms, since the polls
 # are main-thread work themselves. Instruments (xctrace --attach) needs Developer Mode, which stays off (a security
 # setting), so it is tried only with DROMMER_XCTRACE=1 on a Mac where that is already allowed. Drömmer's own windows only; nothing
@@ -149,6 +150,35 @@ m = json.load(open(os.path.join(sys.argv[1], "manifest.json")))
 s = m["talk"]["slides"][0]
 print("saved title:", s.get("content", s).get("title"))
 PY
+
+# A new talk's first write (every byte new): 120 of the big talk's photos in a new talk, saved through the Debug hook
+# to a fixed file in this app's own container (no panel), the same save path a person's save takes, with the main
+# thread's answers and frames measured while it writes.
+D2=$(post /api/v1/documents '{"name": "First Write"}' | j 'd["document"]["id"]')
+STEPS="" n=0
+for f in "$SRC"/media/*.jpg(N[1,120]); do
+  A=$(curl -s -X POST $H -H 'Content-Type: image/jpeg' --data-binary @"$f" "$BASE/api/v1/documents/$D2/media?name=photo-$n.jpg" | j 'd["asset"]["id"]')
+  STEPS+="${STEPS:+,}{\"op\": \"slide_add\", \"params\": {\"fields\": {\"title\": \"Photo $n\", \"media\": {\"kind\": \"image\", \"asset\": \"$A\"}}}}"
+  n=$(( n + 1 ))
+done
+post "/api/v1/documents/$D2/steps" "{\"steps\": [$STEPS]}" >/dev/null
+say "first write: a new talk with $n photos"
+WRITTEN="$HOME/Library/Containers/com.brattoo.drommer.debug/Data/tmp/first-write-$D2.drommer"
+python3 -I scripts/perf-poll.py "$BASE" 12 "first write, polled every 20 ms" "$OUT/poll-first.txt" 20 >"$OUT/poll-first.line" &
+POLL=$!
+S0=$(snap)
+sleep 1
+t0=$(python3 -I -c 'import time; print(time.time())')
+post /api/v1/debug/save-to-container "{\"document\": \"$D2\"}" >/dev/null
+for i in {1..400}; do [[ -f "$WRITTEN/manifest.json" ]] && break; sleep 0.05; done
+t1=$(python3 -I -c 'import time; print(time.time())')
+if [[ -f "$WRITTEN/manifest.json" ]]; then
+  say "first write: on disk after $(python3 -I -c "print(round(($t1 - $t0) * 1000))") ms, $(du -sm "$WRITTEN" | cut -f1) MB"
+else say "first write: no file after 20 s"; fi
+wait $POLL; cat "$OUT/poll-first.line" | tee -a "$REPORT"
+hitches "frames, first write" "$S0"
+# The test's own file, in the app's own container, goes again.
+[[ "$WRITTEN" == "$HOME/Library/Containers/com.brattoo.drommer.debug/Data/tmp/first-write-"*.drommer ]] && rm -rf "$WRITTEN"
 
 quitapp
 say "report: $REPORT"

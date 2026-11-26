@@ -87,6 +87,7 @@ public protocol AgentDocument: AnyObject {
 
 public extension AgentHost {
     var debugStatus: [String: Any]? { nil }
+    func debugAction(_ name: String, document: AgentDocument?) -> [String: Any]? { nil }
 }
 
 /// The running app, as the API sees it.
@@ -95,6 +96,9 @@ public protocol AgentHost: AnyObject {
     /// Measurements a Debug build adds to GET /api/v1/status under "debug" (its hitch meter); nil, and absent from
     /// the status, otherwise. Release never has it (the default below; the app's own is inside #if DEBUG).
     var debugStatus: [String: Any]? { get }
+    /// A Debug build's test hook, POST /api/v1/debug/{name} (e2e-perf: save a talk to a fixed file in the app's own
+    /// container, without a panel); nil, a 404, otherwise and always in Release. Not in the register: it is a test's.
+    func debugAction(_ name: String, document: AgentDocument?) -> [String: Any]?
     var appVersion: String { get }
     var bundleID: String { get }
     var processID: Int32 { get }
@@ -286,6 +290,14 @@ public enum AgentRouter {
             default:
                 throw .methodNotAllowed(r.method, ["GET", "POST"])
             }
+        case let p where p.count == 4 && p[0] == "api" && p[1] == "v1" && p[2] == "debug":
+            try only("POST"); try noQuery()
+            let body = r.body.isEmpty ? [:] : try jsonObject(r.body)
+            let doc = (body["document"] as? String).flatMap { id in host.openDocuments.first { $0.agentID.caseInsensitiveCompare(id) == .orderedSame } }
+            guard let answer = host.debugAction(p[3], document: doc) else {
+                throw .notFound("No debug action \(p[3]) in this build.")
+            }
+            return .json(answer)
         case let p where p.count >= 4 && p[0] == "api" && p[1] == "v1" && p[2] == "documents":
             guard let doc = host.openDocuments.first(where: { $0.agentID.caseInsensitiveCompare(p[3]) == .orderedSame }) else {
                 throw .notFound("No open talk with id \(p[3]). GET /api/v1/documents lists them.")

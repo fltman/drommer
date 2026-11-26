@@ -54,6 +54,8 @@ final class FakeDocument: AgentDocument {
 @MainActor
 final class FakeHost: AgentHost {
     var debugStatus: [String: Any]?
+    var debugActions: [String: (AgentDocument?) -> [String: Any]] = [:]
+    func debugAction(_ name: String, document: AgentDocument?) -> [String: Any]? { debugActions[name]?(document) }
     var installedRequirements: [String: Bool] = ["apple-speech-en-US": true]
     let appVersion = "0.1.0"
     let bundleID = "com.brattoo.drommer.debug"
@@ -199,6 +201,18 @@ struct Client {
         #expect(app["name"] as? String == "Drommer" && app["bundleID"] as? String == "com.brattoo.drommer.debug")
         #expect(s["port"] as? Int == 9004 && s["pid"] as? Int == 4242)
         #expect(s["debug"] == nil)   // only a Debug build's hitch meter adds it
+    }
+
+    /// A Debug build's test hook answers; without one (Release) the route is a plain 404.
+    @Test func debugActionsOnlyWhereTheBuildHasThem() {
+        let c = Client()
+        let id = c.newTalk()
+        #expect(c.call("POST", "/api/v1/debug/save-to-container", json: ["document": id]).status == 404)
+        var seen: String?
+        c.host.debugActions["save-to-container"] = { doc in seen = doc?.agentID; return ["saving": "first-write.drommer"] }
+        let r = c.call("POST", "/api/v1/debug/save-to-container", json: ["document": id])
+        #expect(r.status == 200 && r.object?["saving"] as? String == "first-write.drommer" && seen == id)
+        #expect(c.call("GET", "/api/v1/debug/save-to-container").status == 405)
     }
 
     @Test func aDebugBuildsMeterShowsInTheStatus() {
