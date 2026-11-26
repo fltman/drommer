@@ -25,6 +25,9 @@ final class PresentationController {
     /// The last change a sibling or agent made, for the presenter window.
     var lastRequest: String?
     let player = StagePlayer()
+    /// The presenter's next-step preview's player: one, never playing. NextPreview made a new StagePlayer (an AVPlayer)
+    /// at every drawing, and memory grew 10–28 MB with each Present/Stop.
+    let previewPlayer = StagePlayer()
     /// The app is quitting: windows close without ending the talk, and the journal stays.
     @ObservationIgnored var quitting = false
 
@@ -173,6 +176,11 @@ final class PresentationController {
         NSCursor.unhide()
         stage?.close()
         presenter?.close()
+        // The windows' SwiftUI content goes now, whatever may still hold a window: its views, their timelines and
+        // the stage's pictures are let go with it (memory grew with each Present/Stop).
+        stage?.contentViewController = nil
+        presenter?.contentViewController = nil
+        previewPlayer.stop()
         try? journal.clear()
         lastStepChange = nil
         releaseAutosaves()   // what waited while presenting is autosaved now

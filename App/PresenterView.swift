@@ -166,7 +166,7 @@ struct NextPreview: View {
         if session.steps.indices.contains(next) {
             var n = session
             let _ = try? n.apply(.goto(next))
-            StageView(stage: n.stage, transition: .dissolve, media: controller.media, player: StagePlayer(), compact: true)
+            StageView(stage: n.stage, transition: .dissolve, media: controller.media, player: controller.previewPlayer, compact: true)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
