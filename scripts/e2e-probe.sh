@@ -112,16 +112,6 @@ PY2
   probe_open "250 slides, plain only" "$TALK" "plain"
   probe_open "250 slides, commands only" "$TALK" "commands"
   probe_open "10 slides, every part" "$SMALL" "$all"
-  probe_open_deferred() {  # the variant: the List made on the turn after the window's first layout
-    local w0=$(warnings)
-    launch -DrommerTestHitchMeter YES -DrommerTestSlideListDeferred YES; findport || { say "deferred: no API"; return; }
-    in_front
-    /usr/bin/open -a "$APP" "$1"; sleep 5
-    quitapp >/dev/null
-    say "reentrancy at open, $2, the List deferred a turn: $(( $(warnings) - w0 ))"
-  }
-  probe_open_deferred "$TALK" "250 slides"
-  probe_open_deferred "$SMALL" "10 slides"
 fi
 
 # 3. present-start #2 (e) (PROBE_GAP=1): the windows' views come on later run-loop turns. A Stop, or a Stop and a new
