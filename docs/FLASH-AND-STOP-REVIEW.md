@@ -91,3 +91,17 @@ passes).
 4. S2 and S5.
 5. F4 (the person's own films), after the rest; it needs a film to try on (an invented one, made with `ffmpeg` from
    generated frames).
+
+## Status (2026-11-26, all unbuilt until the build turn)
+
+| Fix | Commit | Test |
+|---|---|---|
+| F1 the stage paced, key repeats dropped | 81697fa | `FlashTests` (20 Nexts in a second: > 3 flashes unpaced, ≤ 3 changes paced), `SessionTests` (repeats) |
+| S1 a late end leaves a newer step alone | 5b9b9b1 | `WindowStepTests` |
+| S3 chat Stop cancels; a late answer kept with Apply | f1d356a | `ChatTests.stopDuringTheLastRoundKeepsTheAnswerUnapplied`, `stopCancellingTheRequest` |
+| S4 nothing after Stop Listening | ed52d7e | `ListenGateTests` |
+| F3 the glitch proven | 03411c5 | `GlitchFlashTests` (60 Hz over 15 s, grey/white/black, Reduce Motion) |
+| F2 the swirl measured | 9e35932 | `SwirlFlashTests` (three hard pairs at particle size); softening and the Talk Settings warning only if a pair fails |
+| S2 Translate paid, kept | 1b19508 | `PaidResultsTests.aTranslationThatCameIsKeptForTheSameText` |
+| S5 captions done before Stop are used, said so | 8237030 | `JammerStopAfterDoneTests` |
+| F4 the person's films | 49e6642 | `FilmFlashTests` (invented films via AVAssetWriter) |
