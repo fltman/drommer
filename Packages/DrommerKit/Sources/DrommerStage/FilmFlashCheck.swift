@@ -16,25 +16,29 @@ public enum FilmFlashCheck {
 
     static let columns = 32, rows = 18
 
-    /// nil when the film can't be read (no picture track, damaged) or the check was cancelled.
+    /// nil when the film can't be read (no picture track, damaged) or the check was cancelled. macOS 27's reader:
+    /// outputProvider(for:), start() and Provider.next(), each frame's pixels through withUnsafeSampleBuffer.
     public static func check(_ url: URL, maxFPS: Double = 30) async -> Finding? {
         let asset = AVURLAsset(url: url)
         guard let track = try? await asset.loadTracks(withMediaType: .video).first, let reader = try? AVAssetReader(asset: asset) else { return nil }
         let out = AVAssetReaderTrackOutput(track: track, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
-        // add, startReading and copyNextSampleBuffer are deprecated in macOS 27 for outputProvider(for:), start() and
-        // Provider.next(); they still work, and move over at a build turn where the new calls can be compiled step by
-        // step (the documentation doesn't show how a frame's pixels come out of CMReadySampleBuffer).
         guard reader.canAdd(out) else { return nil }
-        reader.add(out)
-        guard reader.startReading() else { return nil }
+        let provider = reader.outputProvider(for: out)
+        do { try reader.start() } catch { return nil }
         var lum = FlashCounter.Stream(cells: columns * rows), red = FlashCounter.Stream.red(cells: columns * rows)
         var last = -Double.infinity
-        while let sample = out.copyNextSampleBuffer() {
+        while true {
             if Task.isCancelled { reader.cancelReading(); return nil }
-            let t = CMSampleBufferGetPresentationTimeStamp(sample).seconds
-            guard t.isFinite, t - last >= 1 / maxFPS - 1e-6, let picture = CMSampleBufferGetImageBuffer(sample) else { continue }
+            let next: CMReadySampleBuffer<CMSampleBuffer.DynamicContent>?
+            do { next = try await provider.next() } catch { return nil }
+            guard let sample = next else { break }
+            let t = sample.presentationTimeStamp.seconds
+            guard t.isFinite, t - last >= 1 / maxFPS - 1e-6 else { continue }
+            let cells: ([Double], [Double])? = sample.withUnsafeSampleBuffer { buffer in
+                CMSampleBufferGetImageBuffer(buffer).map(grid)
+            }
+            guard let (l, r) = cells else { continue }
             last = t
-            let (l, r) = grid(picture)
             lum.add(FlashCounter.Frame(time: t, cells: l))
             red.add(FlashCounter.Frame(time: t, cells: r))
         }
