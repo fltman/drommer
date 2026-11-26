@@ -46,7 +46,7 @@ import UniformTypeIdentifiers
         return value
     }
 
-    @Test func bigTalk() async throws {
+    @Test func bigTalk() throws {
         var report: [String] = []
         let c = Client()
         let id = c.newTalk()
@@ -120,8 +120,14 @@ import UniformTypeIdentifiers
         time("present: folder ready for the stage", &report) {
             presenting.start(talk, sources: sources, bytes: { _ in nil })
         }
+        // Waited for by watching the folder, not with await: an async bigTalk crashes the compiler in release
+        // (swift-frontend, LLVM CoroSplit, 2026-11-26). The copy runs off the main thread, so this is its own time.
         let fillStart = ContinuousClock.now
-        await presenting.waitForFill()
+        let wanted = Set(talk.assets.map(\.file))
+        while Set((try? FileManager.default.contentsOfDirectory(atPath: stageDir.path)) ?? []).isSuperset(of: wanted) == false,
+              ContinuousClock.now - fillStart < .seconds(60) {
+            Thread.sleep(forTimeInterval: 0.005)
+        }
         let fill = ContinuousClock.now - fillStart
         report.append("present: background copy of the rest".padding(toLength: 46, withPad: " ", startingAt: 0)
                       + String(format: "%9.1f ms", Double(fill.components.attoseconds) / 1e15 + Double(fill.components.seconds) * 1000))
