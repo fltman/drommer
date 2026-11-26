@@ -31,7 +31,7 @@ struct StudioView: View {
                         Canvas(content: content, id: id, talk: model.talk, document: document, player: player)
                     } else {
                         EmptyState(text: L10n.t(model.talk.slides.isEmpty ? "studio.empty" : (model.selected.count > 1 ? "studio.manySelected" : "studio.noSelection")))
-                            .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true }
+                            .mediaDrop(document, as: .newSlides)
                     }
                     Omnibar(model: model, document: document)
                         .frame(maxWidth: 760)
@@ -217,7 +217,7 @@ struct Canvas: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(targeted ? Theme.accent : Theme.edge, lineWidth: targeted ? 3 : 1))
                 .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
-                .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .onSlide(id)); return true } isTargeted: { targeted = $0 }
+                .mediaDrop(document, as: .onSlide(id), targeted: $targeted)
                 .accessibilityLabel(L10n.t("studio.canvas"))
                 .onAppear { syncFilm() }
                 .onChange(of: content.media) { syncFilm() }
@@ -335,7 +335,7 @@ struct SlideList: View {
                 .onCutCommand { document.cutSelection() }
                 .onPasteCommand(of: [SlideClip.type, .fileURL]) { providers in document.paste(providers) }
         }
-        .when(has("drop")) { $0.dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true } }
+        .when(has("drop")) { $0.mediaDrop(document, as: .newSlides) }
         .when(has("overlay")) { $0.overlay {
             if model.talk.slides.isEmpty {
                 Text(L10n.t("studio.listEmpty")).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()

@@ -49,10 +49,15 @@ struct LibraryView: View {
                     }
                     .accessibilityElement(children: .combine)
                     .tag(e.id)
-                    .contextMenu {
-                        Button(L10n.t("library.add")) { add(e.id) }.disabled(frontTalk == nil)
+                }
+                // A click chooses a slide, a double-click (or Return) adds it to the talk in front (COMFORT 38).
+                .contextMenu(forSelectionType: UUID.self) { ids in
+                    if let id = ids.first, let e = library.library.slide(id) {
+                        Button(L10n.t("library.add")) { add(id) }.disabled(frontTalk == nil)
                         Button(L10n.t("library.delete")) { confirmDelete(e) }
                     }
+                } primaryAction: { ids in
+                    if let id = ids.first, frontTalk != nil { add(id) }
                 }
                 .frame(minWidth: 260)
                 .scrollContentBackground(.hidden)
