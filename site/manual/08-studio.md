@@ -39,6 +39,8 @@ Under the slide is a field that says **Describe a change, or type a command…**
 
 Each change is one step in Edit › Undo, named after what it changed. A text field saves when you press Return or leave it; Esc lets your typing go. Switching slides never loses what you typed.
 
+Saving writes on another thread, so the window goes on working while a talk with many pictures is written; the footer says **Saving…** if it takes more than a moment.
+
 - **Slide:** title and second line, whether the title shows on the stage, Skip When Presenting, the slide's own entrance (or Follow the Talk), and a QR code with its corner.
 - **Media:** what the slide shows: nothing, an image, a film, a web page, a link (opened from the presenter window, not shown on the stage), the green terminal intro, or an audience poll (a question of at most 180 characters and 2–6 different options of at most 80). Images and films: Choose Image…/Choose Film…, Fill the Stage; films also Start by Itself and a blurred copy behind. A silent background film can go behind any slide.
 - **Notes:** speaker notes (one per line), question, cue, summary, key points, keywords, and the source. Only you see these: never the audience or the handout.

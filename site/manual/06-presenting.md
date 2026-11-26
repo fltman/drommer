@@ -34,6 +34,8 @@ A film that doesn't start by itself waits on its slide without controls: the fir
 
 If Drömmer stops while presenting (it crashes, the Mac restarts, or you quit it), the next start asks in a small window whether to **Continue the Talk**: the stage opens on the same step with the same timer, and a film waits for you before it plays again. Its images and films come from the saved talk; if that talk has been moved or deleted since, the slides whose media can't be found show without it, and the presenter window says how many. **Start Over** forgets it. The menus keep working while the question is open.
 
+While you present and move through the talk, the talk you edit isn't autosaved in the middle of it, so a save never takes time from the stage: the autosave waits until you stop presenting, or until a minute has passed without a step change (Hold doesn't count as one). File › Save (⌘S) still saves at once, and so do closing the talk and quitting.
+
 ## Agents during a talk
 
 Agents and the other apps can't move a talk you are presenting until you turn on **Allow Agent Control** in the presenter window. It is off at every start, and you can turn it off at any time. An agent can never start presenting, open the stage or start the microphone. When one moves the talk, the presenter window says who.
