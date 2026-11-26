@@ -54,7 +54,7 @@ import Testing
         media.pace = { await gate.wait() }
         var asked = 0
         media.start(f.talk, sources: [f.package], bytes: { _ in asked += 1; return nil })
-        #expect(f.placed.count == 4 && asked == 0)   // nothing read into memory: all from the package
+        #expect(f.placed.count == 1 && asked == 0)   // the first step's file only; nothing read into memory
         gate.open()
         #expect(media.files.count == 250 && media.missing == 0)
         await media.waitForFill()
@@ -77,7 +77,7 @@ import Testing
         try s.apply(.goto(s.steps.count - 1))
         media.prepare(s)
         #expect(f.placed.contains(f.last))
-        #expect(f.placed.count == 5)   // the four at once and this one: the background copy hasn't moved
+        #expect(f.placed.count == 2)   // the first at once and this one: the background copy hasn't moved
         media.pace = {}
         try s.apply(.goto(100))
         let ahead = media.prepare(s)
@@ -86,14 +86,14 @@ import Testing
         #expect(f.placed.isSuperset(of: [f.talk.assets[101].file, f.talk.assets[102].file]))
     }
 
-    /// A crash after 4 of 250 files: Continue places the other 246 again from the package.
+    /// A crash after 1 of 250 files: Continue places the other 249 again from the package.
     @Test func continueAfterACrashFindsEveryFile() async throws {
         let f = try Fixture()
         defer { f.remove() }
         let before = PresentingMedia(folder: f.folder)
         before.pace = Self.held
         before.start(f.talk, sources: [f.package], bytes: { _ in nil })
-        #expect(f.placed.count == 4)
+        #expect(f.placed.count == 1)
         // The app is gone (the folder and the journal stay); the next launch continues at step 120.
         var s = Session(presenting: f.talk)
         try s.apply(.goto(120))
@@ -117,7 +117,7 @@ import Testing
         before.start(f.talk, sources: [f.package], bytes: { _ in nil })
         let after = PresentingMedia(folder: f.folder)
         after.resume(f.talk, sources: [], at: Session(presenting: f.talk))
-        #expect(after.missing == 6 && after.files.count == 4)
+        #expect(after.missing == 9 && after.files.count == 1)
         before.stop()
     }
 
@@ -179,7 +179,7 @@ import Testing
         media.pace = Self.held
         media.start(f.talk, sources: [f.package], bytes: { _ in nil })
         defer { media.stop() }
-        #expect(f.placed.count == 4 && media.files.count == 250 && media.missing == 0)
+        #expect(f.placed.count == 1 && media.files.count == 250 && media.missing == 0)
     }
 
     @Test func aLibrarySlideBringsItsMedia() throws {

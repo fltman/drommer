@@ -33,7 +33,7 @@ public final class PresentingMedia {
 
     /// Presenting starts. `sources` are the saved package's media folder (empty for a talk never saved); `bytes`
     /// gives a file's bytes from the document, for media not saved yet.
-    public func start(_ talk: Talk, sources: [URL], atOnce: Int = 4, bytes: @escaping (String) -> Data?) {
+    public func start(_ talk: Talk, sources: [URL], atOnce: Int = 1, bytes: @escaping (String) -> Data?) {
         stop()
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         self.sources = sources
