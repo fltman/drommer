@@ -9,7 +9,10 @@
 # The picture on the slide is generated here: invented material.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-APP="$PWD/build/dd/Build/Products/Debug/Drommer.app"
+# The guest copy (com.brattoo.drommer.debug.guest): its own container, never the Debug build's (2026-11-26).
+APP=$(scripts/guest-copy.sh) || { echo "no guest copy" >&2; exit 1; }
+FIRST="$PWD/build/guest/first-runs/e2e"
+[[ -e "$FIRST" ]] || { echo "first run of e2e.sh in the guest copy (com.brattoo.drommer.debug.guest)"; mkdir -p "${FIRST:h}"; : > "$FIRST"; }
 OUT="$PWD/build/e2e"
 # The helper tools, built beforehand by scripts/build-tools.sh under the build lock: a GUI run compiles nothing.
 BIN="$PWD/build/perf/bin"
@@ -81,3 +84,6 @@ sleep 1
 WID=$("$BIN/windowid" "$PID" --largest 2>/dev/null)
 if [[ "$WID" != 0 ]]; then screencapture -x -o -l "$WID" "$OUT/window.png" && echo "window picture: $OUT/window.png"; else echo "no window found to picture"; fi
 echo "e2e: done"
+# The guest stopped (its pid only), then its own container goes again.
+kill $PID 2>/dev/null || true; for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.25; done
+scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"

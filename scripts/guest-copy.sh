@@ -2,7 +2,8 @@
 # A copy of the Debug build for a visiting test (another app's session trying a round trip against Drömmer): the
 # same program under a bundle id of its own, com.brattoo.drommer.debug.guest (SIBLINGS.md §1).
 #
-#   scripts/guest-copy.sh        → prints the copy's path (build/guest/Drommer.app)
+#   scripts/guest-copy.sh                      → prints the copy's path (build/guest/Drommer.app)
+#   scripts/guest-copy.sh <source.app> <name>  → a copy of another Debug build (build/guest/<name>/Drommer.app)
 #
 # Drömmer is sandboxed, so the id gives the copy its own container (~/Library/Containers/com.brattoo.drommer.debug.guest):
 # settings, saved windows, autosaved talks and Keychain items stay apart from the real app and the Debug build.
@@ -12,11 +13,11 @@
 # Make the copy again after every rebuild. Afterwards: scripts/guest-clean.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-SRC="$PWD/build/dd/Build/Products/Debug/Drommer.app"
-OUT="$PWD/build/guest/Drommer.app"
+SRC="${1:-$PWD/build/dd/Build/Products/Debug/Drommer.app}"
+OUT="$PWD/build/guest/${2:+$2/}Drommer.app"
 [[ -d "$SRC" ]] || { echo "Build the app first (scripts/build.sh)." >&2; exit 1; }
 for i in {1..150}; do [[ -d "$PWD/build/.building" ]] || break; sleep 2; done   # never copy a half-written build
-mkdir -p "$PWD/build/guest"
+mkdir -p "${OUT:h}"
 if [[ -d "$OUT" ]]; then mv "$OUT" "$PWD/build/guest/old-$$.app"; fi   # replaced, not deleted in place
 cp -R "$SRC" "$OUT"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.brattoo.drommer.debug.guest" "$OUT/Contents/Info.plist"

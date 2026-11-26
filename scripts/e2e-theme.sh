@@ -45,7 +45,7 @@ pictures() {  # pictures <label> [launch arguments…]
   menu "Play" "Stop Presenting"; sleep 1
   quitapp
 }
-APP="$ROOT/build/theme-before/Drommer.app" pictures before
+APP=$(scripts/guest-copy.sh "$ROOT/build/theme-before/Drommer.app" before) pictures before   # the guest copy of the build from before
 unset APP
 pictures after
 # The light pair: Settings and a sheet (the dark windows stay dark).
@@ -55,3 +55,5 @@ menu "Drömmer" "Settings…"; sleep 1.2; shot settings-light.png "Settings"
 menu "File" "Talk Settings…"; sleep 1.2; shotsheet talk-settings-light.png
 quitapp
 echo "e2e-theme: done"
+# The guest's own container goes again.
+scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"

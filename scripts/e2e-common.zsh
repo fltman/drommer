@@ -2,16 +2,18 @@
 # The rules: the series' GUI lock is held; Anders has been idle 90 s before each step; the stage only ever opens in a
 # window on the main screen; no sound; invented material; pictures of Drömmer's own windows only; menu presses via
 # safemenu, button presses via axpress (AXPress); the app is quit from its menu, and only the pid started here is stopped.
-APP="${APP:-$PWD/build/dd/Build/Products/Debug/Drommer.app}"
-# Each run starts its own copy of the app, taken when no build is writing it (scripts/build.sh's marker), so a
-# rebuild during the run can't change the program under it.
 # A build running now: step back at once (75) rather than hold the GUI lock while it runs (series lock order,
 # the-apps 435a372: build, release, then GUI).
 [[ -d build/.building ]] && { echo "a build is running; build first, then run" >&2; exit 75; }
-if [[ "$APP" == "$PWD/build/dd/Build/Products/Debug/Drommer.app" ]]; then
-  RUNCOPY="$PWD/build/run-copy/$(basename "${OUT:-run}")/Drommer.app"
-  rm -rf "$RUNCOPY"; mkdir -p "${RUNCOPY:h}"; cp -R "$APP" "$RUNCOPY"; APP="$RUNCOPY"
-fi
+# GUI tests run only in a guest copy (the series' rule; 2026-11-26): com.brattoo.drommer.debug.guest has a container of
+# its own, so a test never writes into, or deletes from, the Debug build's or the real app's. A script that names no
+# app gets today's build as the guest copy (a copy, so a rebuild during the run can't change the program under it).
+APP="${APP:-$(scripts/guest-copy.sh)}" || { echo "no guest copy" >&2; exit 1; }
+[[ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Contents/Info.plist" 2>/dev/null)" == com.brattoo.drommer.debug.guest ]] \
+  || { echo "Not the guest copy: $APP. GUI tests run only in scripts/guest-copy.sh's copy." >&2; exit 1; }
+# Said once per script, in its log: its first run in the guest copy (the scripts moved on 2026-11-26 are tried then).
+FIRST="$PWD/build/guest/first-runs/${ZSH_ARGZERO:t:r}"
+[[ -e "$FIRST" ]] || { echo "first run of ${ZSH_ARGZERO:t} in the guest copy (com.brattoo.drommer.debug.guest)"; mkdir -p "${FIRST:h}"; : > "$FIRST"; }
 TOOLS="$HOME/Projekt/the-apps/tools"
 # The helper tools, built beforehand by scripts/build-tools.sh under the build lock: a GUI run compiles nothing.
 BIN="$PWD/build/perf/bin"
