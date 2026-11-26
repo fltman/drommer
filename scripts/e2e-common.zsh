@@ -132,10 +132,11 @@ quitapp() {
   sleep 1
   if kill -0 $PID 2>/dev/null; then
     swift scripts/axbuttons.swift --pid "$PID" || true
-    for b in "Discard Changes" "Delete" "Don't Save" "Delete All" "Radera" "Spara inte"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    # "Delete Copy": an unsaved duplicate (File › Duplicate) asks with its own button.
+    for b in "Discard Changes" "Delete" "Delete Copy" "Don't Save" "Delete All" "Radera" "Radera kopia" "Spara inte"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
     sleep 1
     # A second dialog (one talk after another): the same once more.
-    kill -0 $PID 2>/dev/null && for b in "Delete" "Don't Save" "Radera" "Spara inte"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    kill -0 $PID 2>/dev/null && for b in "Delete" "Delete Copy" "Don't Save" "Radera" "Radera kopia" "Spara inte"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
   fi
   for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
   kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu (a dialog may be open)" || { echo "quit from the menu"; rm -f "$PIDFILE"; }
