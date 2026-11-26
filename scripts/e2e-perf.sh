@@ -32,6 +32,9 @@ if pgrep -f 'com.brattoo.drommer.debug|Drommer.app/Contents/MacOS/Drommer' >/dev
 TALKDIR="$ROOT/build/e2e-perf-talk"; rm -rf "$TALKDIR"; mkdir -p "$TALKDIR"
 TALK="$TALKDIR/Big Invented Talk.drommer"; cp -R "$SRC" "$TALK"
 REPORT="$OUT/report.txt"; : > "$REPORT"
+# DROMMER_PERF_SHORT=1: the run that has to fit between Anders leaving and his screen locking: one scrolling round,
+# Next with and without decoding ahead, no A/B (settled 2026-11-26: the blur isn't it); the saves, autosave and memory stay.
+SHORT=${DROMMER_PERF_SHORT:-0}
 say() { echo "$*" | tee -a "$REPORT"; }
 mem() { say "memory ${(r:22:)1} $("$BIN/footprint" "$PID")"; }
 poll() { python3 -I scripts/perf-poll.py "$BASE" "$1" "$2" "$OUT/poll-$2.txt" | tee -a "$REPORT"; }
@@ -97,7 +100,8 @@ print("\(a?.processIdentifier ?? 0) \(a?.localizedName ?? "?")")
 SWIFT
 )
 if [[ "${frontmost%% *}" != "$PID" ]]; then
-  say "the guest can't come to the front: ${frontmost#* } holds the focus. Leave the Finder in front before stepping away, then run again."
+  if [[ "${frontmost#* }" == loginwindow ]]; then say "the screen is locked: no app can come to the front; run again once it is unlocked."
+  else say "the guest can't come to the front: ${frontmost#* } holds the focus. Leave the Finder in front before stepping away, then run again."; fi
   stopapp; sleep 1; scripts/guest-clean.sh >/dev/null 2>&1
   exit 75
 fi
@@ -125,7 +129,7 @@ mem "after open"
 # Scrolling the slide list, top to bottom and back, 4 s each way; twice (polled every 20 ms, then every 200 ms).
 idle; front
 trace scroll 24
-for every in 20 200; do
+for every in $( (( SHORT )) && echo 20 || echo 20 200 ); do
   python3 -I scripts/perf-poll.py "$BASE" 10 "scrolling, polled every ${every} ms" "$OUT/poll-scroll-$every.txt" $every >"$OUT/poll-scroll.line" &
   POLL=$!
   S0=$(snap)
@@ -146,7 +150,8 @@ cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/ap
 trace present 60
 # Three rounds of 20 Nexts, each on new slides (so no round finds the last one's pictures decoded): pictures decoded
 # as they come on (the "before"), then decoded ahead, then decoded ahead and polled every 200 ms.
-for round in "off 20" "on 20" "on 200"; do
+rounds=("off 20" "on 20" "on 200"); (( SHORT )) && rounds=("off 20" "on 20")
+for round in "${rounds[@]}"; do
   ahead=${round% *} every=${round#* }
   post /api/v1/debug/prefetch-$ahead '{}' >/dev/null
   python3 -I scripts/perf-poll.py "$BASE" 16 "Next ×20, ahead $ahead, poll $every ms" "$OUT/poll-present-$ahead-$every.txt" $every >"$OUT/poll-present.line" &
@@ -185,6 +190,7 @@ ab_round() {  # ab_round <label>
   hitches "frames, Next ×20, $1" "$s0"
   wait $poll; cat "$OUT/poll-ab.line" | tee -a "$REPORT"
 }
+if (( ! SHORT )); then
 appearance glide
 present_again 120
 ab_round "Glide (no blur)"
@@ -194,6 +200,7 @@ present_again 160
 ab_round "Dream Light, no next preview"
 post /api/v1/debug/next-preview-on '{}' >/dev/null
 say "transition put back: $(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["appearance"]["transition"]') (was $ORIG)"
+fi
 mem "while presenting (A/B)"
 
 # Autosave while presenting waits (until Stop or a quiet minute); ⌘S saves at once. The edits are on this run's copy.
