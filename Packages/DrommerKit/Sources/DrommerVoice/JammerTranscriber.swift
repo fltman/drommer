@@ -19,6 +19,11 @@ public struct JammerTranscriber: TurnTranscriber {
     public var send: @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)
     /// Jämmer's ports (SIBLINGS §1).
     public static let ports: [Int] = [9003] + Array(9301...9319)
+    /// Where to look and how long to wait (SIBLINGS, da5b9d2): the first port 1 s, the others about 300 ms, and a busy
+    /// sibling (it took the connection but didn't answer in time) once more with 3 s. Tests against a fake sibling set
+    /// their own, longer limits and a port outside the siblings' range.
+    public var ports: [Int] = JammerTranscriber.ports
+    public var firstTimeout: TimeInterval = 1, otherTimeout: TimeInterval = 0.3, busyTimeout: TimeInterval = 3
     public static let longestTurn = 15.0
 
     public init(engine: String = "auto", ownBundleID: String, send: @escaping @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)) {
@@ -34,13 +39,33 @@ public struct JammerTranscriber: TurnTranscriber {
     /// The kind of a bundle id: release, debug or guest (SIBLINGS §5).
     static func kind(_ id: String) -> String { id.hasSuffix(".debug.guest") ? "guest" : id.hasSuffix(".debug") ? "debug" : "release" }
 
-    /// Finds Jämmer: the first port whose status says "Jammer" and a bundle id of the same kind.
+    /// What a port said when asked for its status.
+    enum Probe: Equatable { case refused, busy, answered(Data), other }
+
+    func probe(_ port: Int, timeout: TimeInterval) async -> Probe {
+        var r = URLRequest(url: URL(string: "http://127.0.0.1:\(port)/api/v1/status")!)
+        r.timeoutInterval = timeout
+        do {
+            let (data, http) = try await send(r)
+            return http.statusCode == 200 ? .answered(data) : .other
+        } catch let e as URLError where e.code == .cannotConnectToHost {
+            return .refused      // nobody listens here
+        } catch let e as URLError where e.code == .timedOut {
+            return .busy         // something took the connection but didn't answer in time
+        } catch {
+            return .other
+        }
+    }
+
+    /// Finds Jämmer: the first port whose status says "Jammer" and a bundle id of the same kind. Three cases
+    /// (SIBLINGS, da5b9d2; Flimmer 2026-11-26: a Jämmer that was building counted as closed): a refused connection
+    /// means nobody is there, at once; a time-out after the connection was taken means a busy sibling, asked once more
+    /// with 3 s; a port that answers as another app (or in a way Drömmer doesn't know) isn't asked again.
     public func findPort() async -> Int? {
-        for (i, port) in Self.ports.enumerated() {
-            var r = URLRequest(url: URL(string: "http://127.0.0.1:\(port)/api/v1/status")!)
-            r.timeoutInterval = i == 0 ? 1 : 0.3
-            guard let (data, http) = try? await send(r), http.statusCode == 200,
-                  let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+        for (i, port) in ports.enumerated() {
+            var said = await probe(port, timeout: i == 0 ? firstTimeout : otherTimeout)
+            if said == .busy { said = await probe(port, timeout: busyTimeout) }
+            guard case .answered(let data) = said, let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
                   let app = obj["app"] as? [String: Any], app["name"] as? String == "Jammer" else { continue }
             let theirs = app["bundleID"] as? String
             if let theirs, Self.kind(theirs) == Self.kind(ownBundleID) { return port }

@@ -248,6 +248,59 @@ final class FakeFileJammer: @unchecked Sendable {
     }
 }
 
+/// Sibling discovery's three cases (SIBLINGS da5b9d2): refused is "not running" at once, a time-out after the
+/// connection was taken is a busy sibling asked once more with the longer limit, and another app isn't asked again.
+/// The fake ports are outside the siblings' range, with the test's own (longer) limits.
+@Suite struct DiscoveryTests {
+    final class Log: @unchecked Sendable {
+        let lock = NSLock()
+        var calls: [(port: Int, timeout: TimeInterval)] = []
+        func add(_ p: Int, _ t: TimeInterval) -> Int { lock.withLock { calls.append((p, t)); return calls.filter { $0.port == p }.count } }
+        func count(_ p: Int) -> Int { lock.withLock { calls.filter { $0.port == p }.count } }
+        func timeouts(_ p: Int) -> [TimeInterval] { lock.withLock { calls.filter { $0.port == p }.map(\.timeout) } }
+    }
+
+    static func status(_ name: String, _ r: URLRequest) -> (Data, HTTPURLResponse) {
+        (try! JSONSerialization.data(withJSONObject: ["app": ["name": name, "bundleID": name == "Jammer" ? "com.brattoo.jammer.debug" : "com.brattoo.flimmer.debug"]]),
+         HTTPURLResponse(url: r.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+    }
+
+    /// 49901 refuses, 49902 is another app, 49903 is Jämmer busy once, 49904 is Jämmer busy twice.
+    func client(_ log: Log, ports: [Int]) -> JammerTranscriber {
+        var c = JammerTranscriber(ownBundleID: "com.brattoo.drommer.debug") { r in
+            let port = r.url!.port!, n = log.add(port, r.timeoutInterval)
+            switch port {
+            case 49901: throw URLError(.cannotConnectToHost)
+            case 49902: return Self.status("Flimmer", r)
+            case 49903: if n == 1 { throw URLError(.timedOut) }; return Self.status("Jammer", r)
+            default: throw URLError(.timedOut)
+            }
+        }
+        c.ports = ports
+        c.firstTimeout = 5; c.otherTimeout = 5; c.busyTimeout = 15   // the test's own, longer limits
+        return c
+    }
+
+    @Test func aBusyJammerIsAskedOnceMore() async {
+        let log = Log()
+        #expect(await client(log, ports: [49901, 49902, 49903]).findPort() == 49903)
+        #expect(log.count(49901) == 1)          // refused: not running, at once
+        #expect(log.count(49902) == 1)          // another app: not asked again
+        #expect(log.timeouts(49903) == [5, 15]) // busy: once more, with the longer limit
+    }
+
+    @Test func busyTwiceIsNotRunning() async {
+        let log = Log()
+        #expect(await client(log, ports: [49904]).findPort() == nil)
+        #expect(log.timeouts(49904) == [5, 15])  // two tries, then "not running"
+    }
+
+    @Test func theRealLimitsAreTheSeriesOnes() {
+        let c = JammerTranscriber(ownBundleID: "com.brattoo.drommer") { _ in throw URLError(.cannotConnectToHost) }
+        #expect(c.firstTimeout == 1 && c.otherTimeout == 0.3 && c.busyTimeout == 3 && c.ports.first == 9003)
+    }
+}
+
 /// FLASH-AND-STOP-REVIEW S5: Stop pressed while Jämmer's "done" was on its way. The job is finished and Jämmer gives
 /// the words only once: they come back marked, and nothing is sent to stop a job that is over.
 @Suite struct JammerStopAfterDoneTests {
