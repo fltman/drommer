@@ -3,6 +3,7 @@ import DrommerAgent
 import DrommerAI
 import DrommerCore
 import DrommerSession
+import DrommerStage
 import Network
 import Observation
 
@@ -159,6 +160,18 @@ final class AppAgentHost: AgentHost {
             return ["asked": true]
         case "pressure-relief":
             return DrommerTestHitchMeter.pressureRelief()
+        // present-start #2 (e): a Stop, or a Stop and a new Present, between the windows' shells and their views (the
+        // views come on later run-loop turns). e2e-probe reads the live "hosting" count after: nothing hosted late.
+        case "present-stop-in-gap", "present-twice-in-gap":
+            guard let doc = document as? TalkDocument else { return nil }
+            let before = LiveObjects.shared.count("hosting")
+            let c = PresentationController.shared
+            c.stop()
+            c.start(doc, on: nil); c.stop()
+            if name == "present-twice-in-gap" { c.start(doc, on: nil) }
+            return ["hostingBefore": before, "presenting": c.isPresenting]
+        case "focus":   // the presenting windows' titles and first responders (VoiceOver and keys after hosting)
+            return PresentationController.shared.DrommerTestFocus
         case "duplicate":   // File › Duplicate (it goes through writeSafely too)
             guard let doc = document as? TalkDocument else { return nil }
             let copy = try? doc.duplicate()

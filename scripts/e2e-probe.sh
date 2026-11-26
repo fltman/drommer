@@ -114,6 +114,31 @@ PY2
   probe_open "10 slides, every part" "$SMALL" "$all"
 fi
 
+# 3. present-start #2 (e) (PROBE_GAP=1): the windows' views come on later run-loop turns. A Stop, or a Stop and a new
+# Present, in that gap hosts nothing late and leaves nothing alive (the live "hosting" count); after a normal Present
+# both windows have their views and titles, and no control holds the presenter's focus (keys and VoiceOver).
+if (( ${PROBE_GAP:-0} )); then
+  launch -DrommerTestHitchMeter YES; findport || exit 1
+  in_front
+  open_talk; sleep 2
+  D=$(curl -s "$BASE/api/v1/documents" | j '[x["id"] for x in d["documents"] if x.get("slides") == 250][0]')
+  dbg() { curl -s -X POST $H -H 'Content-Type: application/json' -d '{"document": "'$D'"}' "$BASE/api/v1/debug/$1"; }
+  hosting() { curl -s "$BASE/api/v1/status" | j 'd.get("debug", {}).get("memory", {}).get("live", {}).get("hosting", 0)'; }
+  b=$(dbg present-stop-in-gap | j 'd["hostingBefore"]'); sleep 1.5
+  a=$(hosting); say "gap, Stop between shell and view: hosting $b before, $a after ($( [[ "$a" == "$b" ]] && echo ok || echo LATE))"
+  b=$(dbg present-twice-in-gap | j 'd["hostingBefore"]'); sleep 1.5
+  a=$(hosting); say "gap, a second Present between shell and view: hosting $b before, $a while presenting ($( (( a == b + 2 )) && echo ok || echo WRONG))"
+  say "focus after hosting: $(dbg focus)"
+  menu "Play" "Stop Presenting" >/dev/null; sleep 1.5
+  a=$(hosting); say "gap, after its Stop: hosting $a ($( [[ "$a" == "$b" ]] && echo ok || echo LEFT))"
+  menu "Play" "Present" >/dev/null; sleep 1.5
+  press "preflightPresent" >/dev/null; sleep 2
+  say "focus after a normal Present: $(dbg focus)"
+  say "AX focus: $("$BIN/axfocus" --pid "$PID" 2>&1)"
+  menu "Play" "Stop Presenting" >/dev/null; sleep 1
+  quitapp >/dev/null
+fi
+
 rm -rf "$TALKDIR"
 sleep 1
 scripts/guest-clean.sh >/dev/null 2>&1 && say "guest cleaned" || say "guest not cleaned (still running?)"
