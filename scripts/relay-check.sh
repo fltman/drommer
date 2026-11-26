@@ -9,7 +9,8 @@ P2=~/Projekt/presenter-2
 port=$(python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')
 secret=$(openssl rand -hex 32)
 out=build/relay-check; mkdir -p $out; rm -f $out/link $out/link.audience
-(cd Packages/DrommerKit && swift build --product relay-probe >/dev/null)
+# Built under the series' build lock (only the build: the run after it takes long and builds nothing).
+"$HOME/Projekt/the-apps/tools/with-build-lock.sh" drommer-native-1a --wait 1800 -- sh -c 'cd Packages/DrommerKit && swift build --product relay-probe >/dev/null'
 # RELAY=own runs Drömmer's own relay/ (with presenter-2's installed ws, read only: nothing is downloaded); else presenter-2's.
 if [[ "${RELAY:-p2}" == own ]]; then
   rm -rf build/relay-own; mkdir -p build/relay-own; cp -R relay/server.mjs relay/package.json relay/public build/relay-own/

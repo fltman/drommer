@@ -5,5 +5,6 @@
 #   scripts/ai-probe.sh [--image]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-(cd Packages/DrommerKit && swift build --product ai-probe >/dev/null)
+# Built under the series' build lock (only the build: the run after it takes long and builds nothing).
+"$HOME/Projekt/the-apps/tools/with-build-lock.sh" drommer-native-1a --wait 1800 -- sh -c 'cd Packages/DrommerKit && swift build --product ai-probe >/dev/null'
 zsh -c 'set -a; source ~/.zprofile >/dev/null 2>&1; set +a; exec Packages/DrommerKit/.build/debug/ai-probe build/ai-probe "$@"' -- "$@"
