@@ -282,6 +282,18 @@ struct SlideList: View {
     }()
     func has(_ m: String) -> Bool { Self.modifiers.contains(m) }
 
+    /// A variant for the NSTableView reentrancy warning at open, tried in the gathered round beside the list as it is
+    /// (Debug -DrommerTestSlideListDeferred YES): the List is made on the run-loop turn after the window first lays out,
+    /// so its table never loads during that layout. Off until the round shows it helps.
+    static let deferred: Bool = {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "DrommerTestSlideListDeferred")
+        #else
+        return false
+        #endif
+    }()
+    @State private var ready = !SlideList.deferred
+
     var rows: [Row] {
         model.talk.slides.enumerated().flatMap { i, s in
             [Row(id: s.id, parent: nil, number: "\(i + 1)", content: s.content)]
@@ -290,6 +302,12 @@ struct SlideList: View {
     }
 
     var body: some View {
+        if ready { list } else {
+            Color.clear.onAppear { DispatchQueue.main.async { ready = true } }
+        }
+    }
+
+    @ViewBuilder private var list: some View {
         let rows = self.rows
         let content = ForEach(rows) { row in
             SlideRow(content: row.content, number: row.number, indented: row.parent != nil)
