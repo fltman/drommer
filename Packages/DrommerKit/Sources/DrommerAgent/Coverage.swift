@@ -23,10 +23,9 @@ public enum Coverage {
         case clipboard
         /// Installs something (Apple's speech model): the API never installs; GET /api/v1/requirements says what is missing.
         case installs
-        /// Removes paid work (unused generated pictures): the person's own decision (consent and safety).
-        case removesPaidWork = "removes_paid_work"
-        /// A consent the person gives: text may go to a service, a price not known in advance is understood. An agent
-        /// never widens its own access (SIBLINGS "samtycke och säkerhet").
+        /// Consent and safety (SIBLINGS "samtycke och säkerhet", 62e1ddb): a consent only the person gives (text may go
+        /// to a service, a price not known in advance is understood; an agent never widens its own access), and
+        /// removing paid work that can only be got back by paying again (Remove Unused: unused generated pictures).
         case consent
     }
 
@@ -110,7 +109,7 @@ public enum Coverage {
         "studio.chipPresent": .reason(.audienceOrDevice),
         "studio.chipPalette": .reason(.viewOnly),
         "generated.use": .operation("slide_update"),
-        "generated.removeUnused": .reason(.removesPaidWork),
+        "generated.removeUnused": .reason(.consent),           // paid work, got back only by paying again; free media isn't touched
         "generated.show": .reason(.viewOnly),                 // the Generated Pictures sheet; the assets say "paid"
         "footer.stop": .operation("job_cancel"),              // the window's Stop for its AI step; an agent's jobs stop with DELETE
         "captions.stop": .operation("job_cancel"),
@@ -142,8 +141,7 @@ public enum Coverage {
             .paidTextQuestion: "A paid text question you can answer yourself; the result goes in with an operation (translation_set, slide_from_library).",
             .clipboard: "It writes the person's clipboard; GET /api/v1/documents/{id} gives you the content instead.",
             .installs: "It installs something (consent and safety: installing or removing models is the person's); GET /api/v1/requirements says what is missing.",
-            .removesPaidWork: "It removes paid work (consent and safety): unused generated pictures are taken out only by the person, after a question. They are in the talk's assets with \"paid\": true; use one with slide_update.",
-            .consent: "A consent only the person gives (consent and safety): that text may go to a service, that a price isn't known in advance. You never widen your own access; paid calls ask with allowPaid and allowUnknownPrice instead.",
+            .consent: "Consent and safety, the person's alone: that text may go to a service, that a price isn't known in advance (you never widen your own access; paid calls ask with allowPaid and allowUnknownPrice instead), and removing paid work that can only be got back by paying again (Remove Unused takes out unused generated pictures, after a question; they are in the talk's assets with \"paid\": true, and you can use one with slide_update).",
         ]
         var byReason: [Reason: [String]] = [:]
         for (item, reach) in commands.merging(windowActions, uniquingKeysWith: { a, _ in a }) {

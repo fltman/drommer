@@ -30,6 +30,7 @@ struct CoverageTests {
             #expect(Coverage.windowActions[action] != nil, "\(action) has no operation or reason")
         }
         #expect(Coverage.windowActions["settings.consent"] == .reason(.consent))
+        #expect(Coverage.windowActions["generated.removeUnused"] == .reason(.consent))   // SIBLINGS 62e1ddb: paid work is consent and safety
     }
 
     /// knownGaps may only shrink: today it is empty, and anything listed must still be a real gap.
