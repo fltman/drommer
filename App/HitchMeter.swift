@@ -1,6 +1,7 @@
 #if DEBUG
 import AppKit
 import DrommerAgent
+import DrommerStage
 import QuartzCore
 
 /// Debug builds only, compiled out of Release (scripts/check-debug-only.py checks every `DrommerTest…` use):
@@ -18,6 +19,8 @@ final class DrommerTestHitchMeter: NSObject {
 
     func start() {
         guard link == nil, let screen = NSScreen.main else { return }
+        // The named steps' timings too (StepTimings: what afterChange, Present and a save spend on the main thread).
+        StepTimings.shared.enabled = true
         let l = screen.displayLink(target: self, selector: #selector(tick(_:)))
         l.add(to: .main, forMode: .common)
         link = l
@@ -25,6 +28,6 @@ final class DrommerTestHitchMeter: NSObject {
 
     @objc private func tick(_ l: CADisplayLink) { gaps.frame(at: l.timestamp) }
 
-    var status: [String: Any]? { link == nil ? nil : ["hitches": gaps.json] }
+    var status: [String: Any]? { link == nil ? nil : ["hitches": gaps.json, "steps": StepTimings.shared.json] }
 }
 #endif

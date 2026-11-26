@@ -57,22 +57,34 @@ endtrace() {
 
 # hitches <label> <since>: the Debug build's frame gaps (-DrommerTestHitchMeter) counted since the snapshot <since>
 # (from snap); the worst gap is the worst since launch, as the meter never resets.
-snap() { curl -s "$BASE/api/v1/status" | j 'json.dumps(d.get("debug", {}).get("hitches", {}))'; }
+snap() { curl -s "$BASE/api/v1/status" | j 'json.dumps(d.get("debug", {}))'; }
 hitches() {
   python3 -I - "$BASE" "$1" "$2" <<'PY2' | tee -a "$REPORT"
 import json, sys, urllib.request
-base, label, a = sys.argv[1], sys.argv[2], json.loads(sys.argv[3] or "{}")
-b = json.load(urllib.request.urlopen(base + "/api/v1/status")).get("debug", {}).get("hitches")
+base, label, before = sys.argv[1], sys.argv[2], json.loads(sys.argv[3] or "{}")
+debug = json.load(urllib.request.urlopen(base + "/api/v1/status")).get("debug", {})
+a, b = before.get("hitches"), debug.get("hitches")
 if not b or not a:
     print("%-34s no hitch meter in this build" % label)
 else:
     d = {k: b[k] - a.get(k, 0) for k in ("frames", "over50ms", "over100ms", "over250ms", "pauses")}
     print("%-34s %5d frames  >50 ms: %3d  >100 ms: %3d  >250 ms: %3d  (worst since launch %.0f ms)" % (
         label, d["frames"], d["over50ms"], d["over100ms"], d["over250ms"], b["worstMs"]))
+    # The named steps in this phase (StepTimings): how often, their average, and the worst since launch.
+    sa, sb = before.get("steps", {}), debug.get("steps", {})
+    parts = []
+    for name in sorted(sb):
+        n = sb[name]["count"] - sa.get(name, {}).get("count", 0)
+        if n > 0:
+            total = sb[name]["totalMs"] - sa.get(name, {}).get("totalMs", 0)
+            parts.append("%s %d× %.1f ms (worst %.0f)" % (name, n, total / n, sb[name]["worstMs"]))
+    if parts:
+        print("%-34s %s" % ("  steps", "; ".join(parts)))
 PY2
 }
 launch -DrommerTestHitchMeter YES; findport || { echo "no agent API" >&2; exit 1; }
 mem "at launch"
+S_OPEN=$(snap)
 idle; front
 # Opening: from Launch Services' open (as a double-click in the Finder) until the talk's window is there, then until
 # the agent API lists its 250 slides.
@@ -86,6 +98,7 @@ done
 [[ -n "$D" ]] || { say "the agent API doesn't list the 250-slide talk"; quitapp; exit 1; }
 say "open: the API lists 250 slides $(( i * 50 )) ms or less after the window"
 poll 5 "settling after open"
+hitches "frames, opening" "$S_OPEN"
 mem "after open"
 
 # Scrolling the slide list, top to bottom and back, 4 s each way; twice (polled every 20 ms, then every 200 ms).
@@ -103,26 +116,31 @@ endtrace scroll
 mem "after scrolling"
 
 # Presenting: the stage in a window on the main screen, Next ×20 through slides with a photo each.
+S_PRESENT=$(snap)
 menu "Play" "Present"; sleep 1.5
 press "preflightPresent"; sleep 2.5
+hitches "frames, starting to present" "$S_PRESENT"
 press "allowAgentControl"; sleep 0.5
 cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/api/v1/presentation/commands"; }
-trace present 40
-for every in 20 200; do
-python3 -I scripts/perf-poll.py "$BASE" 16 "transitions, polled every ${every} ms" "$OUT/poll-present-$every.txt" $every >"$OUT/poll-present.line" &
-POLL=$!
-S0=$(snap)
-for n in {1..20}; do
-  s=$(python3 -I -c 'import time; print(time.time_ns())')
-  cmd '{"command": "next"}' >/dev/null
-  e=$(python3 -I -c 'import time; print(time.time_ns())')
-  echo "next $n: $(( (e - s) / 1000000 )) ms" >> "$OUT/next.txt"
-  sleep 0.7
-done
-hitches "frames, Next ×20 (poll ${every} ms)" "$S0"
-wait $POLL; cat "$OUT/poll-present.line" | tee -a "$REPORT"
-say "next (polled every ${every} ms): worst $(sort -t: -k2 -n "$OUT/next.txt" | tail -1)"; rm -f "$OUT/next.txt"
-cmd '{"command": "goto", "step": 0}' >/dev/null 2>&1 || true; sleep 1
+trace present 60
+# Three rounds of 20 Nexts, each on new slides (so no round finds the last one's pictures decoded): pictures decoded
+# as they come on (the "before"), then decoded ahead, then decoded ahead and polled every 200 ms.
+for round in "off 20" "on 20" "on 200"; do
+  ahead=${round% *} every=${round#* }
+  post /api/v1/debug/prefetch-$ahead '{}' >/dev/null
+  python3 -I scripts/perf-poll.py "$BASE" 16 "Next ×20, ahead $ahead, poll $every ms" "$OUT/poll-present-$ahead-$every.txt" $every >"$OUT/poll-present.line" &
+  POLL=$!
+  S0=$(snap)
+  for n in {1..20}; do
+    s=$(python3 -I -c 'import time; print(time.time_ns())')
+    cmd '{"command": "next"}' >/dev/null
+    e=$(python3 -I -c 'import time; print(time.time_ns())')
+    echo "next $n: $(( (e - s) / 1000000 )) ms" >> "$OUT/next.txt"
+    sleep 0.7
+  done
+  hitches "frames, Next ×20, ahead $ahead, poll $every" "$S0"
+  wait $POLL; cat "$OUT/poll-present.line" | tee -a "$REPORT"
+  say "next (ahead $ahead, poll $every ms): worst $(sort -t: -k2 -n "$OUT/next.txt" | tail -1)"; rm -f "$OUT/next.txt"
 done
 endtrace present
 mem "while presenting"

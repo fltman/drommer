@@ -134,6 +134,12 @@ final class AppAgentHost: AgentHost {
     /// e2e-perf's first write of a new talk: saves it (Save As) to a fixed file in this app's own container, without a
     /// panel, through the same save path a person's save takes (on another thread). Debug only.
     func debugAction(_ name: String, document: AgentDocument?) -> [String: Any]? {
+        switch name {
+        case "prefetch-off", "prefetch-on":
+            PresentationController.DrommerTestPrefetchOff = name == "prefetch-off"
+            return ["prefetch": name == "prefetch-on"]
+        default: break
+        }
         guard name == "save-to-container", let doc = document as? TalkDocument, let type = doc.fileType else { return nil }
         let url = FileManager.default.temporaryDirectory.appending(path: "first-write-\(doc.agentID).drommer")
         try? FileManager.default.removeItem(at: url)

@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import AVFoundation
 import CoreImage.CIFilterBuiltins
 import DrommerCore
@@ -24,16 +25,73 @@ public struct StageMediaFiles: Sendable, Equatable {
     public static let none = StageMediaFiles(folder: URL(fileURLWithPath: "/nonexistent"), files: [:])
 }
 
-/// Images decoded once per file.
+/// Images decoded once per file, at the stage screen's size, and for the coming steps ahead of time on another thread
+/// (StagePictures.prefetch, called with PresentingMedia.prepare). NSImage(contentsOf:) left the real decode to the
+/// first drawing, on the main thread, as the slide came on: the stage's hitches at Next in the 250-slide run.
 @MainActor
 enum ImageCache {
     private static let cache = NSCache<NSURL, NSImage>()
+    private static var inFlight: Set<URL> = []
+    /// The longest side, in pixels, a picture is decoded at: the stage screen's (set when presenting starts).
+    static var maxPixelSize = 3840
+
     static func image(_ url: URL) -> NSImage? {
         if let i = cache.object(forKey: url as NSURL) { return i }
-        guard let i = NSImage(contentsOf: url) else { return nil }
+        // Not decoded ahead (the Studio, a jump past what was prefetched): decoded now, fully, and timed.
+        let size = maxPixelSize
+        guard let picture = StepTimings.shared.measure("decode", { decode(url, maxPixelSize: size) }) else { return nil }
+        let i = NSImage(cgImage: picture.image, size: .zero)
         cache.setObject(i, forKey: url as NSURL)
         return i
     }
+
+    static func cached(_ url: URL) -> Bool { cache.object(forKey: url as NSURL) != nil }
+
+    /// Decodes these pictures on another thread and caches them, so drawing them is only drawing.
+    @discardableResult
+    static func prefetch(_ urls: [URL]) -> [Task<Void, Never>] {
+        let size = maxPixelSize
+        var tasks: [Task<Void, Never>] = []
+        for url in urls where cache.object(forKey: url as NSURL) == nil && inFlight.insert(url).inserted {   // each once
+            tasks.append(Task {
+                let picture = await Task.detached(priority: .userInitiated) {
+                    StepTimings.shared.measure("decode.ahead") { decode(url, maxPixelSize: size) }
+                }.value
+                inFlight.remove(url)
+                if let picture, cache.object(forKey: url as NSURL) == nil {
+                    cache.setObject(NSImage(cgImage: picture.image, size: .zero), forKey: url as NSURL)
+                }
+            })
+        }
+        return tasks
+    }
+
+    struct Decoded: @unchecked Sendable { let image: CGImage }
+
+    /// The whole decode, here and now: a thumbnail no larger than the screen needs (never enlarged), turned upright,
+    /// with its pixels made immediately (kCGImageSourceShouldCacheImmediately).
+    nonisolated static func decode(_ url: URL, maxPixelSize: Int) -> Decoded? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map(Decoded.init)
+    }
+}
+
+/// The stage's pictures, for the app: the screen size to decode at, and the coming steps' pictures decoded ahead.
+@MainActor
+public enum StagePictures {
+    public static var maxPixelSize: Int {
+        get { ImageCache.maxPixelSize }
+        set { ImageCache.maxPixelSize = max(256, newValue) }
+    }
+
+    @discardableResult
+    public static func prefetch(_ urls: [URL]) -> [Task<Void, Never>] { ImageCache.prefetch(urls) }
 }
 
 /// QR codes made on this Mac (Core Image), sharp at any size.

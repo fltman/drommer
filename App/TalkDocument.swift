@@ -97,12 +97,21 @@ final class TalkDocument: NSDocument, AgentDocument {
         func take() -> (talk: Talk, media: [String: FileWrapper])? { lock.withLock { defer { value = nil }; return value } }
     }
     nonisolated let saveSnapshot = SaveSnapshot()
+    /// When the save started, for the step timer's "save.held".
+    final class SaveStart: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value: ContinuousClock.Instant?
+        func set(_ v: ContinuousClock.Instant) { lock.withLock { value = v } }
+        func take() -> ContinuousClock.Instant? { lock.withLock { defer { value = nil }; return value } }
+    }
+    nonisolated let saveStarted = SaveStart()
     @ObservationIgnored private var savingToken: UUID?
 
     /// Every save writes on another thread: a new talk's first write (every byte new: 3.4–4.4 s for 250 photos) used
     /// to freeze the window. The snapshot is taken here, on the main thread; "Saving…" shows if it takes a moment.
     override func canAsynchronouslyWrite(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) -> Bool {
-        saveSnapshot.set(model.talk, media)
+        StepTimings.shared.measure("save.snapshot") { saveSnapshot.set(model.talk, media) }
+        saveStarted.set(ContinuousClock.now)
         let token = UUID()
         savingToken = token
         Task { [weak self] in
@@ -123,6 +132,11 @@ final class TalkDocument: NSDocument, AgentDocument {
             return
         }
         try TalkPackage.write(snapshot.talk, media: snapshot.media, to: url, originalContentsURL: absoluteOriginalContentsURL) {
+            // How long the window was held: from the save's start on the main thread to here.
+            if let start = saveStarted.take() {
+                let d = ContinuousClock.now - start
+                StepTimings.shared.record("save.held", ms: Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+            }
             unblockUserInteraction()
         }
     }

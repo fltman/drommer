@@ -35,6 +35,10 @@ final class PresentationController {
     /// background, and before every change of session the step's own files (PresentingMedia). `show(_:)` is the one
     /// way a new session reaches the windows, so no path (keys, slide list, ⌘K, phone, agent, voice) skips it.
     @ObservationIgnored private lazy var presenting = PresentingMedia(folder: mediaFolder)
+    #if DEBUG
+    /// Debug only: no pictures decoded ahead, for e2e-perf's before-and-after.
+    static var DrommerTestPrefetchOff = false
+    #endif
     /// The package Continue placed media from (a bookmark from the journal), held open while presenting.
     @ObservationIgnored private var resumedPackage: URL?
 
@@ -55,7 +59,9 @@ final class PresentationController {
         (NSApp.delegate as? AppDelegate)?.dismissContinue()
         let talk = document.model.talk
         documentName = document.displayName
-        presenting.start(talk, sources: document.packageMedia, bytes: { [weak document] in document?.mediaData(file: $0) })
+        StepTimings.shared.measure("present.media") {
+            presenting.start(talk, sources: document.packageMedia, bytes: { [weak document] in document?.mediaData(file: $0) })
+        }
         try? journal.writeSource(document.fileURL.flatMap {
             try? $0.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess], includingResourceValuesForKeys: nil, relativeTo: nil)
         })
@@ -127,9 +133,24 @@ final class PresentationController {
     /// The one way a new session reaches the windows: the stage's files for its step (and the next ones) are put in
     /// place first, then the session is set, animated or not. Every change of session goes through here.
     private func show(_ s: Session, animation: Animation? = nil) {
-        presenting.prepare(s)
-        if media.folder != presenting.folder || media.files != presenting.files {
-            media = StageMediaFiles(folder: presenting.folder, files: presenting.files)
+        let t = StepTimings.shared
+        t.measure("prepare") { presenting.prepare(s) }
+        t.measure("media") {
+            if media.folder != presenting.folder || media.files != presenting.files {
+                media = StageMediaFiles(folder: presenting.folder, files: presenting.files)
+            }
+        }
+        // This step's picture and the next ones', decoded on another thread at the stage screen's size before they are
+        // drawn (the stage's hitches at Next came from decoding as the slide came on).
+        var ahead = true
+        #if DEBUG
+        ahead = !Self.DrommerTestPrefetchOff   // e2e-perf's "before" round (POST /api/v1/debug/prefetch-off)
+        #endif
+        if ahead {
+            t.measure("prefetch") {
+                let pictures = s.assetIDs().filter { s.talk.asset($0)?.kind == .image }.compactMap { media.url($0) }
+                StagePictures.prefetch(pictures)
+            }
         }
         missingMedia = presenting.missing
         if let animation { withAnimation(animation) { session = s } } else { session = s }
@@ -221,14 +242,15 @@ final class PresentationController {
     private func afterChange() {
         guard let s = session else { return }
         // The film player follows the paced stage (stageShows), not the session: sound never before its picture.
-        try? journal.write(JournalEntry(documentName: documentName, talk: s.talk, state: s.state))
+        let t = StepTimings.shared
+        t.measure("journal") { try? journal.write(JournalEntry(documentName: documentName, talk: s.talk, state: s.state)) }
         // A terminal step starts typing when it is on the stage (not under black), once per visit.
         if case .terminal? = s.currentContent?.media, s.state.terminalStartedAt == nil, !s.state.blackout {
             DispatchQueue.main.async { _ = try? self.command(.terminalStart) }
         }
-        PollController.shared.select(s)
-        SMSController.shared.sync(s)
-        PhoneController.shared.update()
+        t.measure("poll") { PollController.shared.select(s) }
+        t.measure("sms") { SMSController.shared.sync(s) }
+        t.measure("phone") { PhoneController.shared.update() }
     }
 
     /// Connect Phone…: a sheet on the presenter window with the QR code.
@@ -246,6 +268,14 @@ final class PresentationController {
     // MARK: Windows
 
     private func openWindows(on screen: NSScreen?) {
+        StepTimings.shared.measure("present.windows") { makeWindows(on: screen) }
+    }
+
+    private func makeWindows(on screen: NSScreen?) {
+        // Pictures are decoded at the stage screen's size (the main screen when rehearsing in a window).
+        if let target = screen ?? NSScreen.main {
+            StagePictures.maxPixelSize = Int(max(target.frame.width, target.frame.height) * target.backingScaleFactor)
+        }
         let w: NSWindow
         if let screen {
             // A screen of its own: borderless, over its menu bar, the pointer hidden.
@@ -322,7 +352,7 @@ final class PresentationController {
     /// is on the stage, and a film step skipped while a change waited never sounds.
     func stageShows(_ frame: StageFrame) {
         let cue = frame.film
-        player.sync(url: cue.flatMap { media.url($0.asset) }, playing: cue?.playing ?? false)
+        StepTimings.shared.measure("player") { player.sync(url: cue.flatMap { media.url($0.asset) }, playing: cue?.playing ?? false) }
     }
 
     // MARK: For agents
