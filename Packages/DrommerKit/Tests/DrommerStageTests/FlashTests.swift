@@ -176,3 +176,35 @@ import Testing
         #expect(StageFrame.counts(StageFrame(stage: s, transition: .dissolve, poll: plate), StageFrame(stage: s, transition: .dissolve, poll: results)))
     }
 }
+
+/// The stage window's pacer is let go when the window goes, even if its callback holds it (the leak of 2026-11-26: the
+/// stage window's onShow captured the view and, through its @State, the pacer itself).
+@MainActor
+@Suite struct PacerLetGoTests {
+    @Test func aStoppedPacerIsLetGoEvenIfItsCallbackHoldsIt() {
+        weak var gone: PacedStage?
+        do {
+            let pacer = PacedStage()
+            pacer.onShow = { _ in _ = pacer }   // the worst case: the callback holds the pacer
+            let s = StageState(step: 0, count: 1, epoch: 0, version: 0, blackout: false, insight: "", slide: nil,
+                               videoPlaying: false, videoWaiting: false, background: Background(), transition: .dissolve)
+            pacer.offer(StageFrame(stage: s, transition: .dissolve, poll: nil))
+            pacer.stop()
+            gone = pacer
+        }
+        #expect(gone == nil)
+    }
+
+    @Test func withoutStopTheSameCaptureKeepsItAlive() {
+        // What the leak was: proves the test above would catch a capture like it.
+        weak var kept: PacedStage?
+        do {
+            let pacer = PacedStage()
+            pacer.onShow = { _ in _ = pacer }
+            kept = pacer
+        }
+        #expect(kept != nil)
+        kept?.stop()        // let it go again
+        #expect(kept == nil)
+    }
+}

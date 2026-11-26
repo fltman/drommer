@@ -504,6 +504,7 @@ struct StageWindowView: View {
                     controller.windowAppeared("present.stageAppeared")
                 }
                 .onChange(of: live) { _, new in paced.offer(new) }
+                .onDisappear { paced.stop() }
         } else {
             Color.black
         }

@@ -123,6 +123,14 @@ public final class PacedStage {
         onShow?(f)
     }
 
+    /// The stage window is gone: the wake ends and the callback is let go, so nothing it captured (a view holding
+    /// this pacer, 2026-11-26: one PacedStage and 11 MB a Present/Stop) can keep the pacer alive.
+    public func stop() {
+        wake?.cancel()
+        wake = nil
+        onShow = nil
+    }
+
     private func schedule() {
         wake?.cancel()
         guard let at = pacer.wakeAt else { wake = nil; return }
