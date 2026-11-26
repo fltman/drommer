@@ -8,6 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export UI_LANG=sv
 OUT="$PWD/build/e2e-swedish"
+# The guest copy (com.brattoo.drommer.debug.guest): its own container, so nothing of this run is written into the
+# Debug build's settings, autosaves or saved windows (2026-11-26: the GUI scripts keep out of the Debug container).
+APP=$(scripts/guest-copy.sh) || { echo "no guest copy" >&2; exit 1; }
 source scripts/e2e-common.zsh
 idle
 magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' "$OUT/sky.png"
@@ -33,3 +36,5 @@ shot presenter-900.png "Talare"
 menu "Spela upp" "Sluta presentera"; sleep 1
 quitapp
 echo "e2e-swedish: done"
+# The guest's own container goes again.
+scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"
