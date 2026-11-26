@@ -41,7 +41,7 @@ final class VoiceController {
 
     func jammer() -> JammerTranscriber {
         JammerTranscriber(engine: "auto", ownBundleID: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer") { r in
-            let (d, resp) = try await URLSession.shared.data(for: r)
+            let (d, resp) = try await LocalHTTP.session.data(for: r)   // Jämmer on 127.0.0.1: nothing cached (COMFORT 620092e)
             guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
             return (d, http)
         }

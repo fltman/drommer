@@ -17,5 +17,6 @@ python3 -I scripts/check-a11y.py
 zsh scripts/check-quit-buttons.zsh
 python3 -I scripts/check-no-app-deletes.py
 python3 -I scripts/check-no-doubles.py
+python3 -I scripts/check-local-http.py
 cd Packages/DrommerKit
 env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY swift test "$@"

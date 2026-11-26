@@ -33,7 +33,7 @@ let package = Package(
         .target(name: "DrommerVoice", dependencies: ["DrommerCore"], linkerSettings: [.linkedFramework("Speech"), .linkedFramework("AVFoundation")]),
         .testTarget(name: "DrommerVoiceTests", dependencies: ["DrommerVoice"]),
         // Measures the speech engines on a recording (WER and time to text per turn); scripts/speech-bench.sh runs it.
-        .executableTarget(name: "SpeechBench", dependencies: ["DrommerVoice"]),
+        .executableTarget(name: "SpeechBench", dependencies: ["DrommerVoice", "DrommerCore"]),
         // Real calls to the AI provider with invented material, only on Anders's yes (scripts/ai-probe.sh).
         .executableTarget(name: "AIProbe", dependencies: ["DrommerAI", "DrommerAgent", "DrommerCore", "DrommerSession"]),
         // The live analysis: insights with presenter-2's filters, private support, navigation intent, library requests.
