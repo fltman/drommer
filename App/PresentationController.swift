@@ -496,7 +496,10 @@ struct StageWindowView: View {
                 .ignoresSafeArea()
                 .onHover { inside in if inside { NSCursor.setHiddenUntilMouseMoves(true) } }
                 .onAppear {
-                    paced.onShow = { controller.stageShows($0) }
+                    // Not `controller` (a @State of this view): the closure would capture the view and with it the
+                    // @State box holding `paced`, so the pacer held itself and lived on after every Stop (e2e-probe:
+                    // one more PacedStage alive per Present/Stop, 11 MB a cycle). The shared controller holds nothing.
+                    paced.onShow = { PresentationController.shared.stageShows($0) }
                     paced.offer(live)
                     controller.windowAppeared("present.stageAppeared")
                 }
