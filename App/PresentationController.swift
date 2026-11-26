@@ -160,7 +160,7 @@ final class PresentationController {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(100))
                 guard let self, let s = self.session else { continue }
-                if s.terminalShouldAdvance(at: Date()) { try? self.command(.next, id: "terminal-\(s.state.epoch)-\(s.state.step)") }
+                if s.terminalShouldAdvance(at: Date()) { _ = try? self.command(.next, id: "terminal-\(s.state.epoch)-\(s.state.step)") }
             }
         }
     }
@@ -224,7 +224,7 @@ final class PresentationController {
         try? journal.write(JournalEntry(documentName: documentName, talk: s.talk, state: s.state))
         // A terminal step starts typing when it is on the stage (not under black), once per visit.
         if case .terminal? = s.currentContent?.media, s.state.terminalStartedAt == nil, !s.state.blackout {
-            DispatchQueue.main.async { try? self.command(.terminalStart) }
+            DispatchQueue.main.async { _ = try? self.command(.terminalStart) }
         }
         PollController.shared.select(s)
         SMSController.shared.sync(s)

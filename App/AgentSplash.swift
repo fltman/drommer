@@ -176,7 +176,8 @@ struct PulsingGlow: NSViewRepresentable {
             for o in observers { NotificationCenter.default.removeObserver(o); NSWorkspace.shared.notificationCenter.removeObserver(o) }
             observers = []
             guard let window else { stop(); return }
-            let again: (Notification) -> Void = { [weak self] _ in MainActor.assumeIsolated { self?.decide() } }
+            // Sendable: the notifications come on the main queue, and the closure says so (assumeIsolated).
+            let again: @Sendable (Notification) -> Void = { [weak self] _ in MainActor.assumeIsolated { self?.decide() } }
             let center = NotificationCenter.default
             observers = [
                 center.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main, using: again),
