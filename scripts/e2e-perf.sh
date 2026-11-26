@@ -206,6 +206,29 @@ s = m["talk"]["slides"][0]
 print("saved title:", s.get("content", s).get("title"))
 PY
 
+# An edit during a save (the window is let go as soon as the snapshot is taken): the save holds 2 s before its bytes
+# (Debug), an edit comes in meanwhile; the save has the old title, the talk stays edited, the next save has the new.
+manifest_title() { python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1] + "/manifest.json")); s=m["talk"]["slides"][0]; print(s.get("content", s).get("title"))' "$TALK"; }
+edit_first() { post "/api/v1/documents/$D/steps" '{"steps": [{"op": "slide_update", "params": {"id": "'$FIRST'", "fields": {"title": "'$1'"}}}]}' >/dev/null; }
+edited() { curl -s "$BASE/api/v1/documents" | j 'next(x["edited"] for x in d["documents"] if x["id"] == "'$D'")'; }
+if [[ -n "$FIRST" ]]; then
+  post /api/v1/debug/slow-save-on '{}' >/dev/null
+  edit_first "Saved title"
+  post /api/v1/debug/save "{\"document\": \"$D\"}" >/dev/null
+  sleep 0.5
+  t0=$(python3 -I -c 'import time; print(time.time())')
+  edit_first "Edited during the save"
+  t1=$(python3 -I -c 'import time; print(time.time())')
+  sleep 3
+  in_save=$(manifest_title); still=$(edited)
+  post /api/v1/debug/slow-save-off '{}' >/dev/null
+  post /api/v1/debug/save "{\"document\": \"$D\"}" >/dev/null
+  sleep 2
+  next_save=$(manifest_title); after=$(edited)
+  ok=FAIL; [[ "$in_save" == "Saved title" && "$still" == True && "$next_save" == "Edited during the save" && "$after" == False ]] && ok=ok
+  say "edit during a save: $ok (the edit answered in $(python3 -I -c "print(round(($t1 - $t0) * 1000))") ms; the save had \"$in_save\", edited after it: $still; the next save had \"$next_save\", edited: $after)"
+fi
+
 # A new talk's first write (every byte new): 120 of the big talk's photos in a new talk, saved through the Debug hook
 # to a fixed file in this app's own container (no panel), the same save path a person's save takes, with the main
 # thread's answers and frames measured while it writes.
@@ -232,6 +255,10 @@ if [[ -f "$WRITTEN/manifest.json" ]]; then
 else say "first write: no file after 20 s"; fi
 wait $POLL; cat "$OUT/poll-first.line" | tee -a "$REPORT"
 hitches "frames, first write" "$S0"
+# Duplicate (File › Duplicate goes through writeSafely too): a new talk with the same 120 slides.
+DUP=$(post /api/v1/debug/duplicate "{\"document\": \"$D2\"}" | j 'd.get("duplicated", "")')
+dupslides=$(curl -s "$BASE/api/v1/documents" | j 'next((x["slides"] for x in d["documents"] if x["id"] == "'$DUP'"), 0)' 2>/dev/null || echo 0)
+[[ -n "$DUP" && "$dupslides" == "$n" ]] && say "duplicate: ok ($dupslides slides)" || say "duplicate: FAIL (\"$DUP\", $dupslides slides)"
 # The test's own file, in the app's own container, goes again.
 [[ "$WRITTEN" == "$CONTAINER/tmp/first-write-"*.drommer ]] && rm -rf "$WRITTEN"
 

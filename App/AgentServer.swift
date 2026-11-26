@@ -146,6 +146,17 @@ final class AppAgentHost: AgentHost {
         case "next-preview-off", "next-preview-on":   // seen from the next Present on (the window is made then)
             PresenterView.DrommerTestNoNextPreview = name == "next-preview-off"
             return ["nextPreview": name == "next-preview-on"]
+        case "slow-save-on", "slow-save-off":
+            TalkDocument.DrommerTestSlowSave = name == "slow-save-on"
+            return ["slowSave": name == "slow-save-on"]
+        case "save":   // what ⌘S does: File › Save, at once
+            guard let doc = document as? TalkDocument else { return nil }
+            doc.save(nil)
+            return ["saving": doc.fileURL?.lastPathComponent ?? ""]
+        case "duplicate":   // File › Duplicate (it goes through writeSafely too)
+            guard let doc = document as? TalkDocument else { return nil }
+            let copy = try? doc.duplicate()
+            return ["duplicated": (copy as? TalkDocument)?.agentID ?? ""]
         default: break
         }
         guard name == "save-to-container", let doc = document as? TalkDocument, let type = doc.fileType else { return nil }

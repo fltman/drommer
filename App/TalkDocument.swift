@@ -95,6 +95,7 @@ final class TalkDocument: NSDocument, AgentDocument {
         private var value: (talk: Talk, media: [String: FileWrapper])?
         func set(_ talk: Talk, _ media: [String: FileWrapper]) { lock.withLock { value = (talk, media) } }
         func take() -> (talk: Talk, media: [String: FileWrapper])? { lock.withLock { defer { value = nil }; return value } }
+        var isTaken: Bool { lock.withLock { value != nil } }
     }
     nonisolated let saveSnapshot = SaveSnapshot()
     /// When the save started, for the step timer's "save.held".
@@ -121,8 +122,27 @@ final class TalkDocument: NSDocument, AgentDocument {
         return true
     }
 
-    /// On the other thread: the wrapper tree from the snapshot, then the window is let go (unblockUserInteraction),
-    /// then the bytes, linking unchanged media from the old package (originalContentsURL).
+    /// On the other thread, first: the snapshot is already taken (canAsynchronouslyWrite), so the window is let go at
+    /// once, before NSDocument's file coordination and the rest (an autosave held the window 239 ms in the A/B run).
+    /// An edit made from here on isn't in this save, and NSDocument's change count keeps the talk edited for the next.
+    nonisolated override func writeSafely(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) throws {
+        if saveSnapshot.isTaken {
+            if let start = saveStarted.take() {
+                let d = ContinuousClock.now - start
+                StepTimings.shared.record("save.held", ms: Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+            }
+            unblockUserInteraction()
+        }
+        try super.writeSafely(to: url, ofType: typeName, for: saveOperation)
+    }
+
+    #if DEBUG
+    /// Debug only: a save waits 2 s before its bytes, so e2e-perf can edit during it (POST /api/v1/debug/slow-save-on).
+    nonisolated(unsafe) static var DrommerTestSlowSave = false
+    #endif
+
+    /// On the other thread: the wrapper tree from the snapshot, then the bytes, linking unchanged media from the old
+    /// package (originalContentsURL).
     nonisolated override func write(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType,
                                     originalContentsURL absoluteOriginalContentsURL: URL?) throws {
         defer { DispatchQueue.main.async { [weak self] in self?.savingEnded() } }
@@ -132,12 +152,10 @@ final class TalkDocument: NSDocument, AgentDocument {
             return
         }
         try TalkPackage.write(snapshot.talk, media: snapshot.media, to: url, originalContentsURL: absoluteOriginalContentsURL) {
-            // How long the window was held: from the save's start on the main thread to here.
-            if let start = saveStarted.take() {
-                let d = ContinuousClock.now - start
-                StepTimings.shared.record("save.held", ms: Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
-            }
-            unblockUserInteraction()
+            unblockUserInteraction()   // already done in writeSafely; harmless when it was
+            #if DEBUG
+            if Self.DrommerTestSlowSave { Thread.sleep(forTimeInterval: 2) }
+            #endif
         }
     }
 
