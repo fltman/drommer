@@ -36,7 +36,38 @@ final class DrommerTestHitchMeter: NSObject {
         return ["footprintMB": (footprint() / 104_857.6).rounded() / 10, "pictures": held.count,
                 "pictureMB": (Double(held.bytes) / 104_857.6).rounded() / 10,
                 "windows": NSApp.windows.count, "visibleWindows": NSApp.windows.filter(\.isVisible).count,
-                "documents": NSDocumentController.shared.documents.count, "live": LiveObjects.shared.json]
+                "documents": NSDocumentController.shared.documents.count, "live": LiveObjects.shared.json,
+                // Where the footprint is (the open leak, 2026-11-26): malloc's bytes in use and kept, the graphics and media
+                // memory macOS charges to this process (IOSurfaces, Metal, decoders: there is no API to count IOSurfaces,
+                // but the kernel's ledger for them is in the process's own task_vm_info), and the layers in its windows.
+                // All read in-process, no task port to another process, no Developer Mode.
+                "mallocInUseMB": mb(Double(malloc.inUse)), "mallocAllocatedMB": mb(Double(malloc.allocated)),
+                "graphicsMB": mb(Double(vm.graphics)), "mediaMB": mb(Double(vm.media)), "layers": layerCount()]
+    }
+
+    private static func mb(_ bytes: Double) -> Double { (bytes / 104_857.6).rounded() / 10 }
+
+    /// All malloc zones: the bytes handed out and the bytes malloc holds from the system for them.
+    static var malloc: (inUse: Int, allocated: Int) {
+        var s = malloc_statistics_t()
+        malloc_zone_statistics(nil, &s)
+        return (Int(s.size_in_use), Int(s.size_allocated))
+    }
+
+    /// The kernel's ledgers for this process's graphics and media memory (task_vm_info of mach_task_self).
+    static var vm: (graphics: Int64, media: Int64) {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let r = withUnsafeMutablePointer(to: &info) { p in
+            p.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return r == KERN_SUCCESS ? (Int64(info.ledger_tag_graphics_footprint), Int64(info.ledger_tag_media_footprint)) : (0, 0)
+    }
+
+    /// The Core Animation layers under every window's frame view (a layer tree that grows per Present/Stop would show).
+    static func layerCount() -> Int {
+        func count(_ l: CALayer) -> Int { 1 + (l.sublayers ?? []).reduce(0) { $0 + count($1) } }
+        return NSApp.windows.compactMap { $0.contentView?.superview?.layer ?? $0.contentView?.layer }.reduce(0) { $0 + count($1) }
     }
 
     static func footprint() -> Double {
