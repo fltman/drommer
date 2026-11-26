@@ -37,10 +37,13 @@ public final class PresentingMedia {
         self.sources = sources
         self.bytes = bytes
         let byID = Dictionary(talk.assets.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        // Only the first few are placed (and looked for) now: checking all of them against the package on the main
+        // thread took 67 ms for 250 photos on another volume. The background copy places the rest, and sends back
+        // here any the package doesn't have (new media not saved yet), to be written from their bytes.
         var later: [String] = [], placedNow = 0
         for id in talk.assetIDsInShowingOrder {
             guard let asset = byID[id] else { continue }
-            if inSources(asset.file), placedNow >= atOnce {
+            if placedNow >= atOnce {
                 files[id] = asset.file
                 later.append(asset.file)
             } else if place(asset.file) == .missing {
@@ -112,12 +115,23 @@ public final class PresentingMedia {
     private func fillInBackground(_ later: [String]) {
         guard !later.isEmpty else { fill = nil; return }
         let folder = folder, sources = sources, pace = pace
-        fill = Task.detached(priority: .utility) {
+        fill = Task.detached(priority: .utility) { [weak self] in
+            var notInPackage: [String] = []
             for file in later {
                 await pace()
                 if Task.isCancelled { return }
-                MediaFiles.place(file, in: folder, from: sources) { nil }
+                if MediaFiles.place(file, in: folder, from: sources, data: { nil }) == .missing { notInPackage.append(file) }
             }
+            if !notInPackage.isEmpty, !Task.isCancelled { await self?.placeFromBytes(notInPackage) }
+        }
+    }
+
+    /// Files the package didn't have: written from the document's bytes (here, on the main thread, where they are);
+    /// a file found nowhere counts as missing and leaves the stage's list.
+    private func placeFromBytes(_ files: [String]) {
+        for file in files where place(file) == .missing {
+            missing += 1
+            for (id, f) in self.files where f == file { self.files[id] = nil }
         }
     }
 

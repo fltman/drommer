@@ -53,6 +53,7 @@ struct PresenterView: View {
             }
             .frame(minWidth: 900, minHeight: 600)
             .background(Theme.background)
+            .onAppear { controller.windowAppeared("present.presenterAppeared") }
             .tint(Theme.accent)   // Nattblå as the tint: text buttons and picker values are drawn in it (5.7 : 1); segmented controls, which put white text on it, take the fill themselves
         } else {
             Color.clear

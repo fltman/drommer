@@ -118,18 +118,43 @@ import Testing
         before.stop()
     }
 
-    /// Media added after the last save isn't in the package: it is written from its bytes at once, wherever it is.
-    @Test func unsavedMediaIsPlacedAtOnce() throws {
+    /// Media added after the last save isn't in the package: written from its bytes, by the background copy's hand
+    /// back to the main thread (only the first few files are even looked at when presenting starts).
+    @Test func unsavedMediaIsWrittenFromItsBytes() async throws {
         let f = try Fixture(slides: 20)
         defer { f.remove() }
         try FileManager.default.removeItem(at: f.package.appending(path: f.last))   // added since the save
         let media = PresentingMedia(folder: f.folder)
-        media.pace = Self.held
         var asked: [String] = []
         media.start(f.talk, sources: [f.package], bytes: { asked.append($0); return Data("new".utf8) })
         defer { media.stop() }
+        #expect(f.placed.count <= 20 && media.files.count == 20)
+        await media.waitForFill()
         #expect(asked == [f.last])
-        #expect(f.placed.contains(f.last) && f.placed.count == 5)
+        #expect(f.placed.count == 20 && media.missing == 0)
+    }
+
+    /// Found nowhere (not saved, and the document has no bytes for it either): counted missing, off the stage's list.
+    @Test func mediaFoundNowhereIsCountedMissingAfterTheCopy() async throws {
+        let f = try Fixture(slides: 10)
+        defer { f.remove() }
+        try FileManager.default.removeItem(at: f.package.appending(path: f.last))
+        let media = PresentingMedia(folder: f.folder)
+        media.start(f.talk, sources: [f.package], bytes: { _ in nil })
+        defer { media.stop() }
+        await media.waitForFill()
+        #expect(media.missing == 1 && media.files.count == 9 && !f.placed.contains(f.last))
+    }
+
+    /// Presenting starts without looking at every file: the first few are placed, nothing else is touched yet.
+    @Test func startLooksOnlyAtTheFirstFiles() throws {
+        let f = try Fixture()
+        defer { f.remove() }
+        let media = PresentingMedia(folder: f.folder)
+        media.pace = Self.held
+        media.start(f.talk, sources: [f.package], bytes: { _ in nil })
+        defer { media.stop() }
+        #expect(f.placed.count == 4 && media.files.count == 250 && media.missing == 0)
     }
 
     @Test func aLibrarySlideBringsItsMedia() throws {

@@ -53,9 +53,21 @@ final class PresentationController {
 
     // MARK: Starting and stopping
 
+    /// When Present (or Continue) began, for the step timer's time until each window first appears.
+    @ObservationIgnored private var presentStarted: ContinuousClock.Instant?
+
+    /// A presenting window's first appearance: the time since Present began, and a signpost event for xctrace.
+    func windowAppeared(_ name: String) {
+        guard let started = presentStarted else { return }
+        let d = ContinuousClock.now - started
+        StepTimings.shared.record(name, ms: Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+        StepTimings.signposter.emitEvent("present.windowAppeared")
+    }
+
     /// Starts presenting a frozen copy of the document's talk on `screen` (nil: a window on this screen, for rehearsing).
     func start(_ document: TalkDocument, on screen: NSScreen?) {
         guard !isPresenting else { presenterWindow?.makeKeyAndOrderFront(nil); return }
+        presentStarted = ContinuousClock.now
         (NSApp.delegate as? AppDelegate)?.dismissContinue()
         let talk = document.model.talk
         documentName = document.displayName
@@ -77,6 +89,7 @@ final class PresentationController {
 
     /// Picks up after a crash or restart (the journal), on the stage screen if there is one.
     func resume(_ entry: JournalEntry) {
+        presentStarted = ContinuousClock.now
         documentName = entry.documentName
         // The talk's package, if the bookmark still leads to it: what the background copy hadn't placed before the
         // crash is placed again from there (only what is found nowhere counts as missing).
@@ -408,6 +421,7 @@ struct StageWindowView: View {
                 .onAppear {
                     paced.onShow = { controller.stageShows($0) }
                     paced.offer(live)
+                    controller.windowAppeared("present.stageAppeared")
                 }
                 .onChange(of: live) { _, new in paced.offer(new) }
         } else {
