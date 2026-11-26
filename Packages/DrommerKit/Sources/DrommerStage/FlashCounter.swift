@@ -48,9 +48,58 @@ public enum FlashCounter {
         for c in 0..<n {
             perCell.append(mostInOneSecond(changes(frames.map { ($0.time, $0.cells[c]) })))
         }
-        let needed = max(1, Int((area * Double(n)).rounded(.up)))
+        return worst(perCell, needed: max(1, Int((area * Double(n)).rounded(.up))))
+    }
+
+    /// The count reached by at least `needed` cells, as flashes (a flash is two changes).
+    static func worst(_ perCell: [Int], needed: Int) -> Double {
         let sorted = perCell.sorted(by: >)
         return Double(sorted[min(needed, sorted.count) - 1]) / 2
+    }
+
+    /// The same count, frame by frame, for a film too long to hold (FLASH-AND-STOP-REVIEW F4): it keeps per cell only
+    /// the changes of the last second.
+    public struct Stream: Sendable {
+        let minimum: Double, darkerBelow: Double, needed: Int
+        private var anchor: [Double] = [], direction: [Int8], recent: [[Double]], best: [Int]
+        private var started = false
+        /// When, first, more than three flashes in a second covered the area (nil: never).
+        public private(set) var firstOver: Double?
+
+        public init(cells: Int, area: Double = areaThreshold, minimum: Double = 0.1, darkerBelow: Double = 0.8) {
+            self.minimum = minimum
+            self.darkerBelow = darkerBelow
+            needed = max(1, Int((area * Double(cells)).rounded(.up)))
+            direction = Array(repeating: 0, count: cells)
+            recent = Array(repeating: [], count: cells)
+            best = Array(repeating: 0, count: cells)
+        }
+
+        /// For redness values (the red flash threshold).
+        public static func red(cells: Int, area: Double = areaThreshold) -> Stream {
+            Stream(cells: cells, area: area, minimum: 20, darkerBelow: .infinity)
+        }
+
+        public mutating func add(_ f: Frame) {
+            guard started else { anchor = f.cells; started = true; return }
+            var over = 0
+            for c in anchor.indices {
+                let v = f.cells[c], d = v - anchor[c]
+                if direction[c] != 0, (d > 0) == (direction[c] > 0) {
+                    anchor[c] = v
+                } else if abs(d) >= minimum, min(v, anchor[c]) < darkerBelow {
+                    recent[c].append(f.time)
+                    direction[c] = d > 0 ? 1 : -1
+                    anchor[c] = v
+                }
+                if let first = recent[c].first, f.time - first >= 1 { recent[c].removeAll { f.time - $0 >= 1 } }
+                best[c] = max(best[c], recent[c].count)
+                if recent[c].count > 6 { over += 1 }
+            }
+            if firstOver == nil, over >= needed { firstOver = f.time }
+        }
+
+        public var worstFlashesPerSecond: Double { best.isEmpty ? 0 : FlashCounter.worst(best, needed: needed) }
     }
 
     /// The times of a cell's changes of `minimum` or more (the darker under `darkerBelow`), each opposite to the one

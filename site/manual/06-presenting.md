@@ -6,6 +6,7 @@ Choose **Play › Present** (⌥⌘P). A short check comes first:
 - **Sound:** the output films play through.
 - **Steps:** how many steps the talk has, and how many are skipped.
 - **Media:** whether every image and film is there; a missing one is said, and its slide shows without it.
+- **Flashing:** a film that may flash more than three times a second is named here and under it in the inspector, with where it starts, because some viewers can have seizures. Drömmer shows your film as it is; it only says so. Web pages can't be checked; look at those yourself. Drömmer's own effects never flash that fast, and the stage takes at most three changes a second however fast the talk is moved.
 - **Web pages:** slides that show a web page need the internet.
 
 **Present** freezes the talk as it is: changing it in its window afterwards doesn't change what the audience sees.

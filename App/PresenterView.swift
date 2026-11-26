@@ -231,7 +231,11 @@ struct PreflightView: View {
         let talk = document.model.talk
         let steps = StepRef.steps(of: talk)
         let skipped = talk.stepCount - steps.count
-        let missing = talk.assets.filter { document.mediaData(file: $0.file) == nil }.count
+        // Counted without reading the media's bytes (a 250-photo talk read all 130 MB here at every drawing).
+        let missing = talk.assets.filter { !document.hasMedia(file: $0.file) }.count
+        let films = Set(talk.slides.flatMap { [$0.content] + $0.subslides.map(\.content) }.filter(\.enabled)
+            .flatMap { c -> [String] in [c.backgroundFilm, { if case .video(let a, _, _)? = c.media { a } else { nil } }()].compactMap { $0 } })
+        let flashing = films.filter { document.model.filmFlashes[$0]?.flashes == true }.count
         let web = talk.slides.flatMap { [$0.content] + $0.subslides.map(\.content) }.filter { $0.enabled && $0.media?.kind == .web }.count
         VStack(alignment: .leading, spacing: 16) {
             Text(L10n.f("preflight.title", talk.settings.title.isEmpty ? document.displayName : talk.settings.title)).font(.title2.bold())
@@ -268,6 +272,13 @@ struct PreflightView: View {
                         Text(L10n.f("preflight.webCount", web)).foregroundStyle(.secondary)
                     }
                 }
+                if flashing > 0 {
+                    GridRow {
+                        Image(systemName: "exclamationmark.triangle").frame(width: 20).accessibilityHidden(true)
+                        Text(L10n.t("preflight.flashes"))
+                        Text(L10n.f("preflight.flashesCount", flashing)).foregroundStyle(.secondary)
+                    }
+                }
             }
             Text(L10n.t("preflight.keys")).font(.callout).foregroundStyle(.secondary)
             HStack {
@@ -286,6 +297,7 @@ struct PreflightView: View {
         }
         .padding(24)
         .frame(width: 560)
+        .task { for film in films { document.checkFilm(film) } }
     }
 
     /// The name of the sound output the films will play through.

@@ -29,6 +29,9 @@ final class TalkModel {
     var showChat = false
     /// A narrow window: the chips show their icons only (their names stay for VoiceOver).
     var narrow = false
+    /// Films checked for flashing (F4), by asset id: the inspector and the preflight check say when one may flash.
+    var filmFlashes: [String: FilmFlashCheck.Finding] = [:]
+    @ObservationIgnored var filmChecks: Set<String> = []
 }
 
 extension TalkModel {
@@ -239,6 +242,23 @@ final class TalkDocument: NSDocument, AgentDocument {
         try? FileManager.default.removeItem(at: mediaCache)
         super.close()
     }
+
+    /// Whether a film may flash more than three times a second (F4): checked once per film, in the background, from
+    /// its file in the cache; the answer lands in `model.filmFlashes`. Only said, never blocked: it is the person's film.
+    func checkFilm(_ assetID: String) {
+        guard model.filmFlashes[assetID] == nil, !model.filmChecks.contains(assetID), model.talk.asset(assetID)?.kind == .video,
+              let url = mediaURL(for: assetID) else { return }
+        model.filmChecks.insert(assetID)
+        Task { [weak self] in
+            let finding = await Task.detached(priority: .utility) { await FilmFlashCheck.check(url) }.value
+            guard let self else { return }
+            model.filmChecks.remove(assetID)
+            if let finding { model.filmFlashes[assetID] = finding }
+        }
+    }
+
+    /// Whether the package has this media file, without reading its bytes (the preflight check counts with it).
+    func hasMedia(file: String) -> Bool { media[file] != nil }
 
     /// A media file's bytes, by its name in the package.
     func mediaData(file: String) -> Data? { media[file]?.regularFileContents }

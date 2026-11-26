@@ -124,6 +124,9 @@ preflight.mediaOK	All %lld files are there.	Alla %lld filer finns.
 preflight.mediaMissing	%lld files are missing; those slides show without them.	%lld filer saknas; de sliderna visas utan dem.
 preflight.web	Web pages	Webbsidor
 preflight.webCount	%lld slides show a web page and need the internet.	%lld slides visar en webbsida och behöver internet.
+preflight.flashes	Flashing	Blinkningar
+preflight.flashesCount	%lld films may flash more than three times a second; some viewers can have seizures.	%lld filmer kan blinka mer än tre gånger i sekunden; en del tittare kan få anfall.
+inspector.filmFlashes	This film may flash more than three times a second (from %@). Some viewers can have seizures; Drömmer shows it as it is.	Filmen kan blinka mer än tre gånger i sekunden (från %@). En del tittare kan få anfall; Drömmer visar den som den är.
 preflight.keys	While presenting: → or space for next, ← back, H hold, B black stage, K play or pause the film, T the timer.	Under föredraget: → eller mellanslag för nästa, ← tillbaka, H håll kvar, B svart scen, K spela eller pausa filmen, T tidtagning.
 preflight.present	Present	Presentera
 common.cancel	Cancel	Avbryt

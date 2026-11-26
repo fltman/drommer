@@ -1,5 +1,6 @@
 import AppKit
 import DrommerCore
+import DrommerStage
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -165,6 +166,7 @@ struct InspectorView: View {
                 }))
                 Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
                 Toggle(L10n.t("inspector.backdrop"), isOn: bool(\.videoBackdrop, "undo.backdrop") { p, v in p.videoBackdrop = v })
+                FilmFlashNote(document: document, asset: a)
                 CaptionControls(document: document, slide: id, asset: a, track: content.captionTrack)
                 Button(L10n.t("cmd.media.editInFlimmer")) { LinkedEdits.shared.edit(document, slide: id, in: "flimmer") }
             case .web(let u):
@@ -192,6 +194,7 @@ struct InspectorView: View {
         }
         Section(header: SmallCaps(L10n.t("inspector.backgroundFilm"))) {
             LabeledContent(L10n.t("inspector.file"), value: content.backgroundFilm.flatMap { talk.asset($0)?.name } ?? L10n.t("inspector.none"))
+            if let film = content.backgroundFilm { FilmFlashNote(document: document, asset: film) }
             HStack {
                 Button(L10n.t("inspector.chooseFilm")) { document.chooseMedia(for: id, films: true, asBackground: true) }
                 if content.backgroundFilm != nil {
@@ -277,5 +280,28 @@ struct InspectorView: View {
                 document.updateTranslation(id, language: lang) { $0.question = v.isEmpty ? nil : v }
             }
         }
+    }
+}
+
+/// A film that may flash more than three times a second (F4): said under it, with where. Their own film: nothing is
+/// blocked or changed. The check runs once, in the background, when the film is first shown here.
+struct FilmFlashNote: View {
+    let document: TalkDocument
+    let asset: String
+
+    var body: some View {
+        Group {
+            if let f = document.model.filmFlashes[asset], f.flashes {
+                StatusLine(.warning, L10n.f("inspector.filmFlashes", FilmFlashNote.time(f.at ?? 0)))
+                    .font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .task(id: asset) { document.checkFilm(asset) }
+    }
+
+    static func time(_ seconds: Double) -> String {
+        let s = max(0, Int(seconds))
+        return String(format: "%d:%02d", s / 60, s % 60)
     }
 }

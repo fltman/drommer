@@ -2704,6 +2704,23 @@
         }
       }
     },
+    "inspector.filmFlashes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This film may flash more than three times a second (from %@). Some viewers can have seizures; Drömmer shows it as it is."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmen kan blinka mer än tre gånger i sekunden (från %@). En del tittare kan få anfall; Drömmer visar den som den är."
+          }
+        }
+      }
+    },
     "inspector.followTalk": {
       "extractionState": "manual",
       "localizations": {
@@ -5845,6 +5862,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Röster: %d"
+          }
+        }
+      }
+    },
+    "preflight.flashes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flashing"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinkningar"
+          }
+        }
+      }
+    },
+    "preflight.flashesCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld films may flash more than three times a second; some viewers can have seizures."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld filmer kan blinka mer än tre gånger i sekunden; en del tittare kan få anfall."
           }
         }
       }
