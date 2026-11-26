@@ -94,12 +94,7 @@ launch -DrommerTestHitchMeter YES; findport || { echo "no agent API" >&2; exit 1
 # Everything after this needs the guest frontmost (safemenu, axpress: frontmost pid only). An app that holds the focus
 # (Terminal left in front, 2026-11-26) can refuse it: stop now, and say so, rather than after a minute of waiting.
 front
-frontmost=$(swift - <<'SWIFT'
-import AppKit
-let a = NSWorkspace.shared.frontmostApplication
-print("\(a?.processIdentifier ?? 0) \(a?.localizedName ?? "?")")
-SWIFT
-)
+frontmost=$("$BIN/frontmost")
 if [[ "${frontmost%% *}" != "$PID" ]]; then
   if [[ "${frontmost#* }" == loginwindow ]]; then say "the screen is locked: no app can come to the front; run again once it is unlocked."
   else say "the guest can't come to the front: ${frontmost#* } holds the focus. Leave the Finder in front before stepping away, then run again."; fi

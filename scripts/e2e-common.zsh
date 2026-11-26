@@ -13,6 +13,11 @@ if [[ "$APP" == "$PWD/build/dd/Build/Products/Debug/Drommer.app" ]]; then
   rm -rf "$RUNCOPY"; mkdir -p "${RUNCOPY:h}"; cp -R "$APP" "$RUNCOPY"; APP="$RUNCOPY"
 fi
 TOOLS="$HOME/Projekt/the-apps/tools"
+# The helper tools, built beforehand by scripts/build-tools.sh under the build lock: a GUI run compiles nothing.
+BIN="$PWD/build/perf/bin"
+for t in axpress axbuttons axset axfront frontmost windowid footprint screenlocked; do
+  [[ -x "$BIN/$t" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/$t)" >&2; exit 1; }
+done
 source "${0:h}/e2e-quit-buttons.zsh" 2>/dev/null || source scripts/e2e-quit-buttons.zsh
 H=(-H 'X-Drommer-Agent: 1')
 [[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }
@@ -60,14 +65,7 @@ trap stopapp EXIT INT TERM
 TRAPZERR() { stopapp; }
 front() {
   local said
-  said=$(swift - "$PID" <<'SWIFT'
-import AppKit
-let pid = Int32(CommandLine.arguments[1])!
-// Only when it isn't in front already: activating again makes the main window key, and a panel that closes when it
-// loses the keyboard (⌘K) would close under the test.
-if NSWorkspace.shared.frontmostApplication?.processIdentifier != pid { NSRunningApplication(processIdentifier: pid)?.activate(); print("activated") }
-SWIFT
-)
+  said=$("$BIN/axfront" "$PID")
   [[ "$said" == activated ]] && sleep 1
   true
 }
@@ -77,9 +75,9 @@ SWIFT
 startover() {
   local said
   idle; front
-  said=$(swift scripts/axbuttons.swift --pid "$PID" 2>/dev/null || true)
+  said=$("$BIN/axbuttons" --pid "$PID" 2>/dev/null || true)
   if [[ "$said" == *'"Start Over"'* ]]; then
-    swift scripts/axpress.swift --pid "$PID" "Start Over" && echo "a stopped run had left a talk in the journal: Start Over"
+    "$BIN/axpress" --pid "$PID" "Start Over" && echo "a stopped run had left a talk in the journal: Start Over"
     sleep 1
   fi
 }
@@ -104,38 +102,18 @@ menuis() {
   if [[ $want == on && $r -eq 0 ]] || [[ $want == off && $r -eq 3 && $said == *"is disabled"* ]]; then echo "menu ${(j: › :)@}: $want"; return 0; fi
   echo "FAIL: menu ${(j: › :)@} should be $want (safemenu --check exit $r: $said)"; [[ -n "${MENUIS_GO_ON:-}" ]] && return 0; exit 1
 }
-setfield() { idle; front; swift scripts/axset.swift --pid "$PID" "$@"; }
-press() { idle; front; swift scripts/axpress.swift --pid "$PID" "$1"; }
+setfield() { idle; front; "$BIN/axset" --pid "$PID" "$@"; }
+press() { idle; front; "$BIN/axpress" --pid "$PID" "$1"; }
 shot() {  # shot <file> <window title prefix>: the largest on-screen window of this pid with that title
   local wid
-  wid=$(swift - "$PID" "$2" <<'SWIFT'
-import CoreGraphics
-import Foundation
-let pid = Int32(CommandLine.arguments[1])!, prefix = CommandLine.arguments[2]
-let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-let mine = list.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == pid }
-func width(_ w: [String: Any]) -> Double { (w[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0 }
-let match = mine.filter { (($0[kCGWindowName as String] as? String) ?? "").hasPrefix(prefix) }.max { width($0) < width($1) }
-for w in mine { FileHandle.standardError.write("  window \(w[kCGWindowNumber as String] ?? 0) \"\(w[kCGWindowName as String] ?? "")\" width \(width(w))\n".data(using: .utf8)!) }
-print(match?[kCGWindowNumber as String] as? Int ?? 0)
-SWIFT
-)
+  wid=$("$BIN/windowid" "$PID" "$2")
   if [[ "$wid" != 0 ]]; then
     screencapture -x -o -l "$wid" "$OUT/$1" 2>/dev/null && echo "picture: $OUT/$1" || echo "window $wid (\"$2\") couldn't be pictured"
   else echo "no window \"$2\" to picture"; fi
 }
 shotsheet() {  # shotsheet <file>: this pid's untitled window wider than 300 points (a sheet such as Talk Settings)
   local wid
-  wid=$(swift - "$PID" <<'SWIFT'
-import CoreGraphics
-import Foundation
-let pid = Int32(CommandLine.arguments[1])!
-let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-func width(_ w: [String: Any]) -> Double { (w[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0 }
-let match = list.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && (($0[kCGWindowName as String] as? String) ?? "").isEmpty && width($0) > 300 }.max { width($0) < width($1) }
-print(match?[kCGWindowNumber as String] as? Int ?? 0)
-SWIFT
-)
+  wid=$("$BIN/windowid" "$PID" --sheet)
   if [[ "$wid" != 0 ]]; then screencapture -x -o -l "$wid" "$OUT/$1" 2>/dev/null && echo "picture: $OUT/$1"; else echo "no sheet to picture"; fi
 }
 j() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
@@ -145,13 +123,13 @@ quitapp() {
   # The test's talks are invented and unsaved: macOS asks about them; they are thrown away (only this pid's own dialog).
   sleep 1
   if kill -0 $PID 2>/dev/null; then
-    swift scripts/axbuttons.swift --pid "$PID" || true
+    "$BIN/axbuttons" --pid "$PID" || true
     # Which buttons: scripts/e2e-quit-buttons.zsh ("Delete Copy" only in the guest copy).
     local -a buttons=("${(@f)$(quit_buttons "$APP")}")
-    for b in "${buttons[@]}"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    for b in "${buttons[@]}"; do "$BIN/axpress" --pid "$PID" "$b" 2>/dev/null && break; done
     sleep 1
     # A second dialog (one talk after another): the same once more.
-    kill -0 $PID 2>/dev/null && for b in "${buttons[@]}"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    kill -0 $PID 2>/dev/null && for b in "${buttons[@]}"; do "$BIN/axpress" --pid "$PID" "$b" 2>/dev/null && break; done
   fi
   for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
   kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu (a dialog may be open)" || { echo "quit from the menu"; rm -f "$PIDFILE"; }

@@ -28,12 +28,7 @@ in_front() {  # the guest is frontmost, or the run stops (safemenu and axpress n
   front
   local f tries=$(( ${+DROMMER_E2E_ANDERS_SAID_GO} ? 20 : 1 ))
   for (( k = 0; k < tries; k++ )); do
-    f=$(swift - <<'SWIFT'
-import AppKit
-let a = NSWorkspace.shared.frontmostApplication
-print("\(a?.processIdentifier ?? 0) \(a?.localizedName ?? "?")")
-SWIFT
-)
+    f=$("$BIN/frontmost")
     if [[ "${f%% *}" == "$PID" ]]; then GO_GRACE_UNTIL=$(( $(date +%s) + 5 )); return 0; fi   # a click to get here is not "using the Mac"
     (( tries > 1 )) && { (( k == 0 )) && echo "click the Drömmer window to bring it to the front"; sleep 1; }
   done
@@ -127,12 +122,7 @@ in_front() {  # the guest is frontmost, or the run stops (safemenu and axpress n
   front
   local f tries=$(( ${+DROMMER_E2E_ANDERS_SAID_GO} ? 20 : 1 ))
   for (( k = 0; k < tries; k++ )); do
-    f=$(swift - <<'SWIFT'
-import AppKit
-let a = NSWorkspace.shared.frontmostApplication
-print("\(a?.processIdentifier ?? 0) \(a?.localizedName ?? "?")")
-SWIFT
-)
+    f=$("$BIN/frontmost")
     if [[ "${f%% *}" == "$PID" ]]; then GO_GRACE_UNTIL=$(( $(date +%s) + 5 )); return 0; fi   # a click to get here is not "using the Mac"
     (( tries > 1 )) && { (( k == 0 )) && echo "click the Drömmer window to bring it to the front"; sleep 1; }
   done
