@@ -21,7 +21,9 @@ public enum FilmFlashCheck {
         let asset = AVURLAsset(url: url)
         guard let track = try? await asset.loadTracks(withMediaType: .video).first, let reader = try? AVAssetReader(asset: asset) else { return nil }
         let out = AVAssetReaderTrackOutput(track: track, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
-        out.alwaysCopiesSampleData = false
+        // add, startReading and copyNextSampleBuffer are deprecated in macOS 27 for outputProvider(for:), start() and
+        // Provider.next(); they still work, and move over at a build turn where the new calls can be compiled step by
+        // step (the documentation doesn't show how a frame's pixels come out of CMReadySampleBuffer).
         guard reader.canAdd(out) else { return nil }
         reader.add(out)
         guard reader.startReading() else { return nil }
