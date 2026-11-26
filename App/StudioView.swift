@@ -269,15 +269,16 @@ struct SlideList: View {
     @Bindable var model: TalkModel
     let document: TalkDocument
 
-    /// Which of the list's modifiers are on: all of them, but in Debug -DrommerTestSlideListMods can name some
-    /// (move, menu, drop, overlay; empty: none), for e2e-probe's search for the NSTableView reentrancy warning at open.
+    /// Which of the list's parts are on: all of them, but in Debug -DrommerTestSlideListMods can name some (move, menu,
+    /// drop, overlay, and the List's own: selection, plain, commands; empty: none), for e2e-probe's search for the
+    /// NSTableView reentrancy warning at open (2026-11-26: not one of the first four).
     static let modifiers: Set<String> = {
         #if DEBUG
         if let named = UserDefaults.standard.string(forKey: "DrommerTestSlideListMods") {
             return Set(named.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) })
         }
         #endif
-        return ["move", "menu", "drop", "overlay"]
+        return ["move", "menu", "drop", "overlay", "selection", "plain", "commands"]
     }()
     func has(_ m: String) -> Bool { Self.modifiers.contains(m) }
 
@@ -290,14 +291,15 @@ struct SlideList: View {
 
     var body: some View {
         let rows = self.rows
-        List(selection: $model.selected) {
-            ForEach(rows) { row in
-                SlideRow(content: row.content, number: row.number, indented: row.parent != nil)
-                    .tag(row.id)
-            }
-            .onMove(perform: has("move") ? { from, to in document.moveRows(from, to: to, rows: rows) } : nil)
+        let content = ForEach(rows) { row in
+            SlideRow(content: row.content, number: row.number, indented: row.parent != nil)
+                .tag(row.id)
         }
-        .listStyle(.plain)
+        .onMove(perform: has("move") ? { from, to in document.moveRows(from, to: to, rows: rows) } : nil)
+        Group {
+            if has("selection") { List(selection: $model.selected) { content } } else { List { content } }
+        }
+        .when(has("plain")) { $0.listStyle(.plain) }
         .scrollContentBackground(.hidden)
         // A row: the slide commands for it (or the selection it is in). The empty part of the list: Paste Here and
         // Add Slide, at the end of the talk (COMFORT 33).
@@ -309,10 +311,12 @@ struct SlideList: View {
                 Button(L10n.t("cmd.slide.add")) { model.selected = []; document.perform("slide.add") }
             }
         } }
-        .onDeleteCommand { document.perform("slide.delete") }
-        .onCopyCommand { document.copySelection() }
-        .onCutCommand { document.cutSelection() }
-        .onPasteCommand(of: [SlideClip.type, .fileURL]) { providers in document.paste(providers) }
+        .when(has("commands")) { list in
+            list.onDeleteCommand { document.perform("slide.delete") }
+                .onCopyCommand { document.copySelection() }
+                .onCutCommand { document.cutSelection() }
+                .onPasteCommand(of: [SlideClip.type, .fileURL]) { providers in document.paste(providers) }
+        }
         .when(has("drop")) { $0.dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true } }
         .when(has("overlay")) { $0.overlay {
             if model.talk.slides.isEmpty {
