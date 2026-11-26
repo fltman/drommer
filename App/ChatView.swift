@@ -81,7 +81,7 @@ struct TurnView: View {
             }
             if !turn.offered.isEmpty {
                 HStack(spacing: 8) {
-                    Label(L10n.f("chat.stoppedNotApplied", turn.offered.count), systemImage: "pause.circle").font(.caption).foregroundStyle(.secondary)
+                    Label(L10n.count("chat.stoppedNotApplied", turn.offered.count), systemImage: "pause.circle").font(.caption).foregroundStyle(.secondary)
                     Button(L10n.t("chat.applyOffered"), action: apply)
                         .controlSize(.small)
                         .help(L10n.t("chat.applyOfferedHelp"))

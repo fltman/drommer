@@ -175,7 +175,7 @@ struct ShareView: View {
                 let done = { (ok: Bool) in
                     working = false
                     failed = !ok
-                    result = ok ? (omitted > 0 ? L10n.f("share.savedOmitted", url.lastPathComponent, omitted) : L10n.f("share.saved", url.lastPathComponent))
+                    result = ok ? (omitted > 0 ? L10n.f("share.savedOmitted", url.lastPathComponent, L10n.count("share.omittedMedia", omitted)) : L10n.f("share.saved", url.lastPathComponent))
                         : L10n.t("share.failed")
                 }
                 if pdf {

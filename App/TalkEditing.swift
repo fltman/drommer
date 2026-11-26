@@ -213,7 +213,7 @@ extension TalkDocument {
             }
             if case .onSlide = target { break }
         }
-        if refused > 0 { model.status = L10n.f("status.notMedia", refused) }
+        if refused > 0 { model.status = L10n.count("status.notMedia", refused) }
         guard !edits.isEmpty else { NSSound.beep(); return }
         do {
             try apply(edits, actionName: L10n.t(newIDs.isEmpty ? "undo.chooseImage" : "op.slide_add"), separate: false)

@@ -517,5 +517,7 @@ extension StageWindowView {
 
 extension StageWords {
     /// The stage's few words, in the app's language.
-    static var app: StageWords { StageWords(thinking: L10n.t("stage.thinking"), votes: L10n.t("stage.votes")) }
+    static var app: StageWords {
+        StageWords(thinking: L10n.t("stage.thinking"), language: Locale.current.identifier) { L10n.count("stage.votes", $0) }
+    }
 }

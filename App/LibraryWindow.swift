@@ -44,7 +44,7 @@ struct LibraryView: View {
                         Thumbnail(url: library.imageURL(for: e))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.title.isEmpty ? L10n.t("studio.untitledSlide") : e.title).lineLimit(1)
-                            Text(L10n.f("library.row", e.subslideCount)).font(.caption).foregroundStyle(.secondary)
+                            Text(L10n.count("library.row", e.subslideCount)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .accessibilityElement(children: .combine)

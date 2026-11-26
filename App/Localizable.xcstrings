@@ -600,15 +600,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jämmer had already finished when you pressed Stop, so its %lld captions are on the film; Edit › Undo takes them off."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Jämmer had already finished when you pressed Stop, so its %lld caption is on the film; Edit › Undo takes it off."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Jämmer had already finished when you pressed Stop, so its %lld captions are on the film; Edit › Undo takes them off."
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jämmer var redan klar när du tryckte Stoppa, så dess %lld undertexter ligger på filmen; Redigera › Ångra tar bort dem."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Jämmer var redan klar när du tryckte Stoppa, så dess %lld undertext ligger på filmen; Redigera › Ångra tar bort den."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Jämmer var redan klar när du tryckte Stoppa, så dess %lld undertexter ligger på filmen; Redigera › Ångra tar bort dem."
+                }
+              }
+            }
           }
         }
       }
@@ -889,15 +913,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Made %lld changes; Edit › Undo takes them all back."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Made %lld change; Edit › Undo takes it back."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Made %lld changes; Edit › Undo takes them all back."
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gjorde %lld ändringar; Redigera › Ångra tar tillbaka alla."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Gjorde %lld ändring; Redigera › Ångra tar tillbaka den."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Gjorde %lld ändringar; Redigera › Ångra tar tillbaka alla."
+                }
+              }
+            }
           }
         }
       }
@@ -1127,15 +1175,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopped: %lld changes not made"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stopped: %lld change not made"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stopped: %lld changes not made"
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stoppat: %lld ändringar inte gjorda"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stoppat: %lld ändring inte gjord"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stoppat: %lld ändringar inte gjorda"
+                }
+              }
+            }
           }
         }
       }
@@ -1905,6 +1977,88 @@
         }
       }
     },
+    "count.slides": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slide"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slides"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slide"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slides"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.subslides": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld subslide"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld subslides"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld subslide"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld subslides"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "credits.help": {
       "extractionState": "manual",
       "localizations": {
@@ -2470,15 +2624,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld things were left out or changed:"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld thing was left out or changed:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld things were left out or changed:"
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld saker utelämnades eller ändrades:"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sak utelämnades eller ändrades:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld saker utelämnades eller ändrades:"
+                }
+              }
+            }
           }
         }
       }
@@ -2506,13 +2684,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld slides, %2$lld subslides"
+            "value": "%1$@, %2$@"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld slides, %2$lld subslides"
+            "value": "%1$@, %2$@"
           }
         }
       }
@@ -2523,13 +2701,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld slides, %2$lld subslides · edited"
+            "value": "%1$@, %2$@ · edited"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld slides, %2$lld subslides · redigerat"
+            "value": "%1$@, %2$@ · redigerat"
           }
         }
       }
@@ -3864,15 +4042,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld subslides"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld subslide"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld subslides"
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld subslides"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld subslide"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld subslides"
+                }
+              }
+            }
           }
         }
       }
@@ -5904,15 +6106,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld films may flash more than three times a second; some viewers can have seizures."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld film may flash more than three times a second; some viewers can have seizures."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld films may flash more than three times a second; some viewers can have seizures."
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld filmer kan blinka mer än tre gånger i sekunden; en del tittare kan få anfall."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld film kan blinka mer än tre gånger i sekunden; en del tittare kan få anfall."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld filmer kan blinka mer än tre gånger i sekunden; en del tittare kan få anfall."
+                }
+              }
+            }
           }
         }
       }
@@ -5955,15 +6181,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld files are missing; those slides show without them."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file is missing; its slide shows without it."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files are missing; those slides show without them."
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld filer saknas; de sliderna visas utan dem."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fil saknas; den sliden visas utan den."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld filer saknas; de sliderna visas utan dem."
+                }
+              }
+            }
           }
         }
       }
@@ -5972,15 +6222,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All %lld files are there."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file is there."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "All %lld files are there."
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alla %lld filer finns."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fil finns."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Alla %lld filer finns."
+                }
+              }
+            }
           }
         }
       }
@@ -6074,15 +6348,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld steps"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld step"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld steps"
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld steg"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld steg"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld steg"
+                }
+              }
+            }
           }
         }
       }
@@ -6093,13 +6391,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld steps, %2$lld skipped"
+            "value": "%1$@, %2$lld skipped"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld steg, %2$lld hoppas över"
+            "value": "%1$@, %2$lld hoppas över"
           }
         }
       }
@@ -6142,15 +6440,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld slides show a web page and need the internet."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slide shows a web page and needs the internet."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slides show a web page and need the internet."
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld slides visar en webbsida och behöver internet."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slide visar en webbsida och behöver internet."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slides visar en webbsida och behöver internet."
+                }
+              }
+            }
           }
         }
       }
@@ -6329,15 +6651,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld media missing"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld media file missing"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld media files missing"
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld mediefiler saknas"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mediefil saknas"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mediefiler saknas"
+                }
+              }
+            }
           }
         }
       }
@@ -8025,6 +8371,47 @@
         }
       }
     },
+    "share.omittedMedia": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld media file couldn't be read and was left out"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld media files couldn't be read and were left out"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mediefil kunde inte läsas och utelämnades"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mediefiler kunde inte läsas och utelämnades"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "share.savePDF": {
       "extractionState": "manual",
       "localizations": {
@@ -8082,13 +8469,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved “%1$@”; %2$lld media couldn't be read and were left out."
+            "value": "Saved “%1$@”; %2$@."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sparade ”%1$@”; %2$lld mediefiler kunde inte läsas och utelämnades."
+            "value": "Sparade ”%1$@”; %2$@."
           }
         }
       }
@@ -8777,15 +9164,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld votes"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld vote"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld votes"
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld röster"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld röst"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld röster"
+                }
+              }
+            }
           }
         }
       }
@@ -8879,15 +9290,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld files weren't images or films and were left out."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file wasn't an image or film and was left out."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files weren't images or films and were left out."
+                }
+              }
+            }
           }
         },
         "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld filer var inte bilder eller filmer och utelämnades."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fil var inte en bild eller film och utelämnades."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld filer var inte bilder eller filmer och utelämnades."
+                }
+              }
+            }
           }
         }
       }
@@ -9136,13 +9571,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld slides · %2$lld min"
+            "value": "%1$@ · %2$lld min"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld slides · %2$lld min"
+            "value": "%1$@ · %2$lld min"
           }
         }
       }

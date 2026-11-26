@@ -82,7 +82,7 @@ struct StudioView: View {
     /// Set only when it changes, after this pass (the title bar lays out again when it is set).
     func updateSubtitle() {
         let t = model.talk
-        let subtitle = L10n.f("studio.subtitle", t.slides.count, t.settings.duration)
+        let subtitle = L10n.f("studio.subtitle", L10n.count("count.slides", t.slides.count), t.settings.duration)
         DispatchQueue.main.async {
             if let w = document.windowControllers.first?.window, w.subtitle != subtitle { w.subtitle = subtitle }
         }

@@ -92,7 +92,8 @@ presenter.step	Step %1$lld of %2$lld	Steg %1$lld av %2$lld
 presenter.time	%1$lld:%2$02lld of %3$lld min	%1$lld:%2$02lld av %3$lld min
 presenter.held	Held	Hålls kvar
 presenter.black	Black stage	Svart scen
-presenter.missingMedia	%lld media missing	%lld mediefiler saknas
+presenter.missingMedia#one	%lld media file missing	%lld mediefil saknas
+presenter.missingMedia#other	%lld media files missing	%lld mediefiler saknas
 presenter.missingMediaHelp	Some images or films the talk uses couldn't be found; those slides show without them.	Några bilder eller filmer som föredraget använder kunde inte hittas; de sliderna visas utan dem.
 presenter.allowAgents	Allow Agent Control	Tillåt agentstyrning
 presenter.allowAgentsHelp	Lets agents and the other apps move this talk while you present. Off at every start.	Låter agenter och de andra apparna styra föredraget medan du presenterar. Av vid varje start.
@@ -118,15 +119,20 @@ preflight.window	In a window on this screen	I ett fönster på den här skärmen
 preflight.sound	Sound	Ljud
 preflight.soundUnknown	The sound output can't be read.	Ljudutgången kan inte läsas.
 preflight.steps	Steps	Steg
-preflight.stepsCount	%lld steps	%lld steg
-preflight.stepsSkipped	%1$lld steps, %2$lld skipped	%1$lld steg, %2$lld hoppas över
+preflight.stepsCount#one	%lld step	%lld steg
+preflight.stepsCount#other	%lld steps	%lld steg
+preflight.stepsSkipped	%1$@, %2$lld skipped	%1$@, %2$lld hoppas över
 preflight.media	Media	Media
-preflight.mediaOK	All %lld files are there.	Alla %lld filer finns.
-preflight.mediaMissing	%lld files are missing; those slides show without them.	%lld filer saknas; de sliderna visas utan dem.
+preflight.mediaOK#one	%lld file is there.	%lld fil finns.
+preflight.mediaOK#other	All %lld files are there.	Alla %lld filer finns.
+preflight.mediaMissing#one	%lld file is missing; its slide shows without it.	%lld fil saknas; den sliden visas utan den.
+preflight.mediaMissing#other	%lld files are missing; those slides show without them.	%lld filer saknas; de sliderna visas utan dem.
 preflight.web	Web pages	Webbsidor
-preflight.webCount	%lld slides show a web page and need the internet.	%lld slides visar en webbsida och behöver internet.
+preflight.webCount#one	%lld slide shows a web page and needs the internet.	%lld slide visar en webbsida och behöver internet.
+preflight.webCount#other	%lld slides show a web page and need the internet.	%lld slides visar en webbsida och behöver internet.
 preflight.flashes	Flashing	Blinkningar
-preflight.flashesCount	%lld films may flash more than three times a second; some viewers can have seizures.	%lld filmer kan blinka mer än tre gånger i sekunden; en del tittare kan få anfall.
+preflight.flashesCount#one	%lld film may flash more than three times a second; some viewers can have seizures.	%lld film kan blinka mer än tre gånger i sekunden; en del tittare kan få anfall.
+preflight.flashesCount#other	%lld films may flash more than three times a second; some viewers can have seizures.	%lld filmer kan blinka mer än tre gånger i sekunden; en del tittare kan få anfall.
 inspector.filmFlashes	This film may flash more than three times a second (from %@). Some viewers can have seizures; Drömmer shows it as it is.	Filmen kan blinka mer än tre gånger i sekunden (från %@). En del tittare kan få anfall; Drömmer visar den som den är.
 preflight.keys	While presenting: → or space for next, ← back, H hold, B black stage, K play or pause the film, T the timer.	Under föredraget: → eller mellanslag för nästa, ← tillbaka, H håll kvar, B svart scen, K spela eller pausa filmen, T tidtagning.
 preflight.present	Present	Presentera
@@ -141,13 +147,20 @@ import.choose	Choose the presenter-2 folder.	Välj mappen presenter-2.
 import.choosePrompt	Choose	Välj
 import.windowTitle	Import from presenter-2	Importera från presenter-2
 import.explain	Choose a talk. It becomes a new Drömmer talk with its images and films copied in; presenter-2 isn't changed.	Välj ett föredrag. Det blir ett nytt föredrag i Drömmer, och dess bilder och filmer kopieras in; presenter-2 ändras inte.
-import.row	%1$lld slides, %2$lld subslides	%1$lld slides, %2$lld subslides
-import.rowEdited	%1$lld slides, %2$lld subslides · edited	%1$lld slides, %2$lld subslides · redigerat
+count.slides#one	%lld slide	%lld slide
+count.slides#other	%lld slides	%lld slides
+count.subslides#one	%lld subslide	%lld subslide
+count.subslides#other	%lld subslides	%lld subslides
+share.omittedMedia#one	%lld media file couldn't be read and was left out	%lld mediefil kunde inte läsas och utelämnades
+share.omittedMedia#other	%lld media files couldn't be read and were left out	%lld mediefiler kunde inte läsas och utelämnades
+import.row	%1$@, %2$@	%1$@, %2$@
+import.rowEdited	%1$@, %2$@ · edited	%1$@, %2$@ · redigerat
 import.none	No talks found.	Inga föredrag hittades.
 import.import	Import	Importera
 import.failedTitle	Couldn't import from presenter-2.	Kunde inte importera från presenter-2.
 import.reportTitle	“%@” is imported	”%@” har importerats
-import.reportText	%lld things were left out or changed:	%lld saker utelämnades eller ändrades:
+import.reportText#one	%lld thing was left out or changed:	%lld sak utelämnades eller ändrades:
+import.reportText#other	%lld things were left out or changed:	%lld saker utelämnades eller ändrades:
 op.library_search	Search the Library	Sök i biblioteket
 op.library_read	Read a Library Slide	Läs en biblioteksslide
 op.library_save	Save Slide to Library	Spara slide i biblioteket
@@ -160,7 +173,8 @@ cmd.file.share	Share with Audience…	Dela med publiken…
 cmd.view.inspector	Show Inspector	Visa inspektör
 reason.oneSlide	Select one slide.	Markera en slide.
 status.savedToLibrary	Saved “%@” to the library.	Sparade ”%@” i biblioteket.
-status.notMedia	%lld files weren't images or films and were left out.	%lld filer var inte bilder eller filmer och utelämnades.
+status.notMedia#one	%lld file wasn't an image or film and was left out.	%lld fil var inte en bild eller film och utelämnades.
+status.notMedia#other	%lld files weren't images or films and were left out.	%lld filer var inte bilder eller filmer och utelämnades.
 studio.manySelected	Several slides are selected. Choose one to see it here.	Flera slides är markerade. Välj en för att se den här.
 studio.canvas	The slide as the audience will see it	Sliden så som publiken kommer att se den
 inspector.nothing	Select one slide to change it here.	Markera en slide för att ändra den här.
@@ -299,10 +313,11 @@ share.summaryHelp	They are your private preparation; they go in only when you ti
 share.savePDF	Save as PDF…	Spara som PDF…
 share.saveWeb	Save as Web Page…	Spara som webbsida…
 share.saved	Saved “%@”.	Sparade ”%@”.
-share.savedOmitted	Saved “%1$@”; %2$lld media couldn't be read and were left out.	Sparade ”%1$@”; %2$lld mediefiler kunde inte läsas och utelämnades.
+share.savedOmitted	Saved “%1$@”; %2$@.	Sparade ”%1$@”; %2$@.
 share.failed	Couldn't save the handout.	Kunde inte spara utskicket.
 library.title	Slide Library	Slidebibliotek
-library.row	%lld subslides	%lld subslides
+library.row#one	%lld subslide	%lld subslide
+library.row#other	%lld subslides	%lld subslides
 library.add	Add to Talk	Lägg till i föredraget
 library.addHelp	Adds a copy after the selected slide in the talk in front.	Lägger till en kopia efter den markerade sliden i föredraget som ligger överst.
 library.delete	Delete from Library…	Radera från biblioteket…
@@ -384,12 +399,14 @@ chat.stop	Stop	Stoppa
 chat.stopHelp	Stops the chat; nothing it hasn't finished is changed.	Stoppar chatten; det den inte hunnit göra klart ändras inte.
 chat.stopped	Stopped. Nothing was changed; a request that had already left may still be charged.	Stoppat. Inget ändrades; en förfrågan som redan hade gått iväg kan ändå debiteras.
 chat.stoppedOffered	Stopped, but the answer had already come. Its changes are not made; Apply makes them.	Stoppat, men svaret hade redan kommit. Dess ändringar görs inte; Använd gör dem.
-chat.stoppedNotApplied	Stopped: %lld changes not made	Stoppat: %lld ändringar inte gjorda
+chat.stoppedNotApplied#one	Stopped: %lld change not made	Stoppat: %lld ändring inte gjord
+chat.stoppedNotApplied#other	Stopped: %lld changes not made	Stoppat: %lld ändringar inte gjorda
 chat.applyOffered	Apply	Använd
 chat.applyOfferedHelp	Makes this answer's changes after all, as one step (Edit › Undo takes them back).	Gör svarets ändringar ändå, som ett steg (Redigera › Ångra tar tillbaka dem).
 chat.noKey	The chat needs an OpenRouter key (Settings › AI Services).	Chatten behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).
 chat.nothingChanged	Nothing in the talk was changed.	Inget i föredraget ändrades.
-chat.didChanges	Made %lld changes; Edit › Undo takes them all back.	Gjorde %lld ändringar; Redigera › Ångra tar tillbaka alla.
+chat.didChanges#one	Made %lld change; Edit › Undo takes it back.	Gjorde %lld ändring; Redigera › Ångra tar tillbaka den.
+chat.didChanges#other	Made %lld changes; Edit › Undo takes them all back.	Gjorde %lld ändringar; Redigera › Ångra tar tillbaka alla.
 chat.done	Done: %@	Klart: %@
 chat.heldBack	Something in the answer was held back because it couldn't be checked.	Något i svaret hölls tillbaka eftersom det inte gick att kontrollera.
 undo.chatBuild	Changes by Chat	ändringar av chatten
@@ -526,7 +543,8 @@ captions.working	Jämmer is transcribing the film…	Jämmer transkriberar filme
 captions.noSound	The film has no sound to transcribe.	Filmen har inget ljud att transkribera.
 captions.noWords	Jämmer heard no words in the film.	Jämmer hörde inga ord i filmen.
 captions.done	%d captions from %@. The stage shows them over the film.	%d undertexter från %@. Scenen visar dem över filmen.
-captions.alreadyFinished	Jämmer had already finished when you pressed Stop, so its %lld captions are on the film; Edit › Undo takes them off.	Jämmer var redan klar när du tryckte Stoppa, så dess %lld undertexter ligger på filmen; Redigera › Ångra tar bort dem.
+captions.alreadyFinished#one	Jämmer had already finished when you pressed Stop, so its %lld caption is on the film; Edit › Undo takes it off.	Jämmer var redan klar när du tryckte Stoppa, så dess %lld undertext ligger på filmen; Redigera › Ångra tar bort den.
+captions.alreadyFinished#other	Jämmer had already finished when you pressed Stop, so its %lld captions are on the film; Edit › Undo takes them off.	Jämmer var redan klar när du tryckte Stoppa, så dess %lld undertexter ligger på filmen; Redigera › Ångra tar bort dem.
 captions.failed	The film couldn't be transcribed: %@	Filmen gick inte att transkribera: %@
 undo.transcribeFilm	Transcribe Film	transkribera film
 undo.captionTrack	Change Captions	ändra undertexter
@@ -588,7 +606,8 @@ generated.removeButton	Remove	Ta bort
 generated.removed	Removed %d generated pictures.	Tog bort %d genererade bilder.
 undo.removeGenerated	Remove Generated Pictures	ta bort genererade bilder
 share.working	Saving…	Sparar…
-stage.votes	%lld votes	%lld röster
+stage.votes#one	%lld vote	%lld röst
+stage.votes#other	%lld votes	%lld röster
 inspector.parts	Inspector or chat	Inspektör eller chatt
 inspector.tabs	Inspector section	Inspektörens del
 chat.you	You	Du
@@ -616,7 +635,7 @@ status.kindWarning	Warning	Varning
 status.kindSuccess	Done	Klart
 status.kindLine	%1$@: %2$@	%1$@: %2$@
 import.reportListLabel	What was left out or changed	Det som utelämnades eller ändrades
-studio.subtitle	%1$lld slides · %2$lld min	%1$lld slides · %2$lld min
+studio.subtitle	%1$@ · %2$lld min	%1$@ · %2$lld min
 studio.chipSlides	Slides	Slides
 studio.chipLibrary	Library	Bibliotek
 omnibar.prompt	Describe a change, or type a command…	Beskriv en ändring, eller skriv ett kommando…

@@ -88,7 +88,7 @@ struct TopBar: View {
             if session.state.held { StateBadge(symbol: "pause.circle", key: "presenter.held") }
             if session.state.blackout { StateBadge(symbol: "moon.fill", key: "presenter.black") }
             if controller.missingMedia > 0 {
-                Label(L10n.f("presenter.missingMedia", controller.missingMedia), systemImage: "exclamationmark.triangle")
+                Label(L10n.count("presenter.missingMedia", controller.missingMedia), systemImage: "exclamationmark.triangle")
                     .help(L10n.t("presenter.missingMediaHelp"))
             }
             Spacer()
@@ -267,25 +267,25 @@ struct PreflightView: View {
                 GridRow {
                     Image(systemName: steps.isEmpty ? "xmark.square.fill" : "checkmark.circle").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.steps"))
-                    Text(skipped > 0 ? L10n.f("preflight.stepsSkipped", steps.count, skipped) : L10n.f("preflight.stepsCount", steps.count)).foregroundStyle(.secondary)
+                    Text(skipped > 0 ? L10n.f("preflight.stepsSkipped", L10n.count("preflight.stepsCount", steps.count), skipped) : L10n.count("preflight.stepsCount", steps.count)).foregroundStyle(.secondary)
                 }
                 GridRow {
                     Image(systemName: missing > 0 ? "exclamationmark.triangle" : "checkmark.circle").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.media"))
-                    Text(missing > 0 ? L10n.f("preflight.mediaMissing", missing) : L10n.f("preflight.mediaOK", talk.assets.count)).foregroundStyle(.secondary)
+                    Text(missing > 0 ? L10n.count("preflight.mediaMissing", missing) : L10n.count("preflight.mediaOK", talk.assets.count)).foregroundStyle(.secondary)
                 }
                 if web > 0 {
                     GridRow {
                         Image(systemName: "info.circle").frame(width: 20).accessibilityHidden(true)
                         Text(L10n.t("preflight.web"))
-                        Text(L10n.f("preflight.webCount", web)).foregroundStyle(.secondary)
+                        Text(L10n.count("preflight.webCount", web)).foregroundStyle(.secondary)
                     }
                 }
                 if flashing > 0 {
                     GridRow {
                         Image(systemName: "exclamationmark.triangle").frame(width: 20).accessibilityHidden(true)
                         Text(L10n.t("preflight.flashes"))
-                        Text(L10n.f("preflight.flashesCount", flashing)).foregroundStyle(.secondary)
+                        Text(L10n.count("preflight.flashesCount", flashing)).foregroundStyle(.secondary)
                     }
                 }
             }

@@ -97,7 +97,7 @@ final class ChatController {
         if o.stopped {
             // The answer came after Stop: shown as stopped; its changes wait for Apply (or nothing, if it made none).
             guard !o.edits.isEmpty else { turns.append(Turn(role: .app, text: L10n.t("chat.stopped"))); return }
-            turns.append(Turn(role: o.reply.isEmpty ? .app : .assistant, text: o.reply.isEmpty ? L10n.f("chat.didChanges", names.count) : o.reply,
+            turns.append(Turn(role: o.reply.isEmpty ? .app : .assistant, text: o.reply.isEmpty ? L10n.count("chat.didChanges", names.count) : o.reply,
                               heldBack: o.heldBack.count, offered: o.edits, offeredNames: names, message: message, modelReply: o.modelReply))
             Announce.say(L10n.t("chat.stoppedOffered"))
             return
@@ -110,7 +110,7 @@ final class ChatController {
             }
         }
         // The model's words when they pass the checks; otherwise the app's own line about what was (not) done.
-        let text = o.reply.isEmpty ? (o.edits.isEmpty ? L10n.t("chat.nothingChanged") : L10n.f("chat.didChanges", names.count)) : o.reply
+        let text = o.reply.isEmpty ? (o.edits.isEmpty ? L10n.t("chat.nothingChanged") : L10n.count("chat.didChanges", names.count)) : o.reply
         turns.append(Turn(role: o.reply.isEmpty ? .app : .assistant, text: text, done: names, heldBack: o.heldBack.count))
         Announce.say(text)
         history.append(["role": "user", "content": message])

@@ -366,7 +366,7 @@ struct PollOverlay: View {
                         .font(.system(size: 54 * scale, weight: .bold, design: .monospaced)).foregroundStyle(.white)
                         .speechSpellsOutCharacters()
                     Text(verbatim: "\(poll.total)").font(.system(size: 34 * scale, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.7))
-                        .accessibilityLabel(Text(verbatim: String(format: words.votes, poll.total)))
+                        .accessibilityLabel(Text(verbatim: words.votes(poll.total)))
                 }
                 .padding(28 * scale)
                 // A plate, so the code and the count read over a bright picture or film.
@@ -498,9 +498,15 @@ struct GlitchOverlay: View {
 /// The words the stage itself may show, from the app's catalog (the stage has no words of its own).
 public struct StageWords: Sendable, Equatable {
     public var thinking: String
-    /// "%lld votes", for VoiceOver in the presenter's preview of a poll.
-    public var votes: String
-    public init(thinking: String, votes: String = "%lld") { self.thinking = thinking; self.votes = votes }
+    /// "1 vote", "2 votes" in the user's language, for VoiceOver in the presenter's preview of a poll (the app's
+    /// catalog has the plural forms; COMFORT 20).
+    public var votes: @Sendable (Int) -> String
+    /// The language the words are in: two StageWords are the same when their texts and language are.
+    public var language: String
+    public init(thinking: String, language: String = "", votes: @escaping @Sendable (Int) -> String = { String($0) }) {
+        self.thinking = thinking; self.language = language; self.votes = votes
+    }
+    public static func == (a: StageWords, b: StageWords) -> Bool { a.thinking == b.thinking && a.language == b.language }
 }
 
 extension EnvironmentValues {

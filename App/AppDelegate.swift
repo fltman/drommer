@@ -213,7 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     static func report(_ warnings: [String], title: String, on window: NSWindow?) {
         let a = NSAlert()
         a.messageText = L10n.f("import.reportTitle", title)
-        a.informativeText = L10n.f("import.reportText", warnings.count)
+        a.informativeText = L10n.count("import.reportText", warnings.count)
         let text = NSTextView(frame: NSRect(x: 0, y: 0, width: 460, height: 180))
         text.string = warnings.map { "• " + $0 }.joined(separator: "\n")
         text.isEditable = false
@@ -241,7 +241,7 @@ struct ImportView: View {
             List(source.entries, selection: $selection) { e in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(e.title)
-                    Text(L10n.f(e.edited ? "import.rowEdited" : "import.row", e.slides, e.subslides)).font(.caption).foregroundStyle(.secondary)
+                    Text(L10n.f(e.edited ? "import.rowEdited" : "import.row", L10n.count("count.slides", e.slides), L10n.count("count.subslides", e.subslides))).font(.caption).foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
                 .tag(e.id)

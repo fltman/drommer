@@ -17,8 +17,26 @@ problems = []
 placeholder = re.compile(r"%(?:\d+\$)?(?:lld|ld|d|@|f|\.\d+f)")
 
 values = {}
+counts = set()   # keys with plural forms (COMFORT 20): used through L10n.count only
 for key, entry in catalog.items():
     locs = entry.get("localizations", {})
+    plural = {lang: locs.get(lang, {}).get("variations", {}).get("plural") for lang in ("en", "sv")}
+    if any(plural.values()):
+        counts.add(key)
+        texts = []
+        for lang in ("en", "sv"):
+            forms = plural[lang] or {}
+            if set(forms) != {"one", "other"}:
+                problems.append(f"{key} ({lang}): a count needs exactly the forms one and other, has {sorted(forms)}")
+            for form, unit in forms.items():
+                value = unit.get("stringUnit", {}).get("value", "")
+                if unit.get("stringUnit", {}).get("state") != "translated" or not value:
+                    problems.append(f"{key} ({lang}, {form}): not translated")
+                if placeholder.findall(value) != ["%lld"]:
+                    problems.append(f"{key} ({lang}, {form}): a count's form has exactly one number, %lld: \"{value}\"")
+                texts.append(value)
+        values[key] = tuple(texts)
+        continue
     for lang in ("en", "sv"):
         unit = locs.get(lang, {}).get("stringUnit", {})
         if unit.get("state") != "translated" or not unit.get("value"):
@@ -40,6 +58,10 @@ used = set()
 for path, text in swift.items():
     for m in re.finditer(r'L10n\.[tf]\(\s*"([^"\\]+)"', text):
         used.add(m.group(1))
+        if m.group(1) in counts: problems.append(f"{path}: {m.group(1)} is a count; use L10n.count(key, n)")
+    for m in re.finditer(r'L10n\.count\(\s*"([^"\\]+)"', text):
+        used.add(m.group(1))
+        if m.group(1) not in counts: problems.append(f"{path}: L10n.count(\"{m.group(1)}\") is not a count (no #one and #other)")
     # MainMenu's helper: item("menu.file.new", …).
     for m in re.finditer(r'\bitem\(\s*"([a-zA-Z.]+)"', text):
         used.add(m.group(1))
@@ -100,4 +122,4 @@ if problems:
     for p in problems:
         print("  " + p)
     sys.exit(1)
-print(f"check-strings: {len(catalog)} keys in English and Swedish, all used, none missing")
+print(f"check-strings: {len(catalog)} keys in English and Swedish ({len(counts)} counts with plural forms), all used, none missing")
