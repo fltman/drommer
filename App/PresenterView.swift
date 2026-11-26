@@ -307,6 +307,7 @@ struct PreflightView: View {
         .padding(24)
         .frame(width: 560)
         .task { for film in films { document.checkFilm(film) } }
+        .onAppear { PresentationController.shared.preflightAppeared() }
     }
 
     /// The name of the sound output the films will play through.

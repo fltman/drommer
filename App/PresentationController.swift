@@ -56,6 +56,21 @@ final class PresentationController {
     /// When Present (or Continue) began, for the step timer's time until each window first appears.
     @ObservationIgnored private var presentStarted: ContinuousClock.Instant?
 
+    /// When Play › Present asked for the check before presenting, for the step timer's present.preflightAppeared.
+    @ObservationIgnored private var preflightStarted: ContinuousClock.Instant?
+
+    func preflightAsked() { preflightStarted = ContinuousClock.now }
+
+    /// The check before presenting is on screen: the time since it was asked for, and a signpost event (the A/B run's
+    /// 799 ms from Play › Present to the stage had this part untimed).
+    func preflightAppeared() {
+        guard let started = preflightStarted else { return }
+        preflightStarted = nil
+        let d = ContinuousClock.now - started
+        StepTimings.shared.record("present.preflightAppeared", ms: Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+        StepTimings.signposter.emitEvent("present.preflightAppeared")
+    }
+
     /// A presenting window's first appearance: the time since Present began, and a signpost event for xctrace.
     func windowAppeared(_ name: String) {
         guard let started = presentStarted else { return }

@@ -152,6 +152,7 @@ extension TalkDocument {
 
     /// The check before presenting, as a sheet on the talk's window.
     func showPreflight() {
+        PresentationController.shared.preflightAsked()
         showSheet { close in PreflightView(document: self, close: close) }
     }
 
