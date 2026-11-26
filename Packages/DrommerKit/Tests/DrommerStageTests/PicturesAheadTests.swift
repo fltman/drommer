@@ -7,8 +7,10 @@ import UniformTypeIdentifiers
 
 /// The stage's pictures decoded at screen size, ahead of time on another thread, so that drawing them as a slide
 /// comes on is only drawing (the 250-slide run's hitches at Next); and the step timer that measures it.
+/// Serialized: these tests share the app-wide ImageCache, and a Stop in one (StagePictures.empty) emptied it under the
+/// other when they ran in parallel suites (seen in the gate 2026-11-26: "Expectation failed: ImageCache.cached(url)").
 @MainActor
-@Suite struct PicturesAheadTests {
+@Suite(.serialized) struct PicturesAheadTests {
     /// An invented JPEG, `w`×`h`, a gradient.
     static func jpeg(_ w: Int, _ h: Int) throws -> URL {
         let ctx = try #require(CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
@@ -56,5 +58,15 @@ import UniformTypeIdentifiers
         on.measure("journal") { _ = 1 }
         let j = on.json["journal"] as? [String: Any]
         #expect(j?["count"] as? Int == 2 && (j?["worstMs"] as? Double ?? 0) >= 9)
+    }
+
+    // Moved here from PictureCacheTests: it empties the shared cache, so it runs in this serialized suite.
+    @Test func stopPresentingLetsTheStagesPicturesGo() async throws {
+        let picture = try Self.jpeg(1600, 900)
+        defer { try? FileManager.default.removeItem(at: picture) }
+        for t in StagePictures.prefetch([picture]) { await t.value }
+        #expect(ImageCache.cached(picture) && ImageCache.cachedBytes > 0)
+        StagePictures.empty()
+        #expect(!ImageCache.cached(picture) && ImageCache.cachedBytes == 0)
     }
 }

@@ -38,12 +38,4 @@ import Testing
         #expect(c.count == 0)
     }
 
-    @MainActor @Test func stopPresentingLetsTheStagesPicturesGo() async throws {
-        let picture = try PicturesAheadTests.jpeg(1600, 900)
-        defer { try? FileManager.default.removeItem(at: picture) }
-        for t in StagePictures.prefetch([picture]) { await t.value }
-        #expect(ImageCache.cached(picture) && ImageCache.cachedBytes > 0)
-        StagePictures.empty()
-        #expect(!ImageCache.cached(picture) && ImageCache.cachedBytes == 0)
-    }
 }
