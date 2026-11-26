@@ -152,11 +152,78 @@ struct ParticleGrid: Equatable, @unchecked Sendable {
     }
 }
 
+/// Calm enough never to flash (FLASH-AND-STOP-REVIEW F2; WCAG 2.3.1). Measured at the build turn, the swirl flashed 11
+/// times a second between hard pictures (text, a chessboard, stripes): light and dark particles swept past each
+/// point, and the dark stage showed between them as they spread. So the particles fly over a field in the pair's
+/// mean colour (the gaps show that, not the stage), and each particle's colour is drawn towards that mean, in linear
+/// light, until no two differ by 10 % luminance or more (or by WCAG's red threshold). The hues stay where the
+/// luminance allows; black-and-white pictures swirl in greys. A point then changes only going into the swirl and
+/// coming out of it: at most two flashes in the whole transition (SwirlFlashTests).
+extension ParticleGrid {
+    /// The most any particle may differ from the field: half of WCAG's 10 % luminance (two particles then differ by
+    /// under 10 %); and for saturated red, a spread of twice this, under 20 / 320 with a margin.
+    static let calmLuminance: Float = 0.04, calmRedness: Float = 0.025
+
+    static func calmed(_ a: ParticleGrid, _ b: ParticleGrid) -> (from: ParticleGrid, to: ParticleGrid, field: SIMD4<Float>) {
+        func lin(_ c: Float) -> Float { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        func srgb(_ c: Float) -> Float { let x = min(1, max(0, c)); return x <= 0.0031308 ? x * 12.92 : 1.055 * pow(x, 1 / 2.4) - 0.055 }
+        func linear(_ c: SIMD4<Float>) -> SIMD3<Float>? {
+            guard c.w > 0.02 else { return nil }
+            let u = SIMD3(c.x, c.y, c.z) / c.w
+            return SIMD3(lin(u.x), lin(u.y), lin(u.z))
+        }
+        func luminance(_ v: SIMD3<Float>) -> Float { 0.2126 * v.x + 0.7152 * v.y + 0.0722 * v.z }
+        // WCAG's red: (R − G − B) where red is saturated (R / (R + G + B) ≥ 0.8), else nothing; counted here from 0.78,
+        // so a calmed red never sits on the line where rounding could tip it over.
+        func redness(_ v: SIMD3<Float>) -> Float {
+            let sum = v.x + v.y + v.z
+            return sum > 0 && v.x / sum >= 0.78 ? max(0, v.x - v.y - v.z) : 0
+        }
+        var sum = SIMD3<Float>(0, 0, 0), weight: Float = 0
+        let colours = (a.cells + b.cells).compactMap { c -> (SIMD3<Float>, Float)? in linear(c).map { ($0, c.w) } }
+        for (l, w) in colours { sum += l * w; weight += w }
+        guard weight > 0 else { return (a, b, SIMD4(0, 0, 0, 1)) }
+        let m = sum / weight
+        // Luminance scales exactly with k (it is linear in linear light): no particle further than calmLuminance from
+        // the field.
+        let devL = colours.reduce(Float(0)) { max($0, abs(luminance($1.0) - luminance(m))) }
+        var k = min(1, devL > 0 ? calmLuminance / devL : 1)
+        // Red: the spread of redness among the particles and the field (where saturation can switch on or off), the
+        // largest k that keeps it under twice calmRedness, found by halving.
+        func redSpread(_ k: Float) -> Float {
+            var lo = redness(m), hi = redness(m)
+            for (l, _) in colours { let r = redness(m + (l - m) * k); lo = min(lo, r); hi = max(hi, r) }
+            return hi - lo
+        }
+        if redSpread(k) >= 2 * calmRedness {
+            var lo: Float = 0, hi = k
+            for _ in 0..<14 { let mid = (lo + hi) / 2; if redSpread(mid) < 2 * calmRedness { lo = mid } else { hi = mid } }
+            k = lo
+        }
+        func calm(_ g: ParticleGrid) -> ParticleGrid {
+            ParticleGrid(cells: g.cells.map { c in
+                guard let l = linear(c) else { return c }
+                let v = m + (l - m) * k
+                return SIMD4(srgb(v.x) * c.w, srgb(v.y) * c.w, srgb(v.z) * c.w, c.w)
+            })
+        }
+        return (calm(a), calm(b), SIMD4(srgb(m.x), srgb(m.y), srgb(m.z), 1))
+    }
+}
+
 struct ParticleSwirl: View, Animatable {
     var progress: Double
     var direction: Double
     var from: ParticleGrid
     var to: ParticleGrid
+    /// The calm field under the particles: the pair's mean colour (sRGB, opaque).
+    var field: SIMD4<Float>
+
+    init(progress: Double, direction: Double, from: ParticleGrid, to: ParticleGrid) {
+        self.progress = progress
+        self.direction = direction
+        (self.from, self.to, field) = ParticleGrid.calmed(from, to)
+    }
 
     nonisolated var animatableData: Double {
         get { progress }
@@ -175,6 +242,8 @@ struct ParticleSwirl: View, Animatable {
             let mix = Self.smooth(0.35, 0.65, p)           // colours cross in the middle
             let visible = min(1, p / 0.08, (1 - p) / 0.08)
             guard visible > 0 else { return }
+            g.fill(Path(CGRect(origin: .zero, size: size)),
+                   with: .color(Color(.sRGB, red: Double(field.x), green: Double(field.y), blue: Double(field.z), opacity: visible)))
             let cw = size.width / CGFloat(ParticleGrid.columns), ch = size.height / CGFloat(ParticleGrid.rows)
             let cx = size.width / 2, cy = size.height / 2
             let turn = direction * 2.4 * burst + direction * .pi * 2 * Self.smooth(0, 1, p) * 0.25
