@@ -89,6 +89,9 @@ PY2
 launch -DrommerTestHitchMeter YES; findport || { echo "no agent API" >&2; exit 1; }
 mem "at launch"
 S_OPEN=$(snap)
+# The agent server's idle close, both ways, in the background while the run goes on (about 50 s).
+python3 -I scripts/perf-idle.py "${BASE##*:}" > "$OUT/idle.txt" 2>&1 &
+IDLE=$!
 idle; front
 # Opening: from Launch Services' open (as a double-click in the Finder) until the talk's window is there, then until
 # the agent API lists its 250 slides.
@@ -232,6 +235,7 @@ hitches "frames, first write" "$S0"
 # The test's own file, in the app's own container, goes again.
 [[ "$WRITTEN" == "$CONTAINER/tmp/first-write-"*.drommer ]] && rm -rf "$WRITTEN"
 
+wait $IDLE 2>/dev/null; cat "$OUT/idle.txt" | tee -a "$REPORT"
 quitapp
 # The guest's own container goes again (scripts/guest-clean.sh: only com.brattoo.drommer.debug.guest).
 sleep 1
