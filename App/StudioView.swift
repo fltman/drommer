@@ -407,6 +407,11 @@ struct Footer: View {
                 Button(L10n.t("ai.stop")) { server.jobs.cancel(job.id) }.controlSize(.small).accessibilityIdentifier("agentJobStop")
                     .accessibilityLabel(L10n.f("ai.stopNamed", L10n.t(job.label)))
             }
+            if model.saving {
+                // A save writing on another thread that takes a moment (a new talk's media): the window goes on.
+                ProgressView().controlSize(.mini).accessibilityHidden(true)
+                Text(L10n.t("footer.saving")).lineLimit(1)
+            }
             if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail) }
             Spacer(minLength: 8)
             Text(L10n.f("footer.slides", model.talk.slides.count, model.talk.slides.reduce(0) { $0 + $1.subslides.count }))

@@ -74,6 +74,23 @@ public enum TalkPackage {
         return FileWrapper(directoryWithFileWrappers: [manifestName: manifestWrapper, mediaFolder: mediaWrapper])
     }
 
+    /// A media file's wrapper, named where it is made (on the main thread), so a save on another thread never has to
+    /// name it: `wrapper(for:media:)` then changes nothing in the wrappers it is given.
+    public static func mediaWrapper(_ data: Data, file: String) -> FileWrapper {
+        let w = FileWrapper(regularFileWithContents: data)
+        w.preferredFilename = file
+        return w
+    }
+
+    /// Writes a snapshot of a talk, on whatever thread it is called from (TalkDocument saves on another thread, so the
+    /// window doesn't freeze while a new talk's media is written: 3.4–4.4 s for 250 photos). `ready` is called once
+    /// the wrapper tree is made and before any bytes are written: AppKit's unblockUserInteraction goes there.
+    public static func write(_ talk: Talk, media: [String: FileWrapper], to url: URL, originalContentsURL: URL?, ready: () -> Void) throws {
+        let w = try wrapper(for: talk, media: media)
+        ready()
+        try w.write(to: url, options: [], originalContentsURL: originalContentsURL)
+    }
+
     public static func read(_ wrapper: FileWrapper) throws(ReadError) -> (talk: Talk, media: [String: FileWrapper]) {
         guard wrapper.isDirectory, let children = wrapper.fileWrappers else { throw ReadError(message: "A Drömmer talk is a package (a folder).") }
         guard let data = children[manifestName]?.regularFileContents else { throw ReadError(message: "The talk has no manifest.json.") }

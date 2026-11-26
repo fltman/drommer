@@ -29,6 +29,8 @@ final class TalkModel {
     var showChat = false
     /// A narrow window: the chips show their icons only (their names stay for VoiceOver).
     var narrow = false
+    /// A save is writing on another thread and has taken a moment (the footer says "Saving…").
+    var saving = false
     /// Films checked for flashing (F4), by asset id: the inspector and the preflight check say when one may flash.
     var filmFlashes: [String: FilmFlashCheck.Finding] = [:]
     @ObservationIgnored var filmChecks: Set<String> = []
@@ -82,6 +84,52 @@ final class TalkDocument: NSDocument, AgentDocument {
 
     override func fileWrapper(ofType typeName: String) throws -> FileWrapper {
         try TalkPackage.wrapper(for: model.talk, media: media)
+    }
+
+    // MARK: Saving on another thread
+
+    /// The talk and its media as the save found them, taken on the main thread (canAsynchronouslyWrite runs there just
+    /// before the write starts) and used by the write on the other thread.
+    final class SaveSnapshot: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value: (talk: Talk, media: [String: FileWrapper])?
+        func set(_ talk: Talk, _ media: [String: FileWrapper]) { lock.withLock { value = (talk, media) } }
+        func take() -> (talk: Talk, media: [String: FileWrapper])? { lock.withLock { defer { value = nil }; return value } }
+    }
+    nonisolated let saveSnapshot = SaveSnapshot()
+    @ObservationIgnored private var savingToken: UUID?
+
+    /// Every save writes on another thread: a new talk's first write (every byte new: 3.4–4.4 s for 250 photos) used
+    /// to freeze the window. The snapshot is taken here, on the main thread; "Saving…" shows if it takes a moment.
+    override func canAsynchronouslyWrite(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) -> Bool {
+        saveSnapshot.set(model.talk, media)
+        let token = UUID()
+        savingToken = token
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            if let self, savingToken == token { model.saving = true }
+        }
+        return true
+    }
+
+    /// On the other thread: the wrapper tree from the snapshot, then the window is let go (unblockUserInteraction),
+    /// then the bytes, linking unchanged media from the old package (originalContentsURL).
+    nonisolated override func write(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType,
+                                    originalContentsURL absoluteOriginalContentsURL: URL?) throws {
+        defer { DispatchQueue.main.async { [weak self] in self?.savingEnded() } }
+        guard let snapshot = saveSnapshot.take() else {
+            // No snapshot: a write that didn't come through canAsynchronouslyWrite. Done the plain way.
+            try super.write(to: url, ofType: typeName, for: saveOperation, originalContentsURL: absoluteOriginalContentsURL)
+            return
+        }
+        try TalkPackage.write(snapshot.talk, media: snapshot.media, to: url, originalContentsURL: absoluteOriginalContentsURL) {
+            unblockUserInteraction()
+        }
+    }
+
+    private func savingEnded() {
+        savingToken = nil
+        model.saving = false
     }
 
     override func read(from fileWrapper: FileWrapper, ofType typeName: String) throws {
@@ -166,7 +214,7 @@ final class TalkDocument: NSDocument, AgentDocument {
 
     func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset {
         let asset = try TalkPackage.asset(for: data, name: name)
-        if media[asset.file] == nil { media[asset.file] = FileWrapper(regularFileWithContents: data) }
+        if media[asset.file] == nil { media[asset.file] = TalkPackage.mediaWrapper(data, file: asset.file) }
         if model.talk.asset(asset.id) == nil {
             try apply([.addAsset(asset)], actionName: L10n.t("op.media_add"), requestedBy: requestedBy)
         }
@@ -204,13 +252,13 @@ final class TalkDocument: NSDocument, AgentDocument {
     /// A talk made elsewhere (the presenter-2 import), with its media; it counts as a change, so it is saved.
     func load(_ talk: Talk, media: [String: Data]) {
         model.talk = talk
-        self.media = media.mapValues { FileWrapper(regularFileWithContents: $0) }
+        self.media = Dictionary(uniqueKeysWithValues: media.map { ($0.key, TalkPackage.mediaWrapper($0.value, file: $0.key)) })
         updateChangeCount(.changeDone)
     }
 
     /// Keeps a media file (from the library, a drop, the API) in the package; the asset itself is an edit.
     func storeMedia(_ data: Data, file: String) {
-        if media[file] == nil { media[file] = FileWrapper(regularFileWithContents: data) }
+        if media[file] == nil { media[file] = TalkPackage.mediaWrapper(data, file: file) }
     }
 
     /// The talk's media as files, for the Studio's stage preview, film stills and the handout: put once into this

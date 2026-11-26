@@ -70,6 +70,7 @@ studio.notes	Speaker Notes	Talaranteckningar
 studio.noNotes	No notes.	Inga anteckningar.
 footer.agents	Agent API: %@	Agent-API: %@
 footer.agentsOff	Agent API off	Agent-API av
+footer.saving	Saving…	Sparar…
 footer.slides	Slides: %1$lld · Subslides: %2$lld	Slides: %1$lld · Subslides: %2$lld
 agents.starting	Starting the agent API…	Startar agent-API:t…
 agents.failed	Couldn't start the agent API: ports 9004 and 9401–9419 are all in use.	Kunde inte starta agent-API:t: portarna 9004 och 9401–9419 är upptagna.

@@ -57,6 +57,54 @@ let tinyPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
         #expect(copy.media[first.file]?.regularFileContents == tinyPNG)
     }
 
+    /// A new talk's first write (every byte new) runs off the main actor, and the main actor keeps answering while
+    /// it does; `ready` comes before any byte is written. The window in the app is that main actor.
+    @MainActor @Test func aWriteOffTheMainActorLeavesItFree() async throws {
+        var t = Talk()
+        var media: [String: FileWrapper] = [:]
+        for i in 0..<24 {   // 24 × 2 MB of noise, like photos (nothing compresses or dedupes it)
+            var g = SystemRandomNumberGenerator()
+            let data = Data((0..<2_000_000).map { _ in UInt8.random(in: 0...255, using: &g) })
+            // Made by hand: TalkPackage.asset(for:) rightly refuses bytes that aren't a picture.
+            let file = String(format: "%032x.jpg", i)
+            let asset = MediaAsset(id: "m-noise-\(i)", kind: .image, name: "noise-\(i).jpg", file: file, bytes: Int64(data.count), sha256: file)
+            t.assets.append(asset)
+            media[asset.file] = TalkPackage.mediaWrapper(data, file: asset.file)
+        }
+        let url = FileManager.default.temporaryDirectory.appending(path: "drommer-async-\(UUID().uuidString).drommer")
+        defer { try? FileManager.default.removeItem(at: url) }
+        final class Seen: @unchecked Sendable {
+            let lock = NSLock()
+            var readyBeforeBytes: Bool?
+            var done = false
+        }
+        let seen = Seen()
+        nonisolated(unsafe) let snapshot = media
+        let talk = t
+        let write = Task.detached {
+            defer { seen.lock.withLock { seen.done = true } }
+            try TalkPackage.write(talk, media: snapshot, to: url, originalContentsURL: nil) {
+                let none = !FileManager.default.fileExists(atPath: url.path)
+                seen.lock.withLock { seen.readyBeforeBytes = none }
+            }
+        }
+        var worst = Duration.zero, last = ContinuousClock.now, ticks = 0
+        while !seen.lock.withLock({ seen.done }) {
+            try await Task.sleep(for: .milliseconds(5))
+            let now = ContinuousClock.now
+            worst = max(worst, now - last)
+            last = now
+            ticks += 1
+        }
+        try await write.value
+        #expect(seen.readyBeforeBytes == true)
+        #expect(worst < .milliseconds(100), "the main actor waited \(worst) during the write")
+        let back = try TalkPackage.read(FileWrapper(url: url, options: .immediate))
+        #expect(back.talk == talk && back.media.count == 24)
+        // The wrappers were named where they were made: the write changed nothing in them.
+        #expect(media.allSatisfy { $0.value.preferredFilename == $0.key })
+    }
+
     @Test func dropsMediaNoAssetNames() throws {
         let (t, _, _, _, _) = sampleTalk()
         let wrapper = try TalkPackage.wrapper(for: t, media: ["orphan.png": FileWrapper(regularFileWithContents: tinyPNG)])
