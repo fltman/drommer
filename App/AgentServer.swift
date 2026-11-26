@@ -153,6 +153,10 @@ final class AppAgentHost: AgentHost {
             guard let doc = document as? TalkDocument else { return nil }
             doc.save(nil)
             return ["saving": doc.fileURL?.lastPathComponent ?? ""]
+        case "autosave":   // a timed autosave, as AppKit asks for one (held while a talk is presented and moving)
+            guard let doc = document as? TalkDocument else { return nil }
+            doc.autosave(withImplicitCancellability: true) { _ in }
+            return ["asked": true]
         case "duplicate":   // File › Duplicate (it goes through writeSafely too)
             guard let doc = document as? TalkDocument else { return nil }
             let copy = try? doc.duplicate()

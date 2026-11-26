@@ -86,6 +86,23 @@ final class TalkDocument: NSDocument, AgentDocument {
         try TalkPackage.wrapper(for: model.talk, media: media)
     }
 
+    // MARK: Autosave while presenting
+
+    /// A timed autosave waits while a talk is presented and moving (AutosaveHold): AppKit is told it was cancelled, and
+    /// the presentation controller asks again at Stop or after a quiet minute. An autosave AppKit needs (closing,
+    /// quitting, keeping a version: not implicitly cancellable) goes at once, and ⌘S is a save, not an autosave.
+    override func autosave(withImplicitCancellability autosavingIsImplicitlyCancellable: Bool, completionHandler: @escaping (Error?) -> Void) {
+        let c = PresentationController.shared
+        if AutosaveHold.holds(presenting: c.isPresenting && !c.quitting, lastStepChange: c.lastStepChange, now: Date(),
+                              implicitlyCancellable: autosavingIsImplicitlyCancellable) {
+            c.holdAutosave(of: self)
+            StepTimings.shared.record("autosave.held", ms: 0)
+            completionHandler(CocoaError(.userCancelled))
+            return
+        }
+        super.autosave(withImplicitCancellability: autosavingIsImplicitlyCancellable, completionHandler: completionHandler)
+    }
+
     // MARK: Saving on another thread
 
     /// The talk and its media as the save found them, taken on the main thread (canAsynchronouslyWrite runs there just

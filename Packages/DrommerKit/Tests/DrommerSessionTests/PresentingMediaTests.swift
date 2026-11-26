@@ -207,3 +207,20 @@ import Testing
         #expect(journal.readSource() == nil)
     }
 }
+
+/// Autosave while presenting waits; what AppKit needs never does (see AutosaveHold).
+@Suite struct AutosaveHoldTests {
+    let t0 = Date(timeIntervalSinceReferenceDate: 1000)
+
+    @Test func aTimedAutosaveWaitsWhileTheTalkMoves() {
+        #expect(AutosaveHold.holds(presenting: true, lastStepChange: t0, now: t0 + 10, implicitlyCancellable: true))
+        #expect(AutosaveHold.holds(presenting: true, lastStepChange: nil, now: t0, implicitlyCancellable: true))
+        #expect(!AutosaveHold.holds(presenting: true, lastStepChange: t0, now: t0 + 60, implicitlyCancellable: true))   // a quiet minute
+        #expect(!AutosaveHold.holds(presenting: false, lastStepChange: t0, now: t0 + 1, implicitlyCancellable: true))   // not presenting
+    }
+
+    @Test func anAutosaveAppKitNeedsIsNeverHeld() {
+        // Closing, quitting, keeping a version: not cancellable, so never held, even mid-talk.
+        #expect(!AutosaveHold.holds(presenting: true, lastStepChange: t0, now: t0 + 1, implicitlyCancellable: false))
+    }
+}

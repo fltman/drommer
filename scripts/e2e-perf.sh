@@ -181,6 +181,26 @@ ab_round "Dream Light, no next preview"
 post /api/v1/debug/next-preview-on '{}' >/dev/null
 say "transition put back: $(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["appearance"]["transition"]') (was $ORIG)"
 mem "while presenting (A/B)"
+
+# Autosave while presenting waits (until Stop or a quiet minute); ⌘S saves at once. The edits are on this run's copy.
+title_on_disk() { python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1] + "/manifest.json")); s=m["talk"]["slides"][0]; print(s.get("content", s).get("title"))' "$TALK"; }
+held_count() { curl -s "$BASE/api/v1/status" | j 'd.get("debug", {}).get("steps", {}).get("autosave.held", {}).get("count", 0)'; }
+SLIDE0=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides"][0]["id"]')
+retitle() { post "/api/v1/documents/$D/steps" '{"steps": [{"op": "slide_update", "params": {"id": "'$SLIDE0'", "fields": {"title": "'$1'"}}}]}' >/dev/null; }
+h0=$(held_count); before=$(title_on_disk)
+retitle "Edited while presenting"
+post /api/v1/debug/autosave "{\"document\": \"$D\"}" >/dev/null; sleep 2
+held=$(( $(held_count) - h0 )); during=$(title_on_disk)
+post /api/v1/debug/save "{\"document\": \"$D\"}" >/dev/null; sleep 2   # ⌘S
+saved=$(title_on_disk)
+retitle "Autosaved after Stop"
+post /api/v1/debug/autosave "{\"document\": \"$D\"}" >/dev/null; sleep 1
+menu "Play" "Stop Presenting"; sleep 1.5
+for i in {1..40}; do [[ "$(title_on_disk)" == "Autosaved after Stop" ]] && break; sleep 1; done
+after=$(title_on_disk)
+ok=FAIL; [[ "$held" -ge 1 && "$during" == "$before" && "$saved" == "Edited while presenting" && "$after" == "Autosaved after Stop" ]] && ok=ok
+say "autosave while presenting: $ok (held $held×; on disk during the talk \"$during\", after ⌘S \"$saved\", after Stop \"$after\" in ${i} s)"
+menu "Play" "Present"; sleep 1.5; press "preflightPresent"; sleep 2   # back to presenting, for the steps below
 menu "Play" "Stop Presenting"; sleep 1.5
 mem "after presenting"
 

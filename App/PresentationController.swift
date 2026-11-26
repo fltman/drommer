@@ -56,6 +56,36 @@ final class PresentationController {
     /// When Present (or Continue) began, for the step timer's time until each window first appears.
     @ObservationIgnored private var presentStarted: ContinuousClock.Instant?
 
+    /// When the talk last changed step, and the talks whose timed autosave waits until Stop or a quiet minute
+    /// (AutosaveHold; TalkDocument.autosave).
+    @ObservationIgnored private(set) var lastStepChange: Date?
+    @ObservationIgnored private let heldAutosaves = NSHashTable<TalkDocument>.weakObjects()
+    @ObservationIgnored private var autosaveRelease: Task<Void, Never>?
+
+    func holdAutosave(of document: TalkDocument) {
+        heldAutosaves.add(document)
+        releaseAutosavesWhenQuiet()
+    }
+
+    /// A minute (and a second) after the last step change, the held autosaves may go.
+    private func releaseAutosavesWhenQuiet() {
+        autosaveRelease?.cancel()
+        guard heldAutosaves.count > 0 else { return }
+        autosaveRelease = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(AutosaveHold.quiet + 1))
+            guard !Task.isCancelled else { return }
+            self?.releaseAutosaves()
+        }
+    }
+
+    private func releaseAutosaves() {
+        autosaveRelease?.cancel()
+        autosaveRelease = nil
+        let held = heldAutosaves.allObjects
+        heldAutosaves.removeAllObjects()
+        for d in held { d.scheduleAutosaving() }
+    }
+
     /// When Play › Present asked for the check before presenting, for the step timer's present.preflightAppeared.
     @ObservationIgnored private var preflightStarted: ContinuousClock.Instant?
 
@@ -144,6 +174,8 @@ final class PresentationController {
         stage?.close()
         presenter?.close()
         try? journal.clear()
+        lastStepChange = nil
+        releaseAutosaves()   // what waited while presenting is autosaved now
         presenting.stop()
         StagePictures.empty()   // the decoded pictures go with the talk (332 MB stayed after Stop in the 250-slide run)
         media = .none
@@ -172,6 +204,10 @@ final class PresentationController {
 
     private func show(_ s: Session, animation: Animation? = nil) {
         let t = StepTimings.shared
+        if session?.state.step != s.state.step || session?.state.detour != s.state.detour {
+            lastStepChange = Date()
+            releaseAutosavesWhenQuiet()   // the quiet minute starts again
+        }
         let ahead = Self.decodesAhead
         let pictures: @Sendable ([String]) -> [String] = { ids in ids.filter { s.talk.asset($0)?.kind == .image } }
         // This step's files now; the next steps' on another thread, and their pictures decoded ahead once they are there.

@@ -171,3 +171,18 @@ public final class PresentingMedia {
         return MediaFiles.place(file, in: folder, from: sources) { bytes(file) }
     }
 }
+
+/// Autosave while presenting (the A/B run: an autosave during a talk held the window 239 ms). A timed autosave (one
+/// AppKit may cancel) waits while a talk is presented and moving, until Stop or until a minute has gone by without a
+/// step change; the session journal covers a crash meanwhile. An autosave AppKit needs (closing, quitting, keeping a
+/// version) is never held, and ⌘S always saves at once (it isn't an autosave).
+public enum AutosaveHold {
+    /// How long without a step change before a held autosave may go.
+    public static let quiet: TimeInterval = 60
+
+    public static func holds(presenting: Bool, lastStepChange: Date?, now: Date, implicitlyCancellable: Bool) -> Bool {
+        guard implicitlyCancellable, presenting else { return false }
+        guard let last = lastStepChange else { return true }
+        return now.timeIntervalSince(last) < quiet
+    }
+}
