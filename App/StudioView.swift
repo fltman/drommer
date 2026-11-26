@@ -269,6 +269,18 @@ struct SlideList: View {
     @Bindable var model: TalkModel
     let document: TalkDocument
 
+    /// Which of the list's modifiers are on: all of them, but in Debug -DrommerTestSlideListMods can name some
+    /// (move, menu, drop, overlay; empty: none), for e2e-probe's search for the NSTableView reentrancy warning at open.
+    static let modifiers: Set<String> = {
+        #if DEBUG
+        if let named = UserDefaults.standard.string(forKey: "DrommerTestSlideListMods") {
+            return Set(named.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) })
+        }
+        #endif
+        return ["move", "menu", "drop", "overlay"]
+    }()
+    func has(_ m: String) -> Bool { Self.modifiers.contains(m) }
+
     var rows: [Row] {
         model.talk.slides.enumerated().flatMap { i, s in
             [Row(id: s.id, parent: nil, number: "\(i + 1)", content: s.content)]
@@ -283,30 +295,37 @@ struct SlideList: View {
                 SlideRow(content: row.content, number: row.number, indented: row.parent != nil)
                     .tag(row.id)
             }
-            .onMove { from, to in document.moveRows(from, to: to, rows: rows) }
+            .onMove(perform: has("move") ? { from, to in document.moveRows(from, to: to, rows: rows) } : nil)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         // A row: the slide commands for it (or the selection it is in). The empty part of the list: Paste Here and
         // Add Slide, at the end of the talk (COMFORT 33).
-        .contextMenu(forSelectionType: UUID.self) { ids in
+        .when(has("menu")) { $0.contextMenu(forSelectionType: UUID.self) { ids in
             if let one = ids.first {
                 CommandItems(document: document, select: ids.count == 1 ? one : (ids.first { model.selected.contains($0) } ?? one), model: model)
             } else {
                 Button(L10n.t("studio.pasteHere")) { document.pasteHere() }.disabled(!document.canPasteHere)
                 Button(L10n.t("cmd.slide.add")) { model.selected = []; document.perform("slide.add") }
             }
-        }
+        } }
         .onDeleteCommand { document.perform("slide.delete") }
         .onCopyCommand { document.copySelection() }
         .onCutCommand { document.cutSelection() }
         .onPasteCommand(of: [SlideClip.type, .fileURL]) { providers in document.paste(providers) }
-        .dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true }
-        .overlay {
+        .when(has("drop")) { $0.dropDestination(for: URL.self) { urls, _ in document.dropFiles(urls, as: .newSlides); return true } }
+        .when(has("overlay")) { $0.overlay {
             if model.talk.slides.isEmpty {
                 Text(L10n.t("studio.listEmpty")).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
             }
-        }
+        } }
+    }
+}
+
+extension View {
+    /// The modifier when `on`, the view as it is otherwise (fixed for a launch: the view's identity doesn't change).
+    @ViewBuilder func when(_ on: Bool, _ modify: (Self) -> some View) -> some View {
+        if on { modify(self) } else { self }
     }
 }
 

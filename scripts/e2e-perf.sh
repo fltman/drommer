@@ -317,13 +317,13 @@ say "NSTableView reentrancy warnings: $(grep -c 'reentrant operation in its NSTa
 # Which table warns at open: the talk opened again, once with the slide list hidden and once with the inspector hidden
 # (Debug flags), each time counting the warnings in its own launch.
 probe() {  # probe <label> <flag>
-  local before=$(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null || echo 0)
+  local before; before=$(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null) || true
   launch -DrommerTestHitchMeter YES -$2 YES; findport || { say "probe $1: no API"; return; }
   front
   /usr/bin/open -a "$APP" "$TALK"; sleep 6
   quitapp >/dev/null
-  local after=$(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null || echo 0)
-  say "reentrancy at open, $1: $(( after - before ))"
+  local after; after=$(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null) || true
+  say "reentrancy at open, $1: $(( ${after:-0} - ${before:-0} ))"
 }
 probe "slide list hidden" DrommerTestHideSlides
 probe "inspector hidden" DrommerTestHideInspector
