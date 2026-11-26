@@ -28,6 +28,31 @@ final class DrommerTestHitchMeter: NSObject {
 
     @objc private func tick(_ l: CADisplayLink) { gaps.frame(at: l.timestamp) }
 
-    var status: [String: Any]? { link == nil ? nil : ["hitches": gaps.json, "steps": StepTimings.shared.json] }
+    var status: [String: Any]? { link == nil ? nil : ["hitches": gaps.json, "steps": StepTimings.shared.json, "memory": Self.memory] }
+
+    /// What the app holds: its physical footprint (as Activity Monitor's Memory), and the stage's decoded pictures.
+    static var memory: [String: Any] {
+        let held = StagePictures.held
+        return ["footprintMB": (footprint() / 104_857.6).rounded() / 10, "pictures": held.count,
+                "pictureMB": (Double(held.bytes) / 104_857.6).rounded() / 10]
+    }
+
+    static func footprint() -> Double {
+        var info = rusage_info_v4()
+        let r = withUnsafeMutablePointer(to: &info) { p in
+            p.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(getpid(), RUSAGE_INFO_V4, $0) }
+        }
+        return r == 0 ? Double(info.ri_phys_footprint) : 0
+    }
+
+    /// Hands freed memory back to the system (malloc's own caches), and says how much the footprint fell: what is left
+    /// after that is held by something.
+    static func pressureRelief() -> [String: Any] {
+        let before = footprint()
+        let released = malloc_zone_pressure_relief(nil, 0)
+        let after = footprint()
+        return ["beforeMB": (before / 104_857.6).rounded() / 10, "afterMB": (after / 104_857.6).rounded() / 10,
+                "releasedMB": (Double(released) / 104_857.6).rounded() / 10]
+    }
 }
 #endif

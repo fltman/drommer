@@ -157,6 +157,8 @@ final class AppAgentHost: AgentHost {
             guard let doc = document as? TalkDocument else { return nil }
             doc.autosave(withImplicitCancellability: true) { _ in }
             return ["asked": true]
+        case "pressure-relief":
+            return DrommerTestHitchMeter.pressureRelief()
         case "duplicate":   // File › Duplicate (it goes through writeSafely too)
             guard let doc = document as? TalkDocument else { return nil }
             let copy = try? doc.duplicate()

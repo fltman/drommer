@@ -203,6 +203,8 @@ say "autosave while presenting: $ok (held $held×; on disk during the talk \"$du
 menu "Play" "Present"; sleep 1.5; press "preflightPresent"; sleep 2   # back to presenting, for the steps below
 menu "Play" "Stop Presenting"; sleep 1.5
 mem "after presenting"
+curl -s "$BASE/api/v1/status" | j '"memory after presenting: " + json.dumps(d.get("debug", {}).get("memory", {}))' | tee -a "$REPORT"
+post /api/v1/debug/pressure-relief '{}' | j '"malloc pressure relief: " + json.dumps(d)' | tee -a "$REPORT"
 
 # A save after one small edit (the agent API's slide_update, then File › Save), with the main thread polled through
 # the edit, any autosave it starts, and the save.
