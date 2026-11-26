@@ -19,6 +19,10 @@
       "screen": "screens/presenter.webp"
     },
     {
+      "title": "Big talks stay quick",
+      "text": "A talk with hundreds of photos saves in a moment after a small change and writes in the background, so the window never waits. On the stage the next pictures are ready before you get there."
+    },
+    {
       "title": "It listens, and helps",
       "text": "Turn on Listen and Drömmer turns your speech into text on your Mac, shows a short insight in your own words on the stage, gives you private support, and suggests the next step without ever moving by itself."
     },
@@ -43,6 +47,10 @@
       "title": "Entrances worth watching",
       "text": "Morph, Particle Swirl, Dream Light, Glide, Portal, Prism and Cinematic, a typed terminal intro, captions over films, and a hidden easter egg. Try each one in Talk Settings with your own pictures.",
       "screen": "screens/talk-settings.webp"
+    },
+    {
+      "title": "Calm for every viewer",
+      "text": "The stage changes at most three times a second however fast you press, and Drömmer's own entrances stay under the flashing limit for photosensitive viewers. A film of yours that may flash faster is named before you present, with where it starts; Drömmer shows it as it is."
     },
     {
       "title": "Works with its siblings",
