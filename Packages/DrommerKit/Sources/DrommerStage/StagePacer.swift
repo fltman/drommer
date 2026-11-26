@@ -77,6 +77,14 @@ public struct StageFrame: Equatable, Sendable {
         self.poll = poll
     }
 
+    /// The film the stage plays when it shows this frame, and whether it plays: the player follows what the paced
+    /// stage shows, never the session, so a film's sound never comes before its picture, and a film step skipped
+    /// while a change waited never sounds at all.
+    public var film: FilmCue? {
+        guard case .video(let asset, _, _)? = stage.slide?.media else { return nil }
+        return FilmCue(asset: asset, playing: stage.videoPlaying)
+    }
+
     /// The changes that can turn the whole picture: a new slide, blackout, results shown or hidden, the poll plate on
     /// or off, the easter egg on or off.
     public static func counts(_ a: StageFrame, _ b: StageFrame) -> Bool {
@@ -86,20 +94,32 @@ public struct StageFrame: Equatable, Sendable {
     }
 }
 
+/// What the stage's one film player should do for a shown frame.
+public struct FilmCue: Equatable, Sendable {
+    public var asset: String
+    public var playing: Bool
+}
+
 /// The stage window's pacer: offered every frame the session makes, it shows them no faster than `StagePacer` allows
-/// and wakes itself for a waiting one.
+/// and wakes itself for a waiting one. `onShow` hears each frame as it is shown (the film player follows it).
 @MainActor
 @Observable
 public final class PacedStage {
     public private(set) var shown: StageFrame?
     @ObservationIgnored private var pacer = StagePacer<StageFrame>(counts: StageFrame.counts)
     @ObservationIgnored private var wake: Task<Void, Never>?
+    @ObservationIgnored public var onShow: ((StageFrame) -> Void)?
 
     public init() {}
 
     public func offer(_ frame: StageFrame) {
-        if let f = pacer.offer(frame, at: Date()) { shown = f }
+        if let f = pacer.offer(frame, at: Date()) { show(f) }
         schedule()
+    }
+
+    private func show(_ f: StageFrame) {
+        shown = f
+        onShow?(f)
     }
 
     private func schedule() {
@@ -108,7 +128,7 @@ public final class PacedStage {
         wake = Task { [weak self] in
             try? await Task.sleep(for: .seconds(max(0, at.timeIntervalSinceNow)))
             guard !Task.isCancelled, let self else { return }
-            if let f = self.pacer.tick(at: Date()) { self.shown = f }
+            if let f = self.pacer.tick(at: Date()) { self.show(f) }
             self.schedule()
         }
     }

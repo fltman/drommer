@@ -112,6 +112,50 @@ import Testing
         #expect(pacer.tick(at: start + 0.4) == Picture(step: 2, insight: "Another"))
     }
 
+    // MARK: Sound follows the picture
+
+    /// Four steps, the last a film that plays by itself; offered as the session makes them.
+    static func filmTalk() -> [StageFrame] {
+        (0..<4).map { i in
+            let film = i == 3 || i == 1
+            let slide = StageSlide(SlideContent(title: "Step \(i)", media: film ? .video(asset: "m-film\(i)", autoplay: true, startLabel: "") : nil))
+            let s = StageState(step: i, count: 4, epoch: i, version: 0, blackout: false, insight: "", slide: slide,
+                               videoPlaying: film, videoWaiting: false, background: Background(), transition: .dissolve)
+            return StageFrame(stage: s, transition: .dissolve, poll: nil)
+        }
+    }
+
+    /// Cues the stage's player hears: one per frame shown, in time.
+    static func cues(offers: [(Double, Int)], until end: Double) -> [(Double, FilmCue?)] {
+        let start = Date(timeIntervalSinceReferenceDate: 0), frames = filmTalk()
+        var pacer = StagePacer<StageFrame>(counts: StageFrame.counts)
+        var heard: [(Double, FilmCue?)] = [], t = 0.0, next = 0
+        while t <= end {
+            if let f = pacer.tick(at: start + t) { heard.append((t, f.film)) }
+            while next < offers.count, offers[next].0 <= t + 1e-9 {
+                if let f = pacer.offer(frames[offers[next].1], at: start + offers[next].0) { heard.append((offers[next].0, f.film)) }
+                next += 1
+            }
+            t += 1.0 / 120
+        }
+        return heard
+    }
+
+    /// Three quick Nexts to a film step: no sound until the stage shows that step.
+    @Test func aFilmSoundsOnlyWhenTheStageShowsIt() {
+        let heard = Self.cues(offers: [(0, 0), (1.0, 1), (1.05, 2), (1.1, 3)], until: 2)
+        let firstSound = heard.first { $0.1?.asset == "m-film3" && $0.1?.playing == true }
+        #expect(firstSound != nil)
+        #expect((firstSound?.0 ?? 0) >= 1.35 - 1e-9)   // the stage showed step 3 at the end of the wait, not at the press
+    }
+
+    /// Step 1 is a film, skipped while a change waited: it never sounds.
+    @Test func aFilmStepSkippedWhileWaitingNeverSounds() {
+        let heard = Self.cues(offers: [(0, 0), (0.2, 1), (0.25, 2)], until: 2)
+        #expect(!heard.contains { $0.1?.asset == "m-film1" })
+        #expect(heard.last.map { $0.1 == nil } == true)   // it ends on step 2, without a film
+    }
+
     /// What counts on the real stage: a new slide, blackout, results, the poll plate, the easter egg; an insight doesn't.
     @Test func whatCountsOnTheStage() {
         let s = StageState(step: 0, count: 3, epoch: 0, version: 0, blackout: false, insight: "", slide: StageSlide(SlideContent(title: "A")),

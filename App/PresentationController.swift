@@ -220,8 +220,7 @@ final class PresentationController {
 
     private func afterChange() {
         guard let s = session else { return }
-        let film: URL? = if case .video(let asset, _, _) = s.currentContent?.media { media.url(asset) } else { nil }
-        player.sync(url: film, playing: s.videoPlaying)
+        // The film player follows the paced stage (stageShows), not the session: sound never before its picture.
         try? journal.write(JournalEntry(documentName: documentName, talk: s.talk, state: s.state))
         // A terminal step starts typing when it is on the stage (not under black), once per visit.
         if case .terminal? = s.currentContent?.media, s.state.terminalStartedAt == nil, !s.state.blackout {
@@ -319,6 +318,13 @@ final class PresentationController {
         }
     }
 
+    /// The stage window shows a frame (paced, F1): the one film player follows it, so a film starts when its picture
+    /// is on the stage, and a film step skipped while a change waited never sounds.
+    func stageShows(_ frame: StageFrame) {
+        let cue = frame.film
+        player.sync(url: cue.flatMap { media.url($0.asset) }, playing: cue?.playing ?? false)
+    }
+
     // MARK: For agents
 
     var info: PresentationInfo? {
@@ -368,7 +374,10 @@ struct StageWindowView: View {
                 .environment(\.stageWords, .app)
                 .ignoresSafeArea()
                 .onHover { inside in if inside { NSCursor.setHiddenUntilMouseMoves(true) } }
-                .onAppear { paced.offer(live) }
+                .onAppear {
+                    paced.onShow = { controller.stageShows($0) }
+                    paced.offer(live)
+                }
                 .onChange(of: live) { _, new in paced.offer(new) }
         } else {
             Color.black
