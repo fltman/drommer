@@ -138,6 +138,9 @@ final class AppAgentHost: AgentHost {
         case "prefetch-off", "prefetch-on":
             PresentationController.DrommerTestPrefetchOff = name == "prefetch-off"
             return ["prefetch": name == "prefetch-on"]
+        case "next-preview-off", "next-preview-on":   // seen from the next Present on (the window is made then)
+            PresenterView.DrommerTestNoNextPreview = name == "next-preview-off"
+            return ["nextPreview": name == "next-preview-on"]
         default: break
         }
         guard name == "save-to-container", let doc = document as? TalkDocument, let type = doc.fileType else { return nil }

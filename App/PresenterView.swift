@@ -10,6 +10,14 @@ import SwiftUI
 struct PresenterView: View {
     @State private var controller = PresentationController.shared
 
+    #if DEBUG
+    /// Debug only: e2e-perf's A/B for the stage's hitches at Next (POST /api/v1/debug/next-preview-off).
+    static var DrommerTestNoNextPreview = false
+    static var showsNextPreview: Bool { !DrommerTestNoNextPreview }
+    #else
+    static let showsNextPreview = true
+    #endif
+
     var body: some View {
         if let s = controller.session {
             VStack(spacing: 0) {
@@ -39,7 +47,7 @@ struct PresenterView: View {
                     .frame(maxWidth: .infinity)
                     VStack(alignment: .leading, spacing: 10) {
                         Text(L10n.t("presenter.next")).font(.headline).foregroundStyle(.secondary)
-                        NextPreview(session: s, controller: controller)
+                        if Self.showsNextPreview { NextPreview(session: s, controller: controller) }
                         Divider()
                         SupportCard(session: s)
                         Spacer(minLength: 0)

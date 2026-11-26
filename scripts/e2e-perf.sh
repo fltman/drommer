@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Performance with a big invented talk, part 2 (windows, ≤6 min): the 250-slide talk scripts/perf.sh made
 # (build/perf/Big Invented Talk.drommer, invented text and generated pictures), opened in a run copy of today's build.
-# Measures how long the talk takes to open, memory (physical footprint) at each stage, scrolling the slide list, the
+# Runs in the guest copy (its own container, cleaned afterwards). Measures how long the talk takes to open, memory (physical footprint) at each stage, scrolling the slide list, the
 # stage's transitions (Next ×20), a save after one small edit, and a new talk's first write (120 photos, every byte new,
 # through the Debug save hook). Hitches are measured as the main thread's answers
 # to GET /api/v1/status (scripts/perf-poll.py), each phase twice, polled every 20 ms and every 200 ms, since the polls
@@ -19,6 +19,10 @@ for h in axwait axscroll footprint; do [[ -x "$BIN/$h" ]] || { echo "Run scripts
 avail=$(df -k /System/Volumes/Data | awk 'NR==2{print int($4/1048576)}')
 (( avail >= 5 )) || { echo "The startup disk has under 5 GB free; not now." >&2; exit 75; }
 OUT="$ROOT/build/e2e-perf"
+# The guest copy (com.brattoo.drommer.debug.guest): its own container, cleaned afterwards, so nothing of this run
+# touches the Debug build's own settings, autosaves or talks.
+APP=$(scripts/guest-copy.sh) || { echo "no guest copy" >&2; exit 1; }
+CONTAINER="$HOME/Library/Containers/com.brattoo.drommer.debug.guest/Data"
 source scripts/e2e-common.zsh
 idle
 # Another Drömmer Debug app running would take the talk instead of the run copy (Launch Services opens it in the
@@ -144,6 +148,36 @@ for round in "off 20" "on 20" "on 200"; do
 done
 endtrace present
 mem "while presenting"
+
+# A/B for the hitches at Next: the same 20 Nexts on new slides with Glide (no blur), then with Dream Light but no next
+# preview in the presenter window. A presented talk is a frozen copy, so each variant presents again. The talk is this
+# run's copy; its own transition is put back with appearance_set afterwards.
+ORIG=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["appearance"]["transition"]')
+appearance() { post "/api/v1/documents/$D/steps" '{"steps": [{"op": "appearance_set", "params": {"transition": "'$1'"}}]}' >/dev/null; }
+present_again() {  # present_again <step>
+  menu "Play" "Stop Presenting"; sleep 1.5
+  menu "Play" "Present"; sleep 1.5
+  press "preflightPresent"; sleep 2.5
+  press "allowAgentControl"; sleep 0.5
+  cmd '{"command": "goto", "step": '$1'}' >/dev/null; sleep 1.5
+}
+ab_round() {  # ab_round <label>
+  python3 -I scripts/perf-poll.py "$BASE" 16 "Next ×20, $1" "$OUT/poll-ab.txt" 20 >"$OUT/poll-ab.line" &
+  local poll=$! s0=$(snap)
+  for n in {1..20}; do cmd '{"command": "next"}' >/dev/null; sleep 0.7; done
+  hitches "frames, Next ×20, $1" "$s0"
+  wait $poll; cat "$OUT/poll-ab.line" | tee -a "$REPORT"
+}
+appearance glide
+present_again 120
+ab_round "Glide (no blur)"
+appearance "$ORIG"
+post /api/v1/debug/next-preview-off '{}' >/dev/null
+present_again 160
+ab_round "Dream Light, no next preview"
+post /api/v1/debug/next-preview-on '{}' >/dev/null
+say "transition put back: $(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["appearance"]["transition"]') (was $ORIG)"
+mem "while presenting (A/B)"
 menu "Play" "Stop Presenting"; sleep 1.5
 mem "after presenting"
 
@@ -181,7 +215,7 @@ for f in "$SRC"/media/*.jpg(N[1,120]); do
 done
 post "/api/v1/documents/$D2/steps" "{\"steps\": [$STEPS]}" >/dev/null
 say "first write: a new talk with $n photos"
-WRITTEN="$HOME/Library/Containers/com.brattoo.drommer.debug/Data/tmp/first-write-$D2.drommer"
+WRITTEN="$CONTAINER/tmp/first-write-$D2.drommer"
 python3 -I scripts/perf-poll.py "$BASE" 12 "first write, polled every 20 ms" "$OUT/poll-first.txt" 20 >"$OUT/poll-first.line" &
 POLL=$!
 S0=$(snap)
@@ -196,8 +230,11 @@ else say "first write: no file after 20 s"; fi
 wait $POLL; cat "$OUT/poll-first.line" | tee -a "$REPORT"
 hitches "frames, first write" "$S0"
 # The test's own file, in the app's own container, goes again.
-[[ "$WRITTEN" == "$HOME/Library/Containers/com.brattoo.drommer.debug/Data/tmp/first-write-"*.drommer ]] && rm -rf "$WRITTEN"
+[[ "$WRITTEN" == "$CONTAINER/tmp/first-write-"*.drommer ]] && rm -rf "$WRITTEN"
 
 quitapp
+# The guest's own container goes again (scripts/guest-clean.sh: only com.brattoo.drommer.debug.guest).
+sleep 1
+scripts/guest-clean.sh >/dev/null 2>&1 && say "guest cleaned" || say "guest not cleaned (still running?)"
 say "report: $REPORT"
 echo "e2e-perf: done"
