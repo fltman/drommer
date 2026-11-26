@@ -1,4 +1,5 @@
 import AppKit
+import DrommerStage
 import SwiftUI
 
 extension NSWindow {
@@ -7,7 +8,7 @@ extension NSWindow {
     /// the window to almost nothing (found 2026-11-25: the stage in rehearsal mode and the library window).
     func host<V: View>(_ view: V) {
         let frame = self.frame
-        let hosting = NSHostingController(rootView: view)
+        let hosting = CountedHosting(rootView: view)
         hosting.sizingOptions = []
         contentViewController = hosting
         setFrame(frame, display: false)
@@ -24,4 +25,14 @@ extension NSWindow {
             center()
         }
     }
+}
+
+/// A hosting controller counted in LiveObjects ("hosting"), so a run sees whether closed windows' views stay alive.
+final class CountedHosting<V: View>: NSHostingController<V> {
+    override init(rootView: V) {
+        super.init(rootView: rootView)
+        LiveObjects.shared.born("hosting")
+    }
+    @MainActor required dynamic init?(coder: NSCoder) { fatalError("not from a nib") }
+    deinit { LiveObjects.shared.died("hosting") }
 }

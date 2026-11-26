@@ -34,7 +34,9 @@ final class DrommerTestHitchMeter: NSObject {
     static var memory: [String: Any] {
         let held = StagePictures.held
         return ["footprintMB": (footprint() / 104_857.6).rounded() / 10, "pictures": held.count,
-                "pictureMB": (Double(held.bytes) / 104_857.6).rounded() / 10]
+                "pictureMB": (Double(held.bytes) / 104_857.6).rounded() / 10,
+                "windows": NSApp.windows.count, "visibleWindows": NSApp.windows.filter(\.isVisible).count,
+                "documents": NSDocumentController.shared.documents.count, "live": LiveObjects.shared.json]
     }
 
     static func footprint() -> Double {

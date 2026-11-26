@@ -153,7 +153,10 @@ public final class StagePlayer {
 
     public init() {
         player.actionAtItemEnd = .pause
+        LiveObjects.shared.born("StagePlayer")
     }
+
+    deinit { LiveObjects.shared.died("StagePlayer") }
 
     /// Shows this film (nil: none) and plays or pauses it. A new film starts from the beginning.
     public func sync(url: URL?, playing: Bool) {
@@ -171,8 +174,15 @@ struct PlayerLayerView: NSViewRepresentable {
     let player: AVPlayer
     var gravity: AVLayerVideoGravity = .resizeAspect
 
+    /// Counted (LiveObjects), so a run sees whether film layers outlive their windows.
+    final class Host: NSView {
+        override init(frame: NSRect) { super.init(frame: frame); LiveObjects.shared.born("PlayerLayerView") }
+        required init?(coder: NSCoder) { fatalError("not from a nib") }
+        deinit { LiveObjects.shared.died("PlayerLayerView") }
+    }
+
     func makeNSView(context: Context) -> NSView {
-        let v = NSView()
+        let v = Host()
         let layer = AVPlayerLayer(player: player)
         layer.videoGravity = gravity
         v.layer = layer
@@ -195,6 +205,8 @@ struct BackgroundFilm: NSViewRepresentable {
         let player = AVQueuePlayer()
         var looper: AVPlayerLooper?
         var url: URL?
+        init() { LiveObjects.shared.born("BackgroundFilm") }
+        deinit { LiveObjects.shared.died("BackgroundFilm") }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }

@@ -110,7 +110,8 @@ public final class PacedStage {
     @ObservationIgnored private var wake: Task<Void, Never>?
     @ObservationIgnored public var onShow: ((StageFrame) -> Void)?
 
-    public init() {}
+    public init() { LiveObjects.shared.born("PacedStage") }
+    deinit { LiveObjects.shared.died("PacedStage") }
 
     public func offer(_ frame: StageFrame) {
         if let f = pacer.offer(frame, at: Date()) { show(f) }

@@ -1,7 +1,9 @@
 #!/bin/zsh
 # Two short checks with the 250-slide talk (build/perf), in the guest copy (cleaned after), under the GUI lock, Anders
 # idle 90 s; Drömmer's own windows only, nothing pictured (≤3 min):
-#   1. Present → Next ×5 → Stop, five times, memory after each Stop: one-time caches level off, a leak grows.
+#   1. Present → Next ×5 → Stop, eight times, memory after each Stop with what is still alive (debug.memory: windows,
+#      documents, live objects); then a fresh launch without the hitch meter, three cycles, memory only. One-time caches
+#      level off; a leak grows. The criterion: after the second cycle, under 2 MB more per cycle.
 #   2. Which of the slide list's modifiers gives AppKit's "reentrant operation in its NSTableView delegate" warning at
 #      open: the talk opened in fresh launches with none, each one alone, and all (-DrommerTestSlideListMods).
 #   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-probe.sh
@@ -45,19 +47,37 @@ cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/ap
 launch -DrommerTestHitchMeter YES; findport || exit 1
 in_front
 open_talk; sleep 2
-say "memory before presenting   $("$BIN/footprint" "$PID")"
-for c in {1..5}; do
+alive() { curl -s "$BASE/api/v1/status" | j 'json.dumps({k: v for k, v in d.get("debug", {}).get("memory", {}).items() if k != "footprintMB"})'; }
+say "memory before presenting   $("$BIN/footprint" "$PID")   $(alive)"
+foot=()
+for c in {1..8}; do
   menu "Play" "Present" >/dev/null; sleep 1.5
   press "preflightPresent" >/dev/null; sleep 2
   press "allowAgentControl" >/dev/null; sleep 0.3
   for n in {1..5}; do cmd '{"command": "next"}' >/dev/null; sleep 0.5; done
   menu "Play" "Stop Presenting" >/dev/null; sleep 1.5
-  say "memory after cycle $c        $("$BIN/footprint" "$PID")"
+  f=$("$BIN/footprint" "$PID"); foot+=("${f% MB}")
+  say "memory after cycle $c        $f   $(alive)"
+done
+quitapp >/dev/null
+# The growth per cycle after the second (the criterion: under 2 MB).
+python3 -I -c 'import sys; v=[float(x) for x in sys.argv[1:]]; g=(v[-1]-v[1])/(len(v)-2); print("growth after cycle 2: %.1f MB per cycle (%s)" % (g, "ok" if g < 2 else "LEAK"))' "${foot[@]}" | tee -a "$REPORT"
+# The same without the hitch meter (its display link is the one thing on only in these runs).
+launch; findport || exit 1
+in_front
+open_talk; sleep 2
+for c in {1..3}; do
+  menu "Play" "Present" >/dev/null; sleep 1.5
+  press "preflightPresent" >/dev/null; sleep 2
+  press "allowAgentControl" >/dev/null; sleep 0.3
+  for n in {1..5}; do cmd '{"command": "next"}' >/dev/null; sleep 0.5; done
+  menu "Play" "Stop Presenting" >/dev/null; sleep 1.5
+  say "no meter: memory after cycle $c   $("$BIN/footprint" "$PID")"
 done
 quitapp >/dev/null
 
-# 2. The slide list's modifiers at open, one launch each.
-for mods in "" move menu drop overlay "move,menu,drop,overlay"; do
+# 2. The slide list's modifiers at open, one launch each (PROBE_LIST=1; 2026-11-26: the List itself, not a modifier).
+(( ${PROBE_LIST:-0} )) && for mods in "" move menu drop overlay "move,menu,drop,overlay"; do
   w0=$(warnings)
   launch -DrommerTestHitchMeter YES -DrommerTestSlideListMods "$mods"; findport || { say "modifiers \"$mods\": no API"; continue; }
   in_front
