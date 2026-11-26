@@ -384,8 +384,8 @@ final class PresentationController {
             w.contentMinSize = StageWindowView.minimumSize
             w.center()
         }
-        // The stage's view comes on the next run-loop turn (hostDeferred below): the window shows black first, so
-        // opening the windows isn't one 145 ms block (present-start #2 (e)). Black, then the stage, is one change.
+        // The stage has no size of its own (it fills what it gets); the window decides, never the content.
+        w.host(StageWindowView())
         w.isReleasedWhenClosed = false
         w.backgroundColor = .black
         w.orderFront(nil)
@@ -400,6 +400,7 @@ final class PresentationController {
         p.toolbar = NSToolbar(identifier: "Presenter")
         p.title = L10n.f("presenter.windowTitle", documentName)
         p.darkChrome()   // the presenter follows the theme; the stage keeps the talk's own design
+        p.host(PresenterView())
         p.isReleasedWhenClosed = false
         p.restoreFrame("PresenterWindow", minimum: NSSize(width: 900, height: 600), otherwise: NSSize(width: 1100, height: 720))
         if p.frame.origin == .zero { p.center() }
@@ -407,35 +408,6 @@ final class PresentationController {
         p.makeKeyAndOrderFront(nil)
         presenterWindow = p
         installKeys()
-        hostDeferred()
-    }
-
-    #if DEBUG
-    /// The presenting windows' titles, whether each has its view yet, and their first responders (e2e-probe's focus
-    /// check after the deferred hosting: the keys need no control to hold the focus, VoiceOver needs the title).
-    var DrommerTestFocus: [String: Any] {
-        func describe(_ w: NSWindow?) -> [String: Any] {
-            guard let w else { return ["open": false] }
-            return ["open": true, "title": w.title, "hosted": w.contentViewController != nil, "key": w.isKeyWindow,
-                    "firstResponder": w.firstResponder.map { String(describing: type(of: $0)) } ?? "none"]
-        }
-        return ["stage": describe(stageWindow), "presenter": describe(presenterWindow)]
-    }
-    #endif
-
-    /// The two windows' views, each on a run-loop turn of its own after the windows are on screen, each timed. A Stop
-    /// or a new Present in between leaves them alone: only a window that is still this presentation's gets its view.
-    /// The stage's view shows the session's current step when it comes, so a key pressed in the gap isn't lost.
-    private func hostDeferred() {
-        DispatchQueue.main.async { [weak self, weak stage = stageWindow, weak presenter = presenterWindow] in
-            guard let self, self.isPresenting, let stage, stage === self.stageWindow else { return }
-            // The stage has no size of its own (it fills what it gets); the window decides, never the content.
-            StepTimings.shared.measure("present.stageHost") { stage.host(StageWindowView()) }
-            DispatchQueue.main.async { [weak self, weak presenter] in
-                guard let self, self.isPresenting, let presenter, presenter === self.presenterWindow else { return }
-                StepTimings.shared.measure("present.presenterHost") { presenter.host(PresenterView()) }
-            }
-        }
     }
 
     /// The presenter's keys, in the presenter window and on the stage (presenter-2: arrows and space move, H holds,
