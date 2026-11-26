@@ -1,5 +1,4 @@
 import AppKit
-import CoreAudio
 import DrommerCore
 import DrommerSession
 import DrommerStage
@@ -36,6 +35,7 @@ struct PresenterView: View {
                             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.edge))
                             .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
                             .accessibilityLabel(L10n.t("presenter.now"))
+                            .onAppear { controller.windowAppeared("present.presenterStageAppeared") }
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .layoutPriority(1)   // the slide is the hero; the notes take what is left, within their card
                         Notes(content: s.currentContent)
@@ -167,6 +167,7 @@ struct NextPreview: View {
             var n = session
             let _ = try? n.apply(.goto(next))
             StageView(stage: n.stage, transition: .dissolve, media: controller.media, player: controller.previewPlayer, compact: true)
+                .onAppear { controller.windowAppeared("present.nextAppeared") }
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
@@ -238,14 +239,17 @@ struct PreflightView: View {
 
     var body: some View {
         let talk = document.model.talk
-        let steps = StepRef.steps(of: talk)
-        let skipped = talk.stepCount - steps.count
-        // Counted without reading the media's bytes (a 250-photo talk read all 130 MB here at every drawing).
-        let missing = talk.assets.filter { !document.hasMedia(file: $0.file) }.count
-        let films = Set(talk.slides.flatMap { [$0.content] + $0.subslides.map(\.content) }.filter(\.enabled)
-            .flatMap { c -> [String] in [c.backgroundFilm, { if case .video(let a, _, _)? = c.media { a } else { nil } }()].compactMap { $0 } })
-        let flashing = films.filter { document.model.filmFlashes[$0]?.flashes == true }.count
-        let web = talk.slides.flatMap { [$0.content] + $0.subslides.map(\.content) }.filter { $0.enabled && $0.media?.kind == .web }.count
+        // Counted without reading the media's bytes (a 250-photo talk read all 130 MB here at every drawing); timed as
+        // preflight.counts in Debug runs.
+        let (steps, skipped, missing, films, flashing, web) = StepTimings.shared.measure("preflight.counts") { () -> ([StepRef], Int, Int, Set<String>, Int, Int) in
+            let steps = StepRef.steps(of: talk)
+            let missing = talk.assets.filter { !document.hasMedia(file: $0.file) }.count
+            let contents = talk.slides.flatMap { [$0.content] + $0.subslides.map(\.content) }.filter(\.enabled)
+            let films = Set(contents.flatMap { c -> [String] in [c.backgroundFilm, { if case .video(let a, _, _)? = c.media { a } else { nil } }()].compactMap { $0 } })
+            let flashing = films.filter { document.model.filmFlashes[$0]?.flashes == true }.count
+            let web = contents.filter { $0.media?.kind == .web }.count
+            return (steps, talk.stepCount - steps.count, missing, films, flashing, web)
+        }
         VStack(alignment: .leading, spacing: 16) {
             Text(L10n.f("preflight.title", talk.settings.title.isEmpty ? document.displayName : talk.settings.title)).font(.title2.bold())
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 12) {
@@ -262,7 +266,7 @@ struct PreflightView: View {
                 GridRow {
                     Image(systemName: "speaker.wave.2").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.sound"))
-                    Text(Self.outputDeviceName() ?? L10n.t("preflight.soundUnknown")).foregroundStyle(.secondary)
+                    Text(OutputDevice.shared.name ?? L10n.t("preflight.soundUnknown")).foregroundStyle(.secondary)
                 }
                 GridRow {
                     Image(systemName: steps.isEmpty ? "xmark.square.fill" : "checkmark.circle").frame(width: 20).accessibilityHidden(true)
@@ -308,19 +312,6 @@ struct PreflightView: View {
         .frame(width: 560)
         .task { for film in films { document.checkFilm(film) } }
         .onAppear { PresentationController.shared.preflightAppeared() }
-    }
-
-    /// The name of the sound output the films will play through.
-    static func outputDeviceName() -> String? {
-        var id = AudioDeviceID(0)
-        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
-        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &id) == noErr else { return nil }
-        var name: Unmanaged<CFString>?
-        size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
-        address.mSelector = kAudioObjectPropertyName
-        guard AudioObjectGetPropertyData(id, &address, 0, nil, &size, &name) == noErr, let n = name?.takeRetainedValue() else { return nil }
-        return n as String
     }
 }
 

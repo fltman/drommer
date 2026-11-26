@@ -57,7 +57,8 @@ final class PresentationController {
     // MARK: Starting and stopping
 
     /// When Present (or Continue) began, for the step timer's time until each window first appears.
-    @ObservationIgnored private var presentStarted: ContinuousClock.Instant?
+    @ObservationIgnored private var presentStarted: ContinuousClock.Instant? { didSet { appeared = [] } }
+    @ObservationIgnored private var appeared: Set<String> = []
 
     /// When the talk last changed step, and the talks whose timed autosave waits until Stop or a quiet minute
     /// (AutosaveHold; TalkDocument.autosave).
@@ -106,7 +107,8 @@ final class PresentationController {
 
     /// A presenting window's first appearance: the time since Present began, and a signpost event for xctrace.
     func windowAppeared(_ name: String) {
-        guard let started = presentStarted else { return }
+        // Once per name and Present: a view that appears again later (the next preview between steps) isn't Present's.
+        guard let started = presentStarted, appeared.insert(name).inserted else { return }
         let d = ContinuousClock.now - started
         StepTimings.shared.record(name, ms: Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
         StepTimings.signposter.emitEvent("present.windowAppeared")

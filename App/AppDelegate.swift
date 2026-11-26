@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        OutputDevice.shared.watch()   // the sound output's name for the check before presenting, read off the main thread
         AgentServer.shared.start()
         RequirementStatus.shared.refresh()
         offerToContinue()
