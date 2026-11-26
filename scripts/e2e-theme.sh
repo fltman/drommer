@@ -21,16 +21,7 @@ pictures() {  # pictures <label> [launch arguments…]
     {"op": "slide_add", "params": {"fields": {"title": "Which one first?", "media": {"kind": "poll", "question": "Coffee or tea?", "options": ["Coffee", "Tea"]}}}},
     {"op": "slide_add", "params": {"fields": {"title": "Thanks"}}}]}' >/dev/null
   resize() {  # resize <width> <height>: the talk window (it remembers its frame between launches)
-    swift - "$PID" "$1" "$2" <<'SWIFT'
-import AppKit
-import ApplicationServices
-let a = CommandLine.arguments, pid = Int32(a[1])!
-func attr(_ e: AXUIElement, _ n: String) -> AnyObject? { var v: AnyObject?; AXUIElementCopyAttributeValue(e, n as CFString, &v); return v }
-for w in attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement] ?? [] where (attr(w, kAXTitleAttribute) as? String ?? "").hasPrefix("Invented Theme Talk") {
-    var size = CGSize(width: Double(a[2])!, height: Double(a[3])!)
-    AXUIElementSetAttributeValue(w, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
-}
-SWIFT
+    "$BIN/axresize" "$PID" "Invented Theme Talk" "$1" "$2"
   }
   sleep 1.5
   resize 1180 760; sleep 0.8   # the normal size, whatever an earlier run left

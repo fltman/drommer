@@ -26,8 +26,8 @@ curl -s "$BASE/api/v1/presentation" | j '"still on step", d["step"], "(a suggest
 kill -9 $PID; sleep 1
 launch; sleep 3
 shot continue-window.png "Continue the talk"
-swift scripts/axbuttons.swift --pid "$PID" || true
-front; swift scripts/axpress.swift --pid "$PID" "Start Over" || true
+"$BIN/axbuttons" --pid "$PID" || true
+front; "$BIN/axpress" --pid "$PID" "Start Over" || true
 findport || true
 quitapp
 echo "e2e-film: done"

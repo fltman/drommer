@@ -6,6 +6,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=build/film-shots; mkdir -p "$OUT"
+# The helper tools, built beforehand by scripts/build-tools.sh under the build lock: a GUI run compiles nothing.
+BIN="$PWD/build/perf/bin"
+for t in film-card; do
+  [[ -x "$BIN/$t" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/$t)" >&2; exit 1; }
+done
 take() {  # take <shot id> <picture>: the newest copy of that picture
   if [[ -f "$2" ]]; then cp "$2" "$OUT/$1.png"; echo "  $1 ← $2"; else echo "  $1: no picture yet ($2)"; fi
 }
@@ -22,6 +27,6 @@ take palette build/e2e-theme/after/palette.png
 take presenter-listen build/e2e-film/presenter-listen.png
 take continue-window build/e2e-film/continue-window.png
 # The card: the requests an agent sends to build a talk (the exact calls of the agent guide), in Drömmer's colours.
-swift scripts/film-card.swift "$OUT/agent-requests-card.png" >/dev/null
+"$BIN/film-card" "$OUT/agent-requests-card.png" >/dev/null
 echo "  agent-requests-card ← rendered"
 echo "still to take: title-card (made in assembly), stage-insight (the live analysis on Anders's own key)"

@@ -9,22 +9,9 @@ cd "$(dirname "$0")/.."
 OUT="$PWD/build/e2e-comfort"
 source scripts/e2e-common.zsh
 idle
-focus() { idle; front; swift scripts/axfocus.swift --pid "$PID"; }
+focus() { idle; front; "$BIN/axfocus" --pid "$PID"; }
 fieldvalue() {  # the value of the one text field with this identifier
-  swift - "$PID" "$1" <<'SWIFT'
-import AppKit
-import ApplicationServices
-let pid = Int32(CommandLine.arguments[1])!, id = CommandLine.arguments[2]
-func attr(_ e: AXUIElement, _ n: String) -> AnyObject? { var v: AnyObject?; AXUIElementCopyAttributeValue(e, n as CFString, &v); return v }
-var found: [String] = []
-func walk(_ e: AXUIElement, _ d: Int) {
-    guard d < 30 else { return }
-    if attr(e, kAXIdentifierAttribute) as? String == id, let v = attr(e, kAXValueAttribute) as? String { found.append(v) }
-    for k in attr(e, kAXChildrenAttribute) as? [AXUIElement] ?? [] { walk(k, d + 1) }
-}
-for w in attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement] ?? [] { walk(w, 0) }
-print(found.count == 1 ? found[0] : "(\(found.count) fields)")
-SWIFT
+  "$BIN/axvalue" "$PID" "$1"
 }
 titles() { curl -s "$BASE/api/v1/documents/$D" | j '[s["content"]["title"] for s in d["document"]["talk"]["slides"]]'; }
 

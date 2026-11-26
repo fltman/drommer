@@ -27,16 +27,7 @@ menu "Spela upp" "Presentera"; sleep 1.5; shotsheet preflight.png; press "prefli
 # On the poll slide (its row under the top bar), the presenter window at its narrowest, where the top bar is fullest.
 press "allowAgentControl"; sleep 0.3
 curl -s -X POST $H -H 'Content-Type: application/json' -d '{"command": "next", "id": "sv-next"}' "$BASE/api/v1/presentation/commands" >/dev/null || true; sleep 1
-swift - "$PID" <<'SWIFT'
-import AppKit
-import ApplicationServices
-let pid = Int32(CommandLine.arguments[1])!
-func attr(_ e: AXUIElement, _ n: String) -> AnyObject? { var v: AnyObject?; AXUIElementCopyAttributeValue(e, n as CFString, &v); return v }
-for w in attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement] ?? [] where (attr(w, kAXTitleAttribute) as? String ?? "").hasPrefix("Talare") {
-    var size = CGSize(width: 900, height: 600)
-    AXUIElementSetAttributeValue(w, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
-}
-SWIFT
+"$BIN/axresize" "$PID" "Talare" 900 600
 sleep 0.8
 shot presenter-900.png "Talare"
 menu "Spela upp" "Sluta presentera"; sleep 1

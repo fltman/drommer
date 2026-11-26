@@ -15,7 +15,7 @@ fi
 TOOLS="$HOME/Projekt/the-apps/tools"
 # The helper tools, built beforehand by scripts/build-tools.sh under the build lock: a GUI run compiles nothing.
 BIN="$PWD/build/perf/bin"
-for t in axpress axbuttons axset axfront frontmost windowid footprint screenlocked; do
+for t in axpress axbuttons axset axfocus axfront axvalue axresize axfocused frontmost windowid footprint screenlocked qrread; do
   [[ -x "$BIN/$t" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/$t)" >&2; exit 1; }
 done
 source "${0:h}/e2e-quit-buttons.zsh" 2>/dev/null || source scripts/e2e-quit-buttons.zsh

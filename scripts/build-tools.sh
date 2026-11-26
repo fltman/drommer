@@ -8,7 +8,7 @@ if [ -z "${DROMMER_BUILD_LOCKED:-}" ] && [ -x "$HOME/Projekt/the-apps/tools/with
 fi
 cd "$(dirname "$0")/.."
 mkdir -p build/perf/bin
-for t in axpress axbuttons axset axfocus axfront frontmost windowid axwait axscroll footprint screenlocked; do
+for t in axpress axbuttons axset axfocus axfront axvalue axresize axfocused frontmost windowid axwait axscroll footprint screenlocked qrread film-card; do
   swiftc -O -o "build/perf/bin/$t" "scripts/$t.swift"
 done
 echo "tools: build/perf/bin"

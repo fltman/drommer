@@ -11,6 +11,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 APP="$PWD/build/dd/Build/Products/Debug/Drommer.app"
 OUT="$PWD/build/e2e"
+# The helper tools, built beforehand by scripts/build-tools.sh under the build lock: a GUI run compiles nothing.
+BIN="$PWD/build/perf/bin"
+for t in windowid; do
+  [[ -x "$BIN/$t" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/$t)" >&2; exit 1; }
+done
 TOOLS="$HOME/Projekt/the-apps/tools"
 [[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }
 [[ -d /tmp/gui-test.lock ]] || { echo "Take the GUI lock first (tools/with-gui-lock.sh)." >&2; exit 1; }
@@ -73,14 +78,6 @@ curl -s -X POST $H -H 'Content-Type: application/json' -d '{"steps": [
 
 # The app's own window only (site/CONTRACT: never the desktop).
 sleep 1
-WID=$(swift - "$PID" <<'SWIFT'
-import CoreGraphics
-let pid = Int32(CommandLine.arguments[1])!
-let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
-let mine = list.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && ($0[kCGWindowLayer as String] as? Int) == 0 }
-let big = mine.max { (($0[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0) < (($1[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0) }
-print(big?[kCGWindowNumber as String] as? Int ?? 0)
-SWIFT
-)
+WID=$("$BIN/windowid" "$PID" --largest 2>/dev/null)
 if [[ "$WID" != 0 ]]; then screencapture -x -o -l "$WID" "$OUT/window.png" && echo "window picture: $OUT/window.png"; else echo "no window found to picture"; fi
 echo "e2e: done"

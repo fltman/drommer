@@ -35,7 +35,7 @@ setfield imagePrompt "A calm invented sky"
 # that the question is then up, with Cancel.
 press "paidGenerate" || true; sleep 1
 shot paid-generate.png "Invented Paid Talk"
-front; swift scripts/axbuttons.swift --pid "$PID" | tee "$OUT/generate-buttons.txt"
+front; "$BIN/axbuttons" --pid "$PID" | tee "$OUT/generate-buttons.txt"
 grep -q '"Cancel"' "$OUT/generate-buttons.txt" && grep -q '"Generate"' "$OUT/generate-buttons.txt" && echo "the price question is up" || { echo "no price question" >&2; exit 1; }
 press "paidCancel"; sleep 0.8
 # Describe with AI → the price question → Cancel.

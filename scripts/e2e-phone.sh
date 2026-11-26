@@ -45,7 +45,7 @@ menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Pla
 menu "Play" "Connect Phone…"; sleep 2
 shot phone-sheet.png "Presenter"
 # The link is read from the QR code in the picture (the clipboard is the person's, never the test's).
-swift scripts/qrread.swift "$OUT/phone-sheet.png" > "$OUT/link" || true
+"$BIN/qrread" "$OUT/phone-sheet.png" > "$OUT/link" || true
 [[ "$(cat "$OUT/link")" == http://127.0.0.1:$RPORT/remote#room=* ]] || { echo "no phone link in the QR code" >&2; exit 1; }
 echo "the QR code holds the phone link"
 press "Done"; sleep 0.5

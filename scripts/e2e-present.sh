@@ -13,6 +13,11 @@ cd "$(dirname "$0")/.."
 # (2026-11-26: this removed the Debug build's own session journal, Continue the Talk's file).
 APP=$(scripts/guest-copy.sh) || { echo "no guest copy" >&2; exit 1; }
 OUT="$PWD/build/e2e-present"
+# The helper tools, built beforehand by scripts/build-tools.sh under the build lock: a GUI run compiles nothing.
+BIN="$PWD/build/perf/bin"
+for t in axpress axfront windowid; do
+  [[ -x "$BIN/$t" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/$t)" >&2; exit 1; }
+done
 TOOLS="$HOME/Projekt/the-apps/tools"
 JOURNAL="$HOME/Library/Containers/com.brattoo.drommer.debug.guest/Data/Library/Application Support/Presenting/session-journal.json"
 [[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }
@@ -41,14 +46,7 @@ launch() {
   PID=$!
   echo "$PID" >> "$PIDFILE"
 }
-front() {
-  swift - "$PID" <<'SWIFT'
-import AppKit
-let pid = Int32(CommandLine.arguments[1])!
-NSRunningApplication(processIdentifier: pid)?.activate()
-SWIFT
-  sleep 1
-}
+front() { "$BIN/axfront" "$PID" >/dev/null; sleep 1; }
 findport() {
   BASE=""
   for i in {1..80}; do
@@ -62,20 +60,7 @@ findport() {
 }
 shot() {  # shot <file> <window title prefix>: the largest on-screen window of this pid with that title
   local wid
-  wid=$(swift - "$PID" "$2" <<'SWIFT'
-import CoreGraphics
-import Foundation
-let pid = Int32(CommandLine.arguments[1])!, prefix = CommandLine.arguments[2]
-let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-let mine = list.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == pid }
-func width(_ w: [String: Any]) -> Double { (w[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0 }
-let match = mine.filter { (($0[kCGWindowName as String] as? String) ?? "").hasPrefix(prefix) }.max { width($0) < width($1) }
-if match == nil {
-    for w in mine { FileHandle.standardError.write("  window \(w[kCGWindowNumber as String] ?? 0) \"\(w[kCGWindowName as String] ?? "")\" layer \(w[kCGWindowLayer as String] ?? 0) width \(width(w))\n".data(using: .utf8)!) }
-}
-print(match?[kCGWindowNumber as String] as? Int ?? 0)
-SWIFT
-)
+  wid=$("$BIN/windowid" "$PID" "$2")
   if [[ "$wid" != 0 ]]; then
     screencapture -x -o -l "$wid" "$OUT/$1" 2>/dev/null && echo "picture: $OUT/$1" || echo "window $wid (\"$2\") couldn't be pictured"
   else echo "no window \"$2\" to picture"; fi
@@ -107,11 +92,11 @@ idle() { "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders came ba
 idle; front
 "$TOOLS/safemenu/safemenu" --pid "$PID" "Play" "Present"
 sleep 1
-swift scripts/axpress.swift --pid "$PID" "Present"
+"$BIN/axpress" --pid "$PID" "Present"
 sleep 2
 curl -s "$BASE/api/v1/presentation" | j 'd["presenting"], d["step"], d["count"], d["current"], d["allowAgentControl"]'
 cmd '{"command": "next"}' | j 'd["error"]["reason"]'
-swift scripts/axpress.swift --pid "$PID" "allowAgentControl"
+"$BIN/axpress" --pid "$PID" "allowAgentControl"
 sleep 0.5
 cmd '{"command": "next", "id": "e2e-0001"}' | j 'd["step"], d["current"], d["applied"]'
 cmd '{"command": "next", "id": "e2e-0001"}' | j '"retry applied:", d["applied"], "step", d["step"]'
@@ -128,7 +113,7 @@ kill -9 $PID; sleep 1
 python3 -I -c "import json; d=json.load(open('$JOURNAL')); print('journal step', d['state']['step'], 'talk', d['documentName'])"
 
 launch; sleep 3; front
-swift scripts/axpress.swift --pid "$PID" "Continue the Talk"
+"$BIN/axpress" --pid "$PID" "Continue the Talk"
 findport || { echo "no agent API after restart" >&2; exit 1; }
 curl -s "$BASE/api/v1/presentation" | j '"continued:", d["presenting"], "step", d["step"], "playing:", d["videoPlaying"], "agents:", d["allowAgentControl"]'
 sleep 1; shot presenter-continued.png "Presenter"

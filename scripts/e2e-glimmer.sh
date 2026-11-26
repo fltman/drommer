@@ -14,19 +14,7 @@ source scripts/e2e-common.zsh
 idle
 # Every menu item in Glimmer's guest is pressed only while the linked document's window ("sky…") is its focused window,
 # read through AX; otherwise nothing is pressed and the run stops (coordinator 2026-11-25).
-gmenu() { idle; swift - "$GPID" "sky" <<'SWIFT' || { echo "Glimmer's front window isn't the linked document; nothing pressed" >&2; return 1; }
-import AppKit
-import ApplicationServices
-let pid = Int32(CommandLine.arguments[1])!, prefix = CommandLine.arguments[2]
-NSRunningApplication(processIdentifier: pid)?.activate()
-Thread.sleep(forTimeInterval: 0.8)
-guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { exit(1) }
-var window: CFTypeRef?, title: CFTypeRef?
-AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXFocusedWindowAttribute as CFString, &window)
-guard let w = window else { exit(1) }
-AXUIElementCopyAttributeValue(w as! AXUIElement, kAXTitleAttribute as CFString, &title)
-exit(((title as? String) ?? "").hasPrefix(prefix) ? 0 : 1)
-SWIFT
+gmenu() { idle; "$BIN/axfocused" "$GPID" "sky" || { echo "Glimmer's front window isn't the linked document; nothing pressed" >&2; return 1; }
   "$TOOLS/safemenu/safemenu" --pid "$GPID" "$@"; }
 gshot() {  # the Glimmer guest's largest window whose title starts so
   local keep=$PID; PID=$GPID; shot "$1" "$2"; PID=$keep; }
@@ -44,13 +32,7 @@ menu "Slide" "Edit in Glimmer"; sleep 3
 shot drommer-handed-over.png "Invented Glimmer Talk"
 gshot glimmer-linked.png "sky"
 # No linked window, no change: stop before touching Glimmer's other windows.
-swift - "$GPID" <<'SWIFT' || { echo "Glimmer opened no linked window; nothing pressed there" >&2; quitapp; exit 1; }
-import CoreGraphics
-let pid = Int32(CommandLine.arguments[1])!
-let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-let found = list.contains { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && (($0[kCGWindowName as String] as? String) ?? "").hasPrefix("sky") }
-exit(found ? 0 : 1)
-SWIFT
+[[ "$("$BIN/windowid" "$GPID" "sky" 2>/dev/null)" != 0 ]] || { echo "Glimmer opened no linked window; nothing pressed there" >&2; quitapp; exit 1; }
 # Glimmer's own word on it (its guest's agent API, read only): the open came from Drömmer and is linked.
 curl -s -m 2 "http://127.0.0.1:${GPORT:-9102}/api/v1/documents" | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print("glimmer linkedFile:", [x.get("linkedFile") for x in (d.get("documents") or d if isinstance(d, list) else d.get("documents", []))])' || echo "glimmer's API didn't answer"
 gmenu "Image" "Flip Horizontal" || { quitapp; exit 1; }
