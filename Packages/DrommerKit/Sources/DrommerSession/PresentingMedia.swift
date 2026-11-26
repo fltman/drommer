@@ -24,6 +24,8 @@ public final class PresentingMedia {
     public private(set) var sources: [URL] = []
     private var bytes: (String) -> Data? = { _ in nil }
     private var fill: Task<Void, Never>?
+    /// The next steps' files being placed for jumps; cancelled when presenting stops.
+    private var aheadTasks: [Task<Void, Never>] = []
     /// Awaited before each background file; a test holds the copy at its start with it.
     public var pace: @Sendable () async -> Void = {}
 
@@ -80,13 +82,36 @@ public final class PresentingMedia {
         fillInBackground(later)
     }
 
-    /// Before the stage draws `session`'s step: its files and the next steps' are placed now (one stat each when
-    /// they are there already).
-    public func prepare(_ session: Session, ahead: Int = 2) {
-        for id in session.assetIDs(ahead: ahead) {
-            guard let file = files[id] else { continue }
-            place(file)
+    /// Before the stage draws `session`'s step: its own files are placed now, on this thread (one stat each when they
+    /// are there already); the next steps' files on another thread, and `placed` hears them once they are there (their
+    /// pictures can then be decoded ahead). A jump right after Present copied three steps' files on the main thread
+    /// while the background copy ran (prepare 316 ms in the A/B run); now it copies only its own.
+    @discardableResult
+    public func prepare(_ session: Session, ahead: Int = 2, placed: (@MainActor @Sendable ([String]) -> Void)? = nil) -> Task<Void, Never>? {
+        let now = session.assetIDs(ahead: 0)
+        for id in now { if let file = files[id] { place(file) } }
+        let next = session.assetIDs(ahead: ahead).filter { !now.contains($0) }.compactMap { files[$0] }
+        let waiting = next.filter { !FileManager.default.fileExists(atPath: folder.appending(path: $0).path) }
+        guard !waiting.isEmpty else { placed?(next); return nil }
+        let folder = folder, sources = sources, pace = pace
+        aheadTasks.removeAll { $0.isCancelled }
+        let task = Task.detached(priority: .userInitiated) { [weak self] in
+            var notInPackage: [String] = []
+            for file in waiting {
+                await pace()
+                if Task.isCancelled { return }
+                if MediaFiles.place(file, in: folder, from: sources, data: { nil }) == .missing { notInPackage.append(file) }
+            }
+            await self?.placedAhead(notInPackage, all: next, placed: placed)
         }
+        aheadTasks.append(task)
+        if aheadTasks.count > 8 { aheadTasks.removeFirst(aheadTasks.count - 8) }
+        return task
+    }
+
+    private func placedAhead(_ notInPackage: [String], all: [String], placed: (@MainActor @Sendable ([String]) -> Void)?) {
+        placeFromBytes(notInPackage)
+        placed?(all)
     }
 
     /// A library slide shown on top of the talk: its media from the library's folder (or its bytes).
@@ -102,6 +127,8 @@ public final class PresentingMedia {
     public func stop() {
         fill?.cancel()
         fill = nil
+        for t in aheadTasks { t.cancel() }
+        aheadTasks = []
         sources = []
         bytes = { _ in nil }
         files = [:]

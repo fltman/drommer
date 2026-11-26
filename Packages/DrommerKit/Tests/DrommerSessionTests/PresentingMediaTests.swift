@@ -65,7 +65,7 @@ import Testing
 
     /// Jumping to the last slide right after Present, while the background copy is still at the start: the step's
     /// file is there before the stage draws it.
-    @Test func aJumpPlacesItsStepFirst() throws {
+    @Test func aJumpPlacesItsStepFirst() async throws {
         let f = try Fixture()
         defer { f.remove() }
         let media = PresentingMedia(folder: f.folder)
@@ -78,9 +78,12 @@ import Testing
         media.prepare(s)
         #expect(f.placed.contains(f.last))
         #expect(f.placed.count == 5)   // the four at once and this one: the background copy hasn't moved
+        media.pace = {}
         try s.apply(.goto(100))
-        media.prepare(s)
-        #expect(f.placed.isSuperset(of: [f.talk.assets[100].file, f.talk.assets[101].file, f.talk.assets[102].file]))
+        let ahead = media.prepare(s)
+        #expect(f.placed.contains(f.talk.assets[100].file))   // its own at once
+        await ahead?.value                                    // the next two on another thread
+        #expect(f.placed.isSuperset(of: [f.talk.assets[101].file, f.talk.assets[102].file]))
     }
 
     /// A crash after 4 of 250 files: Continue places the other 246 again from the package.
@@ -144,6 +147,28 @@ import Testing
         defer { media.stop() }
         await media.waitForFill()
         #expect(media.missing == 1 && media.files.count == 9 && !f.placed.contains(f.last))
+    }
+
+    /// A jump places only its own step's files on this thread; the next steps' wait for the other thread, which tells
+    /// when they are there.
+    @Test func aJumpPlacesOnlyItsOwnStepAtOnce() async throws {
+        let f = try Fixture(slides: 30)
+        defer { f.remove() }
+        let media = PresentingMedia(folder: f.folder)
+        media.pace = Self.held
+        media.start(f.talk, sources: [f.package], bytes: { _ in nil })
+        defer { media.stop() }
+        var s = Session(presenting: f.talk)
+        try s.apply(.goto(20))
+        media.prepare(s)
+        #expect(f.placed.contains(f.talk.assets[20].file))
+        #expect(!f.placed.contains(f.talk.assets[21].file) && !f.placed.contains(f.talk.assets[22].file))   // held: not yet
+        media.pace = {}
+        try s.apply(.goto(10))
+        final class Heard: @unchecked Sendable { var files: [String] = [] }
+        let heard = Heard()
+        await media.prepare(s) { heard.files = $0 }?.value
+        #expect(heard.files == [f.talk.assets[11].file, f.talk.assets[12].file])
     }
 
     /// Presenting starts without looking at every file: the first few are placed, nothing else is touched yet.

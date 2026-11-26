@@ -110,12 +110,15 @@ public enum StagePictures {
         set { ImageCache.maxPixelSize = max(256, newValue) }
     }
 
-    /// This step's and the next steps' pictures: kept (never evicted) and decoded ahead.
+    /// Decodes these pictures ahead, on another thread, each once.
     @discardableResult
-    public static func prefetch(_ urls: [URL]) -> [Task<Void, Never>] {
-        ImageCache.keep(urls)
-        return ImageCache.prefetch(urls)
-    }
+    public static func prefetch(_ urls: [URL]) -> [Task<Void, Never>] { ImageCache.prefetch(urls) }
+
+    /// This step's and the next steps' pictures: never evicted until the next call names others.
+    public static func keep(_ urls: [URL]) { ImageCache.keep(urls) }
+
+    /// What the cache holds now: pictures and bytes (for the step timer's report).
+    public static var held: (count: Int, bytes: Int) { (ImageCache.cachedCount, ImageCache.cachedBytes) }
 
     /// Presenting stopped: the decoded pictures are let go.
     public static func empty() { ImageCache.empty() }

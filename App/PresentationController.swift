@@ -146,28 +146,46 @@ final class PresentationController {
 
     /// The one way a new session reaches the windows: the stage's files for its step (and the next ones) are put in
     /// place first, then the session is set, animated or not. Every change of session goes through here.
+    /// Whether the coming pictures are decoded ahead (always, but for e2e-perf's "before" round in Debug).
+    private static var decodesAhead: Bool {
+        #if DEBUG
+        return !DrommerTestPrefetchOff   // POST /api/v1/debug/prefetch-off
+        #else
+        return true
+        #endif
+    }
+
     private func show(_ s: Session, animation: Animation? = nil) {
         let t = StepTimings.shared
-        t.measure("prepare") { presenting.prepare(s) }
+        let ahead = Self.decodesAhead
+        let pictures: @Sendable ([String]) -> [String] = { ids in ids.filter { s.talk.asset($0)?.kind == .image } }
+        // This step's files now; the next steps' on another thread, and their pictures decoded ahead once they are there.
+        t.measure("prepare") {
+            presenting.prepare(s) { [weak self] placed in
+                guard ahead, let self else { return }
+                StagePictures.prefetch(pictureURLs(pictures(s.assetIDs())).filter { placed.contains($0.lastPathComponent) })
+            }
+        }
         t.measure("media") {
             if media.folder != presenting.folder || media.files != presenting.files {
                 media = StageMediaFiles(folder: presenting.folder, files: presenting.files)
             }
         }
-        // This step's picture and the next ones', decoded on another thread at the stage screen's size before they are
-        // drawn (the stage's hitches at Next came from decoding as the slide came on).
-        var ahead = true
-        #if DEBUG
-        ahead = !Self.DrommerTestPrefetchOff   // e2e-perf's "before" round (POST /api/v1/debug/prefetch-off)
-        #endif
+        // This step's picture and the next ones' are kept in the cache as one set; this step's is decoded ahead now
+        // (the stage's hitches at Next came from decoding as the slide came on).
         if ahead {
             t.measure("prefetch") {
-                let pictures = s.assetIDs().filter { s.talk.asset($0)?.kind == .image }.compactMap { media.url($0) }
-                StagePictures.prefetch(pictures)
+                StagePictures.keep(pictureURLs(pictures(s.assetIDs())))
+                StagePictures.prefetch(pictureURLs(pictures(s.assetIDs(ahead: 0))))
             }
         }
         missingMedia = presenting.missing
         if let animation { withAnimation(animation) { session = s } } else { session = s }
+    }
+
+    /// The presenting folder's files for these assets.
+    private func pictureURLs(_ ids: [String]) -> [URL] {
+        ids.compactMap { presenting.files[$0].map { presenting.folder.appending(path: $0) } }
     }
 
     // MARK: Commands
