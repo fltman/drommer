@@ -9,15 +9,17 @@
 # only of its own windows (build/e2e-present/); menu presses through safemenu, button presses through axpress.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-APP="$PWD/build/dd/Build/Products/Debug/Drommer.app"
+# The guest copy (com.brattoo.drommer.debug.guest): the journal removed below is the guest's, never the Debug build's
+# (2026-11-26: this removed the Debug build's own session journal, Continue the Talk's file).
+APP=$(scripts/guest-copy.sh) || { echo "no guest copy" >&2; exit 1; }
 OUT="$PWD/build/e2e-present"
 TOOLS="$HOME/Projekt/the-apps/tools"
-JOURNAL="$HOME/Library/Containers/com.brattoo.drommer.debug/Data/Library/Application Support/Presenting/session-journal.json"
+JOURNAL="$HOME/Library/Containers/com.brattoo.drommer.debug.guest/Data/Library/Application Support/Presenting/session-journal.json"
 [[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }
 [[ -d /tmp/gui-test.lock ]] || { echo "Take the GUI lock first (tools/with-gui-lock.sh)." >&2; exit 1; }
 "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders is using the Mac; try later." >&2; exit 75; }
 mkdir -p "$OUT"; rm -f "$OUT"/*(N)
-rm -f "$JOURNAL"
+[[ "$JOURNAL" == "$HOME/Library/Containers/com.brattoo.drommer.debug.guest/"* ]] && rm -f "$JOURNAL"   # the guest's only
 
 magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' -fill '#ffffff' -draw "circle 1200,300 1300,300" \
   -fill '#0b1a3a' -draw "polygon 0,900 500,420 900,900" -draw "polygon 600,900 1100,500 1600,900" "$OUT/invented.png"
@@ -143,3 +145,5 @@ for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
 kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu" || echo "quit from the menu"
 rm -f "$PIDFILE"
 echo "e2e-present: done"
+# The guest's own container goes again.
+scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"

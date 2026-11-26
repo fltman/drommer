@@ -7,11 +7,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="$PWD/build/e2e-studio"
+# The guest copy (com.brattoo.drommer.debug.guest): its own container, so emptying the library below can never touch
+# the Debug build's (2026-11-26: these scripts emptied the Debug build's library).
+APP=$(scripts/guest-copy.sh) || { echo "no guest copy" >&2; exit 1; }
 source scripts/e2e-common.zsh
 idle
 # Only the Debug build's own library, in its own container, ever: emptied so the test starts from nothing.
-LIBRARY="$HOME/Library/Containers/com.brattoo.drommer.debug/Data/Library/Application Support/Library"
-[[ "$LIBRARY" == *"/Containers/com.brattoo.drommer.debug/"* ]] && rm -rf "$LIBRARY"
+LIBRARY="$HOME/Library/Containers/com.brattoo.drommer.debug.guest/Data/Library/Application Support/Library"
+[[ "$LIBRARY" == "$HOME/Library/Containers/com.brattoo.drommer.debug.guest/"* ]] && rm -rf "$LIBRARY"   # the guest's only
 
 magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' -fill '#ffffff' -draw "circle 1200,300 1300,300" "$OUT/invented.png"
 
@@ -75,3 +78,5 @@ curl -s "$BASE/api/v1/presentation" | j '"after stop:", d["presenting"]'
 
 quitapp
 echo "e2e-studio: done"
+# The guest's own container goes again.
+scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"
