@@ -90,11 +90,16 @@ final class AgentServer {
         receive(connection, buffer: Data(), port: port)
     }
 
+    /// Whether a connection's wait has been answered: set and read only on `queue` (the timer below and the receive
+    /// callback both run there), so it needs no lock. It replaces a DispatchWorkItem, which isn't Sendable.
+    final class Waiting: @unchecked Sendable { var answered = false }
+
     nonisolated private static func receive(_ connection: NWConnection, buffer: Data, port: UInt16) {
-        let idle = DispatchWorkItem { connection.cancel() }
-        queue.asyncAfter(deadline: .now() + AgentAPI.idleSeconds, execute: idle)
+        let waiting = Waiting()
+        // A connection that sends nothing for idleSeconds is closed.
+        queue.asyncAfter(deadline: .now() + AgentAPI.idleSeconds) { if !waiting.answered { connection.cancel() } }
         connection.receive(minimumIncompleteLength: 1, maximumLength: 8 << 20) { data, _, isComplete, error in
-            idle.cancel()
+            waiting.answered = true
             var buffer = buffer
             if let data { buffer.append(data) }
             switch AgentAPI.parse(buffer) {
