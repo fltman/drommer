@@ -29,7 +29,20 @@ if [[ -f "$PIDFILE" ]]; then
   rm -f "$PIDFILE"
 fi
 
-idle() { "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders is using the Mac; stopping here." >&2; exit 75; }; }
+# DROMMER_E2E_ANDERS_SAID_GO=1: Anders, at the Mac, said in this session's window that this run may take the screen
+# now. Set only by hand on his word, for that one run (never by default, a loop or a peer), and said in the report.
+# The 90 s idle wait is then skipped, but if he starts using the Mac during the run (idle under 5 s, outside the first
+# 15 s and 5 s after a front check he may have clicked through), it stops at the next step. Every key still needs the
+# guest frontmost (safemenu, axpress).
+GO_GRACE_UNTIL=$(( $(date +%s) + 15 ))
+idle() {
+  if [[ -n "${DROMMER_E2E_ANDERS_SAID_GO:-}" ]]; then
+    local i; i=$("$TOOLS/user-idle.sh" 2>/dev/null) || i=0
+    if (( ${i:-0} < 5 && $(date +%s) > GO_GRACE_UNTIL )); then echo "Anders is using the Mac again; stopping here." >&2; exit 75; fi
+    return 0
+  fi
+  "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders is using the Mac; stopping here." >&2; exit 75; }
+}
 PID=""
 launch() {  # extra arguments go to the app (Debug-only test settings)
   env -u OPENROUTER_API_KEY -u OPENAI_API_KEY "$APP/Contents/MacOS/Drommer" -AppleLanguages "(${UI_LANG:-en})" -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES -agent.splashAtLaunch NO "$@" >>"$OUT/app.log" 2>&1 &

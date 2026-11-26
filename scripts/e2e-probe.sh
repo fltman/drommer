@@ -19,18 +19,24 @@ source scripts/e2e-common.zsh
 idle
 REPORT="$OUT/report.txt"; : > "$REPORT"
 say() { echo "$*" | tee -a "$REPORT"; }
+[[ -n "${DROMMER_E2E_ANDERS_SAID_GO:-}" ]] && say "run on Anders's word in the session window (DROMMER_E2E_ANDERS_SAID_GO): no idle wait; stops if he uses the Mac again"
 TALKDIR="$ROOT/build/e2e-probe-talk"; rm -rf "$TALKDIR"; mkdir -p "$TALKDIR"
 TALK="$TALKDIR/Big Invented Talk.drommer"; cp -R "$SRC" "$TALK"
 warnings() { local n; n=$(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null) || true; echo "${n:-0}"; }
-in_front() {  # the guest is frontmost, or the run stops (safemenu and axpress need it)
+in_front() {  # the guest is frontmost, or the run stops (safemenu and axpress need it); with Anders at the Mac (he
+  # said go), up to 20 s for him to click the guest's window if macOS keeps another app in front
   front
-  local f=$(swift - <<'SWIFT'
+  local f tries=$(( ${+DROMMER_E2E_ANDERS_SAID_GO} ? 20 : 1 ))
+  for (( k = 0; k < tries; k++ )); do
+    f=$(swift - <<'SWIFT'
 import AppKit
 let a = NSWorkspace.shared.frontmostApplication
 print("\(a?.processIdentifier ?? 0) \(a?.localizedName ?? "?")")
 SWIFT
 )
-  [[ "${f%% *}" == "$PID" ]] && return 0
+    if [[ "${f%% *}" == "$PID" ]]; then GO_GRACE_UNTIL=$(( $(date +%s) + 5 )); return 0; fi   # a click to get here is not "using the Mac"
+    (( tries > 1 )) && { (( k == 0 )) && echo "click the Drömmer window to bring it to the front"; sleep 1; }
+  done
   say "the guest can't come to the front: ${f#* } holds the focus"; stopapp; sleep 1; scripts/guest-clean.sh >/dev/null 2>&1; exit 75
 }
 open_talk() {  # opens the talk and waits until the API lists its 250 slides

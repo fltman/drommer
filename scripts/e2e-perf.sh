@@ -32,6 +32,7 @@ if pgrep -f 'com.brattoo.drommer.debug|Drommer.app/Contents/MacOS/Drommer' >/dev
 TALKDIR="$ROOT/build/e2e-perf-talk"; rm -rf "$TALKDIR"; mkdir -p "$TALKDIR"
 TALK="$TALKDIR/Big Invented Talk.drommer"; cp -R "$SRC" "$TALK"
 REPORT="$OUT/report.txt"; : > "$REPORT"
+[[ -n "${DROMMER_E2E_ANDERS_SAID_GO:-}" ]] && echo "run on Anders's word in the session window (DROMMER_E2E_ANDERS_SAID_GO): no idle wait; stops if he uses the Mac again" | tee -a "$REPORT"
 # DROMMER_PERF_SHORT=1: the run that has to fit between Anders leaving and his screen locking: one scrolling round,
 # Next with and without decoding ahead, no A/B (settled 2026-11-26: the blur isn't it); the saves, autosave and memory stay.
 SHORT=${DROMMER_PERF_SHORT:-0}
