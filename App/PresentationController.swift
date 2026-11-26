@@ -117,6 +117,7 @@ final class PresentationController {
         presenter?.close()
         try? journal.clear()
         presenting.stop()
+        StagePictures.empty()   // the decoded pictures go with the talk (332 MB stayed after Stop in the 250-slide run)
         media = .none
         missingMedia = 0
         resumedPackage?.stopAccessingSecurityScopedResource()

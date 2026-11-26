@@ -30,43 +30,63 @@ public struct StageMediaFiles: Sendable, Equatable {
 /// first drawing, on the main thread, as the slide came on: the stage's hitches at Next in the 250-slide run.
 @MainActor
 enum ImageCache {
-    private static let cache = NSCache<NSURL, NSImage>()
+    private static var cache = PictureCache<NSImage>(costLimit: 192 * 1024 * 1024)
     private static var inFlight: Set<URL> = []
+    /// Bumped by `empty()`, so a decode still out when presenting stops doesn't land in the emptied cache.
+    private static var generation = 0
     /// The longest side, in pixels, a picture is decoded at: the stage screen's (set when presenting starts).
     static var maxPixelSize = 3840
 
     static func image(_ url: URL) -> NSImage? {
-        if let i = cache.object(forKey: url as NSURL) { return i }
+        if let i = cache.value(url) { return i }
         // Not decoded ahead (the Studio, a jump past what was prefetched): decoded now, fully, and timed.
         let size = maxPixelSize
         guard let picture = StepTimings.shared.measure("decode", { decode(url, maxPixelSize: size) }) else { return nil }
         let i = NSImage(cgImage: picture.image, size: .zero)
-        cache.setObject(i, forKey: url as NSURL)
+        cache.insert(i, for: url, cost: picture.cost)
         return i
     }
 
-    static func cached(_ url: URL) -> Bool { cache.object(forKey: url as NSURL) != nil }
+    static func cached(_ url: URL) -> Bool { cache.contains(url) }
+    static var cachedCount: Int { cache.count }
+    static var cachedBytes: Int { cache.cost }
+
+    /// The pictures the stage needs now and next: never evicted until the next step change names others.
+    static func keep(_ urls: [URL]) { cache.keep(Set(urls)) }
+
+    /// Presenting stopped: the decoded pictures go.
+    static func empty() {
+        cache.removeAll()
+        inFlight = []
+        generation += 1
+    }
 
     /// Decodes these pictures on another thread and caches them, so drawing them is only drawing.
     @discardableResult
     static func prefetch(_ urls: [URL]) -> [Task<Void, Never>] {
         let size = maxPixelSize
         var tasks: [Task<Void, Never>] = []
-        for url in urls where cache.object(forKey: url as NSURL) == nil && inFlight.insert(url).inserted {   // each once
+        let started = generation
+        for url in urls where !cache.contains(url) && inFlight.insert(url).inserted {   // each once
             tasks.append(Task {
                 let picture = await Task.detached(priority: .userInitiated) {
                     StepTimings.shared.measure("decode.ahead") { decode(url, maxPixelSize: size) }
                 }.value
+                guard generation == started else { return }   // presenting stopped meanwhile
                 inFlight.remove(url)
-                if let picture, cache.object(forKey: url as NSURL) == nil {
-                    cache.setObject(NSImage(cgImage: picture.image, size: .zero), forKey: url as NSURL)
+                if let picture, !cache.contains(url) {
+                    cache.insert(NSImage(cgImage: picture.image, size: .zero), for: url, cost: picture.cost)
                 }
             })
         }
         return tasks
     }
 
-    struct Decoded: @unchecked Sendable { let image: CGImage }
+    struct Decoded: @unchecked Sendable {
+        let image: CGImage
+        /// What it holds in memory, in bytes (the cache's cost).
+        var cost: Int { image.bytesPerRow * image.height }
+    }
 
     /// The whole decode, here and now: a thumbnail no larger than the screen needs (never enlarged), turned upright,
     /// with its pixels made immediately (kCGImageSourceShouldCacheImmediately).
@@ -90,8 +110,15 @@ public enum StagePictures {
         set { ImageCache.maxPixelSize = max(256, newValue) }
     }
 
+    /// This step's and the next steps' pictures: kept (never evicted) and decoded ahead.
     @discardableResult
-    public static func prefetch(_ urls: [URL]) -> [Task<Void, Never>] { ImageCache.prefetch(urls) }
+    public static func prefetch(_ urls: [URL]) -> [Task<Void, Never>] {
+        ImageCache.keep(urls)
+        return ImageCache.prefetch(urls)
+    }
+
+    /// Presenting stopped: the decoded pictures are let go.
+    public static func empty() { ImageCache.empty() }
 }
 
 /// QR codes made on this Mac (Core Image), sharp at any size.
