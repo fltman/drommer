@@ -13,6 +13,7 @@ if [[ "$APP" == "$PWD/build/dd/Build/Products/Debug/Drommer.app" ]]; then
   rm -rf "$RUNCOPY"; mkdir -p "${RUNCOPY:h}"; cp -R "$APP" "$RUNCOPY"; APP="$RUNCOPY"
 fi
 TOOLS="$HOME/Projekt/the-apps/tools"
+source "${0:h}/e2e-quit-buttons.zsh" 2>/dev/null || source scripts/e2e-quit-buttons.zsh
 H=(-H 'X-Drommer-Agent: 1')
 [[ -d "$APP" ]] || { echo "Build first: scripts/build.sh" >&2; exit 1; }
 [[ -d /tmp/gui-test.lock ]] || { echo "Take the GUI lock first (tools/with-gui-lock.sh)." >&2; exit 1; }
@@ -132,11 +133,12 @@ quitapp() {
   sleep 1
   if kill -0 $PID 2>/dev/null; then
     swift scripts/axbuttons.swift --pid "$PID" || true
-    # "Delete Copy": an unsaved duplicate (File › Duplicate) asks with its own button.
-    for b in "Discard Changes" "Delete" "Delete Copy" "Don't Save" "Delete All" "Radera" "Radera kopia" "Spara inte"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    # Which buttons: scripts/e2e-quit-buttons.zsh ("Delete Copy" only in the guest copy).
+    local -a buttons=("${(@f)$(quit_buttons "$APP")}")
+    for b in "${buttons[@]}"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
     sleep 1
     # A second dialog (one talk after another): the same once more.
-    kill -0 $PID 2>/dev/null && for b in "Delete" "Delete Copy" "Don't Save" "Radera" "Radera kopia" "Spara inte"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
+    kill -0 $PID 2>/dev/null && for b in "${buttons[@]}"; do swift scripts/axpress.swift --pid "$PID" "$b" 2>/dev/null && break; done
   fi
   for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
   kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu (a dialog may be open)" || { echo "quit from the menu"; rm -f "$PIDFILE"; }
