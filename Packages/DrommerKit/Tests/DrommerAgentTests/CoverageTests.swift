@@ -21,6 +21,17 @@ struct CoverageTests {
         }
     }
 
+    /// The window's actions found in the 2026-11-26 pass (every Button, Toggle and Picker in App/) are in the table:
+    /// none may quietly fall out of it again.
+    @Test func theWindowActionsFoundAreAllListed() {
+        for action in ["footer.stop", "captions.stop", "chat.applyOffered", "inspector.version", "inspector.section", "generated.show",
+                       "presenter.confirmSuggestion", "presenter.dismissSuggestion", "presenter.backToTalk", "presenter.voiceMode",
+                       "presenter.liveAnalysis", "presenter.typedLine", "settings.consent", "splash.showAtLaunch"] {
+            #expect(Coverage.windowActions[action] != nil, "\(action) has no operation or reason")
+        }
+        #expect(Coverage.windowActions["settings.consent"] == .reason(.consent))
+    }
+
     /// knownGaps may only shrink: today it is empty, and anything listed must still be a real gap.
     @Test func knownGapsOnlyShrink() {
         #expect(Coverage.knownGaps.count <= 0, "knownGaps grew; add the operation or a reason instead")

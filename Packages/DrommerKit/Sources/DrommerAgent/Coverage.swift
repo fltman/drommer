@@ -25,6 +25,9 @@ public enum Coverage {
         case installs
         /// Removes paid work (unused generated pictures): the person's own decision (consent and safety).
         case removesPaidWork = "removes_paid_work"
+        /// A consent the person gives: text may go to a service, a price not known in advance is understood. An agent
+        /// never widens its own access (SIBLINGS "samtycke och säkerhet").
+        case consent
     }
 
     public enum Reach: Sendable, Equatable {
@@ -108,6 +111,17 @@ public enum Coverage {
         "studio.chipPalette": .reason(.viewOnly),
         "generated.use": .operation("slide_update"),
         "generated.removeUnused": .reason(.removesPaidWork),
+        "generated.show": .reason(.viewOnly),                 // the Generated Pictures sheet; the assets say "paid"
+        "footer.stop": .operation("job_cancel"),              // the window's Stop for its AI step; an agent's jobs stop with DELETE
+        "captions.stop": .operation("job_cancel"),
+        "chat.applyOffered": .reason(.assistant),             // an answer that came after Stop: the chat's own
+        "inspector.version": .operation("translation_set"),   // the slide's language versions
+        "inspector.section": .reason(.viewOnly),              // which part of the inspector shows
+        "presenter.voiceMode": .reason(.audienceOrDevice),    // manual or assisted: how listening moves the talk
+        "presenter.liveAnalysis": .reason(.audienceOrDevice), // what the speaker says goes to a service: voice is the speaker's
+        "presenter.typedLine": .reason(.audienceOrDevice),    // a rehearsal line in place of the microphone
+        "settings.consent": .reason(.consent),                // text to a service; unknown prices understood
+        "splash.showAtLaunch": .reason(.viewOnly),
     ]
 
     /// What is still missing. May only shrink (CoverageTests): empty since 2026-11-25.
@@ -129,6 +143,7 @@ public enum Coverage {
             .clipboard: "It writes the person's clipboard; GET /api/v1/documents/{id} gives you the content instead.",
             .installs: "It installs something (consent and safety: installing or removing models is the person's); GET /api/v1/requirements says what is missing.",
             .removesPaidWork: "It removes paid work (consent and safety): unused generated pictures are taken out only by the person, after a question. They are in the talk's assets with \"paid\": true; use one with slide_update.",
+            .consent: "A consent only the person gives (consent and safety): that text may go to a service, that a price isn't known in advance. You never widen your own access; paid calls ask with allowPaid and allowUnknownPrice instead.",
         ]
         var byReason: [Reason: [String]] = [:]
         for (item, reach) in commands.merging(windowActions, uniquingKeysWith: { a, _ in a }) {
