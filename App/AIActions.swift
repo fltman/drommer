@@ -267,6 +267,7 @@ struct CreditsBadge: View {
                 Label(t, systemImage: "creditcard").monospacedDigit()
             }
             .buttonStyle(.borderless)
+            .hoverHighlight()
             .help(credits.help)
             .accessibilityHint(L10n.t("credits.opensBilling"))
         }

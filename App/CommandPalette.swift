@@ -97,6 +97,8 @@ private struct PaletteView: View {
     let close: () -> Void
     @State private var query = ""
     @State private var chosen = 0
+    /// Where the pointer was when it last chose a row: the list scrolling under a still pointer (↑↓) chooses nothing.
+    @State private var pointer: CGPoint? = NSEvent.mouseLocation   // a pointer resting where the palette opens chooses nothing
     @FocusState private var focused: Bool
 
     private var rows: [PaletteEntry] { CommandSearch.rank(query, in: entries, limit: entries.count) }
@@ -126,6 +128,11 @@ private struct PaletteView: View {
                             .id(e.id)
                             .contentShape(Rectangle())
                             .onTapGesture { chosen = i; runChosen() }
+                            // COMFORT 21: the pointer moves the highlight, as in Glimmer's palette (↑↓ still do).
+                            .onHover { inside in
+                                let at = NSEvent.mouseLocation
+                                if inside, at != pointer { pointer = at; chosen = i }
+                            }
                             // VoiceOver can run a row, and hears which one ↑↓ chose.
                             .accessibilityAddTraits(i == chosen ? [.isButton, .isSelected] : .isButton)
                             .accessibilityAction { chosen = i; runChosen() }

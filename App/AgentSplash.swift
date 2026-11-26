@@ -40,6 +40,7 @@ struct AgentSplashView: View {
                         Text(L10n.t("captions.working")).font(.callout)
                         Button { captions.stop() } label: { Image(systemName: "stop.circle.fill") }
                             .buttonStyle(.plain)
+                            .hoverHighlight()
                             .foregroundStyle(.secondary)
                             .help(L10n.t("splash.stopJob"))
                             .accessibilityLabel(L10n.t("splash.stopJob"))
@@ -119,6 +120,7 @@ struct NeonButtonStyle: ButtonStyle {
             .padding(.vertical, 7)
             .background(Theme.accentFill.opacity(configuration.isPressed ? 0.8 : 1), in: .rect(cornerRadius: 7))
             .contentShape(.rect(cornerRadius: 7))
+            .hoverHighlight(cornerRadius: 7)   // COMFORT 21: it lights up under the pointer
     }
 }
 
@@ -133,6 +135,7 @@ struct OutlineButtonStyle: ButtonStyle {
             .background(Theme.panel.opacity(configuration.isPressed ? 0.6 : 1), in: .rect(cornerRadius: 7))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Theme.accent, lineWidth: 1))
             .contentShape(.rect(cornerRadius: 7))
+            .hoverHighlight(cornerRadius: 7)   // COMFORT 21: it lights up under the pointer
     }
 }
 
