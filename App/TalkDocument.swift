@@ -76,6 +76,12 @@ final class TalkDocument: NSDocument, AgentDocument {
     override init() {
         super.init()
         chat.document = self
+        #if DEBUG
+        // e2e-perf's probe for the NSTableView reentrancy warning at open: the slide list or the inspector (a Form, a
+        // table too) hidden from the start, to see which table it is.
+        if UserDefaults.standard.bool(forKey: "DrommerTestHideSlides") { model.showSlides = false }
+        if UserDefaults.standard.bool(forKey: "DrommerTestHideInspector") { model.showInspector = false }
+        #endif
     }
 
     override func makeWindowControllers() {

@@ -208,17 +208,22 @@ title_on_disk() { python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1] +
 held_count() { curl -s "$BASE/api/v1/status" | j 'd.get("debug", {}).get("steps", {}).get("autosave.held", {}).get("count", 0)'; }
 SLIDE0=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides"][0]["id"]')
 retitle() { post "/api/v1/documents/$D/steps" '{"steps": [{"op": "slide_update", "params": {"id": "'$SLIDE0'", "fields": {"title": "'$1'"}}}]}' >/dev/null; }
+mem "presenting, before saves"
 h0=$(held_count); before=$(title_on_disk)
 retitle "Edited while presenting"
 post /api/v1/debug/autosave "{\"document\": \"$D\"}" >/dev/null; sleep 2
 held=$(( $(held_count) - h0 )); during=$(title_on_disk)
 post /api/v1/debug/save "{\"document\": \"$D\"}" >/dev/null; sleep 2   # ⌘S
 saved=$(title_on_disk)
+mem "after ⌘S, mid-talk"
 retitle "Autosaved after Stop"
 post /api/v1/debug/autosave "{\"document\": \"$D\"}" >/dev/null; sleep 1
 menu "Play" "Stop Presenting"; sleep 1.5
+mem "right after Stop"
+curl -s "$BASE/api/v1/status" | j '"  " + json.dumps(d.get("debug", {}).get("memory", {}))' | tee -a "$REPORT"
 for i in {1..40}; do [[ "$(title_on_disk)" == "Autosaved after Stop" ]] && break; sleep 1; done
 after=$(title_on_disk)
+mem "after the held autosave"
 ok=FAIL; [[ "$held" -ge 1 && "$during" == "$before" && "$saved" == "Edited while presenting" && "$after" == "Autosaved after Stop" ]] && ok=ok
 say "autosave while presenting: $ok (held $held×; on disk during the talk \"$during\", after ⌘S \"$saved\", after Stop \"$after\" in ${i} s)"
 menu "Play" "Present"; sleep 1.5; press "preflightPresent"; sleep 2   # back to presenting, for the steps below
@@ -307,8 +312,21 @@ dupslides=$(curl -s "$BASE/api/v1/documents" | j 'next((x["slides"] for x in d["
 
 wait $IDLE 2>/dev/null; cat "$OUT/idle.txt" | tee -a "$REPORT"
 quitapp
-# AppKit's warning that a table view was changed during its own update (a future assert): how often this run.
-say "NSTableView reentrancy warnings: $(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null || echo 0)"
+# AppKit's warning that a table view was changed during its own update (a future assert): how often this run, and when.
+say "NSTableView reentrancy warnings: $(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null || echo 0) ($(grep 'reentrant operation in its NSTableView delegate' "$OUT/app.log" | cut -c12-23 | tr '\n' ' '))"
+# Which table warns at open: the talk opened again, once with the slide list hidden and once with the inspector hidden
+# (Debug flags), each time counting the warnings in its own launch.
+probe() {  # probe <label> <flag>
+  local before=$(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null || echo 0)
+  launch -DrommerTestHitchMeter YES -$2 YES; findport || { say "probe $1: no API"; return; }
+  front
+  /usr/bin/open -a "$APP" "$TALK"; sleep 6
+  quitapp >/dev/null
+  local after=$(grep -c 'reentrant operation in its NSTableView delegate' "$OUT/app.log" 2>/dev/null || echo 0)
+  say "reentrancy at open, $1: $(( after - before ))"
+}
+probe "slide list hidden" DrommerTestHideSlides
+probe "inspector hidden" DrommerTestHideInspector
 # The guest's own container goes again (scripts/guest-clean.sh: only com.brattoo.drommer.debug.guest).
 sleep 1
 scripts/guest-clean.sh >/dev/null 2>&1 && say "guest cleaned" || say "guest not cleaned (still running?)"
