@@ -196,9 +196,9 @@ public enum Operations {
                   description: "Whether a talk is being presented, and where: step, count, hold, black stage, timer, the current and next titles, and whether the presenter allows agent control.",
                   params: .object(nil, []), undoable: false, call: ("GET", "/api/v1/presentation")),
         Operation(name: "presentation_command", title: "Control the presentation",
-                  description: "Move or change the live presentation: next, prev, goto (with step), hold, blackout, timer, video (play or pause the film), clear_insight. Only while a talk is being presented and the presenter has Allow Agent Control on (otherwise 409 with reason not_presenting or agent_control_off). An agent can never start presenting, open the stage or start the microphone. Pass id (any unique string) so a retried command moves only once.",
+                  description: "Move or change the live presentation: next, prev, goto (with step), hold, blackout, timer, video (play or pause the film), clear_insight, confirm (take the next step that listening suggested, as the presenter's Confirm does) and dismiss (turn the suggestion down). Only while a talk is being presented and the presenter has Allow Agent Control on (otherwise 409 with reason not_presenting or agent_control_off). An agent can never start presenting, open the stage or start the microphone. Pass id (any unique string) so a retried command moves only once.",
                   params: .object(nil, [
-                      .init("command", .string(nil, max: 16, oneOf: ["next", "prev", "goto", "hold", "blackout", "timer", "video", "clear_insight"])),
+                      .init("command", .string(nil, max: 16, oneOf: ["next", "prev", "goto", "hold", "blackout", "timer", "video", "clear_insight", "confirm", "dismiss"])),
                       .init("step", .integer("For goto: the step's index, 0 first.", min: 0, max: 100_000)),
                       .init("id", .string("A unique id for this command.", max: 100, min: 8)),
                   ], required: ["command"]),

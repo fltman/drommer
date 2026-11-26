@@ -89,6 +89,9 @@ public enum Coverage {
         "studio.dropFiles": .operation("media_add"),
         "presenter.allowAgentControl": .reason(.audienceOrDevice),
         "presenter.clearInsight": .operation("presentation_command"),
+        "presenter.confirmSuggestion": .operation("presentation_command"),   // command "confirm"
+        "presenter.dismissSuggestion": .operation("presentation_command"),   // command "dismiss"
+        "presenter.backToTalk": .operation("presentation_command"),          // command "prev" ends a library slide
         "presenter.voice": .reason(.audienceOrDevice),
         "presenter.poll": .reason(.audienceOrDevice),
         "presenter.sms": .reason(.audienceOrDevice),

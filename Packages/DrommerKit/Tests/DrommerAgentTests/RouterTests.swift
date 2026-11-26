@@ -368,6 +368,27 @@ struct Client {
         #expect(!String(decoding: c.call("GET", "/api/v1/presentation").body, as: UTF8.self).contains("SECRET"))
     }
 
+    /// The presenter's Confirm and Dismiss for a step that listening suggested reach an agent too (coverage:
+    /// presenter.confirmSuggestion and presenter.dismissSuggestion), behind Allow Agent Control like the rest.
+    @Test func aSuggestionCanBeConfirmedOrDismissed() throws {
+        let c = presenting(allow: true)
+        func suggest() throws {
+            try c.host.session!.apply(.mode(.assisted))
+            let epoch = c.host.session!.state.epoch
+            let applied = c.host.session!.applyAnalysis(Analysis(advance: true, reason: "said"), epoch: epoch, utterance: "on to two")
+            #expect(applied)
+            #expect(c.host.session!.state.suggestion?.target == 1)
+        }
+        try suggest()
+        #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "dismiss"]).status == 200)
+        #expect(c.host.session!.state.suggestion == nil && c.host.session!.state.step == 0)
+        try suggest()
+        let r = c.call("POST", "/api/v1/presentation/commands", json: ["command": "confirm"])
+        #expect(r.status == 200 && c.host.session!.state.step == 1)
+        c.host.allowAgentControl = false
+        #expect(reason(c.call("POST", "/api/v1/presentation/commands", json: ["command": "confirm"])) == "agent_control_off")
+    }
+
     @Test func commandsAreChecked() {
         let c = presenting(allow: true)
         #expect(c.call("POST", "/api/v1/presentation/commands", json: ["command": "start"]).status == 400)

@@ -535,6 +535,8 @@ public enum AgentRouter {
         case "blackout": command = .blackout
         case "timer": command = .timer
         case "video": command = .video
+        case "confirm": command = .confirm
+        case "dismiss": command = .dismiss
         default: command = .clearInsight
         }
         if obj["step"] != nil, name != "goto" { throw .badRequest("step is only for goto.") }
