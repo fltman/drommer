@@ -51,8 +51,11 @@ idle() {
   "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders is using the Mac; stopping here." >&2; exit 75; }
 }
 PID=""
+# Extra environment for the app only (e.g. MallocStackLogging=lite for e2e-probe's heap snapshots), never for the
+# script's own tools. Empty by default.
+LAUNCH_ENV=()
 launch() {  # extra arguments go to the app (Debug-only test settings)
-  env -u OPENROUTER_API_KEY -u OPENAI_API_KEY "$APP/Contents/MacOS/Drommer" -AppleLanguages "(${UI_LANG:-en})" -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES -agent.splashAtLaunch NO "$@" >>"$OUT/app.log" 2>&1 &
+  env -u OPENROUTER_API_KEY -u OPENAI_API_KEY ${LAUNCH_ENV[@]} "$APP/Contents/MacOS/Drommer" -AppleLanguages "(${UI_LANG:-en})" -ApplePersistenceIgnoreState YES -DrommerStageInWindow YES -agent.splashAtLaunch NO "$@" >>"$OUT/app.log" 2>&1 &
   PID=$!
   echo "$PID" >> "$PIDFILE"
   # A watcher stops the app when this script's process is gone, however it ended.

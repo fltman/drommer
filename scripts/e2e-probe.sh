@@ -7,6 +7,12 @@
 #   2. Which of the slide list's modifiers gives AppKit's "reentrant operation in its NSTableView delegate" warning at
 #      open: the talk opened in fresh launches with none, each one alone, and all (-DrommerTestSlideListMods).
 #   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-probe.sh
+#
+# DROMMER_PROBE_HEAP=<folder> (coordinator 2026-11-27): instead, the eight cycles twice, with a 10-slide and the
+# 250-slide talk, the guest started with MallocStackLogging=lite; after cycles 2 and 8 `heap -s` and `vmmap -summary`
+# of the guest's exact pid go into the folder, then what grew between them, by class, and for a class that clearly
+# leads its allocation sites (malloc_history). Read-only tools on the guest's own process (it has get-task-allow;
+# they carry Apple's task-port read entitlement): no prompt, nothing attached.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -34,21 +40,115 @@ in_front() {  # the guest is frontmost, or the run stops (safemenu and axpress n
   done
   say "the guest can't come to the front: ${f#* } holds the focus"; stopapp; sleep 1; scripts/guest-clean.sh >/dev/null 2>&1; exit 75
 }
-open_talk() {  # opens the talk and waits until the API lists its 250 slides
-  /usr/bin/open -a "$APP" "$TALK"
+open_talk() {  # open_talk [talk] [slides]: opens the talk and waits until the API lists its slides (250 by default)
+  local talk=${1:-$TALK} n=${2:-250}
+  /usr/bin/open -a "$APP" "$talk"
   for i in {1..100}; do
-    [[ "$(curl -s "$BASE/api/v1/documents" | j 'any(x.get("slides") == 250 for x in d["documents"])' 2>/dev/null)" == True ]] && return 0
+    [[ "$(curl -s "$BASE/api/v1/documents" | j "any(x.get('slides') == $n for x in d['documents'])" 2>/dev/null)" == True ]] && return 0
     sleep 0.1
   done
   say "the talk didn't open"; return 1
 }
 cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/api/v1/presentation/commands"; }
+make_small() {  # make_small <path>: the big talk cut to its first 10 slides and the media they use
+  cp -R "$SRC" "$1"
+  python3 -I - "$1" <<'PY2'
+import json, os, sys
+p = sys.argv[1]
+m = json.load(open(os.path.join(p, "manifest.json")))
+t = m["talk"]
+t["slides"] = t["slides"][:10]
+used = set()
+for s in t["slides"]:
+    for c in [s["content"]] + [x["content"] for x in s.get("subslides", [])]:
+        media = c.get("media") or {}
+        if isinstance(media, dict) and "asset" in media: used.add(media["asset"])
+        if c.get("backgroundFilm"): used.add(c["backgroundFilm"])
+t["assets"] = [a for a in t["assets"] if a["id"] in used]
+json.dump(m, open(os.path.join(p, "manifest.json"), "w"))
+PY2
+}
+alive() { curl -s "$BASE/api/v1/status" | j 'json.dumps({k: v for k, v in d.get("debug", {}).get("memory", {}).items() if k != "footprintMB"})'; }
+one_cycle() {
+  menu "Play" "Present" >/dev/null; sleep 1.5
+  press "preflightPresent" >/dev/null; sleep 2
+  press "allowAgentControl" >/dev/null; sleep 0.3
+  for n in {1..5}; do cmd '{"command": "next"}' >/dev/null; sleep 0.5; done
+  menu "Play" "Stop Presenting" >/dev/null; sleep 1.5
+}
+slope() { python3 -I -c 'import sys; v=[float(x) for x in sys.argv[1:]]; g=(v[-1]-v[1])/(len(v)-2); print("%.1f" % g)' "$@"; }
+
+if [[ -n "${DROMMER_PROBE_HEAP:-}" ]]; then
+  HEAPDIR="$DROMMER_PROBE_HEAP"; mkdir -p "$HEAPDIR"
+  snap() {  # snap <label>: heap by class (sorted by size) and the VM summary of the guest's exact pid
+    heap -s "$PID" > "$HEAPDIR/$1-heap.txt" 2>&1 || say "heap failed at $1 (see $HEAPDIR/$1-heap.txt)"
+    vmmap -summary "$PID" > "$HEAPDIR/$1-vmmap.txt" 2>&1 || say "vmmap failed at $1"
+  }
+  grew() {  # grew <from> <to> <label>: the classes whose bytes grew, largest first; prints the leader if it clearly leads
+    python3 -I - "$HEAPDIR/$1-heap.txt" "$HEAPDIR/$2-heap.txt" "$HEAPDIR/$3-growth.txt" <<'PY3'
+import re, sys
+row = re.compile(r"^\s*(\d+)\s+(\d+)\s+([\d.]+)\s+(.+?)\s*$")
+def read(p):
+    d = {}
+    for line in open(p, errors="replace"):
+        m = row.match(line)
+        if m: d[m.group(4)] = (int(m.group(1)), int(m.group(2)))
+    return d
+a, b = read(sys.argv[1]), read(sys.argv[2])
+rows = []
+for k in set(a) | set(b):
+    (c0, b0), (c1, b1) = a.get(k, (0, 0)), b.get(k, (0, 0))
+    if b1 - b0 > 0: rows.append((b1 - b0, c1 - c0, k))
+rows.sort(reverse=True)
+total = sum(r[0] for r in rows)
+with open(sys.argv[3], "w") as f:
+    f.write("grown bytes  grown count  class (heap -s columns after the numbers)\n")
+    for g, c, k in rows[:60]: f.write("%11d  %11d  %s\n" % (g, c, k))
+    f.write("total grown: %.1f MB in %d classes\n" % (total / 1e6, len(rows)))
+for g, c, k in rows[:12]: print("  %8.2f MB  %+8d  %s" % (g / 1e6, c, k))
+print("  total grown: %.1f MB" % (total / 1e6))
+lead = rows[0] if rows else None
+if lead and total and lead[0] / total >= 0.4:
+    print("LEADER " + lead[2].split()[0])
+PY3
+  }
+  LAUNCH_ENV=(MallocStackLogging=lite)
+  SMALL="$TALKDIR/Ten Invented Slides.drommer"; make_small "$SMALL"
+  for spec in "10|$SMALL" "250|$TALK"; do
+    n=${spec%%|*}; talk=${spec#*|}
+    launch -DrommerTestHitchMeter YES; findport || exit 1
+    in_front
+    open_talk "$talk" "$n"; sleep 2
+    say "$n slides: memory before presenting   $("$BIN/footprint" "$PID")   $(alive)"
+    foot=()
+    for c in {1..8}; do
+      one_cycle
+      f=$("$BIN/footprint" "$PID"); foot+=("${f% MB}")
+      say "$n slides: memory after cycle $c   $f   $(alive)"
+      (( c == 2 || c == 8 )) && snap "s$n-cycle$c"
+    done
+    say "$n slides: growth after cycle 2: $(slope "${foot[@]}") MB per cycle"
+    out=$(grew "s$n-cycle2" "s$n-cycle8" "s$n"); say "$n slides: grown between cycle 2 and 8, by class:"; say "${out%%LEADER*}"
+    if [[ "$out" == *"LEADER "* ]]; then
+      leader=${out##*LEADER }
+      say "$n slides: $leader leads; its allocation sites: $HEAPDIR/s$n-$leader-callTree.txt"
+      # Plain malloc blocks ("non-object") have no class to name: their call tree is all of the heap's.
+      pattern=("$leader"); [[ "$leader" == non-object ]] && pattern=()
+      malloc_history "$PID" -callTree -invert -consolidateAllBySymbol ${pattern[@]} 2>&1 | head -400 > "$HEAPDIR/s$n-$leader-callTree.txt" || true
+      malloc_history "$PID" -allBySize 2>&1 | head -3000 > "$HEAPDIR/s$n-allBySize.txt" || true
+    fi
+    quitapp >/dev/null
+  done
+  rm -rf "$TALKDIR"; sleep 1
+  cleanguest
+  echo "e2e-probe: done"
+  exit 0
+fi
 
 # 1. Present → Next ×5 → Stop, five times.
 launch -DrommerTestHitchMeter YES; findport || exit 1
 in_front
 open_talk; sleep 2
-alive() { curl -s "$BASE/api/v1/status" | j 'json.dumps({k: v for k, v in d.get("debug", {}).get("memory", {}).items() if k != "footprintMB"})'; }
 say "memory before presenting   $("$BIN/footprint" "$PID")   $(alive)"
 foot=()
 for c in {1..8}; do
@@ -81,22 +181,7 @@ quitapp >/dev/null
 # and not one of move, menu, drop or overlay; now the List's own parts (selection, plain, commands), and a talk of 10
 # slides beside the 250 to see whether the number of rows matters.
 if (( ${PROBE_LIST:-0} )); then
-  SMALL="$TALKDIR/Ten Invented Slides.drommer"; cp -R "$SRC" "$SMALL"
-  python3 -I - "$SMALL" <<'PY2'
-import json, os, sys
-p = sys.argv[1]
-m = json.load(open(os.path.join(p, "manifest.json")))
-t = m["talk"]
-t["slides"] = t["slides"][:10]
-used = set()
-for s in t["slides"]:
-    for c in [s["content"]] + [x["content"] for x in s.get("subslides", [])]:
-        media = c.get("media") or {}
-        if isinstance(media, dict) and "asset" in media: used.add(media["asset"])
-        if c.get("backgroundFilm"): used.add(c["backgroundFilm"])
-t["assets"] = [a for a in t["assets"] if a["id"] in used]
-json.dump(m, open(os.path.join(p, "manifest.json"), "w"))
-PY2
+  SMALL="$TALKDIR/Ten Invented Slides.drommer"; make_small "$SMALL"
   probe_open() {  # probe_open <label> <talk> <parts>
     local w0=$(warnings)
     launch -DrommerTestHitchMeter YES -DrommerTestSlideListMods "$3"; findport || { say "$1: no API"; return; }

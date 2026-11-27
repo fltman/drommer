@@ -36,4 +36,5 @@ the GUI lock. Numbers are from the Debug build unless said.
 - **The first frame at Present** (round 2): present.windows 202.8 ms; presenterAppeared, presenterStageAppeared,
   stageAppeared and nextAppeared all at 250.2 ms, in the same turn, so the split doesn't separate them; the worst
   frame at Present is 645 ms (574 before). The time is the first drawing after the views appear (about 400 ms), not
-  one view's building. Next, if it is chased: a timing at each window's first committed frame.
+  one view's building. Left as it is for now (coordinator 2026-11-27); if it is chased: a timing at each window's
+  first committed frame.
