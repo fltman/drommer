@@ -43,7 +43,25 @@ final class PresentationController {
     #if DEBUG
     /// Debug only: no pictures decoded ahead, for e2e-perf's before-and-after.
     static var DrommerTestPrefetchOff = false
+    /// Debug only, e2e-probe's bisect of the growth per Present (2026-11-28): the phone, polls, SMS and credits left
+    /// out (POST /api/v1/debug/phone-off), and no presenter window (…/presenter-off), each from the next Present on.
+    static var DrommerTestNoPhone = false
+    static var DrommerTestNoPresenter = false
     #endif
+    private static var phoneOn: Bool {
+        #if DEBUG
+        return !DrommerTestNoPhone
+        #else
+        return true
+        #endif
+    }
+    private static var presenterOn: Bool {
+        #if DEBUG
+        return !DrommerTestNoPresenter
+        #else
+        return true
+        #endif
+    }
     /// The package Continue placed media from (a bookmark from the journal), held open while presenting.
     @ObservationIgnored private var resumedPackage: URL?
 
@@ -134,7 +152,7 @@ final class PresentationController {
         lastRequest = nil
         transition = .dissolve
         openWindows(on: screen)
-        CreditsController.shared.start()
+        if Self.phoneOn { CreditsController.shared.start() }
         watchTerminal()
         afterChange()
     }
@@ -357,6 +375,7 @@ final class PresentationController {
         if case .terminal? = s.currentContent?.media, s.state.terminalStartedAt == nil, !s.state.blackout {
             DispatchQueue.main.async { _ = try? self.command(.terminalStart) }
         }
+        guard Self.phoneOn else { return }
         t.measure("poll") { PollController.shared.select(s) }
         t.measure("sms") { SMSController.shared.sync(s) }
         t.measure("phone") { PhoneController.shared.update() }
@@ -409,6 +428,7 @@ final class PresentationController {
         stageWindow = w
         watchStageScreen(w)
 
+        guard Self.presenterOn else { installKeys(); return }
         let p = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
                          backing: .buffered, defer: false)
         // The talk window's shape: no title band, the title small at the top left beside the window buttons, the top bar

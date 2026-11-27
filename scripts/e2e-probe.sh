@@ -82,6 +82,54 @@ one_cycle() {  # (its own loop variable: a global n relabelled the heap run's fi
 }
 slope() { python3 -I -c 'import sys; v=[float(x) for x in sys.argv[1:]]; g=(v[-1]-v[1])/(len(v)-2); print("%.1f" % g)' "$@"; }
 
+# DROMMER_PROBE_BISECT=1 (coordinator 2026-11-28): which consumer leaves the 3.7 MB blocks, in one launch with the
+# 250-slide talk, fifteen cycles in five segments, one thing off per segment and then all of them (Debug switches over
+# the debug API, each seen from the next Present on): 1–3 all on; 4–6 phone, polls, SMS and credits off; 7–9 the next
+# preview off; 10–12 the presenter window off (agent control turned on through the debug API, as the presenter's
+# button would); 13–15 all three off. After each cycle the purgeable zone's blocks and bytes (vmmap -summary of the
+# guest's exact pid) and malloc in use; then the growth per cycle in each segment.
+if (( ${DROMMER_PROBE_BISECT:-0} )); then
+  dbg() { curl -s -X POST $H "$BASE/api/v1/debug/$1" >/dev/null; }
+  zone() { vmmap -summary "$PID" 2>/dev/null | awk '/^DefaultPurgeableMallocZone/ {print $6, $7; exit}'; }
+  heapMB() { curl -s "$BASE/api/v1/status" | j 'd.get("debug", {}).get("memory", {}).get("mallocInUseMB", 0)'; }
+  launch -DrommerTestHitchMeter YES; findport || exit 1
+  in_front
+  open_talk "$TALK" 250; sleep 2
+  say "bisect: before presenting   zone $(zone)   malloc in use $(heapMB) MB"
+  typeset -a blocks heaps
+  for c in {1..15}; do
+    case $c in
+      4) dbg phone-off ;;
+      7) dbg phone-on; dbg next-preview-off ;;
+      10) dbg next-preview-on; dbg presenter-off ;;
+      13) dbg phone-off; dbg next-preview-off ;;
+    esac
+    menu "Play" "Present" >/dev/null; sleep 1.5
+    press "preflightPresent" >/dev/null; sleep 2
+    dbg agent-control-on; sleep 0.3
+    for k in {1..5}; do cmd '{"command": "next"}' >/dev/null; sleep 0.5; done
+    menu "Play" "Stop Presenting" >/dev/null; sleep 1.5
+    z=($(zone)); blocks+=("${z[1]:-0}"); heaps+=("$(heapMB)")
+    say "bisect: after cycle $c   zone blocks ${z[1]:-?} allocated ${z[2]:-?}   malloc in use ${heaps[-1]} MB"
+  done
+  dbg phone-on; dbg next-preview-on; dbg presenter-on
+  python3 -I - "${blocks[@]}" -- "${heaps[@]}" <<'PYB' | tee -a "$REPORT"
+import sys
+a = sys.argv[1:]; i = a.index("--"); b = [int(x) for x in a[:i]]; h = [float(x) for x in a[i + 1:]]
+names = ["all on", "phone, polls, SMS, credits off", "next preview off", "presenter window off", "all three off"]
+for s, name in enumerate(names):
+    lo = 3 * s  # the cycle before the segment's first, so each segment has three steps (the first from cycle 0 = none)
+    first, last = (lo - 1, lo + 2) if lo > 0 else (0, 2)
+    steps = last - first
+    print("bisect: cycles %2d-%2d %-32s %+.1f blocks and %+.1f MB malloc per cycle" % (3 * s + 1, 3 * s + 3, name, (b[last] - b[first]) / steps, (h[last] - h[first]) / steps))
+PYB
+  quitapp >/dev/null
+  rm -rf "$TALKDIR"; sleep 1
+  cleanguest
+  echo "e2e-probe: done"
+  exit 0
+fi
+
 if [[ -n "${DROMMER_PROBE_HEAP:-}" ]]; then
   HEAPDIR="$DROMMER_PROBE_HEAP"; mkdir -p "$HEAPDIR"
   snap() {  # snap <label>: heap by class (sorted by size) and the VM summary of the guest's exact pid

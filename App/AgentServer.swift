@@ -143,6 +143,16 @@ final class AppAgentHost: AgentHost {
         case "prefetch-off", "prefetch-on":
             PresentationController.DrommerTestPrefetchOff = name == "prefetch-off"
             return ["prefetch": name == "prefetch-on"]
+        case "phone-off", "phone-on":   // e2e-probe's bisect: the phone, polls, SMS and credits, from the next Present on
+            PresentationController.DrommerTestNoPhone = name == "phone-off"
+            return ["phone": name == "phone-on"]
+        case "presenter-off", "presenter-on":   // e2e-probe's bisect: no presenter window, from the next Present on
+            PresentationController.DrommerTestNoPresenter = name == "presenter-off"
+            return ["presenter": name == "presenter-on"]
+        case "agent-control-on":   // what the presenter's Allow Agent Control does, for a run without the presenter window
+            guard PresentationController.shared.isPresenting else { return ["allowAgentControl": false] }
+            PresentationController.shared.allowAgentControl = true
+            return ["allowAgentControl": true]
         case "next-preview-off", "next-preview-on":   // seen from the next Present on (the window is made then)
             PresenterView.DrommerTestNoNextPreview = name == "next-preview-off"
             return ["nextPreview": name == "next-preview-on"]
