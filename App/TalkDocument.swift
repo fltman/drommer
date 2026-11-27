@@ -19,6 +19,8 @@ final class TalkModel {
     }
     /// A line in the window's footer, e.g. "Requested by Flimmer".
     var status: String?
+    /// The footer line's way on, when what it reports changed out of sight (COMFORT 56).
+    var statusAction: StatusAction?
     /// The AI step this window is waiting for (Generate Image, Describe, Translate), with Stop in the footer.
     var aiWork: AIWork?
     @ObservationIgnored var aiTask: Task<Void, Never>?
@@ -40,12 +42,20 @@ extension TalkModel {
     /// A receipt in the footer ("Saved to the library", "A new version came back"): it goes away by itself after six
     /// seconds unless something else was said since (COMFORT 55). Errors are set on `status` and stay until the next.
     @MainActor
-    func receipt(_ text: String) {
+    /// A way on from the status line ("Show Library", "Show"): the change it reports happened out of sight (COMFORT 56).
+    struct StatusAction {
+        let title: String
+        let run: @MainActor () -> Void
+    }
+
+    /// A line in the footer for six seconds, read out by VoiceOver; with a way to what changed out of sight, twelve.
+    func receipt(_ text: String, action: StatusAction? = nil) {
         status = text
+        statusAction = action
         Announce.say(text)
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(6))
-            if self?.status == text { self?.status = nil }
+            try? await Task.sleep(for: .seconds(action == nil ? 6 : 12))
+            if self?.status == text { self?.status = nil; self?.statusAction = nil }
         }
     }
 }
@@ -251,7 +261,10 @@ final class TalkDocument: NSDocument, AgentDocument {
 
     func apply(_ edits: [TalkEdit], actionName: String, requestedBy: String?) throws(EditError) {
         try apply(edits, actionName: actionName, separate: true)
-        if let requestedBy { model.receipt(L10n.f("status.requestedBy", requestedBy)) }
+        if let requestedBy {
+            model.receipt(L10n.f("status.requestedBy", requestedBy))
+            announceElsewhere(requestedBy)
+        }
     }
 
     func undoLast() -> String? {
@@ -269,6 +282,26 @@ final class TalkDocument: NSDocument, AgentDocument {
     }
 
     func mediaBytes(_ assetID: String) -> Data? { model.talk.asset(assetID).flatMap { mediaData(file: $0.file) } }
+
+    /// Whether this talk's window can be seen now: not minimised, not a background tab, not covered, the app not hidden.
+    var inSight: Bool {
+        guard !NSApp.isHidden, let w = windowControllers.first?.window else { return false }
+        return w.isVisible && !w.isMiniaturized && w.occlusionState.contains(.visible)
+    }
+
+    /// An agent changed this talk while its window is out of sight: the talk window that can be seen says so, with
+    /// Show (COMFORT 56). The change itself is already in this window's own footer and its undo.
+    func announceElsewhere(_ requestedBy: String) {
+        guard !inSight, let front = Self.frontInSight(besides: self) else { return }
+        front.model.receipt(L10n.f("status.changedElsewhere", requestedBy, displayName ?? ""),
+                            action: .init(title: L10n.t("status.show")) { [weak self] in self?.showWindows() })
+    }
+
+    /// The talk window that can be seen, the key one first (nil: none can be seen).
+    static func frontInSight(besides other: TalkDocument? = nil) -> TalkDocument? {
+        let shown = NSDocumentController.shared.documents.compactMap { $0 as? TalkDocument }.filter { $0 !== other && $0.inSight }
+        return shown.first(where: { $0.windowControllers.first?.window?.isKeyWindow == true }) ?? shown.first
+    }
 
     func addMedia(_ data: Data, name: String, requestedBy: String?) throws(EditError) -> MediaAsset {
         let asset = try TalkPackage.asset(for: data, name: name)

@@ -225,15 +225,36 @@ final class AppAgentHost: AgentHost {
     func saveToLibrary(_ entry: LibrarySlide, from document: AgentDocument) throws(EditError) {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
         try LibraryController.shared.save(entry, from: doc)
+        libraryChanged("status.agentSavedToLibrary", entry)
     }
 
-    func removeFromLibrary(_ id: UUID) throws(EditError) -> LibrarySlide { try LibraryController.shared.removeForAgent(id) }
-    func restoreToLibrary(_ id: UUID) throws(EditError) -> LibrarySlide { try LibraryController.shared.restoreForAgent(id) }
+    func removeFromLibrary(_ id: UUID) throws(EditError) -> LibrarySlide {
+        let entry = try LibraryController.shared.removeForAgent(id)
+        libraryChanged("status.agentRemovedFromLibrary", entry)
+        return entry
+    }
+
+    func restoreToLibrary(_ id: UUID) throws(EditError) -> LibrarySlide {
+        let entry = try LibraryController.shared.restoreForAgent(id)
+        libraryChanged("status.agentRestoredToLibrary", entry)
+        return entry
+    }
+
+    /// An agent changed the library, which is out of sight unless its window is open: the talk window that can be
+    /// seen says so, with Show Library (COMFORT 56).
+    private func libraryChanged(_ key: String, _ entry: LibrarySlide) {
+        guard let front = TalkDocument.frontInSight() else { return }
+        front.model.receipt(L10n.f(key, entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title),
+                            action: .init(title: L10n.t("status.showLibrary")) { LibraryWindow.show() })
+    }
 
     func placeFromLibrary(_ id: UUID, in document: AgentDocument, placement: Placement, newID: UUID, requestedBy: String?) throws(EditError) {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
         try LibraryController.shared.place(id, in: doc, placement: placement, newID: newID, separate: true)
-        doc.model.status = requestedBy.map { L10n.f("status.requestedBy", $0) }
+        if let requestedBy {
+            doc.model.receipt(L10n.f("status.requestedBy", requestedBy))
+            doc.announceElsewhere(requestedBy)
+        }
     }
 
     var jobs: JobBoard { AgentServer.shared.jobs }

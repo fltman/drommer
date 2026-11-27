@@ -61,7 +61,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 53 | Ändringar mot servern i ordning | ok (mobilens kommandon ett i taget med kvittens) |
 | 54 | Vägrad ändring backar med besked | ok (mobilens kvittens bär felet) |
 | 55 | Kvitton lika överallt och försvinner | rättat (kvitton i sidfoten försvinner efter sex sekunder om inget annat sagts; fel står kvar; Kopierad i två sekunder överallt) |
-| 56 | Ändring utom synhåll ger notis med vägen | delvis (Redigera i Glimmer säger i statusraden att versionen kom tillbaka) |
+| 56 | Ändring utom synhåll ger notis med vägen | byggt 2026-11-27 (GUI ?): Redigera i Glimmer säger att versionen kom tillbaka; en agents ändring i ett föredrag utom synhåll (minimerat, flik bakom, dolt) sägs i det föredragsfönster som syns, med Visa; Spara i biblioteket och en agents ändring av biblioteket (spara, ta bort, lägga tillbaka) säger det med Visa biblioteket; en sparad handout har Visa i Finder |
 | 57 | Osparade formulär överlever flikbyte | ok (GUI: det som skrivits i rubrikfältet finns kvar efter byte till Anteckningar och tillbaka) |
 | 58 | Fält användaren skrivit fylls aldrig tyst | ok (översättning skriver bara översättningen, aldrig grundfälten) |
 | 59 | Det man betalat för ligger kvar | rättat: en genererad bild ligger kvar i föredragets media (paid) och en AI-beskrivning på sin bild (aiDescription) när steget ångras eller jobbet stoppas; ångra tar bort den från sliden, aldrig ur föredraget (PaidResults, test) |

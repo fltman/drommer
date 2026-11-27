@@ -173,6 +173,12 @@ cmd.file.share	Share with Audience…	Dela med publiken…
 cmd.view.inspector	Show Inspector	Visa inspektör
 reason.oneSlide	Select one slide.	Markera en slide.
 status.savedToLibrary	Saved “%@” to the library.	Sparade ”%@” i biblioteket.
+status.showLibrary	Show Library	Visa biblioteket
+status.changedElsewhere	%1$@ changed “%2$@”.	%1$@ ändrade ”%2$@”.
+status.show	Show	Visa
+status.agentSavedToLibrary	An agent saved “%@” to the library.	En agent sparade ”%@” i biblioteket.
+status.agentRemovedFromLibrary	An agent removed “%@” from the library.	En agent tog bort ”%@” ur biblioteket.
+status.agentRestoredToLibrary	An agent put “%@” back in the library.	En agent lade tillbaka ”%@” i biblioteket.
 status.notMedia#one	%lld file wasn't an image or film and was left out.	%lld fil var inte en bild eller film och utelämnades.
 status.notMedia#other	%lld files weren't images or films and were left out.	%lld filer var inte bilder eller filmer och utelämnades.
 studio.manySelected	Several slides are selected. Choose one to see it here.	Flera slides är markerade. Välj en för att se den här.
@@ -313,6 +319,7 @@ share.summaryHelp	They are your private preparation; they go in only when you ti
 share.savePDF	Save as PDF…	Spara som PDF…
 share.saveWeb	Save as Web Page…	Spara som webbsida…
 share.saved	Saved “%@”.	Sparade ”%@”.
+share.showInFinder	Show in Finder	Visa i Finder
 share.savedOmitted	Saved “%1$@”; %2$@.	Sparade ”%1$@”; %2$@.
 share.failed	Couldn't save the handout.	Kunde inte spara utskicket.
 library.title	Slide Library	Slidebibliotek

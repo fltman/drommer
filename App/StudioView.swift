@@ -459,6 +459,10 @@ struct Footer: View {
                 Text(L10n.t("footer.saving")).lineLimit(1)
             }
             if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail) }
+            // The way to what changed out of sight (COMFORT 56): Show Library, Show (another talk).
+            if let action = model.statusAction {
+                Button(action.title) { action.run() }.buttonStyle(.link).controlSize(.small).accessibilityIdentifier("statusAction")
+            }
             Spacer(minLength: 8)
             Text(L10n.f("footer.slides", model.talk.slides.count, model.talk.slides.reduce(0) { $0 + $1.subslides.count }))
                 .lineLimit(1).layoutPriority(-1)

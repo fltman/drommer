@@ -121,6 +121,8 @@ struct ShareView: View {
     @State private var includeSummary = false
     @State private var result: String?
     @State private var failed = false
+    /// The file just saved: Show in Finder goes to it (COMFORT 56, as Glimmer's exports).
+    @State private var saved: URL?
     @State private var working = false
 
     init(document: TalkDocument, close: @escaping () -> Void) {
@@ -145,7 +147,14 @@ struct ShareView: View {
                 Toggle(L10n.t("share.summary"), isOn: $includeSummary)
                 Text(L10n.t("share.summaryHelp")).font(.caption).foregroundStyle(.secondary)
             }
-            if let result { Label(result, systemImage: failed ? "exclamationmark.triangle" : "checkmark.circle").foregroundStyle(.secondary) }
+            if let result {
+                HStack {
+                    Label(result, systemImage: failed ? "exclamationmark.triangle" : "checkmark.circle").foregroundStyle(.secondary)
+                    if let saved, !failed {
+                        Button(L10n.t("share.showInFinder")) { NSWorkspace.shared.activateFileViewerSelecting([saved]) }.buttonStyle(.link)
+                    }
+                }
+            }
             HStack {
                 if working { ProgressView().controlSize(.small).accessibilityLabel(L10n.t("share.working")) }
                 Spacer()
@@ -175,6 +184,7 @@ struct ShareView: View {
                 let done = { (ok: Bool) in
                     working = false
                     failed = !ok
+                    saved = ok ? url : nil
                     result = ok ? (omitted > 0 ? L10n.f("share.savedOmitted", url.lastPathComponent, L10n.count("share.omittedMedia", omitted)) : L10n.f("share.saved", url.lastPathComponent))
                         : L10n.t("share.failed")
                 }

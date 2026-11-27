@@ -8514,6 +8514,23 @@
         }
       }
     },
+    "share.showInFinder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa i Finder"
+          }
+        }
+      }
+    },
     "share.summary": {
       "extractionState": "manual",
       "localizations": {
@@ -9252,6 +9269,74 @@
         }
       }
     },
+    "status.agentRemovedFromLibrary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent removed “%@” from the library."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En agent tog bort ”%@” ur biblioteket."
+          }
+        }
+      }
+    },
+    "status.agentRestoredToLibrary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent put “%@” back in the library."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En agent lade tillbaka ”%@” i biblioteket."
+          }
+        }
+      }
+    },
+    "status.agentSavedToLibrary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An agent saved “%@” to the library."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En agent sparade ”%@” i biblioteket."
+          }
+        }
+      }
+    },
+    "status.changedElsewhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ changed “%2$@”."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ändrade ”%2$@”."
+          }
+        }
+      }
+    },
     "status.kindError": {
       "extractionState": "manual",
       "localizations": {
@@ -9408,6 +9493,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sparade ”%@” i biblioteket."
+          }
+        }
+      }
+    },
+    "status.show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa"
+          }
+        }
+      }
+    },
+    "status.showLibrary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Library"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa biblioteket"
           }
         }
       }
