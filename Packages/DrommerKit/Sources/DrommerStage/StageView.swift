@@ -223,7 +223,7 @@ struct SlideScene: View {
         switch slide.media {
         case .image(let asset):
             if let url = media.url(asset), let image = ImageCache.image(url) {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: fill)
+                Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: fill)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
             } else {

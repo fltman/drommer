@@ -31,7 +31,10 @@ public struct StageMediaFiles: Sendable, Equatable {
 /// first drawing, on the main thread, as the slide came on: the stage's hitches at Next in the 250-slide run.
 @MainActor
 enum ImageCache {
-    private static var cache = PictureCache<NSImage>(costLimit: 192 * 1024 * 1024)
+    /// CGImages, given to SwiftUI as they are (`Image(decorative:scale:)`): an NSImage was drawn through CoreGraphics
+    /// by each view that showed it, and CoreGraphics kept a 3.7 MB copy per picture and view (four per Present,
+    /// 2026-11-27).
+    private static var cache = PictureCache<CGImage>(costLimit: 192 * 1024 * 1024)
     private static var inFlight: Set<URL> = []
     /// Bumped by `empty()`, so a decode still out when presenting stops doesn't land in the emptied cache.
     private static var generation = 0
@@ -43,14 +46,13 @@ enum ImageCache {
     /// Present/Stop in round 2 of 2026-11-27, whatever the talk's length.
     nonisolated(unsafe) static var colorSpace: CGColorSpace?
 
-    static func image(_ url: URL) -> NSImage? {
+    static func image(_ url: URL) -> CGImage? {
         if let i = cache.value(url) { return i }
         // Not decoded ahead (the Studio, a jump past what was prefetched): decoded now, fully, and timed.
         let size = maxPixelSize, space = colorSpace
         guard let picture = StepTimings.shared.measure("decode", { decode(url, maxPixelSize: size, in: space) }) else { return nil }
-        let i = NSImage(cgImage: picture.image, size: .zero)
-        cache.insert(i, for: url, cost: picture.cost)
-        return i
+        cache.insert(picture.image, for: url, cost: picture.cost)
+        return picture.image
     }
 
     static func cached(_ url: URL) -> Bool { cache.contains(url) }
@@ -81,7 +83,7 @@ enum ImageCache {
                 guard generation == started else { return }   // presenting stopped meanwhile
                 inFlight.remove(url)
                 if let picture, !cache.contains(url) {
-                    cache.insert(NSImage(cgImage: picture.image, size: .zero), for: url, cost: picture.cost)
+                    cache.insert(picture.image, for: url, cost: picture.cost)
                 }
             })
         }
@@ -118,7 +120,7 @@ enum ImageCache {
               let to = vImage_CGImageFormat(bitsPerComponent: 8, bitsPerPixel: 32, colorSpace: space, bitmapInfo: info) else { return nil }
         if image.colorSpace == space, image.bitmapInfo == info, image.bitsPerPixel == 32 { return image }   // already so
         guard let converter = try? vImageConverter.make(sourceFormat: from, destinationFormat: to),
-              var source = try? vImage_Buffer(cgImage: image, format: from) else { return nil }
+              let source = try? vImage_Buffer(cgImage: image, format: from) else { return nil }
         defer { source.free() }
         guard var out = try? vImage_Buffer(width: Int(source.width), height: Int(source.height), bitsPerPixel: 32) else { return nil }
         defer { out.free() }

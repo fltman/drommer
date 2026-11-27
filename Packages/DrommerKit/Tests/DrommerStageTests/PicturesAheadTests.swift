@@ -113,7 +113,7 @@ import UniformTypeIdentifiers
         StagePictures.follow(pixels: 1920, colorSpace: try #require(CGColorSpace(name: CGColorSpace.sRGB)))
         StagePictures.follow(pixels: 3840, colorSpace: try #require(CGColorSpace(name: CGColorSpace.displayP3)))
         for t in StagePictures.prefetch([url]) { await t.value }
-        let image = try #require(ImageCache.image(url)?.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        let image = try #require(ImageCache.image(url))
         #expect(image.colorSpace?.name == CGColorSpace.displayP3)
         #expect(ImageCache.maxPixelSize == 3840)
     }
@@ -127,7 +127,7 @@ import UniformTypeIdentifiers
         for t in tasks { await t.value }
         #expect(ImageCache.cached(url))               // drawing it now decodes nothing
         let i = try #require(ImageCache.image(url))
-        #expect(i.size.width > 0 && max(i.size.width, i.size.height) <= CGFloat(ImageCache.maxPixelSize))
+        #expect(i.width > 0 && max(i.width, i.height) <= ImageCache.maxPixelSize)
         #expect(StagePictures.prefetch([url]).isEmpty)   // already there
     }
 
