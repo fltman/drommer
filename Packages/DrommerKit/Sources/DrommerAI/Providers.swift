@@ -48,7 +48,7 @@ public struct Provider: Sendable, Equatable, Identifiable {
         baseURL: "https://openrouter.ai/api/v1", keysURL: "https://openrouter.ai/settings/keys", termsURL: "https://openrouter.ai/terms",
         triedWithRealCall: true,
         // presenter-2's measured fast choice for live analysis (about 1 s, October 2026).
-        defaultTextModel: "google/gemini-3.5-flash-lite", defaultImageModel: "google/gemini-nano-banana-2.1")
+        defaultTextModel: "google/gemini-3.5-flash-lite", defaultImageModel: ImageAI.defaultModel)
 
     // developers.openai.com: "GPT-6 Astra and GPT-6.1 Sol require the Responses API for tool calling"; "If you're not
     // sure where to start, use GPT-6.2 Astra". Images: /v1/images/generations and /edits, base64 back; gpt-image-1 was

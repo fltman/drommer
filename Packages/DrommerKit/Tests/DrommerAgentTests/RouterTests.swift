@@ -112,6 +112,7 @@ final class FakeHost: AgentHost {
     let jobs = JobBoard()
     // Paid image work: a stub, never a real service, never a key.
     var hasPaidImageKey = true
+    func paidService(generate: Bool) -> (name: String, keySaved: Bool) { ("OpenRouter", hasPaidImageKey) }
     var providerKeys: [String: Any] = ["openrouter": ["name": "OpenRouter", "saved": true, "serves": ["image", "text"], "triedWithRealCall": true, "usedForText": true],
                                        "berget": ["name": "Berget AI", "saved": false, "serves": ["text"], "triedWithRealCall": false, "usedForText": false]]
     var paidCalls: [String] = []

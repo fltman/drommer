@@ -261,6 +261,11 @@ final class AppAgentHost: AgentHost {
 
     var hasPaidImageKey: Bool { Keys.has(Provider.openRouter.id) }
 
+    func paidService(generate: Bool) -> (name: String, keySaved: Bool) {
+        let p = generate ? AIChoice.imageProvider : .openRouter
+        return (p.name, Keys.has(p.id))
+    }
+
     /// The agent API's key status, from the register: saved or not, never the key itself.
     var providerKeys: [String: Any] {
         Dictionary(uniqueKeysWithValues: Provider.all.map { p in
@@ -271,11 +276,12 @@ final class AppAgentHost: AgentHost {
 
     func generateImage(_ document: AgentDocument, slide: UUID, prompt: String, fromCurrent: Bool, handle: JobBoard.Handle) async throws(EditError) -> MediaAsset {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
-        guard let key = doc.openRouterKey else { throw EditError("paid_not_allowed", "No OpenRouter key is saved in Drömmer.") }
+        let service = AIChoice.imageProvider
+        guard let key = AIChoice.key(service) else { throw EditError("paid_not_allowed", "No \(service.name) key is saved in Drömmer.") }
         let base: Data? = fromCurrent ? doc.model.talk.content(of: slide)?.media?.assetID.flatMap(doc.imageData(for:)) : nil
         handle.requestLeft()
         let data: Data
-        do throws(AIError) { data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: TalkDocument.send) }
+        do throws(AIError) { data = try await service.generateImage(prompt: prompt, base: base, model: AIChoice.imageModelID(service), key: key, send: TalkDocument.send) }
         catch { throw EditError("service_failed", error.message) }
         // Paid for: kept in the talk even if the job is stopped now or the step undone later (COMFORT 59).
         let asset = try TalkPackage.asset(for: data, name: "generated.png")

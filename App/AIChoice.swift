@@ -50,6 +50,20 @@ enum AIChoice {
         return p.toolModel(chatModelID(p), key: k, send: TalkDocument.send)
     }
 
+    // MARK: Images
+
+    static let imageProviderKey = "ImageProvider"
+
+    /// The image service for Generate Image (OpenRouter until the person picks another).
+    static var imageProvider: Provider {
+        get { Provider.named(UserDefaults.standard.string(forKey: imageProviderKey) ?? "").flatMap { $0.serves.contains(.image) ? $0 : nil } ?? .openRouter }
+        set { UserDefaults.standard.set(newValue.id, forKey: imageProviderKey) }
+    }
+    static func imageModelID(_ p: Provider) -> String {
+        UserDefaults.standard.string(forKey: modelKey("ImageModel", p)).flatMap { $0.isEmpty ? nil : $0 } ?? p.defaultImageModel ?? ""
+    }
+    static func setImageModel(_ id: String, for p: Provider) { UserDefaults.standard.set(id, forKey: modelKey("ImageModel", p)) }
+
     /// "This needs a key for Berget AI (Settings › AI Services)."
     static var noKeyMessage: String { L10n.f("ai.noKeyFor", textProvider.name) }
 

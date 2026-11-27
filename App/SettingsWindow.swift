@@ -52,6 +52,7 @@ struct SettingsView: View {
 /// above them, which service and model the text features use.
 struct ServicesTab: View {
     @State private var textID = AIChoice.textProvider.id
+    @State private var imageID = AIChoice.imageProvider.id
     /// Bumped when a key is saved or removed, so the choice above sees it.
     @State private var keys = 0
 
@@ -68,6 +69,17 @@ struct ServicesTab: View {
                     Label(L10n.f("settings.needsKeyBelow", p.name), systemImage: "key").font(.caption).foregroundStyle(.secondary).id(keys)
                 }
             }
+            Section(L10n.t("settings.imageService")) {
+                Picker(L10n.t("settings.imageProvider"), selection: Binding(get: { imageID }, set: { imageID = $0; AIChoice.imageProvider = Provider.named($0) ?? .openRouter })) {
+                    ForEach(Provider.forImages) { Text($0.name).tag($0.id) }
+                }
+                let ip = Provider.named(imageID) ?? .openRouter
+                ModelField(title: L10n.t("settings.imageModel"), provider: ip, read: AIChoice.imageModelID, write: AIChoice.setImageModel, listable: false).id("image-\(ip.id)")
+                Text(L10n.t("settings.imageHelp")).font(.caption).foregroundStyle(.secondary)
+                if AIChoice.key(ip) == nil {
+                    Label(L10n.f("settings.needsKeyBelow", ip.name), systemImage: "key").font(.caption).foregroundStyle(.secondary).id(keys)
+                }
+            }
             ForEach(Provider.all) { ProviderSection(provider: $0) { keys += 1 } }
         }
         .formStyle(.grouped)
@@ -81,6 +93,8 @@ struct ModelField: View {
     let provider: Provider
     let read: (Provider) -> String
     let write: (String, Provider) -> Void
+    /// Whether the service's model list applies (it lists text models; image models are typed).
+    var listable = true
     @State private var text = ""
     @State private var listed: [String] = []
     @State private var loading = false
@@ -91,7 +105,9 @@ struct ModelField: View {
             HStack {
                 TextField(title, text: $text).labelsHidden()
                     .onSubmit { write(text.trimmingCharacters(in: .whitespaces), provider) }
-                if listed.isEmpty {
+                if !listable {
+                    EmptyView()
+                } else if listed.isEmpty {
                     Button(L10n.t("settings.listModels")) { load() }.disabled(loading).help(L10n.f("settings.listModelsHelp", provider.name))
                 } else {
                     Menu(L10n.t("settings.pickModel")) {
@@ -179,7 +195,8 @@ struct ProviderSection: View {
 /// The LinkedIn archive's folder (read where it lies, read only) and the unknown-price ticks, which can be taken back.
 struct MaterialTab: View {
     @State private var folder = ArchiveAccess.folder?.path
-    @State private var image = PaidAsk.accepted("openrouter-image")
+    /// The tick for the image service chosen now: each service's unknown price is understood on its own.
+    @State private var image = PaidAsk.accepted("\(AIChoice.imageProvider.id)-image")
     @State private var vision = PaidAsk.accepted("openrouter-vision")
 
     var body: some View {
@@ -193,7 +210,7 @@ struct MaterialTab: View {
                 Text(L10n.t("settings.archiveHelp")).font(.caption).foregroundStyle(.secondary)
             }
             Section(L10n.t("settings.paid")) {
-                Toggle(L10n.t("settings.paidImage"), isOn: Binding(get: { image }, set: { image = $0; PaidAsk.set("openrouter-image", $0) }))
+                Toggle(L10n.f("settings.paidImage", AIChoice.imageProvider.name), isOn: Binding(get: { image }, set: { image = $0; PaidAsk.set("\(AIChoice.imageProvider.id)-image", $0) }))
                 Toggle(L10n.t("settings.paidVision"), isOn: Binding(get: { vision }, set: { vision = $0; PaidAsk.set("openrouter-vision", $0) }))
                 Text(L10n.t("settings.paidHelp")).font(.caption).foregroundStyle(.secondary)
             }

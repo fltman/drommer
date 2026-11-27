@@ -5462,13 +5462,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Generate an image with OpenRouter?"
+            "value": "Generate an image with %@?"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Generera en bild med OpenRouter?"
+            "value": "Generera en bild med %@?"
           }
         }
       }
@@ -5479,13 +5479,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your description (and the current picture, if you chose it) goes to OpenRouter's image model %@, a paid call on your key."
+            "value": "Your description (and the current picture, if you chose it) goes to %1$@'s image model %2$@, a paid call on your key."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din beskrivning (och den nuvarande bilden, om du valde det) skickas till OpenRouters bildmodell %@, ett betalt anrop på din nyckel."
+            "value": "Din beskrivning (och den nuvarande bilden, om du valde det) skickas till bildmodellen %2$@ hos %1$@, ett betalt anrop på din nyckel."
           }
         }
       }
@@ -7691,6 +7691,74 @@
         }
       }
     },
+    "settings.imageHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate Image uses this service; every image asks first, with its price or that the price isn't known. Describe with AI uses OpenRouter."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generera bild använder den här tjänsten; varje bild frågar först, med priset eller att priset inte är känt. Beskriv med AI använder OpenRouter."
+          }
+        }
+      }
+    },
+    "settings.imageModel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image model"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildmodell"
+          }
+        }
+      }
+    },
+    "settings.imageProvider": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tjänst"
+          }
+        }
+      }
+    },
+    "settings.imageService": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder"
+          }
+        }
+      }
+    },
     "settings.insightLanguage": {
       "extractionState": "manual",
       "localizations": {
@@ -8122,13 +8190,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I understand image generation's price isn't known in advance"
+            "value": "I understand that an image's price at %@ isn't known in advance"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jag förstår att priset för bildgenerering inte är känt i förväg"
+            "value": "Jag förstår att priset för en bild hos %@ inte är känt i förväg"
           }
         }
       }

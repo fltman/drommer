@@ -83,12 +83,14 @@ extension TalkDocument {
 
     /// Generate Image… : asks with the price, makes the image, puts it on the slide as one step (what was paid for stays).
     func generateImage(for id: UUID, prompt: String, fromCurrent: Bool) {
-        guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(.services); return }
-        guard PaidAsk.confirm(title: L10n.t("paid.imageTitle"), what: L10n.f("paid.imageWhat", ImageAI.defaultModel), service: "openrouter-image", button: L10n.t("paid.generate")) else { return }
+        let service = AIChoice.imageProvider, modelID = AIChoice.imageModelID(service)
+        guard let key = AIChoice.key(service) else { model.status = L10n.f("ai.noKeyFor", service.name); SettingsWindow.show(.services); return }
+        guard PaidAsk.confirm(title: L10n.f("paid.imageTitle", service.name), what: L10n.f("paid.imageWhat", service.name, modelID),
+                              service: "\(service.id)-image", button: L10n.t("paid.generate")) else { return }
         let base: Data? = fromCurrent ? model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) : nil
         runAI("ai.generating", paid: true) { [self] in
             do throws(AIError) {
-                let data = try await ImageAI.generate(prompt: prompt, base: base, model: ImageAI.defaultModel, key: key, send: Self.send)
+                let data = try await service.generateImage(prompt: prompt, base: base, model: modelID, key: key, send: Self.send)
                 // Paid for: kept in the talk even if this is stopped now or undone later (COMFORT 59).
                 if let asset = try? TalkPackage.asset(for: data, name: "generated.png") { keepPaid(data, asset: asset) }
                 guard !Task.isCancelled else { return }

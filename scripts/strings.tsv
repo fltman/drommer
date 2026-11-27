@@ -387,6 +387,10 @@ settings.textAccepted	Text may be sent to this service	Text får skickas till de
 settings.textService	Text	Text
 settings.textProvider	Service	Tjänst
 settings.chatModel	Chat model	Modell för chatten
+settings.imageService	Images	Bilder
+settings.imageProvider	Service	Tjänst
+settings.imageModel	Image model	Bildmodell
+settings.imageHelp	Generate Image uses this service; every image asks first, with its price or that the price isn't known. Describe with AI uses OpenRouter.	Generera bild använder den här tjänsten; varje bild frågar först, med priset eller att priset inte är känt. Beskriv med AI använder OpenRouter.
 settings.needsKeyBelow	Add a key for %@ below to use it.	Lägg in en nyckel till %@ nedan för att använda den.
 settings.listModels	List Models	Visa modeller
 settings.listModelsHelp	Asks %@ for its models (the key goes with it where its list needs one).	Frågar %@ efter dess modeller (nyckeln skickas med där listan kräver den).
@@ -446,8 +450,8 @@ notice.archive	Excerpts from your LinkedIn archive (your own posts and articles,
 paid.unknownPrice	The price isn't known in advance: OpenRouter charges your own key for what the model uses. Source: openrouter.ai.	Priset är inte känt i förväg: OpenRouter debiterar din egen nyckel för det modellen använder. Källa: openrouter.ai.
 paid.understandUnknown	I understand the price isn't known in advance	Jag förstår att priset inte är känt i förväg
 paid.tickFirst	Tick that you understand the price isn't known in advance; nothing was started.	Kryssa i att du förstår att priset inte är känt i förväg; inget startades.
-paid.imageTitle	Generate an image with OpenRouter?	Generera en bild med OpenRouter?
-paid.imageWhat	Your description (and the current picture, if you chose it) goes to OpenRouter's image model %@, a paid call on your key.	Din beskrivning (och den nuvarande bilden, om du valde det) skickas till OpenRouters bildmodell %@, ett betalt anrop på din nyckel.
+paid.imageTitle	Generate an image with %@?	Generera en bild med %@?
+paid.imageWhat	Your description (and the current picture, if you chose it) goes to %1$@'s image model %2$@, a paid call on your key.	Din beskrivning (och den nuvarande bilden, om du valde det) skickas till bildmodellen %2$@ hos %1$@, ett betalt anrop på din nyckel.
 paid.generate	Generate	Generera
 paid.describeTitle	Describe the picture with OpenRouter?	Beskriva bilden med OpenRouter?
 paid.describeWhat	The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's private notes.	Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens privata anteckningar.
@@ -474,7 +478,7 @@ settings.archiveChoose	Choose Archive Folder…	Välj arkivmapp…
 settings.archiveForget	Forget	Glöm
 settings.archiveHelp	The folder with linkedin.db from linkedinexporter. Drömmer only reads it, where it lies, and only your own posts and articles.	Mappen med linkedin.db från linkedinexporter. Drömmer läser den bara, där den ligger, och bara dina egna inlägg och artiklar.
 settings.paid	Paid Steps	Betalda steg
-settings.paidImage	I understand image generation's price isn't known in advance	Jag förstår att priset för bildgenerering inte är känt i förväg
+settings.paidImage	I understand that an image's price at %@ isn't known in advance	Jag förstår att priset för en bild hos %@ inte är känt i förväg
 settings.paidVision	I understand picture descriptions' price isn't known in advance	Jag förstår att priset för bildbeskrivningar inte är känt i förväg
 settings.paidHelp	Every paid step still asks each time; these ticks only say you know the price can't be shown first.	Varje betalt steg frågar ändå varje gång; kryssen säger bara att du vet att priset inte kan visas först.
 archive.choose	Choose the folder with linkedin.db.	Välj mappen med linkedin.db.

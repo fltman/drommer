@@ -135,6 +135,9 @@ public protocol AgentHost: AnyObject {
     /// Per service from the register: whether a key is saved (never the key), what it serves, whether a real call has
     /// worked, and which one the text features use (PROVIDERS rule 2: the agent API's key status).
     var providerKeys: [String: Any] { get }
+    /// The paid service a picture call uses and whether its key is saved: Generate Image the image service the person
+    /// chose (OpenRouter, OpenAI, Google Gemini or fal), Describe OpenRouter's vision model.
+    func paidService(generate: Bool) -> (name: String, keySaved: Bool)
     /// Whether a key for the paid image and vision service is saved (OpenRouter, in the Keychain).
     var hasPaidImageKey: Bool { get }
     /// Generate Image for an agent: the image on the slide as one undo step; the new asset. Calls
@@ -385,10 +388,11 @@ public enum AgentRouter {
                     guard case .image? = content.media else { throw APIError(422, "step_failed", "That slide doesn't show a picture.", reason: "not_an_image") }
                 }
                 // Price: refused as a whole before anything is sent (SIBLINGS "Okänt pris", as Glimmer).
-                guard body["allowPaid"] as? Bool == true, host.hasPaidImageKey else {
-                    throw APIError(402, "paid_not_allowed", host.hasPaidImageKey
-                        ? "This costs money on the person's OpenRouter key: pass \"allowPaid\": true (ask them first)."
-                        : "No OpenRouter key is saved in Drömmer (Settings › AI Services), so nothing paid can run.")
+                let paid = host.paidService(generate: generate)
+                guard body["allowPaid"] as? Bool == true, paid.keySaved else {
+                    throw APIError(402, "paid_not_allowed", paid.keySaved
+                        ? "This costs money on the person's \(paid.name) key: pass \"allowPaid\": true (ask them first)."
+                        : "No \(paid.name) key is saved in Drömmer (Settings › AI Services), so nothing paid can run.")
                 }
                 guard body["allowUnknownPrice"] as? Bool == true else {
                     throw APIError(422, "unprocessable", "Drömmer doesn't know the price in advance: pass \"allowUnknownPrice\": true, after asking the person.", reason: "unknown_price")

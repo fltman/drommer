@@ -147,6 +147,47 @@ import Testing
         #expect(n.requests.isEmpty, "without a key nothing is sent")
     }
 
+    static let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3])
+
+    @Test func openAIImagesGenerateAndEditWithBase64() async throws {
+        let w = Wire(["data": [["b64_json": Self.png.base64EncodedString()]]], ["data": [["b64_json": Self.png.base64EncodedString()]]])
+        #expect(try await Provider.openAI.generateImage(prompt: "sky", base: nil, model: "gpt-image-2.5-sunburst", key: "k", send: w.send) == Self.png)
+        #expect(w.requests[0].url?.absoluteString == "https://api.openai.com/v1/images/generations")
+        #expect(w.body()["model"] as? String == "gpt-image-2.5-sunburst" && w.body()["images"] == nil)
+        _ = try await Provider.openAI.generateImage(prompt: "sky", base: Self.png, model: "gpt-image-2.5-sunburst", key: "k", send: w.send)
+        #expect(w.requests[1].url?.absoluteString == "https://api.openai.com/v1/images/edits")
+        let sent = ((w.body(1)["images"] as? [[String: Any]])?.first?["image_url"] as? String) ?? ""
+        #expect(sent.hasPrefix("data:image/png;base64,"), "the picture as a data URL, never a link to fetch")
+    }
+
+    @Test func geminiImagesInlineBothWays() async throws {
+        let answer: [String: Any] = ["candidates": [["content": ["parts": [["text": "Here."], ["inlineData": ["mimeType": "image/png", "data": Self.png.base64EncodedString()]]]]]]]
+        let w = Wire(answer)
+        #expect(try await Provider.google.generateImage(prompt: "sky", base: Self.png, model: "gemini-nano-banana-2.1", key: "k", send: w.send) == Self.png)
+        #expect(w.requests[0].url?.absoluteString == "https://generativelanguage.googleapis.com/v1/models/gemini-nano-banana-2.1:generateContent")
+        #expect(w.requests[0].value(forHTTPHeaderField: "x-goog-api-key") == "k")
+        let parts = ((w.body()["contents"] as? [[String: Any]])?.first?["parts"] as? [[String: Any]]) ?? []
+        #expect((parts.last?["inline_data"] as? [String: Any])?["data"] as? String == Self.png.base64EncodedString())
+        #expect(((w.body()["generationConfig"] as? [String: Any])?["responseModalities"] as? [String]) == ["IMAGE"])
+    }
+
+    @Test func falSyncTakesOnlyThePictureItself() async throws {
+        let w = Wire(["images": [["url": "data:image/png;base64,\(Self.png.base64EncodedString())"]]])
+        #expect(try await Provider.fal.generateImage(prompt: "sky", base: nil, model: "google/nano-banana-2.1", key: "k", send: w.send) == Self.png)
+        #expect(w.requests[0].url?.absoluteString == "https://fal.run/google/nano-banana-2.1")
+        #expect(w.requests[0].value(forHTTPHeaderField: "Authorization") == "Key k")
+        #expect(w.body()["sync_mode"] as? Bool == true && w.body()["image_urls"] == nil)
+        let link = Wire(["images": [["url": "https://v3b.fal.media/files/x.png"]]])
+        await #expect(throws: AIError.self) {
+            _ = try await Provider.fal.generateImage(prompt: "sky", base: Self.png, model: "google/nano-banana-2.1", key: "k", send: link.send)
+        }
+        #expect(link.requests[0].url?.absoluteString == "https://fal.run/google/nano-banana-2.1/edit")
+        #expect(((link.body()["image_urls"] as? [String])?.first ?? "").hasPrefix("data:image/"), "the input picture as a data URI, never fal's storage")
+        let none = Wire()
+        await #expect(throws: AIError.self) { _ = try await Provider.fal.generateImage(prompt: "x", base: nil, model: "m", key: "", send: none.send) }
+        #expect(none.requests.isEmpty, "no key, no request")
+    }
+
     @Test func modelListsComeFromEachProvidersListEndpoint() async throws {
         let b = Wire(["data": [["id": "zai-org/GLM-5.3-Flash", "model_type": "text"], ["id": "some/embedder", "model_type": "embedding"]]])
         #expect(try await Provider.berget.models(key: nil, send: b.send) == ["zai-org/GLM-5.3-Flash"])
