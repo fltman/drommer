@@ -116,7 +116,12 @@ if lead and total and lead[0] / total >= 0.4:
     print("LEADER " + lead[2].split()[0])
 PY3
   }
-  if [[ "${DROMMER_PROBE_STACKS:-lite}" == full ]]; then LAUNCH_ENV=(MallocStackLogging=1); else LAUNCH_ENV=(MallocStackLogging=lite); fi
+  # Full logging writes its log to disk: into the guest's own container, the one place its sandbox may write (without a
+  # folder it fell back to lite, 2026-11-27: MallocStackLoggingLiteZone in vmmap). Whether it took is said below.
+  STACKDIR="$HOME/Library/Containers/com.brattoo.drommer.debug.guest/Data/tmp"
+  if [[ "${DROMMER_PROBE_STACKS:-lite}" == full ]]; then
+    mkdir -p "$STACKDIR"; LAUNCH_ENV=(MallocStackLogging=1 MallocStackLoggingDirectory="$STACKDIR")
+  else LAUNCH_ENV=(MallocStackLogging=lite); fi
   SMALL="$TALKDIR/Ten Invented Slides.drommer"; make_small "$SMALL"
   for n in ${=DROMMER_PROBE_SIZES:-10 250}; do
     if [[ $n == 10 ]]; then talk=$SMALL; else talk=$TALK; fi
@@ -130,6 +135,10 @@ PY3
       f=$("$BIN/footprint" "$PID"); foot+=("${f% MB}")
       say "$n slides: memory after cycle $c   $f   $(alive)"
       (( c == 2 || c == 8 )) && snap "s$n-cycle$c"
+      if (( c == 2 )); then
+        if grep -q MallocStackLoggingLiteZone "$HEAPDIR/s$n-cycle2-vmmap.txt" 2>/dev/null; then say "$n slides: stack logging is lite (MallocStackLoggingLiteZone in vmmap)"
+        else say "$n slides: stack logging is full (no lite zone in vmmap)"; fi
+      fi
     done
     say "$n slides: growth after cycle 2: $(slope "${foot[@]}") MB per cycle"
     out=$(grew "s$n-cycle2" "s$n-cycle8" "s$n"); say "$n slides: grown between cycle 2 and 8, by class:"; say "${out%%LEADER*}"
