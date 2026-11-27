@@ -69,11 +69,12 @@ json.dump(m, open(os.path.join(p, "manifest.json"), "w"))
 PY2
 }
 alive() { curl -s "$BASE/api/v1/status" | j 'json.dumps({k: v for k, v in d.get("debug", {}).get("memory", {}).items() if k != "footprintMB"})'; }
-one_cycle() {
+one_cycle() {  # (its own loop variable: a global n relabelled the heap run's files "s5", 2026-11-27)
+  local k
   menu "Play" "Present" >/dev/null; sleep 1.5
   press "preflightPresent" >/dev/null; sleep 2
   press "allowAgentControl" >/dev/null; sleep 0.3
-  for n in {1..5}; do cmd '{"command": "next"}' >/dev/null; sleep 0.5; done
+  for k in {1..5}; do cmd '{"command": "next"}' >/dev/null; sleep 0.5; done
   menu "Play" "Stop Presenting" >/dev/null; sleep 1.5
 }
 slope() { python3 -I -c 'import sys; v=[float(x) for x in sys.argv[1:]]; g=(v[-1]-v[1])/(len(v)-2); print("%.1f" % g)' "$@"; }

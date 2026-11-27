@@ -34,6 +34,8 @@ final class PresentationController {
     @ObservationIgnored private var stageWindow: NSWindow?
     @ObservationIgnored private var presenterWindow: NSWindow?
     @ObservationIgnored private var keyMonitor: Any?
+    /// The stage window's screen changes (another screen, or its color space or scale): pictures decode for the new one.
+    @ObservationIgnored private var screenWatch: [NSObjectProtocol] = []
     /// The presenting folder (heavy point #3): a few files at once, the rest copied from the saved package in the
     /// background, and before every change of session the step's own files (PresentingMedia). `show(_:)` is the one
     /// way a new session reaches the windows, so no path (keys, slide list, ⌘K, phone, agent, voice) skips it.
@@ -175,6 +177,8 @@ final class PresentationController {
         player.stop()
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
         keyMonitor = nil
+        for o in screenWatch { NotificationCenter.default.removeObserver(o) }
+        screenWatch = []
         NSCursor.unhide()
         stage?.close()
         presenter?.close()
@@ -192,6 +196,18 @@ final class PresentationController {
         missingMedia = 0
         resumedPackage?.stopAccessingSecurityScopedResource()
         resumedPackage = nil
+    }
+
+    /// The stage window moved to another screen, or its screen's color space or scale changed (a display profile picked,
+    /// a projector plugged in): the next pictures decode for that screen. Those already decoded keep their own color
+    /// space, so Core Animation converts them as before: right colors, only the converted copy CoreGraphics keeps.
+    private func watchStageScreen(_ w: NSWindow) {
+        for o in screenWatch { NotificationCenter.default.removeObserver(o) }
+        screenWatch = [NSWindow.didChangeScreenNotification, NSWindow.didChangeBackingPropertiesNotification].map { name in
+            NotificationCenter.default.addObserver(forName: name, object: w, queue: .main) { [weak w] _ in
+                MainActor.assumeIsolated { if let screen = w?.screen { StagePictures.follow(screen) } }
+            }
+        }
     }
 
     /// The screen that isn't the one with the menu bar, when there is one.
@@ -365,10 +381,9 @@ final class PresentationController {
     }
 
     private func makeWindows(on screen: NSScreen?) {
-        // Pictures are decoded at the stage screen's size (the main screen when rehearsing in a window).
-        if let target = screen ?? NSScreen.main {
-            StagePictures.maxPixelSize = Int(max(target.frame.width, target.frame.height) * target.backingScaleFactor)
-        }
+        // Pictures are decoded at the stage screen's size and into its color space (the main screen when rehearsing in a
+        // window), and again for another screen if the stage moves (watchStageScreen).
+        if let target = screen ?? NSScreen.main { StagePictures.follow(target) }
         let w: NSWindow
         if let screen {
             // A screen of its own: borderless, over its menu bar, the pointer hidden.
@@ -392,6 +407,7 @@ final class PresentationController {
         w.backgroundColor = .black
         w.orderFront(nil)
         stageWindow = w
+        watchStageScreen(w)
 
         let p = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
                          backing: .buffered, defer: false)

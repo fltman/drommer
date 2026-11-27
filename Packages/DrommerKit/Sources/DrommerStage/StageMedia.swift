@@ -1,3 +1,4 @@
+import Accelerate
 import AppKit
 import ImageIO
 import AVFoundation
@@ -36,12 +37,17 @@ enum ImageCache {
     private static var generation = 0
     /// The longest side, in pixels, a picture is decoded at: the stage screen's (set when presenting starts).
     static var maxPixelSize = 3840
+    /// The stage screen's color space (set when presenting starts): pictures are decoded into it, in Core Animation's
+    /// own pixel format, so drawing them converts nothing. A picture CA had to convert left its converted copy in
+    /// CoreGraphics' image-data cache after the picture itself was gone: four 1280 × 720 copies (14 MB) for every
+    /// Present/Stop in round 2 of 2026-11-27, whatever the talk's length.
+    nonisolated(unsafe) static var colorSpace: CGColorSpace?
 
     static func image(_ url: URL) -> NSImage? {
         if let i = cache.value(url) { return i }
         // Not decoded ahead (the Studio, a jump past what was prefetched): decoded now, fully, and timed.
-        let size = maxPixelSize
-        guard let picture = StepTimings.shared.measure("decode", { decode(url, maxPixelSize: size) }) else { return nil }
+        let size = maxPixelSize, space = colorSpace
+        guard let picture = StepTimings.shared.measure("decode", { decode(url, maxPixelSize: size, in: space) }) else { return nil }
         let i = NSImage(cgImage: picture.image, size: .zero)
         cache.insert(i, for: url, cost: picture.cost)
         return i
@@ -64,13 +70,13 @@ enum ImageCache {
     /// Decodes these pictures on another thread and caches them, so drawing them is only drawing.
     @discardableResult
     static func prefetch(_ urls: [URL]) -> [Task<Void, Never>] {
-        let size = maxPixelSize
+        let size = maxPixelSize, space = colorSpace
         var tasks: [Task<Void, Never>] = []
         let started = generation
         for url in urls where !cache.contains(url) && inFlight.insert(url).inserted {   // each once
             tasks.append(Task {
                 let picture = await Task.detached(priority: .userInitiated) {
-                    StepTimings.shared.measure("decode.ahead") { decode(url, maxPixelSize: size) }
+                    StepTimings.shared.measure("decode.ahead") { decode(url, maxPixelSize: size, in: space) }
                 }.value
                 guard generation == started else { return }   // presenting stopped meanwhile
                 inFlight.remove(url)
@@ -89,8 +95,42 @@ enum ImageCache {
     }
 
     /// The whole decode, here and now: a thumbnail no larger than the screen needs (never enlarged), turned upright,
-    /// with its pixels made immediately (kCGImageSourceShouldCacheImmediately).
-    nonisolated static func decode(_ url: URL, maxPixelSize: Int) -> Decoded? {
+    /// with its pixels made immediately (kCGImageSourceShouldCacheImmediately), then put into `space` as premultiplied
+    /// BGRA (when given; the picture as decoded if that can't be done).
+    nonisolated static func decode(_ url: URL, maxPixelSize: Int, in space: CGColorSpace? = nil) -> Decoded? {
+        guard let image = thumbnail(url, maxPixelSize: maxPixelSize) else { return nil }
+        return Decoded(image: space.flatMap { displayReady(image, in: $0) } ?? image)
+    }
+
+    /// The picture's pixels converted by vImage (which keeps no cache) into `space`, in the format CA draws as it is.
+    ///
+    /// Not converted (nil: CA draws the picture as decoded, and converts it itself, as before): a picture deeper than
+    /// 8 bits per component, and an HDR one (PQ or HLG), so their depth and their highlights on an EDR screen are kept;
+    /// those few keep CoreGraphics' converted copy. An 8-bit picture wider than the screen (a Display P3 photo on an
+    /// sRGB screen) is converted with ColorSync's default (relative colorimetric) intent: colors outside the screen's
+    /// gamut are clamped to its edge, which is what the screen could show of them anyway, never tone-mapped. On a
+    /// screen as wide as the picture nothing is lost; a narrower picture on a wider screen is only re-described.
+    nonisolated static func displayReady(_ image: CGImage, in space: CGColorSpace) -> CGImage? {
+        if image.bitsPerComponent > 8 { return nil }
+        if let own = image.colorSpace, CGColorSpaceUsesITUR_2100TF(own) { return nil }
+        let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        guard let from = vImage_CGImageFormat(cgImage: image),
+              let to = vImage_CGImageFormat(bitsPerComponent: 8, bitsPerPixel: 32, colorSpace: space, bitmapInfo: info) else { return nil }
+        if image.colorSpace == space, image.bitmapInfo == info, image.bitsPerPixel == 32 { return image }   // already so
+        guard let converter = try? vImageConverter.make(sourceFormat: from, destinationFormat: to),
+              var source = try? vImage_Buffer(cgImage: image, format: from) else { return nil }
+        defer { source.free() }
+        guard var out = try? vImage_Buffer(width: Int(source.width), height: Int(source.height), bitsPerPixel: 32) else { return nil }
+        defer { out.free() }
+        do { try converter.convert(source: source, destination: &out) } catch { return nil }
+        // The image made here, in exactly this format (vImage's createCGImage gave RGBA, 2026-11-27).
+        let data = Data(bytes: out.data, count: out.rowBytes * Int(out.height))
+        guard let provider = CGDataProvider(data: data as CFData) else { return nil }
+        return CGImage(width: Int(out.width), height: Int(out.height), bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: out.rowBytes,
+                       space: space, bitmapInfo: info, provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+    }
+
+    nonisolated static func thumbnail(_ url: URL, maxPixelSize: Int) -> CGImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -98,7 +138,7 @@ enum ImageCache {
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceShouldCacheImmediately: true,
         ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map(Decoded.init)
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }
 
@@ -108,6 +148,22 @@ public enum StagePictures {
     public static var maxPixelSize: Int {
         get { ImageCache.maxPixelSize }
         set { ImageCache.maxPixelSize = max(256, newValue) }
+    }
+
+    /// The stage screen's color space, which pictures are decoded into (nil: as they come).
+    public static var colorSpace: CGColorSpace? {
+        get { ImageCache.colorSpace }
+        set { ImageCache.colorSpace = newValue }
+    }
+
+    /// Decodes for this screen from now on: its size in pixels and its color space.
+    public static func follow(_ screen: NSScreen) {
+        follow(pixels: Int(max(screen.frame.width, screen.frame.height) * screen.backingScaleFactor), colorSpace: screen.colorSpace?.cgColorSpace)
+    }
+
+    static func follow(pixels: Int, colorSpace space: CGColorSpace?) {
+        maxPixelSize = pixels
+        colorSpace = space
     }
 
     /// Decodes these pictures ahead, on another thread, each once.
