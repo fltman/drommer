@@ -54,7 +54,7 @@ final class ChatController {
     func send() {
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !running, let doc = document else { return }
-        guard let key = Keys.read(Provider.openRouter.id), !key.isEmpty else { error = L10n.t("chat.noKey"); SettingsWindow.show(.services); return }
+        guard let model = AIChoice.toolModel() else { error = AIChoice.noKeyMessage; SettingsWindow.show(.services); return }
         guard ChatNotice.accept() else { return }
         error = nil
         running = true
@@ -63,7 +63,6 @@ final class ChatController {
         canceled = flag
         let talk = doc.model.talk
         let language = talk.settings.language
-        let model = OpenRouterToolModel(model: UserDefaults.standard.string(forKey: "ChatModel") ?? (Provider.openRouter.defaultTextModel ?? ""), key: key) { r in try await TalkDocument.send(r) }
         // Made here and handed over, never shared: the JSON isn't Sendable, nothing else holds it.
         nonisolated(unsafe) let operations = EditorChat.operationTools(Operations.all.map { ($0.name, $0.description, $0.params.json) })
         let readers = ChatReaders.app(library: LibraryController.shared.library, archive: ArchiveAccess.archive)
@@ -146,15 +145,14 @@ final class ChatController {
 /// (the coordinator's rule, 2026-11-25). Asked once per service; taken back in Settings.
 @MainActor
 enum ChatNotice {
+    /// Text to the chosen service, once per service; the archive's excerpts said too when an archive is chosen.
     static func accept() -> Bool {
-        if TextNotice.accepted(Provider.openRouter.id) && (ArchiveAccess.archive == nil || UserDefaults.standard.bool(forKey: "ArchiveNoticeAccepted")) { return true }
-        let a = NSAlert()
-        a.messageText = L10n.t("notice.chatTitle")
-        a.informativeText = L10n.t("notice.textBody") + (ArchiveAccess.archive == nil ? "" : "\n\n" + L10n.t("notice.archive"))
-        a.addCancelButton()
-        a.addRiskyButton(L10n.t("notice.textAccept"))   // sends text to a service: the person's click, not Return
-        guard a.runModal() == .alertSecondButtonReturn else { return false }
-        TextNotice.set(Provider.openRouter.id, true)
+        let archiveSaid = ArchiveAccess.archive == nil || UserDefaults.standard.bool(forKey: "ArchiveNoticeAccepted")
+        if AIChoice.textAccepted && archiveSaid { return true }
+        if AIChoice.textAccepted {   // the service was accepted elsewhere; the archive is new
+            TextNotice.set(AIChoice.textProvider.id, false)
+        }
+        guard AIChoice.acceptText(title: "notice.chatTitle", extra: ArchiveAccess.archive == nil ? nil : L10n.t("notice.archive")) else { return false }
         if ArchiveAccess.archive != nil { UserDefaults.standard.set(true, forKey: "ArchiveNoticeAccepted") }
         return true
     }

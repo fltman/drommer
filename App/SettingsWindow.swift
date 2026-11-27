@@ -48,55 +48,131 @@ struct SettingsView: View {
     }
 }
 
-/// Every service from the register (PROVIDERS rule 2), with its key field, its terms, and what is true about it (rule 3).
+/// Every service from the register (PROVIDERS rule 2), with its key field, its terms, and what is true about it (rule 3);
+/// above them, which service and model the text features use.
 struct ServicesTab: View {
-    @State private var draft = ""
-    @State private var saved = Keys.has(Provider.openRouter.id)
-    @State private var accepted = TextNotice.accepted(Provider.openRouter.id)
-    @State private var model = UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? "")
+    @State private var textID = AIChoice.textProvider.id
+    /// Bumped when a key is saved or removed, so the choice above sees it.
+    @State private var keys = 0
+
+    var body: some View {
+        let p = Provider.named(textID) ?? .openRouter
+        Form {
+            Section(L10n.t("settings.textService")) {
+                Picker(L10n.t("settings.textProvider"), selection: Binding(get: { textID }, set: { textID = $0; AIChoice.textProvider = Provider.named($0) ?? .openRouter })) {
+                    ForEach(Provider.forText) { Text($0.name).tag($0.id) }
+                }
+                ModelField(title: L10n.t("settings.model"), provider: p, read: AIChoice.textModelID, write: AIChoice.setTextModel).id("text-\(p.id)")
+                ModelField(title: L10n.t("settings.chatModel"), provider: p, read: AIChoice.chatModelID, write: AIChoice.setChatModel).id("chat-\(p.id)")
+                if AIChoice.key(p) == nil {
+                    Label(L10n.f("settings.needsKeyBelow", p.name), systemImage: "key").font(.caption).foregroundStyle(.secondary).id(keys)
+                }
+            }
+            ForEach(Provider.all) { ProviderSection(provider: $0) { keys += 1 } }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+/// A model: typed, or picked from the service's own list (`GET /models`, on the person's click; the key goes with it
+/// where the list needs one).
+struct ModelField: View {
+    let title: String
+    let provider: Provider
+    let read: (Provider) -> String
+    let write: (String, Provider) -> Void
+    @State private var text = ""
+    @State private var listed: [String] = []
+    @State private var loading = false
     @State private var problem: String?
 
     var body: some View {
-        let p = Provider.openRouter
-        Form {
-            Section(p.name) {
-                if saved {
-                    LabeledContent(L10n.t("settings.key")) {
-                        HStack {
-                            Label(L10n.t("settings.keySaved"), systemImage: "checkmark.circle")
-                            Button(L10n.t("settings.removeKey")) { Keys.remove(p.id); saved = false }
-                        }
-                    }
+        LabeledContent(title) {
+            HStack {
+                TextField(title, text: $text).labelsHidden()
+                    .onSubmit { write(text.trimmingCharacters(in: .whitespaces), provider) }
+                if listed.isEmpty {
+                    Button(L10n.t("settings.listModels")) { load() }.disabled(loading).help(L10n.f("settings.listModelsHelp", provider.name))
                 } else {
-                    SecureField(L10n.t("settings.key"), text: $draft)
-                        .onSubmit { save() }
-                    Button(L10n.t("settings.saveKey")) { save() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
-                    if let problem { StatusLine(.error, problem).font(.caption) }
+                    Menu(L10n.t("settings.pickModel")) {
+                        ForEach(listed, id: \.self) { id in Button(id) { text = id; write(id, provider) } }
+                    }
+                    .fixedSize()
                 }
-                if !p.triedWithRealCall {
-                    Label(L10n.t("settings.notTried"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
-                }
-                Text(L10n.t("settings.ownKey")).font(.caption).foregroundStyle(.secondary)
-                HStack {
-                    Link(L10n.t("settings.getKey"), destination: URL(string: p.keysURL)!)
-                    Link(L10n.t("settings.terms"), destination: URL(string: p.termsURL)!)
-                }
-                TextField(L10n.t("settings.model"), text: $model)
-                    .onSubmit { UserDefaults.standard.set(model, forKey: "TextModel") }
-                Toggle(L10n.t("settings.textAccepted"), isOn: Binding(get: { accepted }, set: { accepted = $0; TextNotice.set(p.id, $0) }))
-                Text(L10n.t("notice.textBody")).font(.caption).foregroundStyle(.secondary)
+                if loading { ProgressView().controlSize(.small).accessibilityLabel(L10n.t("settings.listing")) }
             }
         }
-        .formStyle(.grouped)
+        .onAppear { text = read(provider) }
+        if let problem { StatusLine(.error, problem).font(.caption) }
+    }
+
+    func load() {
+        loading = true; problem = nil
+        let key = AIChoice.key(provider)
+        let p = provider
+        Task {
+            do throws(AIError) {
+                listed = try await p.models(key: key, send: TalkDocument.send)
+                if listed.isEmpty { problem = L10n.t("settings.noModels") }
+            } catch {
+                problem = error.message
+            }
+            loading = false
+        }
+    }
+}
+
+/// One service: its key (or that it's saved), what is true about it, its terms in short, and the text consent.
+struct ProviderSection: View {
+    let provider: Provider
+    let changed: () -> Void
+    @State private var draft = ""
+    @State private var saved = false
+    @State private var accepted = false
+    @State private var problem: String?
+
+    var body: some View {
+        let p = provider
+        Section(p.name) {
+            if saved {
+                LabeledContent(L10n.t("settings.key")) {
+                    HStack {
+                        Label(L10n.t("settings.keySaved"), systemImage: "checkmark.circle")
+                        Button(L10n.t("settings.removeKey")) { Keys.remove(p.id); saved = false; changed() }
+                            .accessibilityLabel(L10n.f("settings.removeKeyFor", p.name))
+                    }
+                }
+            } else {
+                SecureField(L10n.f("settings.keyFor", p.name), text: $draft)
+                    .onSubmit { save() }
+                Button(L10n.t("settings.saveKey")) { save() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .accessibilityLabel(L10n.f("settings.saveKeyFor", p.name))
+                if let problem { StatusLine(.error, problem).font(.caption) }
+            }
+            if !p.triedWithRealCall {
+                Label(L10n.t("settings.notTried"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+            }
+            Text(L10n.t(p.termsKey)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("settings.ownKey")).font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Link(L10n.t("settings.getKey"), destination: URL(string: p.keysURL)!)
+                Link(L10n.t("settings.terms"), destination: URL(string: p.termsURL)!)
+            }
+            if p.serves.contains(.text) {
+                Toggle(L10n.t("settings.textAccepted"), isOn: Binding(get: { accepted }, set: { accepted = $0; TextNotice.set(p.id, $0) }))
+            }
+        }
+        .onAppear { saved = Keys.has(p.id); accepted = TextNotice.accepted(p.id) }
     }
 
     func save() {
         let k = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !k.isEmpty else { NSSound.beep(); return }
-        guard Keys.save(k, for: Provider.openRouter.id) else { NSSound.beep(); problem = L10n.t("settings.keyNotSaved"); Announce.say(problem ?? ""); return }
+        guard Keys.save(k, for: provider.id) else { NSSound.beep(); problem = L10n.t("settings.keyNotSaved"); Announce.say(problem ?? ""); return }
         draft = ""
         problem = nil
         saved = true
+        changed()
     }
 }
 

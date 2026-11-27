@@ -131,9 +131,8 @@ extension TalkDocument {
             model.receipt(L10n.t("ai.translationKept"))
             return
         }
-        guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(.services); return }
+        guard let textModel = AIChoice.textModel() else { model.status = AIChoice.noKeyMessage; SettingsWindow.show(.services); return }
         guard ChatNotice.accept() else { return }
-        let textModel = OpenRouterModel(model: UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? ""), key: key, send: Self.send)
         runAI("ai.translating", paid: true) { [self] in
             do throws(AIError) {
                 let t = try await Translation.translate(content, to: language, model: textModel)

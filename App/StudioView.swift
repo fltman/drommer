@@ -136,7 +136,7 @@ struct AssistantColumn: View {
             HStack {
                 Text(L10n.t("chat.assistant")).font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text(Keys.has(Provider.openRouter.id) ? L10n.f("chat.runsOn", UserDefaults.standard.string(forKey: "ChatModel") ?? (Provider.openRouter.defaultTextModel ?? "")) : L10n.t("chat.noKeyShort"))
+                Text(AIChoice.hasTextKey ? L10n.f("chat.runsOn", AIChoice.textProvider.name, AIChoice.chatModelID(AIChoice.textProvider)) : L10n.t("chat.noKeyShort"))
                     .font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                 Button { SettingsWindow.show(.services) } label: { Image(systemName: "gearshape") }
                     .buttonStyle(.plain).foregroundStyle(Theme.muted).hoverHighlight()

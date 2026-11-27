@@ -1,0 +1,70 @@
+import AppKit
+import DrommerAI
+import Foundation
+
+/// Which service and model each AI feature uses, chosen in Settings from the one register (PROVIDERS rule 2): the
+/// text service and its model (live analysis, translation, suggestions, the phone's SMS answers) and the chat's model
+/// on the same service. Keys are read from the Keychain when a call is made and passed with it (rule 1).
+@MainActor
+enum AIChoice {
+    static let textProviderKey = "TextProvider"
+
+    /// The text service (OpenRouter until the person picks another).
+    static var textProvider: Provider {
+        get { Provider.named(UserDefaults.standard.string(forKey: textProviderKey) ?? "").flatMap { $0.serves.contains(.text) ? $0 : nil } ?? .openRouter }
+        set { UserDefaults.standard.set(newValue.id, forKey: textProviderKey) }
+    }
+
+    /// Where a service's chosen model is kept: OpenRouter keeps the names it had ("TextModel", "ChatModel"), so a
+    /// model chosen before stays chosen; the others have their own.
+    static func modelKey(_ kind: String, _ p: Provider) -> String { p.id == Provider.openRouter.id ? kind : "\(kind).\(p.id)" }
+
+    static func textModelID(_ p: Provider) -> String {
+        UserDefaults.standard.string(forKey: modelKey("TextModel", p)).flatMap { $0.isEmpty ? nil : $0 } ?? p.defaultTextModel ?? ""
+    }
+    static func chatModelID(_ p: Provider) -> String {
+        UserDefaults.standard.string(forKey: modelKey("ChatModel", p)).flatMap { $0.isEmpty ? nil : $0 } ?? textModelID(p)
+    }
+    static func setTextModel(_ id: String, for p: Provider) { UserDefaults.standard.set(id, forKey: modelKey("TextModel", p)) }
+    static func setChatModel(_ id: String, for p: Provider) { UserDefaults.standard.set(id, forKey: modelKey("ChatModel", p)) }
+
+    /// The key for a service ("" for a local one, which needs none); nil when a cloud service has none saved.
+    static func key(_ p: Provider) -> String? {
+        guard p.needsKey else { return "" }
+        return Keys.read(p.id).flatMap { $0.isEmpty ? nil : $0 }
+    }
+    static var hasTextKey: Bool { key(textProvider) != nil }
+    static var textAccepted: Bool { TextNotice.accepted(textProvider.id) }
+
+    /// The text model for JSON answers, when there is a key (nil: none saved).
+    static func textModel() -> (any TextModel)? {
+        let p = textProvider
+        guard let k = key(p) else { return nil }
+        return p.textModel(textModelID(p), key: k, send: TalkDocument.send)
+    }
+
+    /// The chat's model, which calls tools.
+    static func toolModel() -> (any ToolModel)? {
+        let p = textProvider
+        guard let k = key(p) else { return nil }
+        return p.toolModel(chatModelID(p), key: k, send: TalkDocument.send)
+    }
+
+    /// "This needs a key for Berget AI (Settings › AI Services)."
+    static var noKeyMessage: String { L10n.f("ai.noKeyFor", textProvider.name) }
+
+    /// What leaves the Mac is said first, once per service (PROVIDERS rule 7, the text exemption): the person's click.
+    /// `title` names the feature asking ("Live analysis sends text to …").
+    static func acceptText(title: String, extra: String? = nil) -> Bool {
+        let p = textProvider
+        if TextNotice.accepted(p.id) { return true }
+        let a = NSAlert()
+        a.messageText = L10n.f(title, p.name)
+        a.informativeText = L10n.f("notice.textBody", p.name, p.name) + (extra.map { "\n\n" + $0 } ?? "")
+        a.addCancelButton()
+        a.addRiskyButton(L10n.f("notice.textAccept", p.name))   // sends text to a service: the person's click, not Return
+        guard a.runModal() == .alertSecondButtonReturn else { return false }
+        TextNotice.set(p.id, true)
+        return true
+    }
+}

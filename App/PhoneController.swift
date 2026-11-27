@@ -369,14 +369,13 @@ final class SMSController {
     }
 
     nonisolated static func answer(_ q: String) async -> String? {
-        let ready: (key: String, talk: Talk, model: String)? = await MainActor.run {
-            guard let key = Keys.read(Provider.openRouter.id), !key.isEmpty, TextNotice.accepted(Provider.openRouter.id),
-                  let talk = SMSController.shared.talk else { return nil }
-            return (key, talk, UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? ""))
+        // Made on the main actor and handed over (Sendable): the model carries the key for this one answer.
+        let ready: (model: any TextModel, talk: Talk)? = await MainActor.run {
+            guard AIChoice.textAccepted, let model = AIChoice.textModel(), let talk = SMSController.shared.talk else { return nil }
+            return (model, talk)
         }
         guard let ready else { return nil }
-        let model = OpenRouterModel(model: ready.model, key: ready.key, send: { r in try await TalkDocument.send(r) })
-        return try? await SMSAnswer.answer(q, talk: ready.talk, model: model)
+        return try? await SMSAnswer.answer(q, talk: ready.talk, model: ready.model)
     }
 
     func setEnabled(_ on: Bool) {

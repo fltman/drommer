@@ -87,6 +87,14 @@ for m in re.finditer(r'Operation\(name: "([a-z_]+)"', register):
 for m in re.finditer(r'Command\(id: "([a-zA-Z0-9.]+)"', register):
     if "cmd." + m.group(1) not in catalog_keys: problems.append(f"cmd.{m.group(1)}: a command without a name in scripts/strings.tsv")
 
+# The provider register (DrommerAI/Providers.swift): every service shows its short terms at its key field
+# (PROVIDERS rule 8) as terms.<id>, which must be in the catalog.
+providers = open(os.path.join(root, "Packages/DrommerKit/Sources/DrommerAI/Providers.swift"), encoding="utf-8").read()
+for m in re.finditer(r'Provider\(\s*id: "([a-z]+)"', providers):
+    used.add("terms." + m.group(1))
+    if "terms." + m.group(1) not in catalog_keys:
+        problems.append(f"terms.{m.group(1)}: a provider without its terms in scripts/strings.tsv (PROVIDERS rule 8)")
+
 # A family of keys chosen at run time: L10n.t("transition.\(…)") uses every key that starts with "transition.".
 for text in swift.values():
     for m in re.finditer(r'L10n\.[tf]\(\s*"([a-zA-Z.]+\.)\\\(', text):

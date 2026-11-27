@@ -228,7 +228,7 @@ final class VoiceController {
                 do throws(AIError) { result = .success(try await LiveAnalysis.analyze(text, talk: talk, current: current, next: next, recent: recent, model: model)) }
                 catch { result = .failure(error) }
             } else if useAI {
-                result = .failure(AIError(.noKey, L10n.t("voice.noKey")))
+                result = .failure(AIError(.noKey, L10n.f("voice.noKey", AIChoice.textProvider.name)))
             } else {
                 var words = RehearsalAnalysis.Words()
                 words.advanceReason = L10n.t("rehearsal.advanceReason")
@@ -276,33 +276,20 @@ final class VoiceController {
     }
 
     /// The text model, when there is a key and the person has accepted that text goes to the provider.
-    private func model() -> TextModel? {
-        guard TextNotice.accepted(Provider.openRouter.id), let key = Keys.read(Provider.openRouter.id), !key.isEmpty else { return nil }
-        let id = UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? "")
-        return OpenRouterModel(model: id, key: key) { r in
-            let (d, resp) = try await URLSession.shared.data(for: r)
-            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-            return (d, http)
-        }
+    private func model() -> (any TextModel)? {
+        guard AIChoice.textAccepted else { return nil }
+        return AIChoice.textModel()
     }
 
     /// Turning live analysis on says first where the text goes, once per service (PROVIDERS rule 7, the text exemption).
     func setLiveAnalysis(_ on: Bool) {
         guard on else { liveAnalysis = false; return }
-        guard Keys.has(Provider.openRouter.id) else {
-            controller.setAnalyzing(false, error: L10n.t("voice.noKey"))
+        guard AIChoice.hasTextKey else {
+            controller.setAnalyzing(false, error: AIChoice.noKeyMessage)
             SettingsWindow.show(.services)
             return
         }
-        if !TextNotice.accepted(Provider.openRouter.id) {
-            let a = NSAlert()
-            a.messageText = L10n.t("notice.textTitle")
-            a.informativeText = L10n.t("notice.textBody")
-            a.addCancelButton()
-            a.addRiskyButton(L10n.t("notice.textAccept"))
-            guard a.runModal() == .alertSecondButtonReturn else { return }
-            TextNotice.set(Provider.openRouter.id, true)
-        }
+        guard AIChoice.acceptText(title: "notice.textTitle") else { return }
         liveAnalysis = true
     }
 }

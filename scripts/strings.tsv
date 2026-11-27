@@ -366,11 +366,11 @@ voice.answerNote	A suggestion to judge, not a checked answer.	Ett förslag att b
 voice.clearInsight	Remove	Ta bort
 voice.heard	Heard: %@	Hörde: %@
 voice.heardTyped	Typed: %@	Skrev: %@
-voice.noKey	Live analysis needs an OpenRouter key and your OK that text goes there (Settings). The rehearsal engine works without it.	Liveanalys behöver en OpenRouter-nyckel och ditt godkännande att text skickas dit (Inställningar). Repetitionsmotorn fungerar ändå.
+voice.noKey	Live analysis needs a key for %@ and your OK that text goes there (Settings). The rehearsal engine works without it.	Liveanalys behöver en nyckel till %@ och ditt godkännande att text skickas dit (Inställningar). Repetitionsmotorn fungerar ändå.
 voice.noLibrarySlide	No library slide matched; the picture stays.	Ingen biblioteksslide passade; bilden står kvar.
-notice.textTitle	Live analysis sends text to OpenRouter	Liveanalys skickar text till OpenRouter
-notice.textBody	What you say (as text, never sound), the current and next slide's notes and the talk's brief go to OpenRouter and the model you chose, with your own key. OpenRouter's terms apply. Asked once; you can take it back in Settings.	Det du säger (som text, aldrig ljud), anteckningarna för aktuell och nästa slide och föredragets brief skickas till OpenRouter och den modell du valt, med din egen nyckel. OpenRouters villkor gäller. Du får frågan en gång och kan återkalla ditt godkännande i Inställningar.
-notice.textAccept	Send Text to OpenRouter	Skicka text till OpenRouter
+notice.textTitle	Live analysis sends text to %@	Liveanalys skickar text till %@
+notice.textBody	Text goes to %1$@ and the model you chose, with your own key: what you say (as text, never sound), the slides' text and notes, and the talk's brief, as the feature needs. %2$@'s terms apply. Asked once per service; you can take it back in Settings.	Text skickas till %1$@ och den modell du valt, med din egen nyckel: det du säger (som text, aldrig ljud), slidernas text och anteckningar och föredragets brief, efter vad funktionen behöver. Villkoren hos %2$@ gäller. Du får frågan en gång per tjänst och kan återkalla ditt godkännande i Inställningar.
+notice.textAccept	Send Text to %@	Skicka text till %@
 settings.windowTitle	Settings	Inställningar
 settings.tabServices	AI Services	AI-tjänster
 settings.tabVoice	Speech	Tal
@@ -384,6 +384,27 @@ settings.getKey	Get a Key	Skaffa en nyckel
 settings.terms	Terms	Villkor
 settings.model	Model	Modell
 settings.textAccepted	Text may be sent to this service	Text får skickas till den här tjänsten
+settings.textService	Text	Text
+settings.textProvider	Service	Tjänst
+settings.chatModel	Chat model	Modell för chatten
+settings.needsKeyBelow	Add a key for %@ below to use it.	Lägg in en nyckel till %@ nedan för att använda den.
+settings.listModels	List Models	Visa modeller
+settings.listModelsHelp	Asks %@ for its models (the key goes with it where its list needs one).	Frågar %@ efter dess modeller (nyckeln skickas med där listan kräver den).
+settings.pickModel	Pick	Välj
+settings.listing	Listing models	Hämtar modeller
+settings.noModels	The service listed no text models.	Tjänsten listade inga textmodeller.
+settings.keyFor	Key for %@	Nyckel till %@
+settings.saveKeyFor	Save the key for %@	Spara nyckeln till %@
+settings.removeKeyFor	Remove the key for %@	Ta bort nyckeln till %@
+terms.openrouter	OpenRouter passes your text on to the model's own provider, at that provider's price with no markup; buying credits has a fee.	OpenRouter skickar texten vidare till modellens egen leverantör, till dess pris utan påslag; köp av krediter kostar en avgift.
+terms.openai	OpenAI's docs: data sent to the API isn't used to train its models unless you opt in; abuse-monitoring logs are kept up to 30 days.	OpenAI:s dokumentation: data som skickas till API:t används inte för att träna modellerna om du inte väljer det; loggar för missbruksbevakning sparas upp till 30 dagar.
+terms.anthropic	Anthropic's docs: retained data is never used for training without your permission; conversation content isn't kept by default (30 days for Fable models).	Anthropics dokumentation: sparad data används aldrig för träning utan ditt tillstånd; samtalsinnehåll sparas inte som standard (30 dagar för Fable-modeller).
+terms.xai	xAI's docs: requests and answers are kept 30 days for auditing and aren't used for training without your permission; no processing region is guaranteed.	xAI:s dokumentation: frågor och svar sparas 30 dagar för granskning och används inte för träning utan ditt tillstånd; ingen region för behandlingen garanteras.
+terms.google	Google's terms: for professional or business use, not consumer use; 18 or older; in the EEA, Switzerland and the UK only Paid Services may be used. On Paid Services your prompts aren't used to improve Google's products; on unpaid ones they are.	Googles villkor: för yrkesmässigt bruk, inte privat; 18 år eller äldre; i EES, Schweiz och Storbritannien får bara betaltjänster användas. På betaltjänster används dina prompter inte för att förbättra Googles produkter; på gratistjänster gör de det.
+terms.berget	Berget's docs: everything runs on its own hardware in Stockholm, data never leaves Europe and isn't used to train models.	Bergets dokumentation: allt körs på egen hårdvara i Stockholm, data lämnar aldrig Europa och används inte för att träna modeller.
+terms.grunden	Grunden's docs: all processing in Sweden. Its pages don't say how long chat text is kept or whether it's used for training.	Grundens dokumentation: all behandling i Sverige. Sidorna säger inte hur länge chattext sparas eller om den används för träning.
+terms.fal	fal's terms: no apps that integrate with its services unless fal authorizes it in writing, and its APIs mustn't be exposed directly to end users. Uploads to fal's storage are public by default; Drömmer sends pictures as data and never uses that storage.	fal:s villkor: inga appar som integrerar med tjänsterna om inte fal har godkänt det skriftligt, och API:erna får inte exponeras direkt för slutanvändare. Uppladdningar till fal:s lagring är offentliga som standard; Drömmer skickar bilder som data och använder aldrig den lagringen.
+terms.ollama	Runs on this Mac: nothing leaves it.	Körs på den här Macen: inget lämnar den.
 settings.enginesTitle	Who listens	Vem som lyssnar
 settings.enginesHelp	Local first: this Mac, then Jämmer on this Mac (KB-Whisper or Pianissimo). A cloud service comes last, always asks, and is never the default.	Lokalt först: den här Macen, sedan Jämmer på den här Macen (KB-Whisper eller Pianissimo). En molntjänst kommer sist, frågar alltid och är aldrig standard.
 settings.engineMac	This Mac (%@)	Den här Macen (%@)
@@ -412,7 +433,6 @@ chat.stoppedNotApplied#one	Stopped: %lld change not made	Stoppat: %lld ändring 
 chat.stoppedNotApplied#other	Stopped: %lld changes not made	Stoppat: %lld ändringar inte gjorda
 chat.applyOffered	Apply	Använd
 chat.applyOfferedHelp	Makes this answer's changes after all, as one step (Edit › Undo takes them back).	Gör svarets ändringar ändå, som ett steg (Redigera › Ångra tar tillbaka dem).
-chat.noKey	The chat needs an OpenRouter key (Settings › AI Services).	Chatten behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).
 chat.nothingChanged	Nothing in the talk was changed.	Inget i föredraget ändrades.
 chat.didChanges#one	Made %lld change; Edit › Undo takes it back.	Gjorde %lld ändring; Redigera › Ångra tar tillbaka den.
 chat.didChanges#other	Made %lld changes; Edit › Undo takes them all back.	Gjorde %lld ändringar; Redigera › Ångra tar tillbaka alla.
@@ -421,7 +441,7 @@ chat.heldBack	Something in the answer was held back because it couldn't be check
 undo.chatBuild	Changes by Chat	ändringar av chatten
 undo.translate	Translate	översätt
 undo.fromPost	Slide from Post	slide från inlägg
-notice.chatTitle	The chat sends text to OpenRouter	Chatten skickar text till OpenRouter
+notice.chatTitle	The chat sends text to %@	Chatten skickar text till %@
 notice.archive	Excerpts from your LinkedIn archive (your own posts and articles, never other people's) go with it when the chat looks there.	Utdrag ur ditt LinkedIn-arkiv (dina egna inlägg och artiklar, aldrig andras) skickas med när chatten letar där.
 paid.unknownPrice	The price isn't known in advance: OpenRouter charges your own key for what the model uses. Source: openrouter.ai.	Priset är inte känt i förväg: OpenRouter debiterar din egen nyckel för det modellen använder. Källa: openrouter.ai.
 paid.understandUnknown	I understand the price isn't known in advance	Jag förstår att priset inte är känt i förväg
@@ -538,6 +558,7 @@ sibling.cameBack	A new version came back from %@. Undo takes the old one back.	E
 undo.fromSibling	Version from %@	version från %@
 op.captions_set	Set Film Captions	Ange filmens undertexter
 ai.noKey	This needs an OpenRouter key (Settings › AI Services).	Det här behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).
+ai.noKeyFor	This needs a key for %@ (Settings › AI Services).	Det här behöver en nyckel till %@ (Inställningar › AI-tjänster).
 settings.downloadApple	Download Apple's %@ Speech Model	Ladda ner Apples talmodell för %@
 settings.downloadFailed	The model couldn't be downloaded: %@	Modellen gick inte att ladda ner: %@
 captions.track	Captions	Undertexter
@@ -651,5 +672,5 @@ studio.chipSlides	Slides	Slides
 studio.chipLibrary	Library	Bibliotek
 omnibar.prompt	Describe a change, or type a command…	Beskriv en ändring, eller skriv ett kommando…
 omnibar.hints	↩ run · ⌘↩ ask AI · ⌘K palette	↩ kör · ⌘↩ fråga AI · ⌘K palett
-chat.runsOn	OpenRouter · %@	OpenRouter · %@
+chat.runsOn	%1$@ · %2$@	%1$@ · %2$@
 chat.noKeyShort	No key	Ingen nyckel

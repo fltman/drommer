@@ -223,12 +223,11 @@ struct SuggestionsBar: View {
     }
 
     func suggest() {
-        guard let doc = frontTalk, let key = doc.openRouterKey else { error = L10n.t("ai.noKey"); return }
+        guard let doc = frontTalk, let model = AIChoice.textModel() else { error = AIChoice.noKeyMessage; return }
         guard ChatNotice.accept() else { return }
         working = true; error = nil
         let talk = doc.model.talk, library = LibraryController.shared.library
         let posts = (try? ArchiveAccess.archive?.search(talk.settings.audience + " " + talk.settings.title)) ?? []
-        let model = OpenRouterModel(model: UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? ""), key: key, send: TalkDocument.send)
         Task {
             do throws(AIError) {
                 suggestions = try await MaterialSuggestions.suggest(talk: talk, library: library, posts: posts, model: model)
