@@ -121,7 +121,9 @@ public final class JobBoard {
         expire()
         guard var j = jobs[id] else { return nil }
         var d: [String: Any] = ["id": j.id, "kind": j.kind, "status": j.status.rawValue, "progress": j.progress]
-        if let e = j.error { d["error"] = ["code": e.code, "message": e.message] }
+        // `reason` as in a refusal (the same words: busy, model_missing, not_found…), so an agent reads error.reason the
+        // same way whether a call was refused up front or its job failed; `code` stays as it was.
+        if let e = j.error { d["error"] = ["code": e.code, "reason": e.code, "message": e.message] }
         if j.status == .canceled, j.paid { d["mayHaveBeenCharged"] = j.requestLeft }
         switch j.result {
         case .json(let obj)?:

@@ -519,6 +519,7 @@ struct Client {
         for _ in 0..<50 { await Task.yield() }
         let failed = c.call("GET", "/api/v1/jobs/\(busy)").object!["job"] as! [String: Any]
         #expect(failed["status"] as? String == "failed" && (failed["error"] as? [String: Any])?["code"] as? String == "busy", "Jämmer's reason comes through")
+        #expect((failed["error"] as? [String: Any])?["reason"] as? String == "busy", "as error.reason too, as in an up-front refusal")
     }
 
     @Test func paidImageWorkIsRefusedUntilBothAllowancesAndAKey() async throws {
