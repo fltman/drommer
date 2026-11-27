@@ -13,7 +13,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 5 | ⌘K når alla kommandon | rättat 633c20c: View › Command Palette… (⌘K) läser menyraden, så den når allt med menyernas egen validering, skäl och kortkommando |
 | 6 | Avstängt kommando säger varför | ok (`TalkDocument.availability` ger skälet; menyns hjälptext; frågas igen vid körning) |
 | 7 | Varje väntan kan stoppas | rättat (Stopp i sidfoten för Generate Image, Describe och Translate; stoppar bara det fönstrets AI-steg, med en vanlig Task så att avbrottet når URLSession; ett stoppat betalt anrop säger att det kan ha debiterats och resultatet används inte) |
-| 8 | Skriven text går aldrig förlorad | ok för chatten (meddelandet står kvar utan nyckel, fas 4-provet) och fälten (utkast committas när fältet lämnas); repetitionsraden ? |
+| 8 | Skriven text går aldrig förlorad | ok för chatten (meddelandet står kvar utan nyckel, fas 4-provet) och fälten (utkast committas när fältet lämnas); repetitionsraden byggd 2026-11-27: en rad som inte togs emot står kvar i fältet (GUI ?) |
 | 9 | Ett reglagedrag är ett ångrasteg | ok (styrkereglaget committar när draget slutar) |
 | 10 | Avbruten dialog lämnar inga steg | ok (Generate Image och de betalda frågorna gör inget vid Avbryt) |
 | 11 | Visningsläge är aldrig ett ångrasteg | ok (Inspector, Library) |
@@ -31,15 +31,15 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 23 | Fokus hoppar inte och syns | ? |
 | 24 | Reducera rörelse | ok (övergångar, terminalintro, påskägg, insikter; render-testet) |
 | 25 | Paneler från menyraden | ok (View › Show Inspector, Window › Slide Library) |
-| 26 | Delete gör det man väntar sig | ok i slidelistan (`onDeleteCommand`); biblioteket ? |
+| 26 | Delete gör det man väntar sig | ok i slidelistan (`onDeleteCommand`); biblioteket byggt 2026-11-27: Delete frågar som snabbmenyn, Avbryt är standard (GUI ?) |
 | 27 | Dialoger minns värden; första fältet har fokus | ok (GUI: Inställningar för föredraget öppnar med markören i första fältet; bildprompten likaså, d90c8d6) |
-| 28 | Nivåmätare där ljud blandas | – (inget ljud blandas; mikrofonens nivå i Lyssna ?) |
+| 28 | Nivåmätare där ljud blandas | – (inget ljud blandas); mikrofonens nivå visas i Lyssna medan den lyssnar, byggd 2026-11-27 (GUI ? kräver mikrofonen: Anders runda) |
 | 29 | Styrplattan | – |
 | 30 | Namngivna, översatta ångrasteg | ok (alla operationer och kommandon har namn; check-strings fäller ett namnlöst, af5c3f5) |
 | 31 | Egen ångrastack i fönstrets UndoManager | ok (en enda UndoManager per dokument) |
 | 32 | Åtgärd på flera markerade är ett steg | ok (radera, duplicera, flytta, släpp av flera filer) |
 | 33 | Klipp ut, Kopiera, Klistra in | ok för slides (egen pastebordstyp); rättat 633c20c: tom yta i slidelistan har Klistra in här och Lägg till slide |
-| 34 | Listor med tangentbordet; Quick Look | delvis (↑↓ och ⇧ i listan; mellanslag ger ingen Quick Look) |
+| 34 | Listor med tangentbordet; Quick Look | byggt 2026-11-27: mellanslag visar slidens bild eller film i Quick Look, i slidelistan och i biblioteket; utan bild ett pip (GUI ?: en tangent, Anders runda) |
 | 35 | Piltangenter knuffar objekt | – (ingen fri yta) |
 | 36 | Lägets kommandon i menyraden | rättat (Spela upp-menyn har Nästa steg, Föregående steg, Håll, Svart scen, Tid, Film och Lyssna under presentationen; påskägget är bara tangenten 1, avsiktligt dolt) |
 | 37 | En kontextmeny per objekt | ok |
@@ -54,8 +54,8 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 46 | Lagerritade knappar | – |
 | 47 | Läsläge och lås syns | – |
 | 48 | Förbudspekare vid otillåtet släpp | ? |
-| 49 | Laddar, tomt och fel är tre lägen | delvis (Anslut mobil: ansluter, fel, klar; biblioteket ?) |
-| 50 | Ett fel har en väg vidare | delvis (Anslut mobil: Försök igen; nyckel saknas öppnar Inställningar på rätt flik) |
+| 49 | Laddar, tomt och fel är tre lägen | ok (Anslut mobil: ansluter, fel, klar; biblioteket: tomt, ingen träff, fel att läsa och fel att radera, och laddar finns inte: det läses vid start) |
+| 50 | Ett fel har en väg vidare | delvis (Anslut mobil: Försök igen; nyckel saknas öppnar Inställningar på rätt flik; ett oläsligt bibliotek visar sin mapp, 2026-11-27) |
 | 51 | Obestämt förlopp står aldrig på 0 % | ok (parkoppling obestämd; undertexter med andel) |
 | 52 | Nätknapp visar väntan inom 100 ms, inget andra klick | ok (Open Voting, Suggest, chatten stängs av medan de väntar) |
 | 53 | Ändringar mot servern i ordning | ok (mobilens kommandon ett i taget med kvittens) |
@@ -74,7 +74,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 66 | Mellanslag spelar i varje spelare | – (mellanslag är Nästa under presentationen, K spelar filmen; Studion spelar inte film) |
 | 67 | Lokala lägen syns och kan nollställas | ok (Tillåt agentstyrning är av vid varje start; prisbockarna syns i Inställningar) |
 | 68 | Inställningar landar på rätt flik | rättat (saknat relä eller SMS-brygga landar på Mobil, saknad nyckel på AI-tjänster; menyn behåller senaste fliken) |
-| 69 | Bilder som inte laddar har feltillstånd | delvis (scenen visar en filmsymbol för saknad film; saknade media räknas i förkontrollen) |
+| 69 | Bilder som inte laddar har feltillstånd | ok (scenen visar en bildsymbol för saknad bild och en filmsymbol för saknad film; saknade media räknas i förkontrollen; en webbsida som inte laddar visar sin adress med en jordglob i stället för en vit sida, 2026-11-27, GUI ?) |
 | 70 | Sparpaneler som ark, egen mapp per export | ok (webb och PDF minns var sin mapp) |
 | 71 | Öppningspanel och släpp från Finder | ok (bilder och filmer går att släppa på duken och listan) |
 | 72 | Radering frågar lika; små raderingar ångras | ok (slides raderas utan fråga och ångras) |
@@ -94,4 +94,4 @@ Efter genomgången (fas 7, 2026-11-25), det som tillkommit:
 - Jobb som agenter startar (PDF, textning, bilder) syns i varje föredragsfönsters statusrad med Stoppa.
 - Rad 59 rättad, för fönstret och för agentens generate_image och describe_image.
 
-Prövade i GUI 2026-11-25: 12, 27, 57 ok; 62 rättad. Raderna 21, 23, 38, 41, 48 och 74 behöver en riktig pekare eller ögon: Anders samlade runda (PLAN §7, punkt 1, med vad som ska synas).
+Prövade i GUI 2026-11-25: 12, 27, 57 ok; 62 rättad. Raderna 21, 23, 38, 41, 48 och 74 behöver en riktig pekare eller ögon: Anders samlade runda (PLAN §7, punkt 1, med vad som ska synas). Byggt 2026-11-27 och prövas där (tangenter och mikrofon, som ett skript inte trycker): 8, 26, 28, 34 och 69:s webbsida.

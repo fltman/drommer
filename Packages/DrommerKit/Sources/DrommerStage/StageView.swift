@@ -250,7 +250,7 @@ struct SlideScene: View {
                 Label(address, systemImage: "globe").font(.system(size: 40 * scale)).foregroundStyle(.white.opacity(0.7))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                WebSlide(url: URL(string: address)!).clipShape(RoundedRectangle(cornerRadius: 12 * scale))
+                WebSlide(url: URL(string: address)!, scale: scale).clipShape(RoundedRectangle(cornerRadius: 12 * scale))
             }
         case .terminal(let prompt, let thinking, _):
             TerminalScene(prompt: prompt, thinking: thinking, startedAt: terminalStartedAt, preview: compact && terminalStartedAt == nil, scale: scale)

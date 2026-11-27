@@ -233,19 +233,54 @@ struct BackgroundFilm: NSViewRepresentable {
     static func dismantleNSView(_ v: NSView, coordinator: Coordinator) { coordinator.player.pause() }
 }
 
-/// An embedded web page. Its own data store, nothing kept between talks.
-struct WebSlide: NSViewRepresentable {
+/// An embedded web page. Its own data store, nothing kept between talks. A page that doesn't load (no network, a
+/// wrong address, a refused certificate) shows its address with a globe, as the preview does, rather than a white
+/// page (COMFORT 69); a new address tries again.
+struct WebSlide: View {
     let url: URL
+    var scale: CGFloat = 1
+    @State private var failed: URL?
+
+    var body: some View {
+        if failed == url {
+            Label(url.absoluteString, systemImage: "globe").font(.system(size: 40 * scale)).foregroundStyle(.white.opacity(0.7))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            WebPage(url: url) { failed = url }
+        }
+    }
+}
+
+struct WebPage: NSViewRepresentable {
+    let url: URL
+    let failed: @MainActor () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         let v = WKWebView(frame: .zero, configuration: config)
+        context.coordinator.failed = failed
+        v.navigationDelegate = context.coordinator
         v.load(URLRequest(url: url))
         return v
     }
 
     func updateNSView(_ v: WKWebView, context: Context) {
+        context.coordinator.failed = failed
         if v.url == nil || (v.url != url && !v.isLoading && v.backForwardList.currentItem?.initialURL != url) { v.load(URLRequest(url: url)) }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        var failed: (@MainActor () -> Void)?
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) { fail(error) }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) { fail(error) }
+        /// A load the page itself stops (a new address, a link) isn't a failure.
+        private func fail(_ error: any Error) {
+            if (error as NSError).code == NSURLErrorCancelled { return }
+            failed?()
+        }
     }
 }

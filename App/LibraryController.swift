@@ -61,17 +61,20 @@ final class LibraryController {
     /// `library_restore` can put them back.
     @ObservationIgnored private var removedByAgent: [LibrarySlide] = []
 
-    /// Removes a slide from the library, from the window after the person says so.
-    func remove(_ id: UUID) {
+    /// Removes a slide from the library, from the window after the person says so. Returns why it couldn't, if it
+    /// couldn't (the window says it; a sweep that fails afterwards only leaves media for the next start).
+    @discardableResult
+    func remove(_ id: UUID) -> String? {
         var next = library
         next.slides.removeAll { $0.id == id }
         do {
             try store.save(next)
-            library = next
-            try store.sweep(keeping(next))
         } catch {
-            NSSound.beep()
+            return error.localizedDescription
         }
+        library = next
+        try? store.sweep(keeping(next))
+        return nil
     }
 
     /// The library plus what an agent may still put back, so a sweep keeps that media.

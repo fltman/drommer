@@ -1,6 +1,7 @@
 import AppKit
 import DrommerAI
 import DrommerCore
+import QuickLook
 import SwiftUI
 
 /// The slide library's window (Window › Slide Library, ⇧⌘L): search, look, and add to the talk in front.
@@ -30,14 +31,23 @@ struct LibraryView: View {
     @State private var library = LibraryController.shared
     @State private var query = ""
     @State private var selection: UUID?
+    @State private var preview: URL?
+    @State private var deleteFailure: String?
     @FocusState private var searchFocused: Bool
 
     var body: some View {
         let found = library.library.search(query)
         VStack(spacing: 0) {
+            // An error with a way on (COMFORT 49, 50): the library's folder, where the file that couldn't be read is.
             if let failure = library.failure {
-                StatusLine(.error, failure).padding()
+                HStack {
+                    StatusLine(.error, failure)
+                    Spacer()
+                    Button(L10n.t("library.showFolder")) { NSWorkspace.shared.activateFileViewerSelecting([library.store.folder]) }
+                }
+                .padding()
             }
+            if let deleteFailure { StatusLine(.error, deleteFailure).padding(.horizontal).padding(.top, 8) }
             HSplitView {
                 List(found, selection: $selection) { e in
                     HStack(spacing: 10) {
@@ -59,6 +69,15 @@ struct LibraryView: View {
                 } primaryAction: { ids in
                     if let id = ids.first, frontTalk != nil { add(id) }
                 }
+                // Delete asks first, as the context menu does (COMFORT 26); Space shows the slide's picture in
+                // Quick Look (COMFORT 34).
+                .onDeleteCommand { if let id = selection, let e = library.library.slide(id) { confirmDelete(e) } }
+                .onKeyPress(.space) {
+                    guard let id = selection, let e = library.library.slide(id), let url = library.imageURL(for: e) else { NSSound.beep(); return .handled }
+                    preview = url
+                    return .handled
+                }
+                .quickLookPreview($preview)
                 .frame(minWidth: 260)
                 .scrollContentBackground(.hidden)
                 .background(Theme.panel)   // the list on the panel, the chosen slide on the background
@@ -118,8 +137,8 @@ struct LibraryView: View {
         a.addCancelButton()
         a.addRiskyButton(L10n.t("library.deleteButton"), destructive: true)
         if a.runModal() == .alertSecondButtonReturn {
-            LibraryController.shared.remove(e.id)
-            if selection == e.id { selection = nil }
+            deleteFailure = LibraryController.shared.remove(e.id).map { L10n.f("library.deleteFailed", $0) }
+            if deleteFailure == nil, selection == e.id { selection = nil }
         }
     }
 }

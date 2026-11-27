@@ -330,6 +330,8 @@ library.choose	Select a slide to see it here.	Markera en slide för att se den h
 library.noTalk	Open a talk to add slides to it.	Öppna ett föredrag för att lägga till slides i det.
 library.search	Search the library	Sök i biblioteket
 library.saved	Saved %@	Sparad %@
+library.showFolder	Show Library Folder	Visa biblioteksmappen
+library.deleteFailed	The slide couldn't be deleted: %@	Sliden kunde inte raderas: %@
 menu.app.settings	Settings…	Inställningar…
 voice.listen	Listen	Lyssna
 voice.stop	Stop Listening	Sluta lyssna
@@ -620,6 +622,7 @@ generated.useNamed	Use “%@” on This Slide	Använd ”%@” på den här slid
 ai.stopNamed	Stop: %@	Stoppa: %@
 library.subslideRow	%1$lld. %2$@	%1$lld. %2$@
 voice.starting	Starting the microphone…	Startar mikrofonen…
+voice.level	Microphone level	Mikrofonnivå
 presenter.timerRunning	running	går
 presenter.timerStopped	stopped	står still
 presenter.notHeld	No longer held	Hålls inte längre kvar

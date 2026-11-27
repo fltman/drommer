@@ -331,6 +331,7 @@ struct VoiceBar: View {
             .help(L10n.t("voice.listenHelp"))
             switch voice.listening {
             case .listening:
+                MicLevel()
                 Text(voice.engine.map { L10n.f("voice.engine", $0) } ?? L10n.t("voice.waiting")).foregroundStyle(.secondary).lineLimit(1)
                     .help(voice.skipped.joined(separator: "\n"))
             case .starting: ProgressView().controlSize(.small).accessibilityLabel(L10n.t("voice.starting"))
@@ -350,7 +351,7 @@ struct VoiceBar: View {
                 .help(L10n.t("voice.liveHelp"))
             TextField(L10n.t("voice.typeLine"), text: $line)
                 .frame(width: 240)
-                .onSubmit { voice.typed(line); line = "" }
+                .onSubmit { if voice.typed(line) { line = "" } }
                 .help(L10n.t("voice.typeHelp"))
                 .accessibilityIdentifier("rehearseLine")
         }
@@ -359,6 +360,23 @@ struct VoiceBar: View {
     }
 
     var listening: Bool { if case .listening = voice.listening { true } else { false } }
+}
+
+/// The microphone's level while listening (COMFORT 28): its own view, so only it is drawn again ten times a second.
+struct MicLevel: View {
+    @State private var voice = VoiceController.shared
+
+    var body: some View {
+        Capsule().fill(Theme.muted.opacity(0.3))
+            .overlay(alignment: .leading) {
+                GeometryReader { g in Capsule().fill(Theme.accent).frame(width: g.size.width * CGFloat(voice.level)) }
+            }
+            .frame(width: 48, height: 6)
+            .animation(.linear(duration: 0.1), value: voice.level)
+            .accessibilityElement()
+            .accessibilityLabel(L10n.t("voice.level"))
+            .accessibilityValue(Text(Int(voice.level * 100), format: .percent))
+    }
 }
 
 /// The private support: a suggested next step to confirm, the coach, a question for the audience, an answer to a

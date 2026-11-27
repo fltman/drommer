@@ -250,6 +250,11 @@ minutes at the Mac, in the Debug build, with any invented talk of three or more 
    - drag a slide in the list and press Esc mid-drag: it goes back (41);
    - drag a file Drömmer can't use (a .zip) onto the slide: the pointer shows "not allowed" and nothing changes (48);
    - in a talk of 30+ slides, drag one towards the list's bottom edge: the list scrolls by itself (74).
+   - *Keys* (COMFORT 8, 26, 34): Space on a slide with a picture shows it in Quick Look, in the slide list and in the
+     library (a slide without one beeps); Delete in the library asks first, Cancel is the default; in the presenter,
+     a rehearsal line typed and sent stays in its field only when it couldn't be taken;
+   - while Listening, the small level beside the engine's name moves with your voice (28); a web slide whose page
+     can't load shows its address with a globe on the stage, not a white page (69).
 2. *Drag reorder* in the slide list: the slide lands where it was dropped, ⌘Z puts it back in one step.
 3. *Your talks*: File › Import presenter-2 Talk… on one or two of your real talks (read where they are, never copied
    into the repo); slides, media and notes come over; anything odd goes into PLAN.

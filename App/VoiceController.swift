@@ -23,6 +23,9 @@ final class VoiceController {
     /// Live analysis with the AI provider; off: the limited rehearsal engine (no AI, nothing leaves the Mac).
     var liveAnalysis = false
     private(set) var lastTurnMilliseconds: Int?
+    /// How loud the microphone is while listening, 0…1 (−60 to 0 dBFS), at most ten times a second: the person sees
+    /// that it hears them before the first turn ends (COMFORT 28). Only `MicLevel` reads it.
+    private(set) var level: Float = 0
 
     @ObservationIgnored private var engineAudio: AVAudioEngine?
     /// Turns wait here and go to the engine one at a time (Jämmer takes one turn at a time); at most two wait, the
@@ -77,6 +80,7 @@ final class VoiceController {
             listening = .failed(L10n.t("voice.noMicrophone")); return
         }
         nonisolated(unsafe) var detector = TurnDetector()
+        nonisolated(unsafe) var levelPosted: UInt64 = 0
         let language = spokenLanguage
         let queue = audioQueue
         // macOS 27 deprecates the tap without an error; its replacement is NS_REFINED_FOR_SWIFT, but this SDK ships no
@@ -96,6 +100,14 @@ final class VoiceController {
             guard error == nil, let data = out.floatChannelData else { return }
             let samples = Array(UnsafeBufferPointer(start: data[0], count: Int(out.frameLength)))
             queue.async {
+                let now = DispatchTime.now().uptimeNanoseconds
+                if now &- levelPosted > 100_000_000, !samples.isEmpty {
+                    levelPosted = now
+                    let rms = (samples.reduce(0) { $0 + $1 * $1 } / Float(samples.count)).squareRoot()
+                    let db = 20 * log10(max(rms, 1e-6))
+                    let level = min(1, max(0, (db + 60) / 60))
+                    Task { @MainActor in VoiceController.shared.heardLevel(level) }
+                }
                 if case .turn(let turn) = detector.push(samples) {
                     let audio = AudioTurn(samples: turn, language: language)
                     Task { @MainActor in VoiceController.shared.heard(audio) }
@@ -146,6 +158,13 @@ final class VoiceController {
         engineAudio?.stop()
         engineAudio = nil
         listening = .off
+        level = 0
+    }
+
+    /// A level from the tap; one that comes in after Stop Listening is dropped.
+    private func heardLevel(_ l: Float) {
+        guard case .listening = listening else { return }
+        level = l
     }
 
     // MARK: From a turn to the stage
@@ -177,10 +196,13 @@ final class VoiceController {
     }
 
     /// A line typed in the presenter window, for rehearsing without a microphone (clearly marked as text).
-    func typed(_ text: String) {
+    /// Whether it was taken: a line that wasn't stays in the field (COMFORT 8).
+    @discardableResult
+    func typed(_ text: String) -> Bool {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty, let epoch = controller.session?.state.epoch else { return }
+        guard !t.isEmpty, let epoch = controller.session?.state.epoch else { return false }
         utterance(t, source: .text, epoch: epoch)
+        return true
     }
 
     /// Records the utterance and analyses it. A newer utterance supersedes an analysis still running; a result made for

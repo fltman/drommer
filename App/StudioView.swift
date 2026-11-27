@@ -4,6 +4,7 @@ import DrommerAI
 import DrommerCore
 import DrommerSession
 import DrommerStage
+import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -268,6 +269,8 @@ struct Row: Identifiable, Equatable {
 struct SlideList: View {
     @Bindable var model: TalkModel
     let document: TalkDocument
+    /// The selected slide's picture or film in Quick Look, while Space shows it (COMFORT 34).
+    @State private var preview: URL?
 
     /// Which of the list's parts are on: all of them, but in Debug -DrommerTestSlideListMods can name some (move, menu,
     /// drop, overlay, and the List's own: selection, plain, commands; empty: none), for e2e-probe's search for the
@@ -313,6 +316,13 @@ struct SlideList: View {
         } }
         .when(has("commands")) { list in
             list.onDeleteCommand { document.perform("slide.delete") }
+                .onKeyPress(.space) {
+                    guard let id = model.selection, let asset = model.talk.content(of: id)?.media?.assetID,
+                          let url = document.mediaURL(for: asset) else { NSSound.beep(); return .handled }
+                    preview = url
+                    return .handled
+                }
+                .quickLookPreview($preview)
                 .onCopyCommand { document.copySelection() }
                 .onCutCommand { document.cutSelection() }
                 .onPasteCommand(of: [SlideClip.type, .fileURL]) { providers in document.paste(providers) }

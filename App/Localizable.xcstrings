@@ -3953,6 +3953,23 @@
         }
       }
     },
+    "library.deleteFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The slide couldn't be deleted: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sliden kunde inte raderas: %@"
+          }
+        }
+      }
+    },
     "library.deleteText": {
       "extractionState": "manual",
       "localizations": {
@@ -4109,6 +4126,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sök i biblioteket"
+          }
+        }
+      }
+    },
+    "library.showFolder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Library Folder"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa biblioteksmappen"
           }
         }
       }
@@ -10734,6 +10768,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skrev: %@"
+          }
+        }
+      }
+    },
+    "voice.level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone level"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofonnivå"
           }
         }
       }
