@@ -585,6 +585,7 @@ splash.text	Paste this into Claude or another AI agent. It fetches the guide fro
 splash.ax	Text for your agent: %@	Text till din agent: %@
 splash.copy	Copy	Kopiera
 splash.copied	Copied	Kopierat
+splash.copyHelp	Copy the line for your agent (⇧⌘C)	Kopiera raden till din agent (⇧⌘C)
 splash.showAtLaunch	Show at launch	Visa vid start
 splash.close	Close	Stäng
 splash.stopJob	Stop the transcription in Jämmer	Stoppa transkriberingen i Jämmer

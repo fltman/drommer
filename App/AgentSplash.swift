@@ -25,11 +25,13 @@ struct AgentSplashView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: MainMenu.appName).font(.largeTitle.bold())
                         .shadow(color: SplashTheme.neon.opacity(0.6), radius: 10)
+                        .accessibilityAddTraits(.isHeader)
                     Text(L10n.t("splash.tagline")).foregroundStyle(.secondary)
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.t("splash.heading")).font(.headline)
+                    .accessibilityAddTraits(.isHeader)
                 Text(L10n.t("splash.text"))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -74,9 +76,10 @@ struct AgentSplashView: View {
                             Label(copied ? L10n.t("splash.copied") : L10n.t("splash.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
                                 .frame(minWidth: 70)
                         }
-                        // The secondary button: only Close, the default, is filled.
-                        .buttonStyle(OutlineButtonStyle())
+                        // Filled, as in Glimmer and Jämmer (Anders 2026-11-27), with the same style and size as Close.
+                        .buttonStyle(NeonButtonStyle())
                         .keyboardShortcut("c", modifiers: [.command, .shift])
+                        .help(L10n.t("splash.copyHelp"))
                     }
                 } else if server.failed {
                     StatusLine(.error, L10n.t("agents.failed"))
@@ -94,7 +97,7 @@ struct AgentSplashView: View {
             }
         }
         .padding(24)
-        .frame(width: 580)
+        .frame(width: 560)   // the series' splash width (Glimmer's)
         .background(SplashTheme.ink)
         .tint(SplashTheme.neon)
         .environment(\.colorScheme, .dark)
@@ -119,21 +122,6 @@ struct NeonButtonStyle: ButtonStyle {
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .background(Theme.accentFill.opacity(configuration.isPressed ? 0.8 : 1), in: .rect(cornerRadius: 7))
-            .contentShape(.rect(cornerRadius: 7))
-            .hoverHighlight(cornerRadius: 7)   // COMFORT 21: it lights up under the pointer
-    }
-}
-
-/// The secondary button beside it: Nattblå text in a Nattblå frame, so only the default one is filled.
-struct OutlineButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Theme.accent)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(Theme.panel.opacity(configuration.isPressed ? 0.6 : 1), in: .rect(cornerRadius: 7))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Theme.accent, lineWidth: 1))
             .contentShape(.rect(cornerRadius: 7))
             .hoverHighlight(cornerRadius: 7)   // COMFORT 21: it lights up under the pointer
     }

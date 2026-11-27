@@ -9092,6 +9092,23 @@
         }
       }
     },
+    "splash.copyHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the line for your agent (⇧⌘C)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera raden till din agent (⇧⌘C)"
+          }
+        }
+      }
+    },
     "splash.heading": {
       "extractionState": "manual",
       "localizations": {
