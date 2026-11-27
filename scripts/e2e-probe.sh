@@ -13,6 +13,9 @@
 # of the guest's exact pid go into the folder, then what grew between them, by class, and for a class that clearly
 # leads its allocation sites (malloc_history). Read-only tools on the guest's own process (it has get-task-allow;
 # they carry Apple's task-port read entitlement): no prompt, nothing attached.
+# DROMMER_PROBE_STACKS=full: MallocStackLogging=1 instead of lite, which also records the purgeable zone's blocks (lite
+# left the 3.7 MB picture-sized blocks without stacks); their stacks go to s<n>-picture-blocks.txt.
+# DROMMER_PROBE_SIZES="250": only these talks (default "10 250").
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -113,10 +116,10 @@ if lead and total and lead[0] / total >= 0.4:
     print("LEADER " + lead[2].split()[0])
 PY3
   }
-  LAUNCH_ENV=(MallocStackLogging=lite)
+  if [[ "${DROMMER_PROBE_STACKS:-lite}" == full ]]; then LAUNCH_ENV=(MallocStackLogging=1); else LAUNCH_ENV=(MallocStackLogging=lite); fi
   SMALL="$TALKDIR/Ten Invented Slides.drommer"; make_small "$SMALL"
-  for spec in "10|$SMALL" "250|$TALK"; do
-    n=${spec%%|*}; talk=${spec#*|}
+  for n in ${=DROMMER_PROBE_SIZES:-10 250}; do
+    if [[ $n == 10 ]]; then talk=$SMALL; else talk=$TALK; fi
     launch -DrommerTestHitchMeter YES; findport || exit 1
     in_front
     open_talk "$talk" "$n"; sleep 2
@@ -138,6 +141,16 @@ PY3
       malloc_history "$PID" -callTree -invert -consolidateAllBySymbol ${pattern[@]} 2>&1 | head -400 > "$HEAPDIR/s$n-$leader-callTree.txt" || true
       malloc_history "$PID" -allBySize 2>&1 | head -3000 > "$HEAPDIR/s$n-allBySize.txt" || true
     fi
+    # The picture-sized blocks (3.5–3.8 MB a call) with their stacks, one frame a line.
+    malloc_history "$PID" -allBySize 2>/dev/null | python3 -I -c '
+import re, sys
+for line in sys.stdin:
+    m = re.match(r"(\d+) calls? for (\d+) bytes: (.*)", line)
+    if m and 3_500_000 <= int(m.group(2)) / int(m.group(1)) <= 3_800_000:
+        print(m.group(1), "x", int(m.group(2)) // int(m.group(1)), "bytes")
+        for f in m.group(3).split(" | "): print("   ", f.strip())
+        print()' > "$HEAPDIR/s$n-picture-blocks.txt" || true
+    say "$n slides: picture-sized blocks with stacks: $(grep -c ' x ' "$HEAPDIR/s$n-picture-blocks.txt" 2>/dev/null || echo 0) groups ($HEAPDIR/s$n-picture-blocks.txt)"
     quitapp >/dev/null
   done
   rm -rf "$TALKDIR"; sleep 1
