@@ -1,0 +1,40 @@
+#!/bin/zsh
+# Commit only what the tests saw (Jämmer's gate item, the-apps COMFORT.md 4f051b7):
+#   scripts/commit.sh -F message.txt        (or any `git commit` arguments; stage what you commit first)
+# At the start a marker file is made and the tree's content is hashed (every tracked file and every new file git
+# doesn't ignore, plus the index). Then scripts/test.sh runs. The commit is refused if any of those files has a newer
+# mtime than the marker, or if the hash differs at the end: a change made during the run is caught, also one made and
+# undone again (its mtime stays new).
+# COMMIT_GATE_TEST_CMD replaces scripts/test.sh, for the gate's own self-test (scripts/check-commit-gate.zsh).
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+mount | grep -q ' on /Volumes/disk ' || { echo "commit: /Volumes/disk isn't mounted" >&2; exit 1; }
+
+files() { git ls-files -z --cached --others --exclude-standard; }
+tree_hash() {
+  { files | xargs -0 shasum 2>/dev/null; git diff --cached --binary; } | shasum | cut -c1-40
+}
+marker=$(mktemp -t commit-gate)
+trap 'rm -f "$marker"' EXIT
+sleep 1   # the marker's mtime strictly before any change the run could make
+start=$(tree_hash)
+
+if [[ -n "${COMMIT_GATE_TEST_CMD:-}" ]]; then
+  zsh -c "$COMMIT_GATE_TEST_CMD" || { echo "commit: the tests failed; nothing committed" >&2; exit 1; }
+else
+  scripts/test.sh || { echo "commit: scripts/test.sh failed; nothing committed" >&2; exit 1; }
+fi
+
+changed=()
+while IFS= read -r -d '' f; do
+  [[ -e "$f" && "$f" -nt "$marker" ]] && changed+=("$f")
+done < <(files)
+end=$(tree_hash)
+if (( ${#changed} )); then
+  echo "commit: refused: changed during the test run: ${changed[*]}" >&2; exit 1
+fi
+if [[ "$end" != "$start" ]]; then
+  echo "commit: refused: the tree is not the one the tests saw (hash $start → $end)" >&2; exit 1
+fi
+[[ -n "${COMMIT_GATE_TEST_CMD:-}" && -n "${COMMIT_GATE_DRY:-}" ]] && { echo "commit: the gate passed (dry run, nothing committed)"; exit 0; }
+git commit "$@"
