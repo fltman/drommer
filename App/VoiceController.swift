@@ -278,7 +278,7 @@ final class VoiceController {
     /// The text model, when there is a key and the person has accepted that text goes to the provider.
     private func model() -> TextModel? {
         guard TextNotice.accepted(Provider.openRouter.id), let key = Keys.read(Provider.openRouter.id), !key.isEmpty else { return nil }
-        let id = UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel
+        let id = UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? "")
         return OpenRouterModel(model: id, key: key) { r in
             let (d, resp) = try await URLSession.shared.data(for: r)
             guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }

@@ -372,7 +372,7 @@ final class SMSController {
         let ready: (key: String, talk: Talk, model: String)? = await MainActor.run {
             guard let key = Keys.read(Provider.openRouter.id), !key.isEmpty, TextNotice.accepted(Provider.openRouter.id),
                   let talk = SMSController.shared.talk else { return nil }
-            return (key, talk, UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel)
+            return (key, talk, UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? ""))
         }
         guard let ready else { return nil }
         let model = OpenRouterModel(model: ready.model, key: ready.key, send: { r in try await TalkDocument.send(r) })

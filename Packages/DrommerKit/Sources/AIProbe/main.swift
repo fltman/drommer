@@ -16,7 +16,7 @@ let send: @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse) = { r i
     let (d, resp) = try await URLSession.shared.data(for: r)
     return (d, resp as! HTTPURLResponse)
 }
-let modelID = Provider.openRouter.defaultTextModel
+let modelID = Provider.openRouter.defaultTextModel ?? "google/gemini-3.5-flash-lite"
 let text = OpenRouterModel(model: modelID, key: key, send: send)
 var failures = 0
 @MainActor func report(_ name: String, _ ok: Bool, _ detail: String) {

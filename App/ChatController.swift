@@ -63,7 +63,7 @@ final class ChatController {
         canceled = flag
         let talk = doc.model.talk
         let language = talk.settings.language
-        let model = OpenRouterToolModel(model: UserDefaults.standard.string(forKey: "ChatModel") ?? Provider.openRouter.defaultTextModel, key: key) { r in try await TalkDocument.send(r) }
+        let model = OpenRouterToolModel(model: UserDefaults.standard.string(forKey: "ChatModel") ?? (Provider.openRouter.defaultTextModel ?? ""), key: key) { r in try await TalkDocument.send(r) }
         // Made here and handed over, never shared: the JSON isn't Sendable, nothing else holds it.
         nonisolated(unsafe) let operations = EditorChat.operationTools(Operations.all.map { ($0.name, $0.description, $0.params.json) })
         let readers = ChatReaders.app(library: LibraryController.shared.library, archive: ArchiveAccess.archive)

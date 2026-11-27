@@ -285,7 +285,7 @@ final class AppAgentHost: AgentHost {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
         guard let key = doc.openRouterKey else { throw EditError("paid_not_allowed", "No OpenRouter key is saved in Drömmer.") }
         guard let data = doc.model.talk.content(of: slide)?.media?.assetID.flatMap(doc.imageData(for:)) else { throw EditError("not_an_image", "That slide doesn't show a picture.") }
-        let model = UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel
+        let model = UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? "")
         handle.requestLeft()
         let text: String
         do throws(AIError) { text = try await ImageAI.describe(data, language: doc.model.talk.settings.language, model: model, key: key, send: TalkDocument.send) }

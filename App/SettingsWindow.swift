@@ -53,7 +53,7 @@ struct ServicesTab: View {
     @State private var draft = ""
     @State private var saved = Keys.has(Provider.openRouter.id)
     @State private var accepted = TextNotice.accepted(Provider.openRouter.id)
-    @State private var model = UserDefaults.standard.string(forKey: "TextModel") ?? Provider.openRouter.defaultTextModel
+    @State private var model = UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? "")
     @State private var problem: String?
 
     var body: some View {

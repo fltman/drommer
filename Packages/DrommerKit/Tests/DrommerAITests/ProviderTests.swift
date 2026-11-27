@@ -1,0 +1,159 @@
+import Foundation
+import Testing
+@testable import DrommerAI
+
+/// The providers from the one register (PROVIDERS rules 1–3), each adapter against answers in its provider's documented
+/// form (read 2026-11-27). Injected: no key in the environment, nothing leaves the Mac, nothing paid.
+@Suite struct ProviderTests {
+    /// Records each request and answers with the given JSON.
+    final class Wire: @unchecked Sendable {
+        var requests: [URLRequest] = []
+        var answers: [Any]
+        var status = 200
+        init(_ answers: Any...) { self.answers = answers }
+        var send: Send {
+            { [self] r in
+                requests.append(r)
+                let a = answers.isEmpty ? [String: Any]() : answers.removeFirst()
+                return (try JSONSerialization.data(withJSONObject: a), HTTPURLResponse(url: r.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+            }
+        }
+        func body(_ i: Int = 0) -> [String: Any] { (try? JSONSerialization.jsonObject(with: requests[i].httpBody ?? Data())) as? [String: Any] ?? [:] }
+    }
+
+    @Test func theRegisterFollowsTheSeriesList() {
+        let ids = Provider.all.map(\.id)
+        #expect(ids == ["openrouter", "openai", "anthropic", "xai", "google", "berget", "grunden", "fal"])
+        #expect(!ids.contains("hedra"), "Hedra waits for Anders (its API terms)")
+        #expect(!ids.contains("ollama"), "a local server only after Drömmer's own evaluation (rule 6)")
+        for p in Provider.all {
+            if p.serves.contains(.text) { #expect(p.textAdapter != nil && p.defaultTextModel != nil, "\(p.id) has no text adapter or default") }
+            if p.serves.contains(.image) { #expect(p.imageAdapter != nil && p.defaultImageModel != nil, "\(p.id) has no image adapter or default") }
+            #expect(p.baseURL.hasPrefix("https://"), "\(p.id): cloud over https")
+            #expect(p.termsKey == "terms.\(p.id)")
+        }
+        #expect(Provider.all.filter(\.triedWithRealCall).map(\.id) == ["openrouter"], "only what a real call from Drömmer has worked for")
+        #expect(Provider.forImages.map(\.id) == ["openrouter", "openai", "google", "fal"])
+    }
+
+    @Test func chatCompletionsWithJSONMode() async throws {
+        let w = Wire(["choices": [["message": ["content": #"{"ok":true}"#]]]])
+        let m = try #require(Provider.berget.textModel("zai-org/GLM-5.3-Flash", key: "k", send: w.send))
+        #expect(try await m.completeJSON(system: "S", user: "U", maxTokens: 50) == #"{"ok":true}"#)
+        #expect(w.requests[0].url?.absoluteString == "https://api.berget.ai/v1/chat/completions")
+        #expect(w.requests[0].value(forHTTPHeaderField: "Authorization") == "Bearer k")
+        #expect((w.body()["response_format"] as? [String: Any])?["type"] as? String == "json_object")
+    }
+
+    @Test func withoutJSONModeTheObjectIsCutOutOfTheAnswer() async throws {
+        let w = Wire(["choices": [["message": ["content": "Here you are:\n```json\n{\"ok\": 1}\n```"]]]])
+        let m = try #require(Provider.grunden.textModel("deepseek-v4.1-flash-1017", key: "k", send: w.send))
+        #expect(try await m.completeJSON(system: "S", user: "U", maxTokens: 50) == #"{"ok": 1}"#)
+        #expect(w.body()["response_format"] == nil, "Grunden documents no response_format")
+        #expect(w.body()["reasoning_effort"] as? String == "low", "omitted means max")
+        #expect(((w.body()["messages"] as? [[String: Any]])?.first?["content"] as? String)?.contains("JSON") == true)
+    }
+
+    @Test func chatCompletionsToolCalls() async throws {
+        let call: [String: Any] = ["id": "c1", "type": "function", "function": ["name": "slide_add", "arguments": #"{"fields":{"title":"A"}}"#]]
+        let w = Wire(["choices": [["message": ["content": "", "tool_calls": [call]]]]])
+        let m = try #require(Provider.google.toolModel("gemini-3.5-flash-lite", key: "k", send: w.send))
+        let reply = try await m.complete(messages: [["role": "user", "content": "Add A"]], tools: [["type": "function", "function": ["name": "slide_add", "parameters": ["type": "object"]]]])
+        #expect(reply.toolCalls == [ToolCall(id: "c1", name: "slide_add", arguments: #"{"fields":{"title":"A"}}"#)])
+        #expect(w.requests[0].url?.absoluteString == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
+        #expect(w.body()["tool_choice"] as? String == "auto")
+        let o = Wire(["choices": [["message": ["content": "ok"]]]])
+        _ = try await Provider.ollama.toolModel("qwen3", key: "", send: o.send)!.complete(messages: [], tools: [["type": "function", "function": ["name": "x"]]])
+        #expect(o.body()["tool_choice"] == nil, "Ollama: tool_choice isn't supported")
+        #expect(o.requests[0].value(forHTTPHeaderField: "Authorization") == nil)
+    }
+
+    @Test func responsesForOpenAIAndXAI() async throws {
+        let w = Wire(["output": [["type": "message", "content": [["type": "output_text", "text": #"{"a":1}"#]]]]])
+        let m = try #require(Provider.openAI.textModel("gpt-6.2-astra", key: "k", send: w.send))
+        #expect(try await m.completeJSON(system: "S", user: "U", maxTokens: 40) == #"{"a":1}"#)
+        let b = w.body()
+        #expect(w.requests[0].url?.absoluteString == "https://api.openai.com/v1/responses")
+        #expect(b["store"] as? Bool == false, "stateless: nothing kept at the provider for us")
+        #expect(((b["text"] as? [String: Any])?["format"] as? [String: Any])?["type"] as? String == "json_object")
+        #expect((b["instructions"] as? String)?.contains("JSON") == true, "json_object needs the word JSON")
+
+        let call: [String: Any] = ["type": "function_call", "call_id": "fc1", "name": "slide_add", "arguments": #"{"x":1}"#]
+        let x = Wire(["output": [call]])
+        let history: [[String: Any]] = [
+            ["role": "system", "content": "Sys"], ["role": "user", "content": "Hi"],
+            ["role": "assistant", "content": "", "tool_calls": [["id": "fc0", "type": "function", "function": ["name": "talk_read", "arguments": "{}"]]]],
+            ["role": "tool", "tool_call_id": "fc0", "content": "{\"slides\":0}"],
+        ]
+        let reply = try await Provider.xAI.toolModel("grok-4.7", key: "k", send: x.send)!.complete(messages: history, tools: [["type": "function", "function": ["name": "slide_add", "description": "d", "parameters": ["type": "object"]]]])
+        #expect(reply.toolCalls == [ToolCall(id: "fc1", name: "slide_add", arguments: #"{"x":1}"#)])
+        let xb = x.body()
+        #expect(x.requests[0].url?.absoluteString == "https://api.x.ai/v1/responses")
+        #expect(xb["instructions"] as? String == "Sys")
+        let input = xb["input"] as? [[String: Any]] ?? []
+        #expect(input.map { ($0["type"] as? String) ?? ($0["role"] as? String) ?? "" } == ["user", "function_call", "function_call_output"])
+        #expect(input.last?["call_id"] as? String == "fc0")
+        #expect(((xb["tools"] as? [[String: Any]])?.first)?["name"] as? String == "slide_add", "tools flattened to Responses' shape")
+    }
+
+    @Test func anthropicMessages() async throws {
+        let w = Wire(["content": [["type": "text", "text": "Sure: {\"ok\":true}"]]])
+        let m = try #require(Provider.anthropic.textModel("claude-sonnet-5-5", key: "k", send: w.send))
+        #expect(try await m.completeJSON(system: "S", user: "U", maxTokens: 40) == #"{"ok":true}"#)
+        #expect(w.requests[0].url?.absoluteString == "https://api.anthropic.com/v1/messages")
+        #expect(w.requests[0].value(forHTTPHeaderField: "anthropic-version") == "2026-10-21")
+        #expect(w.requests[0].value(forHTTPHeaderField: "Authorization") == "Bearer k")
+        let b = w.body()
+        #expect(b["temperature"] == nil && b["top_p"] == nil, "removed on 2026-10-21: a 400")
+        #expect((b["system"] as? String)?.hasPrefix("S") == true && b["max_tokens"] as? Int == 40)
+
+        let use: [String: Any] = ["type": "tool_use", "id": "tu1", "name": "slide_add", "input": ["fields": ["title": "B"]]]
+        let t = Wire(["content": [["type": "text", "text": "Adding."], use], "stop_reason": "tool_use"])
+        let history: [[String: Any]] = [
+            ["role": "system", "content": "Sys"], ["role": "user", "content": "Hi"],
+            ["role": "assistant", "content": "Reading", "tool_calls": [
+                ["id": "a", "type": "function", "function": ["name": "talk_read", "arguments": "{}"]],
+                ["id": "b", "type": "function", "function": ["name": "library_search", "arguments": #"{"q":"x"}"#]]]],
+            ["role": "tool", "tool_call_id": "a", "content": "1"], ["role": "tool", "tool_call_id": "b", "content": "2"],
+        ]
+        let reply = try await Provider.anthropic.toolModel("claude-sonnet-5-5", key: "k", send: t.send)!.complete(messages: history, tools: [["type": "function", "function": ["name": "slide_add", "parameters": ["type": "object"]]]])
+        #expect(reply.text == "Adding.")
+        #expect(reply.toolCalls.first?.id == "tu1" && reply.toolCalls.first?.name == "slide_add")
+        #expect(reply.toolCalls.first?.arguments.contains("\"title\":\"B\"") == true, "the input object as JSON text")
+        let msgs = t.body()["messages"] as? [[String: Any]] ?? []
+        #expect(msgs.map { $0["role"] as? String ?? "" } == ["user", "assistant", "user"], "both results in one user message")
+        let results = msgs.last?["content"] as? [[String: Any]] ?? []
+        #expect(results.map { $0["type"] as? String ?? "" } == ["tool_result", "tool_result"])
+        #expect(results.map { $0["tool_use_id"] as? String ?? "" } == ["a", "b"])
+        #expect(((msgs[1]["content"] as? [[String: Any]])?.last?["input"] as? [String: Any])?["q"] as? String == "x")
+        #expect(((t.body()["tools"] as? [[String: Any]])?.first)?["input_schema"] != nil)
+    }
+
+    @Test func errorsAreTheProvidersOwnWords() async {
+        let w = Wire(["type": "error", "error": ["type": "overloaded_error", "message": "Overloaded"]])
+        w.status = 529
+        await #expect(throws: AIError(.http, "Anthropic: Overloaded")) {
+            _ = try await Provider.anthropic.textModel("m", key: "k", send: w.send)!.completeJSON(system: "", user: "", maxTokens: 1)
+        }
+        let o = Wire(["error": "model 'x' not found"])
+        o.status = 404
+        await #expect(throws: AIError(.http, "Ollama: model 'x' not found")) {
+            _ = try await Provider.ollama.textModel("x", key: "", send: o.send)!.completeJSON(system: "", user: "", maxTokens: 1)
+        }
+        let n = Wire()
+        await #expect(throws: AIError(.noKey, "Add a xAI key in Settings.")) {
+            _ = try await Provider.xAI.textModel("grok-4.7", key: "", send: n.send)!.completeJSON(system: "", user: "", maxTokens: 1)
+        }
+        #expect(n.requests.isEmpty, "without a key nothing is sent")
+    }
+
+    @Test func modelListsComeFromEachProvidersListEndpoint() async throws {
+        let b = Wire(["data": [["id": "zai-org/GLM-5.3-Flash", "model_type": "text"], ["id": "some/embedder", "model_type": "embedding"]]])
+        #expect(try await Provider.berget.models(key: nil, send: b.send) == ["zai-org/GLM-5.3-Flash"])
+        #expect(b.requests[0].value(forHTTPHeaderField: "Authorization") == nil, "Berget's list is public: no key sent")
+        let a = Wire(["data": [["id": "claude-sonnet-5-5", "type": "model"], ["id": "claude-haiku-5-5", "type": "model"]], "has_more": false])
+        #expect(try await Provider.anthropic.models(key: "k", send: a.send) == ["claude-haiku-5-5", "claude-sonnet-5-5"])
+        #expect(a.requests[0].value(forHTTPHeaderField: "anthropic-version") == "2026-10-21")
+        await #expect(throws: AIError.self) { _ = try await Provider.openAI.models(key: nil, send: Wire().send) }
+    }
+}
