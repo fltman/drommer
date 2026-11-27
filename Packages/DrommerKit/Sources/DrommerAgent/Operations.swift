@@ -335,7 +335,13 @@ public enum Operations {
         "cmd+s", "cmd+shift+s", "cmd+p", "cmd+z", "cmd+shift+z", "cmd+x", "cmd+c", "cmd+v", "cmd+a", "cmd+f", "cmd+g",
         "cmd+shift+g", "cmd+e", "cmd+j", "cmd+t", "cmd+shift+slash", "cmd+space", "cmd+tab", "cmd+grave", "cmd+option+esc",
         "cmd+shift+3", "cmd+shift+4", "cmd+shift+5", "cmd+control+q",
+        // Find Next/Previous, Use Selection for Find, Jump to Selection (above), and the Dock's Show/Hide (Flimmer K2a).
+        "cmd+option+d",
     ]
+
+    /// Keys a view takes by itself (the list, a field, the presenter): never a menu's key equivalent without ⌘, ⌥ or ⌃,
+    /// or the menu would take them from the view (Flimmer K2a).
+    public static let viewKeys: Set<String> = [" ", "\u{8}", "\u{7F}", "\u{F700}", "\u{F701}", "\u{F702}", "\u{F703}", "\r", "\t", "\u{1B}"]
 
     public static func shortcutName(_ c: Command) -> String? {
         guard let key = c.key else { return nil }

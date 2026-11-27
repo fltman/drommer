@@ -299,23 +299,32 @@ public enum AgentRouter {
             }
             return .json(answer)
         case let p where p.count >= 4 && p[0] == "api" && p[1] == "v1" && p[2] == "documents":
-            guard let doc = host.openDocuments.first(where: { $0.agentID.caseInsensitiveCompare(p[3]) == .orderedSame }) else {
-                throw .notFound("No open talk with id \(p[3]). GET /api/v1/documents lists them.")
+            // The series' order of refusals (SIBLINGS 0e3ae19; Flimmer K2a, the-apps COMFORT 706a66d): the request's own
+            // shape (method, query, body, schema) first, then the open talk and what the request points at in it, then
+            // what is missing (a key), and the price allowances last. So the talk is looked up only once the request
+            // is well-formed: a wrong request to a closed talk is told what is wrong with the request.
+            let found = host.openDocuments.first(where: { $0.agentID.caseInsensitiveCompare(p[3]) == .orderedSame })
+            let pathID = p[3]
+            func open() throws(APIError) -> AgentDocument {
+                guard let found else { throw .notFound("No open talk with id \(pathID). GET /api/v1/documents lists them.") }
+                return found
             }
             switch Array(p.dropFirst(4)) {
             case []:
                 try only("GET"); try noQuery()
+                let doc = try open()
                 var d = summary(doc, host: host)
                 d["talk"] = talkJSON(doc.talk)
                 return .json(["document": d])
             case ["steps"]:
                 try only("POST"); try noQuery()
-                return try steps(r.body, doc: doc, host: host, requester: requester)
+                return try steps(r.body, open: open, host: host, requester: requester)
             case ["undo"]:
                 try only("POST"); try noQuery()
                 if !r.body.isEmpty, !(try jsonObject(r.body)).filter({ $0.key != Schema.rationale }).isEmpty {
                     throw .badRequest("Undo takes no body (only \"rationale\").")
                 }
+                let doc = try open()
                 guard let name = doc.undoLast() else { throw .conflict("There is nothing to undo in this talk.") }
                 return .json(["undone": name, "document": summary(doc, host: host)])
             case ["redo"]:
@@ -323,14 +332,16 @@ public enum AgentRouter {
                 if !r.body.isEmpty, !(try jsonObject(r.body)).filter({ $0.key != Schema.rationale }).isEmpty {
                     throw .badRequest("Redo takes no body (only \"rationale\").")
                 }
+                let doc = try open()
                 guard let name = doc.redoLast() else { throw .conflict("There is nothing to redo in this talk.") }
                 return .json(["redone": name, "document": summary(doc, host: host)])
             case ["captions-transcription"]:
                 try only("POST"); try noQuery()
                 let body = try jsonObject(r.body)
                 guard let op = Operations.endpoints.first(where: { $0.name == "captions_transcribe" }) else { throw .notFound("No captions.") }
-                var checked = body; checked["id"] = doc.agentID
+                var checked = body; checked["id"] = pathID
                 do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
+                let doc = try open()
                 guard let slide = UUID(uuidString: body["slide"] as? String ?? ""), let content = doc.talk.content(of: slide) else {
                     throw .notFound("No slide \(body["slide"] as? String ?? "") in this talk.")
                 }
@@ -359,8 +370,9 @@ public enum AgentRouter {
                 let generate = p.last == "image-generation"
                 let body = try jsonObject(r.body)
                 guard let op = Operations.endpoints.first(where: { $0.name == (generate ? "generate_image" : "describe_image") }) else { throw .notFound("No such call.") }
-                var checked = body; checked["id"] = doc.agentID
+                var checked = body; checked["id"] = pathID
                 do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
+                let doc = try open()
                 // The series' order (SIBLINGS 0e3ae19): schema and what the request points at first, then requirements,
                 // then price; nothing runs before all of them pass.
                 guard let slide = UUID(uuidString: body["slide"] as? String ?? ""), let content = doc.talk.content(of: slide) else {
@@ -395,6 +407,7 @@ public enum AgentRouter {
                 return .json(["job": host.jobs.read(id) ?? [:]], status: 202)
             case let rest where rest.count == 2 && rest[0] == "media":
                 try only("GET"); try noQuery()
+                let doc = try open()
                 guard let asset = doc.talk.asset(rest[1]), let data = doc.mediaBytes(asset.id) else {
                     throw .notFound("No media \(rest[1]) in this talk. GET /api/v1/documents/\(doc.agentID) lists its assets.")
                 }
@@ -405,11 +418,12 @@ public enum AgentRouter {
                 guard let op = Operations.endpoints.first(where: { $0.name == "slide_from_library" }) else { throw .notFound("No library.") }
                 // `id` is the path's; the body names the library slide and where it goes.
                 if body["id"] != nil { throw .badRequest("The document's id goes in the path, not the body.") }
-                var checked = body; checked["id"] = doc.agentID
+                var checked = body; checked["id"] = pathID
                 do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
                 guard let libraryID = UUID(uuidString: body["library"] as? String ?? "") else { throw .badRequest("library isn't an id.") }
                 let placement: Placement
                 do { placement = try Operations.placement(Params(body)) } catch { throw .badRequest(error.description) }
+                let doc = try open()
                 let newID = UUID()
                 do { try host.placeFromLibrary(libraryID, in: doc, placement: placement, newID: newID, requestedBy: requester) } catch {
                     throw APIError(error.code == "not_found" ? 404 : 422, error.code == "not_found" ? "not_found" : "step_failed", error.message, reason: error.code)
@@ -419,8 +433,9 @@ public enum AgentRouter {
                 try only("POST"); try noQuery()
                 let body = r.body.isEmpty ? [:] : try jsonObject(r.body)
                 guard let op = Operations.endpoints.first(where: { $0.name == "handout_export" }) else { throw .notFound("No handout.") }
-                var checked = body; checked["id"] = doc.agentID
+                var checked = body; checked["id"] = pathID
                 do { try op.params.check(checked, topLevel: true) } catch { throw .badRequest(error.description) }
+                let doc = try open()
                 let options = Handout.Options(language: body["language"] as? String ?? doc.talk.settings.language,
                                               includeSummary: body["includeSummary"] as? Bool ?? false)
                 if body["format"] as? String == "pdf" {
@@ -442,6 +457,7 @@ public enum AgentRouter {
                 if type.hasPrefix("application/json") || type.hasPrefix("text/") {
                     throw APIError(415, "unsupported_media_type", "Send the file's raw bytes (Content-Type image/…, video/… or application/octet-stream), not JSON.")
                 }
+                let doc = try open()
                 do {
                     let asset = try doc.addMedia(r.body, name: r.query["name"] ?? "", requestedBy: requester)
                     return .json(["asset": json(asset) ?? [:]], status: 201)
@@ -474,7 +490,7 @@ public enum AgentRouter {
 
     // MARK: Steps
 
-    static func steps(_ body: Data, doc: AgentDocument, host: AgentHost, requester: String?) throws(APIError) -> Response {
+    static func steps(_ body: Data, open: () throws(APIError) -> AgentDocument, host: AgentHost, requester: String?) throws(APIError) -> Response {
         let obj = try jsonObject(body)
         if let stray = obj.keys.sorted().first(where: { !["steps", "allowPaid", "allowUnknownPrice", Schema.rationale].contains($0) }) {
             throw .badRequest("A steps request has no field \"\(stray)\". It takes: steps, allowPaid, allowUnknownPrice, rationale.")
@@ -486,12 +502,8 @@ public enum AgentRouter {
             throw .badRequest("Send {\"steps\": [{\"op\": \"…\", \"params\": {…}}]}. GET /api/v1/operations lists the ops.")
         }
         guard raw.count <= 500 else { throw .badRequest("At most 500 steps per request.") }
-        // Every step is checked and turned into edits against the talk as the steps before it left it; nothing
-        // changes until all of them pass, and then they are one undo step.
-        var talk = doc.talk
-        var edits: [TalkEdit] = []
-        var applied: [[String: Any]] = []
-        var names: [String] = []
+        // Each step's shape and schema first, all of them, before the talk is looked up (the series' order).
+        var parsed: [(op: Operation, name: String, params: [String: Any])] = []
         for (i, item) in raw.enumerated() {
             guard let step = item as? [String: Any], let name = step["op"] as? String else { throw APIError(400, "bad_request", "Step \(i) needs an \"op\".", step: i) }
             if let stray = step.keys.sorted().first(where: { !["op", "params", Schema.rationale].contains($0) }) {
@@ -504,6 +516,19 @@ public enum AgentRouter {
             guard let params = (step["params"] ?? [String: Any]()) as? [String: Any] else {
                 throw APIError(400, "bad_request", "Step \(i): \"params\" must be an object.", step: i)
             }
+            do { try op.params.check(params, topLevel: true) } catch {
+                throw APIError(400, "bad_request", "Step \(i) (\(name)): \(error.description)", step: i)
+            }
+            parsed.append((op, name, params))
+        }
+        let doc = try open()
+        // Every step is checked and turned into edits against the talk as the steps before it left it; nothing
+        // changes until all of them pass, and then they are one undo step.
+        var talk = doc.talk
+        var edits: [TalkEdit] = []
+        var applied: [[String: Any]] = []
+        var names: [String] = []
+        for (i, (op, name, params)) in parsed.enumerated() {
             let made: (edits: [TalkEdit], created: UUID?)
             do { made = try Operations.edits(for: op, params: params, talk: talk) } catch {
                 throw APIError(400, "bad_request", "Step \(i) (\(name)): \(error.description)", step: i)

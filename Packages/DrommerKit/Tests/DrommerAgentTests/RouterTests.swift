@@ -574,6 +574,60 @@ struct Client {
         #expect(c.call("POST", "/api/v1/documents/\(id)/captions-transcription", json: ["slide": empty]).status == 422)
     }
 
+    /// The series' order of refusals (Flimmer K2a, the-apps COMFORT 706a66d): schema, then the open talk and what the
+    /// request points at, then what is missing (the key), then allowPaid, then allowUnknownPrice. Each condition alone,
+    /// then each with the next one also failing: the earlier one is the answer.
+    @Test func refusalsComeInTheSeriesOrderOneConditionAtATime() {
+        let c = Client()
+        let id = c.newTalk()
+        let png = c.call("POST", "/api/v1/documents/\(id)/media?name=dot.png", body: tinyPNG, headers: ["content-type": "image/png"])
+        let asset = (png.object!["asset"] as! [String: Any])["id"] as! String
+        let pictured = UUID().uuidString, plain = UUID().uuidString
+        _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [
+            ["op": "slide_add", "params": ["id": pictured, "fields": ["title": "Dot", "media": ["kind": "image", "asset": asset]]]],
+            ["op": "slide_add", "params": ["id": plain, "fields": ["title": "No picture"]]],
+        ]])
+        let closed = UUID().uuidString
+        func describe(talk: String = id, slide: String = pictured, extra: [String: Any] = [:], paid: Bool = true, unknown: Bool = true, key: Bool = true) -> (Int, String, String) {
+            c.host.hasPaidImageKey = key
+            var body: [String: Any] = ["slide": slide]
+            if paid { body["allowPaid"] = true }
+            if unknown { body["allowUnknownPrice"] = true }
+            for (k, v) in extra { body[k] = v }
+            let r = c.call("POST", "/api/v1/documents/\(talk)/image-description", json: body)
+            let e = r.object?["error"] as? [String: Any]
+            return (r.status, e?["reason"] as? String ?? e?["code"] as? String ?? "", e?["message"] as? String ?? "")
+        }
+        // Alone.
+        #expect(describe(extra: ["colour": "red"]).0 == 400, "schema")
+        let notOpen = describe(talk: closed)
+        #expect(notOpen.0 == 404 && notOpen.2.contains("No open talk"), "the talk isn't open")
+        let noSlide = describe(slide: UUID().uuidString)
+        #expect(noSlide.0 == 404 && noSlide.2.contains("No slide"), "what it points at isn't there")
+        #expect(describe(slide: plain).1 == "not_an_image", "the slide has no picture")
+        let noKey = describe(key: false)
+        #expect(noKey.0 == 402 && noKey.2.contains("No OpenRouter key"), "what is missing: the key")
+        let notAllowed = describe(paid: false)
+        #expect(notAllowed.0 == 402 && notAllowed.1 == "paid_not_allowed" && !notAllowed.2.contains("No OpenRouter key"), "allowPaid")
+        #expect(describe(unknown: false).1 == "unknown_price", "allowUnknownPrice")
+        // With the next condition also failing: the earlier one answers.
+        #expect(describe(talk: closed, extra: ["colour": "red"]).0 == 400, "schema before the open talk")
+        #expect(describe(talk: closed, slide: UUID().uuidString).2.contains("No open talk"), "the talk before the slide")
+        #expect(describe(slide: UUID().uuidString, key: false).2.contains("No slide"), "the slide before the key")
+        #expect(describe(slide: plain, key: false).1 == "not_an_image", "the picture before the key")
+        #expect(describe(paid: false, key: false).2.contains("No OpenRouter key"), "the key before allowPaid")
+        #expect(describe(paid: false, unknown: false).1 == "paid_not_allowed", "allowPaid before allowUnknownPrice")
+        #expect(c.host.paidCalls.isEmpty, "nothing paid ran")
+        c.host.hasPaidImageKey = true
+        // Steps, captions and the handout: the request's own shape before the open talk too.
+        let badStep = c.call("POST", "/api/v1/documents/\(closed)/steps", json: ["steps": [["op": "slide_add", "params": ["fields": ["titel": "x"]]]]])
+        #expect(badStep.status == 400, "a step's schema before the open talk")
+        #expect(c.call("POST", "/api/v1/documents/\(closed)/steps", json: ["steps": [["op": "slide_add", "params": ["fields": ["title": "x"]]]]]).status == 404)
+        #expect(c.call("POST", "/api/v1/documents/\(closed)/captions-transcription", json: ["slide": plain, "engine": "loud"]).status == 400)
+        #expect(c.call("POST", "/api/v1/documents/\(closed)/handout", json: ["format": "doc"]).status == 400)
+        #expect(c.call("GET", "/api/v1/documents/\(closed)/steps").status == 405, "the method before the open talk")
+    }
+
     @Test func stoppingAPaidJobAfterItsRequestLeftMayHaveBeenCharged() async {
         let c = Client()
         c.host.holdPaid = true

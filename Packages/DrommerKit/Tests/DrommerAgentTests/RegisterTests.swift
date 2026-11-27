@@ -42,6 +42,17 @@ import Testing
         }
     }
 
+    /// macOS's own keys stay macOS's (⌘G, ⇧⌘G, ⌘E, ⌘J, ⌥⌘D), and a key a view takes by itself (space, the arrows,
+    /// ⌫) is never a menu command's without ⌘, ⌥ or ⌃ (Flimmer K2a, the-apps COMFORT 706a66d).
+    @Test func menusLeaveMacOSKeysAndViewKeysAlone() {
+        for k in ["cmd+g", "cmd+shift+g", "cmd+e", "cmd+j", "cmd+option+d"] { #expect(Operations.reservedShortcuts.contains(k), "\(k) isn't reserved") }
+        for c in Operations.commands {
+            guard let key = c.key, Operations.viewKeys.contains(key) else { continue }
+            #expect(c.modifiers.contains(.command) || c.modifiers.contains(.option) || c.modifiers.contains(.control),
+                    "\(c.id) takes a view's own key without ⌘, ⌥ or ⌃")
+        }
+    }
+
     /// Help › Agent Access (the splash with the line to copy) and Help › Agent Guide (GET /drommer) are register
     /// commands, as in the siblings; the palette is View › Command Palette… on ⌘K; nothing in the register takes
     /// ⇧⌘C, which is Copy in the splash.
