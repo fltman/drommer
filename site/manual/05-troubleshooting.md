@@ -16,7 +16,7 @@
 
 **SMS says the bridge answered HTTP 401 (or another number), or returned a web page.** The bridge's address in Settings › Phone is wrong or lacks its token. Drömmer tries again every five seconds while SMS is on.
 
-**SMS shows messages without an answer.** Answers need an OpenRouter key and your yes to text requests (asked the first time you use the chat or Translate). Without them the messages still show.
+**SMS shows messages without an answer.** Answers need a key for the text service you chose and your yes to text requests (asked the first time you use the chat or Translate). Without them the messages still show.
 
 **A film shows no captions.** The slide's captions are off, or the film has none yet: see [The stage](13-the-stage.md).
 

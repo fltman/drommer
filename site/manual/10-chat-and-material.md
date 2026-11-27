@@ -2,12 +2,12 @@
 
 ## Building with the chat
 
-The assistant opens on the right when you click the **Chat** chip at the top right, or press ⌘Return in the omnibar under the slide. At its top it says where it runs (OpenRouter and the model, or that no key is saved), and you type at the bottom. It builds and changes the talk with you: "Build a 20-minute talk from the brief, using slides from my library", "Add a slide with two subslides about the pilot", "Make the talk shorter". It uses the same operations as the window and agents, it can read your slide library and (when you have chosen it) your own LinkedIn posts, and everything it changes in one answer is **one step** in Edit › Undo, named *Changes by Chat*.
+The assistant opens on the right when you click the **Chat** chip at the top right, or press ⌘Return in the omnibar under the slide. At its top it says where it runs (the service and the model, or that no key is saved), and you type at the bottom. It builds and changes the talk with you: "Build a 20-minute talk from the brief, using slides from my library", "Add a slide with two subslides about the pilot", "Make the talk shorter". It uses the same operations as the window and agents, it can read your slide library and (when you have chosen it) your own LinkedIn posts, and everything it changes in one answer is **one step** in Edit › Undo, named *Changes by Chat*.
 
 - A change it proposes is checked as it comes; one that isn't allowed is refused and it is told why. Nothing changes until it is done, and then all of it or nothing.
 - **Stop** stops the chat; nothing it hadn't finished is changed, though a request that had already left may still be charged. If the answer had already come, its changes aren't made either: the chat says so and offers **Apply**, which makes them after all as one step (Edit › Undo takes them back). A message that couldn't be sent stays in the field.
 - Under each answer: what it actually did. A sentence with a number that can't be checked (not in your message, not in the talk) is held back, and the answer says so. If it claims a change that didn't happen, Drömmer shows its own line instead.
-- The chat uses OpenRouter with your own key. The first time, you are told what goes there: your messages, the talk's text and brief, and — when the chat looks in your archive — excerpts from your own LinkedIn posts. Never sound, never other people's posts or comments.
+- The chat uses the text service you chose in Settings › AI Services, with your own key. The first time with each service, you are told what goes there: your messages, the talk's text and brief, and — when the chat looks in your archive — excerpts from your own LinkedIn posts. Never sound, never other people's posts or comments.
 
 ## Material for your audience
 

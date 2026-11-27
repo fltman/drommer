@@ -132,6 +132,9 @@ public protocol AgentHost: AnyObject {
     func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data
     /// Long work agents follow at /api/v1/jobs.
     var jobs: JobBoard { get }
+    /// Per service from the register: whether a key is saved (never the key), what it serves, whether a real call has
+    /// worked, and which one the text features use (PROVIDERS rule 2: the agent API's key status).
+    var providerKeys: [String: Any] { get }
     /// Whether a key for the paid image and vision service is saved (OpenRouter, in the Keychain).
     var hasPaidImageKey: Bool { get }
     /// Generate Image for an agent: the image on the slide as one undo step; the new asset. Calls
@@ -606,7 +609,7 @@ public enum AgentRouter {
          "api": AgentAPI.version, "port": Int(port), "pid": Int(host.processID),
          "documents": host.openDocuments.count,
          "jobs": host.jobs.running.map { ["id": $0.id, "kind": $0.kind, "progress": $0.progress] as [String: Any] },
-         "providerKeys": [String: Any](), "linkJournal": ["entries": 0, "broken": 0]]
+         "providerKeys": host.providerKeys, "linkJournal": ["entries": 0, "broken": 0]]
     }
 
     static func librarySummary(_ e: LibrarySlide) -> [String: Any] {

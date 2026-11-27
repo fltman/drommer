@@ -261,6 +261,14 @@ final class AppAgentHost: AgentHost {
 
     var hasPaidImageKey: Bool { Keys.has(Provider.openRouter.id) }
 
+    /// The agent API's key status, from the register: saved or not, never the key itself.
+    var providerKeys: [String: Any] {
+        Dictionary(uniqueKeysWithValues: Provider.all.map { p in
+            (p.id, ["name": p.name, "saved": Keys.has(p.id), "serves": p.serves.map(\.rawValue).sorted(),
+                    "triedWithRealCall": p.triedWithRealCall, "usedForText": AIChoice.textProvider.id == p.id] as [String: Any])
+        })
+    }
+
     func generateImage(_ document: AgentDocument, slide: UUID, prompt: String, fromCurrent: Bool, handle: JobBoard.Handle) async throws(EditError) -> MediaAsset {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
         guard let key = doc.openRouterKey else { throw EditError("paid_not_allowed", "No OpenRouter key is saved in Drömmer.") }

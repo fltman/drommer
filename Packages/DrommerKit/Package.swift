@@ -25,7 +25,7 @@ let package = Package(
         .target(name: "DrommerSession", dependencies: ["DrommerCore"]),
         // The local agent API: parsing, security rules, the operation register, the router and the guide.
         // The relay's setup guide is served at GET /drommer/relay-setup: a copy of relay/README.md (scripts/check-relay.py).
-        .target(name: "DrommerAgent", dependencies: ["DrommerCore", "DrommerSession"], resources: [.copy("Resources/relay-setup.md")]),
+        .target(name: "DrommerAgent", dependencies: ["DrommerCore", "DrommerSession", "DrommerAI"], resources: [.copy("Resources/relay-setup.md")]),
         // What the audience sees: the stage scene, its media, backgrounds and transitions (SwiftUI, AVFoundation, WebKit).
         .target(name: "DrommerStage", dependencies: ["DrommerCore", "DrommerSession"],
                 linkerSettings: [.linkedFramework("AVFoundation"), .linkedFramework("WebKit"), .linkedFramework("CoreImage")]),
@@ -47,6 +47,6 @@ let package = Package(
         .testTarget(name: "DrommerStageTests", dependencies: ["DrommerStage", "DrommerCore", "DrommerSession"]),
         .testTarget(name: "DrommerCoreTests", dependencies: ["DrommerCore"]),
         .testTarget(name: "DrommerSessionTests", dependencies: ["DrommerSession", "DrommerCore"]),
-        .testTarget(name: "DrommerAgentTests", dependencies: ["DrommerAgent", "DrommerCore", "DrommerSession"]),
+        .testTarget(name: "DrommerAgentTests", dependencies: ["DrommerAgent", "DrommerCore", "DrommerSession", "DrommerAI"]),
     ]
 )

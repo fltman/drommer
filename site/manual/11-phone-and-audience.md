@@ -29,7 +29,7 @@ It needs your own **SMS bridge**: a service that receives the texts (for example
 
 While presenting, turn on **SMS** in the presenter window. The line beside it says what it is doing; **Skip** takes the current message down. Messages are only fetched while SMS is on and the stage isn't black, and the time a card shows stops while the stage is black. Each message is saved on your Mac before it is answered, so a crash never loses or repeats one.
 
-The answer is a text request to OpenRouter with your own key: the message and the talk's public material (titles, the second title lines, summaries, points), never your notes. Without a key, or before you have said yes to text requests, the messages show without an answer.
+The answer is a text request to the text service you chose, with your own key: the message and the talk's public material (titles, the second title lines, summaries, points), never your notes. Without a key, or before you have said yes to text requests, the messages show without an answer.
 
 ## AI credits
 

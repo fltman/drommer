@@ -21,6 +21,6 @@ Settings › Speech shows which engine would listen for each language, and why o
 
 ## Live analysis and rehearsing
 
-**Live Analysis** sends what you say (as text, never sound), the current and next slide's notes and the talk's brief to OpenRouter with your own key (Settings › AI Services). You are asked once; you can take it back in Settings. It is free of Drömmer and costs what OpenRouter charges your key.
+**Live Analysis** sends what you say (as text, never sound), the current and next slide's notes and the talk's brief to the text service you chose, with your own key (Settings › AI Services). You are asked once per service; you can take it back in Settings. It is free of Drömmer and costs what that service charges your key.
 
 With live analysis off, a limited rehearsal engine on this Mac suggests the next step when you say a slide's cue, or a transition phrase with one of its keywords. To rehearse without a microphone, type a line in **Type a line to rehearse**: it is treated as if you had said it, and marked as typed.

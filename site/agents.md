@@ -99,6 +99,22 @@ Errors are JSON: `{"error": {"code", "message"}}`, with `step` (its index) when 
 - Everything stays on this Mac.
 - Sibling apps call like any agent, with `X-Sibling: <slug>` added; the window shows "Requested by …". It gives no extra rights.
 
+## AI services
+
+Drömmer's AI features (live analysis, translation, suggestions, the editor chat, the phone's SMS answers; images below) run on the service the person chose in Settings › AI Services, with their own key from the Keychain. `GET /api/v1/status` has `providerKeys`: per service whether a key is saved (never the key), what it serves, whether a real call from Drömmer has worked, and which one the text features use. Keys are typed by the person in Settings: never ask for one or pass one on. A service with `"triedWithRealCall": false` is built from its documentation and not yet tried with a real call.
+
+| Service | Slug | Serves | Tried with a real call |
+|---|---|---|---|
+| OpenRouter | `openrouter` | image, text | yes |
+| OpenAI | `openai` | image, text | no: built from the documentation |
+| Anthropic | `anthropic` | text | no: built from the documentation |
+| xAI | `xai` | text | no: built from the documentation |
+| Google Gemini | `google` | image, text | no: built from the documentation |
+| Berget AI | `berget` | text | no: built from the documentation |
+| Grunden | `grunden` | text | no: built from the documentation |
+| fal | `fal` | image | no: built from the documentation |
+
+
 ## What Drömmer may need installed
 
 Nothing is needed to build or present a talk. Some features need one of these; `GET /api/v1/requirements` lists them with `installed` (true, false, or null when Drömmer can't tell). The API never downloads or installs anything: explain, and let the user do it.
@@ -164,6 +180,7 @@ The phone remote, audience polls and audience SMS need a small server the user r
 
 ## Changes
 
+- 2026-11-27: more AI services, from one register as in the other apps (OpenAI, Anthropic, xAI, Google Gemini, Berget, Grunden beside OpenRouter for text; fal for images): `GET /api/v1/status` fills `providerKeys`, and the guide lists the services.
 - 2026-11-27: a failed job's `error` has `reason` (the same word as its `code`), as an up-front refusal does. A call to a talk that isn't open is checked first for its own shape: a wrong request is answered `400`, not `404`.
 - 2026-11-25: `generate_image` and `describe_image`, paid, with `allowPaid` and `allowUnknownPrice`, as jobs.
 - 2026-11-25: `captions_transcribe`: a film's captions from Jämmer, as a job, for `captions_set`.

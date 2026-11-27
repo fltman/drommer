@@ -1,5 +1,6 @@
 import DrommerCore
 import DrommerSession
+import DrommerAI
 import Foundation
 import Testing
 @testable import DrommerAgent
@@ -111,6 +112,8 @@ final class FakeHost: AgentHost {
     let jobs = JobBoard()
     // Paid image work: a stub, never a real service, never a key.
     var hasPaidImageKey = true
+    var providerKeys: [String: Any] = ["openrouter": ["name": "OpenRouter", "saved": true, "serves": ["image", "text"], "triedWithRealCall": true, "usedForText": true],
+                                       "berget": ["name": "Berget AI", "saved": false, "serves": ["text"], "triedWithRealCall": false, "usedForText": false]]
     var paidCalls: [String] = []
     var holdPaid = false
     func generateImage(_ document: AgentDocument, slide: UUID, prompt: String, fromCurrent: Bool, handle: JobBoard.Handle) async throws(EditError) -> MediaAsset {
@@ -520,6 +523,18 @@ struct Client {
         let failed = c.call("GET", "/api/v1/jobs/\(busy)").object!["job"] as! [String: Any]
         #expect(failed["status"] as? String == "failed" && (failed["error"] as? [String: Any])?["code"] as? String == "busy", "Jämmer's reason comes through")
         #expect((failed["error"] as? [String: Any])?["reason"] as? String == "busy", "as error.reason too, as in an up-front refusal")
+    }
+
+    /// The agent API's key status from the register (PROVIDERS rule 2): saved or not, never a key; the guide lists the
+    /// same services.
+    @Test func statusSaysWhichServicesHaveAKeyAndTheGuideListsThem() {
+        let c = Client()
+        let keys = c.call("GET", "/api/v1/status").object?["providerKeys"] as? [String: [String: Any]] ?? [:]
+        #expect(keys["openrouter"]?["saved"] as? Bool == true && keys["berget"]?["saved"] as? Bool == false)
+        #expect(keys.values.allSatisfy { $0["key"] == nil && $0["value"] == nil }, "never the key itself")
+        let g = Guide.text(port: 9004, appVersion: "0.1.0")
+        for p in Provider.all { #expect(g.contains("`\(p.id)`"), "\(p.id) is missing from the guide") }
+        #expect(g.contains("providerKeys"))
     }
 
     @Test func paidImageWorkIsRefusedUntilBothAllowancesAndAKey() async throws {

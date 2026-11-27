@@ -22,5 +22,6 @@ python3 -I scripts/check-gui-guest.py
 python3 -I scripts/check-build-lock.py
 python3 -I scripts/check-agent-steps.py
 python3 -I scripts/check-menu-keys.py
+python3 -I scripts/check-providers-manual.py
 cd Packages/DrommerKit
 env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY swift test "$@"
