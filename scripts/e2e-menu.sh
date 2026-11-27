@@ -27,4 +27,4 @@ sleep 1
 quitapp
 echo "e2e-menu: done"
 # The guest's own container goes again.
-scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"
+cleanguest

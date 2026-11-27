@@ -61,4 +61,4 @@ menu "File" "Share with Audience…"; sleep 1; shot share.png "Invented Rehearsa
 quitapp
 echo "e2e-voice: done"
 # The guest's own container goes again.
-scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"
+cleanguest

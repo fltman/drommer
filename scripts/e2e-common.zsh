@@ -120,6 +120,12 @@ shotsheet() {  # shotsheet <file>: this pid's untitled window wider than 300 poi
 }
 j() { python3 -I -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 post() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$2" "$BASE$1"; }
+cleanguest() {  # after quitapp: the guest stopped by its pid if a dialog kept it, then its own container cleaned
+  if [[ -n "$PID" ]] && kill -0 $PID 2>/dev/null; then
+    kill $PID 2>/dev/null; for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.25; done
+  fi
+  scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"
+}
 quitapp() {
   if [[ "${UI_LANG:-en}" == sv ]]; then menu "Drömmer" "Avsluta Drömmer" || true; else menu "Drömmer" "Quit Drömmer" || true; fi
   # The test's talks are invented and unsaved: macOS asks about them; they are thrown away (only this pid's own dialog).

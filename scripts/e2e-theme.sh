@@ -56,4 +56,4 @@ menu "File" "Talk Settings…"; sleep 1.2; shotsheet talk-settings-light.png
 quitapp
 echo "e2e-theme: done"
 # The guest's own container goes again.
-scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"
+cleanguest
