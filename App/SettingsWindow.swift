@@ -128,7 +128,7 @@ struct ModelField: View {
         let p = provider
         Task {
             do throws(AIError) {
-                listed = try await p.models(key: key, send: TalkDocument.send)
+                listed = try await p.models(key: key, send: AIChoice.send(p))
                 if listed.isEmpty { problem = L10n.t("settings.noModels") }
             } catch {
                 problem = error.message

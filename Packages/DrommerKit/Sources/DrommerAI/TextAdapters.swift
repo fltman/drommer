@@ -67,7 +67,8 @@ public struct ChatCompletionsModel: TextModel, ToolModel {
             ["role": "user", "content": user]]]
         if provider.jsonMode { body["response_format"] = ["type": "json_object"] }
         body.merge(extra) { a, _ in a }
-        let obj = try await Wire.post(url, headers: Wire.bearer(key), body: body, timeout: 30, provider: provider.name, send: send)
+        // A model on this Mac may think for a while before it answers (qwen3 took over 30 s, 2026-11-28).
+        let obj = try await Wire.post(url, headers: Wire.bearer(key), body: body, timeout: provider.kind == .local ? 120 : 30, provider: provider.name, send: send)
         guard let text = Self.message(obj)?["content"] as? String, !text.isEmpty else { throw AIError(.unreadable, "\(provider.name)'s answer was empty.") }
         return provider.jsonMode ? text : JSONText.extract(text)
     }
@@ -80,7 +81,7 @@ public struct ChatCompletionsModel: TextModel, ToolModel {
             if provider.id != Provider.ollama.id { body["tool_choice"] = "auto" }   // Ollama: tool_choice not supported
         }
         body.merge(extra) { a, _ in a }
-        let obj = try await Wire.post(url, headers: Wire.bearer(key), body: body, timeout: 90, provider: provider.name, send: send)
+        let obj = try await Wire.post(url, headers: Wire.bearer(key), body: body, timeout: provider.kind == .local ? 180 : 90, provider: provider.name, send: send)
         guard let message = Self.message(obj) else { throw AIError(.unreadable, "\(provider.name)'s answer was empty.") }
         let calls = (message["tool_calls"] as? [[String: Any]] ?? []).enumerated().compactMap { i, c -> ToolCall? in
             guard let f = c["function"] as? [String: Any], let name = f["name"] as? String else { return nil }

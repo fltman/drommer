@@ -1,5 +1,6 @@
 import AppKit
 import DrommerAI
+import DrommerCore
 import Foundation
 
 /// Which service and model each AI feature uses, chosen in Settings from the one register (PROVIDERS rule 2): the
@@ -34,20 +35,29 @@ enum AIChoice {
         return Keys.read(p.id).flatMap { $0.isEmpty ? nil : $0 }
     }
     static var hasTextKey: Bool { key(textProvider) != nil }
+
+    /// How a request to this service leaves: a server on this Mac through LocalHTTP (nothing cached, a964872).
+    static func send(_ p: Provider) -> Send {
+        p.kind == .local ? { r in
+            let (d, resp) = try await LocalHTTP.session.data(for: r)
+            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            return (d, http)
+        } : TalkDocument.send
+    }
     static var textAccepted: Bool { TextNotice.accepted(textProvider.id) }
 
     /// The text model for JSON answers, when there is a key (nil: none saved).
     static func textModel() -> (any TextModel)? {
         let p = textProvider
         guard let k = key(p) else { return nil }
-        return p.textModel(textModelID(p), key: k, send: TalkDocument.send)
+        return p.textModel(textModelID(p), key: k, send: send(p))
     }
 
     /// The chat's model, which calls tools.
     static func toolModel() -> (any ToolModel)? {
         let p = textProvider
         guard let k = key(p) else { return nil }
-        return p.toolModel(chatModelID(p), key: k, send: TalkDocument.send)
+        return p.toolModel(chatModelID(p), key: k, send: send(p))
     }
 
     // MARK: Images

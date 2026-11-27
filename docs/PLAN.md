@@ -309,3 +309,11 @@ From the coordinator (the-apps):
 10. presenter-2's `.local/` is never read at runtime; importing a talk, by Anders's own choice, copies its media into the `.drommer` package; none of his media goes into the app or repo without his approval (§2.11, §2.4).
 
 Still open, for later: the release package name (`Drömmer.app` like Jämmer), asked when the release nears.
+
+## Local models (PROVIDERS rule 6)
+
+Drömmer offers a model in Ollama only once it has passed Drömmer's own evaluation (`ollama-eval`, under the series'
+model lock: two translations into Swedish, a Swedish JSON answer, and three edits through Drömmer's own operation
+tools, in English and Swedish, each checked by the schema). 2026-11-28, Ollama 0.15.6: none passed (gemma3:1b and
+gemma3:4b have no tool support; qwen3:8b got one tool call of three right). The report is in `build/ollama-eval/`.
+MLX waits, as PROVIDERS says.

@@ -106,7 +106,10 @@ public struct Provider: Sendable, Equatable, Identifiable {
         defaultImageModel: "google/nano-banana-2.1")
 
     // docs.ollama.com: OpenAI-compatible /v1 on this Mac (the key is ignored); JSON mode and tools, no tool_choice.
-    // Offered only once a model has passed Drömmer's own evaluation (rule 6), so it isn't in `all` until then.
+    // Offered only once a model has passed Drömmer's own evaluation (rule 6: ollama-eval, Swedish and tool calls), so
+    // it isn't in `all` until then. 2026-11-28, Ollama 0.15.6 on this Mac: none passed. gemma3:1b and gemma3:4b
+    // "do not support tools" and translated nothing; qwen3:8b made one of three tool calls right (the others carried
+    // fields the schema refuses), left a translation in English and timed out on another.
     public static let ollama = Provider(
         id: "ollama", name: "Ollama", kind: .local, serves: [.text], textAdapter: .chatCompletions,
         baseURL: "http://127.0.0.1:11434/v1", modelsNeedKey: false, keysURL: "https://ollama.com", termsURL: "https://ollama.com",

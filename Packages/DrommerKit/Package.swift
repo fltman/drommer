@@ -16,6 +16,7 @@ let package = Package(
         .library(name: "DrommerRemote", targets: ["DrommerRemote"]),
         .executable(name: "speech-bench", targets: ["SpeechBench"]),
         .executable(name: "ai-probe", targets: ["AIProbe"]),
+        .executable(name: "ollama-eval", targets: ["OllamaEval"]),
         .executable(name: "relay-probe", targets: ["RelayProbe"]),
     ],
     targets: [
@@ -36,6 +37,8 @@ let package = Package(
         .executableTarget(name: "SpeechBench", dependencies: ["DrommerVoice", "DrommerCore"]),
         // Real calls to the AI provider with invented material, only on Anders's yes (scripts/ai-probe.sh).
         .executableTarget(name: "AIProbe", dependencies: ["DrommerAI", "DrommerAgent", "DrommerCore", "DrommerSession"]),
+        // Drömmer's own evaluation of local models in Ollama (Swedish and tool calls), run by hand under the model lock.
+        .executableTarget(name: "OllamaEval", dependencies: ["DrommerAI", "DrommerAgent", "DrommerCore"]),
         // The live analysis: insights with presenter-2's filters, private support, navigation intent, library requests.
         .target(name: "DrommerAI", dependencies: ["DrommerCore", "DrommerSession"]),
         .testTarget(name: "DrommerAITests", dependencies: ["DrommerAI", "DrommerCore", "DrommerSession"]),
