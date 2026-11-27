@@ -19,10 +19,21 @@ the GUI lock. Numbers are from the Debug build unless said.
   went from 145 ms to 18.8 ms (the stage's view 22.8 ms, the presenter's 86.0 ms on later turns), but the worst frame
   gap at Present stayed (574 ms against 0.48–0.53 s before). The time is elsewhere: preflightAppeared 122 ms,
   presenterAppeared 263 ms after Present.
+- **The preflight sheet's audio check** (9049459, round 2 2026-11-27): present.preflightAppeared 122 → 47.1 ms. The
+  output device is read at launch and on change, off the main thread, so it is no longer in Present's path at all
+  (preflight.audio isn't among the steps at Present); preflight.counts 4.6 ms.
 
 ## Open
 
-- **Memory per Present/Stop**: the stage pacer's self-capture is fixed (f5cccc3, 4b45f78; PacedStage 0 live after every
-  Stop), but the footprint still grows about 10.8 MB per cycle from cycle 2 to 8 with the hitch meter on, with no
-  counted object growing (hosting 2, StagePlayer 4, pictures 0). Without the meter three cycles gave 95.0, 108.2 and
-  107.5 MB, too few to tell. Next: malloc zone bytes, the IOSurface count and the CALayer count in `debug.memory`.
+- **Memory per Present/Stop** (round 2, 2026-11-27, 05e1e74's counters, 250 slides, Present → Next ×5 → Stop):
+  the footprint grows 11.5 MB per cycle from cycle 2 to 8 (97.2 → 177.3 MB), and it is the malloc heap: mallocInUse
+  36.9 → 159.4 MB, about 14.3 MB per cycle, mallocAllocated the same (real allocations, not fragmentation). Flat:
+  graphics (1.8–1.9 MB), media (0), CALayers (605–609), windows (3), pictures (0), PacedStage (0), hosting (2),
+  StagePlayer (4). Without the hitch meter: 95.5, 111.8, 121.7 MB, the same slope, so not the meter. Ruled out: GPU
+  surfaces, AV, layers, windows, the picture caches. About 57 KB per slide per cycle, so a guess to test, not a finding:
+  something per slide made at each Present and kept (the session's steps, the journal, the preflight's lists).
+  Next: the same cycles with the 10-slide talk (does the slope scale with slides?), then counters for what is kept.
+- **The first frame at Present** (round 2): present.windows 202.8 ms; presenterAppeared, presenterStageAppeared,
+  stageAppeared and nextAppeared all at 250.2 ms, in the same turn, so the split doesn't separate them; the worst
+  frame at Present is 645 ms (574 before). The time is the first drawing after the views appear (about 400 ms), not
+  one view's building. Next, if it is chased: a timing at each window's first committed frame.
