@@ -1,0 +1,28 @@
+#!/bin/zsh
+# A release must carry none of the Debug-only test hooks (scripts/check-debug-only.py checks the source in every test;
+# this checks the built app): the DrommerTest… switches, the paid stub, the debug API's actions and their texts. And a
+# release is signed without get-task-allow. Read-only: it reads the binaries and the signature, changes nothing.
+#
+#   scripts/check-release-binary.sh <path to Drömmer.app>
+#
+# Exit 0 = clean. Run against a Release build before signing (PLAN §7, Release step 2). Its proof: the Debug build,
+# which has every hook, fails it.
+set -uo pipefail
+APP="${1:?usage: check-release-binary.sh <Drommer.app>}"
+[[ -d "$APP/Contents/MacOS" ]] || { echo "No app at $APP"; exit 2; }
+markers='DrommerTest|PaidStub|stub-not-a-key|Test stub: nothing left this Mac|prefetch-off|next-preview-off|presenter-off|phone-off|agent-control-on|slow-save-on|pressure-relief|save-to-container'
+found=0
+for bin in "$APP"/Contents/MacOS/*(.N) "$APP"/Contents/Frameworks/*.dylib(N); do
+  hits=$(strings -a "$bin" | grep -E "$markers" | sort -u | head -8)
+  if [[ -n "$hits" ]]; then
+    echo "✘ ${bin:t} carries Debug-only hooks:"; echo "$hits" | sed 's/^/    /'; found=1
+  else
+    echo "✔ ${bin:t}: no Debug-only hooks"
+  fi
+done
+if codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q "get-task-allow"; then
+  echo "✘ signed with get-task-allow (a debugger could attach)"; found=1
+else
+  echo "✔ no get-task-allow"
+fi
+exit $found
