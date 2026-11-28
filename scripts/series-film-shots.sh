@@ -9,7 +9,7 @@ FILM=${1:?give the folder of the series film, the one with shots/ and cards/}
 SHOTS="$FILM/shots/drommer"; CARDS="$FILM/cards"
 [[ -d "$FILM" ]] || { echo "No film folder at $FILM" >&2; exit 1; }
 mkdir -p "$SHOTS" "$CARDS"
-S=build/e2e-series-film P=build/e2e-phone
+S=build/e2e-series-film P=build/e2e-phone J=build/e2e-jammer
 tsv="$SHOTS/shots.tsv"
 print -r -- $'id\tfile\tcrop\twhat it shows' > "$tsv"
 missing=()
@@ -29,6 +29,14 @@ add s5-poll-result "$P/stage-poll-result.png" "The poll's result on the stage af
 add s6-palette "$S/palette-disabled.png" "⌘K: Stop Presenting found but unavailable, with the reason (nothing is being presented)" "560:190:0:0"
 add s6-price "$S/price-question.png" "Generate Image asks first: the service, the model and that the price isn't known in advance (shown, never answered)"
 add s8-window-after "$S/agent-window-after.png" "The window after the agent's request: the new slide Next step in the list and on the canvas"
+# Section 7 (scripts/e2e-jammer.sh in film mode, inside a Jämmer slot): only when its film pictures are there.
+if [[ -f "$J/stage-captions-1.png" ]]; then
+  add s7-transcribing "$J/jammer-working.png" "Transcribe with Jämmer from the window: Jämmer is transcribing the film, Stop in the footer"
+  add s7-captions-on "$J/captions-studio.png" "The captions back from Jämmer and turned on: Captions Original (English) in the inspector"
+  add s7-stage-1 "$J/stage-captions-1.png" "The stage: the film's chart with the caption Every week our team spent six hours"
+  add s7-stage-2 "$J/stage-captions-2.png" "The stage: You, Agent and Review with the caption an agent and kept the review for"
+  add s7-stage-3 "$J/stage-captions-3.png" "The stage: the sunrise with the caption One task, one agent, one review."
+fi
 [[ -f "$S/agent-card.json" ]] && cp "$S/agent-card.json" "$CARDS/drommer-agent-step.json" || missing+=("card ($S/agent-card.json)")
 [[ -f "$S/agent-window-after.png" ]] && cp "$S/agent-window-after.png" "$CARDS/drommer-agent-window-after.png"
 # The contact sheet: every shot with its id under it.
