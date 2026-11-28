@@ -442,6 +442,14 @@ final class PresentationController {
         p.isReleasedWhenClosed = false
         p.restoreFrame("PresenterWindow", minimum: NSSize(width: 900, height: 600), otherwise: NSSize(width: 1100, height: 720))
         if p.frame.origin == .zero { p.center() }
+        // Never under the stage: a presenter window remembered on the screen the stage now fills moves to another
+        // screen (Anders 2026-11-28: it opened beneath the stage on his ultrawide, out of reach).
+        if let stageScreen = screen, p.frame.intersects(stageScreen.frame),
+           let other = NSScreen.screens.first(where: { $0 != stageScreen }) {
+            let area = other.visibleFrame
+            let size = NSSize(width: min(p.frame.width, area.width), height: min(p.frame.height, area.height))
+            p.setFrame(NSRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height), display: false)
+        }
         p.delegate = PresenterWindowDelegate.shared
         p.makeKeyAndOrderFront(nil)
         presenterWindow = p
@@ -466,6 +474,7 @@ final class PresentationController {
                 case is NSButton, is NSPopUpButton, is NSSwitch: .button
                 default: .none
                 }
+                if PresenterKeys.endsPresenting(keyCode: event.keyCode, focus: focus) { c.stop(); return true }
                 let command = PresenterKeys.command(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, focus: focus)
                 guard let command else { return false }
                 // A held key moves once (F1): its repeats are taken and dropped.

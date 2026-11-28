@@ -25,6 +25,10 @@ public enum PresenterKeys {
         }
     }
 
+    /// Esc ends presenting, as in Keynote, from the presenter's window or the stage (Anders 2026-11-28: with the stage
+    /// filling his second screen there was no way out but Force Quit). A text field keeps its Esc.
+    public static func endsPresenting(keyCode: UInt16, focus: Focus) -> Bool { keyCode == 53 && focus != .text }
+
     /// A held key gives one step, not the system's key repeat (12–30 a second): Next, Back and Black change the whole
     /// picture, and the audience must never see it change more than three times a second (FLASH-AND-STOP-REVIEW F1;
     /// the stage's pacer covers the phone, a clicker and agents). The repeats are taken and dropped, not passed on.

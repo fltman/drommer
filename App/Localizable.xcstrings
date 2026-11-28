@@ -7017,13 +7017,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Closes the stage and ends the talk (⌘.)"
+            "value": "Closes the stage and ends the talk (Esc or ⌘.)"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stänger scenen och avslutar föredraget (⌘.)"
+            "value": "Stänger scenen och avslutar föredraget (Esc eller ⌘.)"
           }
         }
       }

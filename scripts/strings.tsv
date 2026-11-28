@@ -98,7 +98,7 @@ presenter.missingMediaHelp	Some images or films the talk uses couldn't be found;
 presenter.allowAgents	Allow Agent Control	Tillåt agentstyrning
 presenter.allowAgentsHelp	Lets agents and the other apps move this talk while you present. Off at every start.	Låter agenter och de andra apparna styra föredraget medan du presenterar. Av vid varje start.
 presenter.stop	Stop Presenting	Sluta presentera
-presenter.stopHelp	Closes the stage and ends the talk (⌘.)	Stänger scenen och avslutar föredraget (⌘.)
+presenter.stopHelp	Closes the stage and ends the talk (Esc or ⌘.)	Stänger scenen och avslutar föredraget (Esc eller ⌘.)
 presenter.prev	Back	Tillbaka
 presenter.nextButton	Next	Nästa
 presenter.startFilm	Start Film	Starta filmen

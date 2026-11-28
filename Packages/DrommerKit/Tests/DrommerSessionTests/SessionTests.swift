@@ -326,6 +326,8 @@ func presentedTalk() -> Talk {
 /// The presenter's keys, and the keys a focused control keeps (Full Keyboard Access, VoiceOver).
 @Suite struct PresenterKeyTests {
     @Test func theTalksKeysWithNothingFocused() {
+        #expect(PresenterKeys.endsPresenting(keyCode: 53, focus: .none) && PresenterKeys.endsPresenting(keyCode: 53, focus: .button), "Esc ends presenting")
+        #expect(!PresenterKeys.endsPresenting(keyCode: 53, focus: .text) && !PresenterKeys.endsPresenting(keyCode: 49, focus: .none), "a text field keeps its Esc; Space doesn't end")
         #expect(PresenterKeys.command(keyCode: 49, characters: " ", focus: .none) == .next)
         #expect(PresenterKeys.command(keyCode: 124, characters: nil, focus: .none) == .next)
         #expect(PresenterKeys.command(keyCode: 123, characters: nil, focus: .none) == .prev)

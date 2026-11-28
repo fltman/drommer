@@ -151,10 +151,15 @@ struct InspectorView: View {
             switch content.media {
             case .image(let a):
                 LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)
-                HStack {
-                    Button(L10n.t("inspector.chooseImage")) { document.chooseMedia(for: id, films: false) }
-                    Button(L10n.t("ai.generateImage")) { generate(hasImage: true) }.help(L10n.t("ai.generateHelp"))
-                    Button(L10n.t("ai.describe")) { document.describeImage(for: id) }.help(L10n.t("ai.describeHelp"))
+                // One row when the three fit at their full width, else two, else one each: never a cut-off title
+                // (Anders 2026-11-28: "Choose Im…", "Generate I…", "Describe w…" in the 340-point inspector).
+                let choose = Button(L10n.t("inspector.chooseImage")) { document.chooseMedia(for: id, films: false) }.fixedSize()
+                let make = Button(L10n.t("ai.generateImage")) { generate(hasImage: true) }.help(L10n.t("ai.generateHelp")).fixedSize()
+                let describe = Button(L10n.t("ai.describe")) { document.describeImage(for: id) }.help(L10n.t("ai.describeHelp")).fixedSize()
+                ViewThatFits(in: .horizontal) {
+                    HStack { choose; make; describe }
+                    VStack(alignment: .leading, spacing: 8) { HStack { choose; make }; describe }
+                    VStack(alignment: .leading, spacing: 8) { choose; make; describe }
                 }
                 Button(L10n.t("cmd.media.editInGlimmer")) { LinkedEdits.shared.edit(document, slide: id, in: "glimmer") }
                 Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
