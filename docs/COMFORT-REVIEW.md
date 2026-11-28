@@ -26,9 +26,9 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 18 | Värden visas medan man drar | ok (styrkan i procent) |
 | 19 | Sökning förlåter stavfel och accenter | ok (`Search` viker accenter och bredd, tål ett stavfel) |
 | 20 | Svenska läcker inte ut | ok (katalogkontroll; repetitionsorden rättade i fas 3) |
-| 21 | Hovring och pekande hand | ? |
-| 22 | Dra och släpp, filer var som helst | ok (filer på listan blir slides, på duken blir slidens bild); byggt 2026-11-28: filer var som helst annars i fönstret (inspektören, chatten, marginalerna) blir slides som på listan (GUI ?) |
-| 23 | Fokus hoppar inte och syns | ? |
+| 21 | Hovring och pekande hand | ok (GUI ok, Anders 2026-11-28: chips, slidelistan och knapparna lyser under pekaren, pekaren är en pil) |
+| 22 | Dra och släpp, filer var som helst | ok (filer på listan blir slides, på duken blir slidens bild); byggt 2026-11-28: filer var som helst annars i fönstret (inspektören, chatten, marginalerna) blir slides som på listan GUI ok, Anders 2026-11-28: en bild på inspektören eller marginalen blev en ny slide. |
+| 23 | Fokus hoppar inte och syns | ok (GUI ok, Anders 2026-11-28: fokusringen syns och flyttar ett steg i taget med Tab) |
 | 24 | Reducera rörelse | ok (övergångar, terminalintro, påskägg, insikter; render-testet) |
 | 25 | Paneler från menyraden | ok (View › Show Inspector, Window › Slide Library) |
 | 26 | Delete gör det man väntar sig | ok i slidelistan (`onDeleteCommand`); biblioteket byggt 2026-11-27: Delete frågar som snabbmenyn, Avbryt är standard (GUI ?) |
@@ -39,23 +39,23 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 31 | Egen ångrastack i fönstrets UndoManager | ok (en enda UndoManager per dokument) |
 | 32 | Åtgärd på flera markerade är ett steg | ok (radera, duplicera, flytta, släpp av flera filer) |
 | 33 | Klipp ut, Kopiera, Klistra in | ok för slides (egen pastebordstyp); rättat 633c20c: tom yta i slidelistan har Klistra in här och Lägg till slide |
-| 34 | Listor med tangentbordet; Quick Look | byggt 2026-11-27: mellanslag visar slidens bild eller film i Quick Look, i slidelistan och i biblioteket; utan bild ett pip (GUI ?: en tangent, Anders runda) |
+| 34 | Listor med tangentbordet; Quick Look | byggt 2026-11-27: mellanslag visar slidens bild eller film i Quick Look, i slidelistan och i biblioteket; utan bild ett pip () GUI ok, Anders 2026-11-28 (Quick Look på mellanslag). |
 | 35 | Piltangenter knuffar objekt | – (ingen fri yta) |
 | 36 | Lägets kommandon i menyraden | rättat (Spela upp-menyn har Nästa steg, Föregående steg, Håll, Svart scen, Tid, Film och Lyssna under presentationen; påskägget är bara tangenten 1, avsiktligt dolt) |
 | 37 | En kontextmeny per objekt | ok |
-| 38 | Klick markerar, dubbelklick öppnar | ? |
+| 38 | Klick markerar, dubbelklick öppnar | ok (GUI ok, Anders 2026-11-28: i slidelistan och biblioteket) |
 | 39 | Samma operation samma väg | ok (allt går genom `TalkEdit` och `TalkDocument.apply`) |
 | 40 | Zoom och ⌘F i vyn framme | – (ingen text att söka i fönstret; bibliotekets sökfält) |
-| 41 | Esc avbryter gester | ? (omordning i listan är systemets) |
+| 41 | Esc avbryter gester | ok (GUI ok, Anders 2026-11-28: Esc mitt i en dragning i listan lämnar sliden där den var; omordning och ⌘Z i ett steg) |
 | 42 | Esc stänger varje ark | rättat (Talk Settings stängdes inte med Esc; nu gör det det; de andra arken hade redan Esc) |
 | 43 | Esc i ett fält släpper utkastet | ok (`CommitField` `onExitCommand`) |
 | 44 | Fönstrets tangenter tar inte fokuserad kontrolls | ok (presentationens tangenter lämnar ett redigerbart textfält) |
 | 45 | Pekaren fastnar aldrig | – (inga egna pekare; scenen döljer pekaren tills musen rör sig) |
 | 46 | Lagerritade knappar | – |
 | 47 | Läsläge och lås syns | – |
-| 48 | Förbudspekare vid otillåtet släpp | ? |
+| 48 | Förbudspekare vid otillåtet släpp | ok (GUI ok, Anders 2026-11-28: en .zip på duken visar förbudspekaren och ändrar inget) |
 | 49 | Laddar, tomt och fel är tre lägen | ok (Anslut mobil: ansluter, fel, klar; biblioteket: tomt, ingen träff, fel att läsa och fel att radera, och laddar finns inte: det läses vid start) |
-| 50 | Ett fel har en väg vidare | byggt 2026-11-28 (GUI ?): Anslut mobil har Försök igen; ett AI-steg som misslyckas (Generera bild, Beskriv, Översätt) har Försök igen i statusraden (ett betalt frågar igen), en saknad nyckel Öppna Inställningar; chatten har Försök igen (meddelandet står kvar i fältet) eller Öppna Inställningar; förslagen Öppna Inställningar vid saknad nyckel (annars är Föreslå knappen bredvid); ett oläsligt bibliotek visar sin mapp |
+| 50 | Ett fel har en väg vidare | byggt 2026-11-28: Anslut mobil har Försök igen; ett AI-steg som misslyckas (Generera bild, Beskriv, Översätt) har Försök igen i statusraden (ett betalt frågar igen), en saknad nyckel Öppna Inställningar; chatten har Försök igen (meddelandet står kvar i fältet) eller Öppna Inställningar; förslagen Öppna Inställningar vid saknad nyckel (annars är Föreslå knappen bredvid); ett oläsligt bibliotek visar sin mapp GUI ok, Anders 2026-11-28 (utan nätverk: Försök igen). |
 | 51 | Obestämt förlopp står aldrig på 0 % | ok (parkoppling obestämd; undertexter med andel) |
 | 52 | Nätknapp visar väntan inom 100 ms, inget andra klick | ok (Open Voting, Suggest, chatten stängs av medan de väntar) |
 | 53 | Ändringar mot servern i ordning | ok (mobilens kommandon ett i taget med kvittens) |
@@ -74,12 +74,12 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 66 | Mellanslag spelar i varje spelare | – (mellanslag är Nästa under presentationen, K spelar filmen; Studion spelar inte film) |
 | 67 | Lokala lägen syns och kan nollställas | ok (Tillåt agentstyrning är av vid varje start; prisbockarna syns i Inställningar) |
 | 68 | Inställningar landar på rätt flik | rättat (saknat relä eller SMS-brygga landar på Mobil, saknad nyckel på AI-tjänster; menyn behåller senaste fliken) |
-| 69 | Bilder som inte laddar har feltillstånd | ok (scenen visar en bildsymbol för saknad bild och en filmsymbol för saknad film; saknade media räknas i förkontrollen; en webbsida som inte laddar visar sin adress med en jordglob i stället för en vit sida, 2026-11-27, GUI ?) |
+| 69 | Bilder som inte laddar har feltillstånd | ok (scenen visar en bildsymbol för saknad bild och en filmsymbol för saknad film; saknade media räknas i förkontrollen; en webbsida som inte laddar visar sin adress med en jordglob i stället för en vit sida, 2026-11-27) GUI ok, Anders 2026-11-28 (webbsidan som inte laddar: adressen med en jordglob). |
 | 70 | Sparpaneler som ark, egen mapp per export | ok (webb och PDF minns var sin mapp) |
 | 71 | Öppningspanel och släpp från Finder | ok (bilder och filmer går att släppa på duken och listan) |
 | 72 | Radering frågar lika; små raderingar ångras | ok (slides raderas utan fråga och ångras) |
 | 73 | Kopiera-knapp för adresser | ok: agentraden i startrutan och Help › Agent Access (Kopiera ⇧⌘C, "Kopierat" i 2 s, som syskonen), Help › Agent Guide öppnar /drommer; mobillänken |
-| 74 | Autoscroll vid dra mot kanten | ? |
+| 74 | Autoscroll vid dra mot kanten | ok (GUI ok, Anders 2026-11-28: listan rullar själv när en slide dras mot nederkanten, 35 slides) |
 | 75 | Små objekt ger handtagen plats | – |
 | 76 | Haptik vid snäpp | – |
 | 77 | Sent resultat tar inte markeringen | ok (analysresultat från en äldre epok släpps; bild och översättning ändrar inte markeringen) |
@@ -94,4 +94,4 @@ Efter genomgången (fas 7, 2026-11-25), det som tillkommit:
 - Jobb som agenter startar (PDF, textning, bilder) syns i varje föredragsfönsters statusrad med Stoppa.
 - Rad 59 rättad, för fönstret och för agentens generate_image och describe_image.
 
-Prövade i GUI 2026-11-25: 12, 27, 57 ok; 62 rättad. Raderna 21, 23, 38, 41, 48 och 74 behöver en riktig pekare eller ögon: Anders samlade runda (PLAN §7, punkt 1, med vad som ska synas). Byggt 2026-11-27 och prövas där (tangenter och mikrofon, som ett skript inte trycker): 8, 26, 28, 34 och 69:s webbsida.
+Prövade i GUI 2026-11-25: 12, 27, 57 ok; 62 rättad. Anders samlade runda 2026-11-28: 21, 23, 38, 41, 48, 74 ok, och de byggda 22, 34, 50, 69 ok; två fel rättade i rundan (Esc avslutar presentationen och talarfönstret hamnar aldrig under scenen, 3093b9d i den nya historiken; inspektörens knappar och etiketter, ee8eca0). Kvar att se: 8 (repetitionsraden), 26 (Delete i biblioteket), 28 (mikrofonens nivå), 56 (Visa vid en agents ändring utom synhåll). Byggt 2026-11-27 och prövas där (tangenter och mikrofon, som ett skript inte trycker): 8, 26, 28, 34 och 69:s webbsida.

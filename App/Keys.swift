@@ -18,7 +18,20 @@ enum Keys {
         return String(data: data, encoding: .utf8)
     }
 
-    static func has(_ slug: String) -> Bool { read(slug).map { !$0.isEmpty } ?? false }
+    /// Whether a key is saved, without reading it: only the item's existence is asked for, which needs no access to
+    /// its secret, so macOS never asks "Drömmer wants to use your confidential information" for it (after a rebuild
+    /// the app's signature is new, and a read of the data waited on that question; the agent API's status, which
+    /// asks this for every service, didn't answer meanwhile, 2026-11-28). The key itself is read only for a call.
+    static func has(_ slug: String) -> Bool {
+        #if DEBUG
+        if PaidStub.on { return PaidStub.key(slug) != nil }
+        #endif
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
+                                kSecAttrAccount as String: slug, kSecMatchLimit as String: kSecMatchLimitOne,
+                                kSecUseAuthenticationUI as String: kSecUseAuthenticationUISkip]
+        let status = SecItemCopyMatching(q as CFDictionary, nil)
+        return status == errSecSuccess || status == errSecInteractionNotAllowed
+    }
 
     @discardableResult
     static func save(_ key: String, for slug: String) -> Bool {

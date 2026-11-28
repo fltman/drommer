@@ -27,7 +27,7 @@ Anders** = waits on his yes or his hand; **saknas** = not there yet (what it nee
 | 15. Manual and FAQ | Klart | 16 chapters and the FAQ; the guide (`site/agents.md`) is generated from the register; the providers' table is held to the register (`check-providers-manual`). |
 | 16. The film | Väntar på Anders | FILMS.md: his voice and his track (both his yes), and his look at the shots. |
 | 17. Signed-app smoke test | Väntar på Anders | After step 5: launch, the splash, a talk from the agent API, present in a window. |
-| 18. His manual checks | Väntar på Anders | The list below. |
+| 18. His manual checks | Klart till största delen | 2026-11-28, points 1–11 and Present→Esc: all ok after two fixes found in the round (Esc ends presenting and the presenter window never opens under the stage; the inspector's cut-off buttons and wrapped labels). Still to see: Delete in the library, the rehearsal line, the microphone level, Show for an agent's change out of sight; 12–15 (his talks, his key, the phone, the film). |
 
 ## Anders's manual checks (about 20 minutes, the Debug build, any invented talk of 3+ slides)
 
