@@ -27,7 +27,18 @@ struct ChatView: View {
                 .onChange(of: chat.turns.count) { if let last = chat.turns.last { proxy.scrollTo(last.id, anchor: .bottom) } }
             }
             if let e = chat.error {
-                StatusLine(.error, e).font(.caption).padding(.horizontal, 12).frame(maxWidth: .infinity, alignment: .leading)
+                // An error with its way on (COMFORT 50): the message is back in the field, so Try Again sends it again;
+                // a missing key opens Settings.
+                HStack {
+                    StatusLine(.error, e).font(.caption)
+                    Spacer()
+                    if chat.errorNeedsKey {
+                        Button(L10n.t("ai.openSettings")) { SettingsWindow.show(.services) }.controlSize(.small)
+                    } else if !chat.running, !chat.draft.isEmpty {
+                        Button(L10n.t("ai.tryAgain")) { chat.send() }.controlSize(.small)
+                    }
+                }
+                .padding(.horizontal, 12)
             }
             Divider()
             HStack(alignment: .bottom, spacing: 8) {

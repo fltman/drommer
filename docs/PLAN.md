@@ -253,6 +253,8 @@ minutes at the Mac, in the Debug build, with any invented talk of three or more 
    - *Keys* (COMFORT 8, 26, 34): Space on a slide with a picture shows it in Quick Look, in the slide list and in the
      library (a slide without one beeps); Delete in the library asks first, Cancel is the default; in the presenter,
      a rehearsal line typed and sent stays in its field only when it couldn't be taken;
+   - an AI step that fails (Generate Image, Describe, Translate; easiest with the network off) says so in the footer
+     with Try Again, and a missing key with Open Settings; the chat's error has Try Again (50);
    - while Listening, the small level beside the engine's name moves with your voice (28); a web slide whose page
      can't load shows its address with a globe on the stage, not a white page (69).
 2. *Drag reorder* in the slide list: the slide lands where it was dropped, ⌘Z puts it back in one step.

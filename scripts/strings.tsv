@@ -565,6 +565,8 @@ undo.fromSibling	Version from %@	version från %@
 op.captions_set	Set Film Captions	Ange filmens undertexter
 ai.noKey	This needs an OpenRouter key (Settings › AI Services).	Det här behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).
 ai.noKeyFor	This needs a key for %@ (Settings › AI Services).	Det här behöver en nyckel till %@ (Inställningar › AI-tjänster).
+ai.tryAgain	Try Again	Försök igen
+ai.openSettings	Open Settings	Öppna Inställningar
 settings.downloadApple	Download Apple's %@ Speech Model	Ladda ner Apples talmodell för %@
 settings.downloadFailed	The model couldn't be downloaded: %@	Modellen gick inte att ladda ner: %@
 captions.track	Captions	Undertexter

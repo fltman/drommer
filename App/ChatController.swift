@@ -30,6 +30,8 @@ final class ChatController {
     var draft = ""
     private(set) var running = false
     private(set) var error: String?
+    /// The error is a missing key: the way on is Settings, not Try Again (COMFORT 50).
+    private(set) var errorNeedsKey = false
     @ObservationIgnored private var history: [[String: Any]] = []
     @ObservationIgnored private var canceled = CancelFlag()
     /// The request in flight: Stop cancels it, so it stops at once (S3), not only before the next round.
@@ -54,9 +56,10 @@ final class ChatController {
     func send() {
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !running, let doc = document else { return }
-        guard let model = AIChoice.toolModel() else { error = AIChoice.noKeyMessage; SettingsWindow.show(.services); return }
+        guard let model = AIChoice.toolModel() else { error = AIChoice.noKeyMessage; errorNeedsKey = true; SettingsWindow.show(.services); return }
         guard ChatNotice.accept() else { return }
         error = nil
+        errorNeedsKey = false
         running = true
         turns.append(Turn(role: .user, text: message))
         let flag = CancelFlag()

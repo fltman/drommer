@@ -196,6 +196,7 @@ struct SuggestionsBar: View {
     @State private var suggestions: [MaterialSuggestions.Suggestion] = []
     @State private var working = false
     @State private var error: String?
+    @State private var needsKey = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -204,6 +205,8 @@ struct SuggestionsBar: View {
                     .help(L10n.t("suggest.help"))
                 if working { ProgressView().controlSize(.small) }
                 if let error { StatusLine(.error, error).font(.caption).lineLimit(2) }
+                // A missing key's way on (COMFORT 50); any other error's is the Suggest button beside it.
+                if needsKey { Button(L10n.t("ai.openSettings")) { SettingsWindow.show(.services) }.controlSize(.small) }
             }
             ForEach(suggestions) { s in
                 HStack(alignment: .top) {
@@ -223,9 +226,9 @@ struct SuggestionsBar: View {
     }
 
     func suggest() {
-        guard let doc = frontTalk, let model = AIChoice.textModel() else { error = AIChoice.noKeyMessage; return }
+        guard let doc = frontTalk, let model = AIChoice.textModel() else { error = AIChoice.noKeyMessage; needsKey = true; return }
         guard ChatNotice.accept() else { return }
-        working = true; error = nil
+        working = true; error = nil; needsKey = false
         let talk = doc.model.talk, library = LibraryController.shared.library
         let posts = (try? ArchiveAccess.archive?.search(talk.settings.audience + " " + talk.settings.title)) ?? []
         Task {

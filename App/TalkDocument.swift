@@ -17,8 +17,8 @@ final class TalkModel {
         get { selected.count == 1 ? selected.first : nil }
         set { selected = newValue.map { [$0] } ?? [] }
     }
-    /// A line in the window's footer, e.g. "Requested by Flimmer".
-    var status: String?
+    /// A line in the window's footer, e.g. "Requested by Flimmer". A new line drops the old one's way on.
+    var status: String? { didSet { if status != oldValue { statusAction = nil } } }
     /// The footer line's way on, when what it reports changed out of sight (COMFORT 56).
     var statusAction: StatusAction?
     /// The AI step this window is waiting for (Generate Image, Describe, Translate), with Stop in the footer.
@@ -46,6 +46,21 @@ extension TalkModel {
     struct StatusAction {
         let title: String
         let run: @MainActor () -> Void
+    }
+
+    /// A failure in the footer with its way on (COMFORT 50): Try Again reruns the same step (a paid one asks again); it
+    /// stays until the next line.
+    func failed(_ message: String, retry: @escaping @MainActor () -> Void) {
+        status = L10n.f("ai.failed", message)
+        statusAction = StatusAction(title: L10n.t("ai.tryAgain"), run: retry)
+        Announce.say(status ?? "")
+    }
+
+    /// A step that needs a key: the line says which, with Open Settings on the right tab (Settings opens too).
+    func needsKey(_ message: String) {
+        status = message
+        statusAction = StatusAction(title: L10n.t("ai.openSettings")) { SettingsWindow.show(.services) }
+        SettingsWindow.show(.services)
     }
 
     /// A line in the footer for six seconds, read out by VoiceOver; with a way to what changed out of sight, twelve.

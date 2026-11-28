@@ -84,7 +84,7 @@ extension TalkDocument {
     /// Generate Image… : asks with the price, makes the image, puts it on the slide as one step (what was paid for stays).
     func generateImage(for id: UUID, prompt: String, fromCurrent: Bool) {
         let service = AIChoice.imageProvider, modelID = AIChoice.imageModelID(service)
-        guard let key = AIChoice.key(service) else { model.status = L10n.f("ai.noKeyFor", service.name); SettingsWindow.show(.services); return }
+        guard let key = AIChoice.key(service) else { model.needsKey(L10n.f("ai.noKeyFor", service.name)); return }
         // What leaves the Mac is said first (rule 7): Hedra keeps an uploaded picture in its file storage.
         let upload = fromCurrent && service.id == Provider.hedra.id ? " " + L10n.t("paid.hedraUpload") : ""
         guard PaidAsk.confirm(title: L10n.f("paid.imageTitle", service.name), what: L10n.f("paid.imageWhat", service.name, modelID) + upload,
@@ -99,14 +99,14 @@ extension TalkDocument {
                 setMedia(data, name: "generated.png", on: id)
                 model.receipt(L10n.t("ai.generated"))
             } catch {
-                if !Task.isCancelled { model.status = L10n.f("ai.failed", error.message) }
+                if !Task.isCancelled { model.failed(error.message) { [weak self] in self?.generateImage(for: id, prompt: prompt, fromCurrent: fromCurrent) } }
             }
         }
     }
 
     /// Describe with AI: the image goes to the service, so it asks every time.
     func describeImage(for id: UUID) {
-        guard let key = openRouterKey else { model.status = L10n.t("ai.noKey"); SettingsWindow.show(.services); return }
+        guard let key = openRouterKey else { model.needsKey(L10n.t("ai.noKey")); return }
         guard let data = model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) else { NSSound.beep(); return }
         guard PaidAsk.confirm(title: L10n.t("paid.describeTitle"), what: L10n.t("paid.describeWhat"), service: "openrouter-vision", button: L10n.t("paid.describe")) else { return }
         let language = model.talk.settings.language
@@ -120,7 +120,7 @@ extension TalkDocument {
                 try? apply([.updateSlide(id: id, patch: p)], actionName: L10n.t("undo.mediaDescription"), separate: true)
                 model.status = nil
             } catch {
-                if !Task.isCancelled { model.status = L10n.f("ai.failed", error.message) }
+                if !Task.isCancelled { model.failed(error.message) { [weak self] in self?.describeImage(for: id) } }
             }
         }
     }
@@ -135,7 +135,7 @@ extension TalkDocument {
             model.receipt(L10n.t("ai.translationKept"))
             return
         }
-        guard let textModel = AIChoice.textModel() else { model.status = AIChoice.noKeyMessage; SettingsWindow.show(.services); return }
+        guard let textModel = AIChoice.textModel() else { model.needsKey(AIChoice.noKeyMessage); return }
         guard ChatNotice.accept() else { return }
         runAI("ai.translating", paid: true) { [self] in
             do throws(AIError) {
@@ -145,7 +145,7 @@ extension TalkDocument {
                 try? apply([.setTranslation(id: id, language: language, translation: t)], actionName: L10n.t("undo.translate"), separate: true)
                 model.status = nil
             } catch {
-                if !Task.isCancelled { model.status = L10n.f("ai.failed", error.message) }
+                if !Task.isCancelled { model.failed(error.message) { [weak self] in self?.translate(id, to: language) } }
             }
         }
     }

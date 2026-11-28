@@ -55,7 +55,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 47 | Läsläge och lås syns | – |
 | 48 | Förbudspekare vid otillåtet släpp | ? |
 | 49 | Laddar, tomt och fel är tre lägen | ok (Anslut mobil: ansluter, fel, klar; biblioteket: tomt, ingen träff, fel att läsa och fel att radera, och laddar finns inte: det läses vid start) |
-| 50 | Ett fel har en väg vidare | delvis (Anslut mobil: Försök igen; nyckel saknas öppnar Inställningar på rätt flik; ett oläsligt bibliotek visar sin mapp, 2026-11-27) |
+| 50 | Ett fel har en väg vidare | byggt 2026-11-28 (GUI ?): Anslut mobil har Försök igen; ett AI-steg som misslyckas (Generera bild, Beskriv, Översätt) har Försök igen i statusraden (ett betalt frågar igen), en saknad nyckel Öppna Inställningar; chatten har Försök igen (meddelandet står kvar i fältet) eller Öppna Inställningar; förslagen Öppna Inställningar vid saknad nyckel (annars är Föreslå knappen bredvid); ett oläsligt bibliotek visar sin mapp |
 | 51 | Obestämt förlopp står aldrig på 0 % | ok (parkoppling obestämd; undertexter med andel) |
 | 52 | Nätknapp visar väntan inom 100 ms, inget andra klick | ok (Open Voting, Suggest, chatten stängs av medan de väntar) |
 | 53 | Ändringar mot servern i ordning | ok (mobilens kommandon ett i taget med kvittens) |
