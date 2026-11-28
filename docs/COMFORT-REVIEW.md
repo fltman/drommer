@@ -27,7 +27,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 19 | Sökning förlåter stavfel och accenter | ok (`Search` viker accenter och bredd, tål ett stavfel) |
 | 20 | Svenska läcker inte ut | ok (katalogkontroll; repetitionsorden rättade i fas 3) |
 | 21 | Hovring och pekande hand | ? |
-| 22 | Dra och släpp, filer var som helst | ok (filer på listan blir slides, på duken blir slidens bild; fönstret i övrigt ?) |
+| 22 | Dra och släpp, filer var som helst | ok (filer på listan blir slides, på duken blir slidens bild); byggt 2026-11-28: filer var som helst annars i fönstret (inspektören, chatten, marginalerna) blir slides som på listan (GUI ?) |
 | 23 | Fokus hoppar inte och syns | ? |
 | 24 | Reducera rörelse | ok (övergångar, terminalintro, påskägg, insikter; render-testet) |
 | 25 | Paneler från menyraden | ok (View › Show Inspector, Window › Slide Library) |
@@ -68,7 +68,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 60 | Return väljer aldrig det som kostar | ok (PaidAsk: Avbryt är förval, Return betalar aldrig; fas 4-provet) |
 | 61 | Innehåll som visas en gång | ok (mobillänken går att kopiera och göra om; inget visas bara en gång) |
 | 62 | Panel via kortkommando sätter markören i fältet | rättat dca7f93: Slidebiblioteket öppnar med markören i sökfältet (GUI-provet såg fokus i listan) |
-| 63 | Samma tangent ny rad och skicka | ok i chatten (Return skickar, ⇧Return ny rad); jämförs med syskonen ? |
+| 63 | Samma tangent ny rad och skicka | ok: chattens fält är samma slags fält som Glimmers assistent (Return skickar, systemets radbrytningstangent ger ny rad); Glimmer har dessutom ⌘Return på Skicka, som i Drömmer redan är omnibarens (fråga assistenten) |
 | 64 | Autokomplettering | – |
 | 65 | Reglage återställs med dubbelklick eller ⌥-klick | rättat (styrkereglaget, som ett namngivet steg) |
 | 66 | Mellanslag spelar i varje spelare | – (mellanslag är Nästa under presentationen, K spelar filmen; Studion spelar inte film) |

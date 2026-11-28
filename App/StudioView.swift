@@ -56,6 +56,10 @@ struct StudioView: View {
             .padding(.bottom, 10)
             Footer(model: model, document: document)
         }
+        // Files anywhere else in the window (the inspector, the chat, the margins) become slides, as on the list
+        // (COMFORT 22); the list and the slide, inside, keep their own drops (the innermost target takes it), and a
+        // file Drömmer can't use shows the not-allowed pointer here too (COMFORT 48).
+        .mediaDrop(document, as: .newSlides)
         .background(Theme.background)
         .background(GeometryReader { g in
             Color.clear
