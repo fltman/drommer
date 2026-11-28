@@ -17,7 +17,7 @@
 | Slide › Move Down | ⌥⌘↓ |
 | Slide › Skip Slide | ⇧⌘H |
 | Play › Present | ⌥⌘P |
-| Play › Stop Presenting | ⌘. |
+| Play › Stop Presenting | ⌘. (or Esc while presenting) |
 | View › Show Sidebar (the slide list) | ⌃⌘S |
 | View › Show Inspector | ⌥⌘I |
 | View › Command Palette… (every command in the menus, by typing; Return runs it, Esc closes) | ⌘K |
@@ -25,7 +25,9 @@
 | Edit › Cut, Copy, Paste (slides in the list) | ⌘X, ⌘C, ⌘V |
 | Window › Minimize | ⌘M |
 
-While presenting (presenter window or stage in front): → ↓ space or Page Down for next, ← ↑ or Page Up for back, H hold, B black stage, K play or pause the film, T the timer, 1 the easter egg.
+While presenting (presenter window or stage in front): → ↓ space or Page Down for next, ← ↑ or Page Up for back, H hold, B black stage, K play or pause the film, T the timer, 1 the easter egg, Esc stop presenting.
+
+In the slide list and the library: Space shows the selected slide's picture or film in Quick Look (a slide without one beeps).
 
 The same commands are in the Play menu while presenting (Next Step, Previous Step, Hold, Black Stage, Start or Stop Timer, Play or Pause Film, Listen); the menu shows no single-letter shortcut there, so the letters never leave a text field.
 

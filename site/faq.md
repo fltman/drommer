@@ -12,13 +12,13 @@ Yes. Drömmer is free and open source under the MIT License. The source code wil
 
 ## Does it cost anything to use AI?
 
-The AI features use your own OpenRouter key and are billed there: the editor chat, Translate and material suggestions (text), and Generate Image and Describe Image, which ask every time and say the price isn't known in advance. Of these, an agent can ask Drömmer only for the two image steps, and only when it says it may spend money and accepts the unknown price on every call. Transcription with Jämmer, the handout and the stage stay on your Mac and cost nothing.
+The AI features use your own key for the service you choose, and are billed there: OpenRouter, OpenAI, Anthropic, xAI, Google Gemini, Berget or Grunden for text (the editor chat, Translate, material suggestions), and OpenRouter, OpenAI, Google Gemini, fal or Hedra for Generate Image (Describe Image uses OpenRouter). Generate Image and Describe Image ask every time and say the price isn't known in advance. Of these, an agent can ask Drömmer only for the two image steps, and only when it says it may spend money and accepts the unknown price on every call. Transcription with Jämmer, the handout and the stage stay on your Mac and cost nothing.
 
 ## What stays on my Mac?
 
 Your talks, your library and your voice. Talks are files on your Mac, the agent API only listens on your Mac (127.0.0.1), and speech is turned into text on your Mac (by macOS or by Jämmer). Drömmer has no account.
 
-What leaves the Mac, and only when you use it: AI features send text (and, for Describe, a picture) to OpenRouter with your own key, after you have said yes; the phone remote and polls go through your own relay, which forwards encrypted packets it can't read (polls send only the question, the answers and the counts); SMS is fetched from your own bridge. Your LinkedIn archive is only read where it lies, and only your own posts are ever sent, and only when you ask.
+What leaves the Mac, and only when you use it: AI features send text (and, for Describe, a picture) to the service you chose, with your own key, after you have said yes to that service; the phone remote and polls go through your own relay, which forwards encrypted packets it can't read (polls send only the question, the answers and the counts); SMS is fetched from your own bridge. Your LinkedIn archive is only read where it lies, and only your own posts are ever sent, and only when you ask.
 
 ## Do I need a server?
 

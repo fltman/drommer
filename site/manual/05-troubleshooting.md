@@ -18,6 +18,10 @@
 
 **SMS shows messages without an answer.** Answers need a key for the text service you chose and your yes to text requests (asked the first time you use the chat or Translate). Without them the messages still show.
 
+**An AI step failed.** Generate Image, Describe with AI and Translate say so in the window's footer, with **Try Again**, which runs the same step again (a paid one asks again, with its price). A missing key names the service, with **Open Settings**. In the chat, **Try Again** puts your message back in the field.
+
+**A web slide shows its address with a globe.** The page didn't load on this Mac (no network, or the address is wrong). The stage shows the address rather than a white page.
+
 **A film shows no captions.** The slide's captions are off, or the film has none yet: see [The stage](13-the-stage.md).
 
 **Edit in Glimmer says Glimmer isn't installed.** Install Glimmer (or Flimmer for films). A Debug build of Drömmer only opens Debug builds of its siblings, and a guest copy only guests.

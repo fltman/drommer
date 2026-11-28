@@ -10,6 +10,8 @@ Press **Listen** in the presenter window. Only you can turn the microphone on; a
 - **This Mac**: Apple's speech recognition. It comes first for English; for Swedish it uses the dictation engine, whose Swedish model has to be installed.
 - A cloud service comes last, always asks first, and is never chosen for you.
 
+While you listen, a small level beside the engine's name moves with your voice, so you can see the microphone hears you.
+
 Settings › Speech shows which engine would listen for each language, and why one isn't there.
 
 ## What you get

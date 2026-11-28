@@ -2,7 +2,7 @@
 
 Choose **Play › Present** (⌥⌘P). A short check comes first:
 
-- **Stage:** the screen the audience sees. With a second screen or a projector connected, Drömmer picks it and the stage fills it, over its menu bar, with the pointer hidden. *In a window on this screen* puts the stage in a window instead, for rehearsing on one screen.
+- **Stage:** the screen the audience sees. With a second screen or a projector connected, Drömmer picks it and the stage fills it, over its menu bar, with the pointer hidden. *In a window on this screen* puts the stage in a window instead, for rehearsing on one screen. The presenter window opens where you left it, but never under the stage: if that place is on the screen the stage now fills, it opens on another screen.
 - **Sound:** the output films play through.
 - **Steps:** how many steps the talk has, and how many are skipped.
 - **Media:** whether every image and film is there; a missing one is said, and its slide shows without it.
@@ -30,7 +30,7 @@ A film that doesn't start by itself waits on its slide without controls: the fir
 
 ## Stopping, and continuing after a crash
 
-**Stop Presenting** (⌘., or the button, or closing the presenter window) closes the stage and ends the talk.
+**Stop Presenting** (Esc or ⌘. with the stage or the presenter window in front, the button, or closing the presenter window) closes the stage and ends the talk. In a text field, such as the rehearsal line, Esc only leaves the field.
 
 If Drömmer stops while presenting (it crashes, the Mac restarts, or you quit it), the next start asks in a small window whether to **Continue the Talk**: the stage opens on the same step with the same timer, and a film waits for you before it plays again. Its images and films come from the saved talk; if that talk has been moved or deleted since, the slides whose media can't be found show without it, and the presenter window says how many. **Start Over** forgets it. The menus keep working while the question is open.
 

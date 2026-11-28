@@ -17,7 +17,7 @@ The link is private: anyone who has it can move the talk until you press **New C
 A slide whose media is a **poll** (a question and two to six answers, set in the inspector's Media tab) gets poll controls in a row of their own under the presenter window's top bar:
 
 - **Open Voting** connects the audience room (on the same relay) and shows a QR code and a six-digit code on the stage. People vote on their own phones; one vote per phone, and a changed mind replaces the vote.
-- **Close Voting** stops it. **Show Result** puts the answers as bars with percentages on the stage; **Hide Result** takes them away. **Start Over** forgets this poll's votes.
+- **Close Voting** stops it. **Show Result** puts the answers as bars with percentages on the stage, in place of the question and its list; **Hide Result** takes them away. **Start Over** forgets this poll's votes.
 
 The votes are counted on your Mac. The audience sees only the question, the answers, how many have voted, and the counts after Show Result. Going back to a poll slide shows its votes again; stopping the talk forgets them. The phone remote can open, close, show and hide a poll too.
 
