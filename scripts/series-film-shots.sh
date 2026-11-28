@@ -29,6 +29,9 @@ add s5-poll-result "$P/stage-poll-result.png" "The poll's result on the stage af
 add s6-palette "$S/palette-disabled.png" "⌘K: Stop Presenting found but unavailable, with the reason (nothing is being presented)" "560:190:0:0"
 add s6-price "$S/price-question.png" "Generate Image asks first: the service, the model and that the price isn't known in advance (shown, never answered)"
 add s8-window-after "$S/agent-window-after.png" "The window after the agent's request: the new slide Next step in the list and on the canvas"
+# s5-chat with a real answer: one chat request on Anders's key in the Debug build, on his yes (2026-11-28); taken by a
+# one-off runner outside the repo (the repo's GUI scripts run only the guest copy, which has no key).
+[[ -f build/chat-shot/chat-answer.png ]] && add s5-chat-answer build/chat-shot/chat-answer.png "The chat's real answer: Added a customer support subslide under Where the hours go, and 2.1 Customer Support in the list"
 # Section 7 (scripts/e2e-jammer.sh in film mode, inside a Jämmer slot): only when its film pictures are there.
 if [[ -f "$J/stage-captions-1.png" ]]; then
   add s7-transcribing "$J/jammer-working.png" "Transcribe with Jämmer from the window: Jämmer is transcribing the film, Stop in the footer"
