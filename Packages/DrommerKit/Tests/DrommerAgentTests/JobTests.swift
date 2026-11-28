@@ -7,6 +7,32 @@ import Testing
 @Suite struct JobTests {
     func settle() async { for _ in 0..<20 { await Task.yield() } }
 
+    /// A job answers at once and never makes its caller wait for it (Glimmer's find, the-apps COMFORT 7b3c2e1: a time
+    /// limit raced in a task group still waits for the job). Drömmer has no such race: start returns the id at once and
+    /// the router answers 202 with the job as it stands. A job held past any limit reads "running", and done when let go.
+    final class Held: @unchecked Sendable {
+        var waiting: CheckedContinuation<Void, Never>?
+        var released = false
+        func release() { released = true; waiting?.resume(); waiting = nil }
+    }
+
+    @Test func aHeldJobAnswersRunningAtOnceAndIsDoneWhenReleased() async {
+        let b = JobBoard()
+        let held = Held()
+        let started = Date()
+        let id = b.start(kind: "t", label: "x") { _ throws(EditError) in
+            if !held.released { await withCheckedContinuation { held.waiting = $0 } }
+            return .json(["n": 1])
+        }
+        #expect(Date().timeIntervalSince(started) < 0.5, "start returns at once")
+        await settle()
+        #expect(["queued", "running"].contains(b.read(id)?["status"] as? String ?? ""), "held: still running, not waited for")
+        #expect(b.running.map(\.id) == [id])
+        held.release()
+        await settle()
+        #expect(b.read(id)?["status"] as? String == "done")
+    }
+
     @Test func aJsonResultComesOnceThenIsGone() async {
         let b = JobBoard()
         let id = b.start(kind: "t", label: "x") { _ throws(EditError) in .json(["n": 1]) }
