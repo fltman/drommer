@@ -85,6 +85,7 @@ struct InspectorView: View {
                 }
             }
             .formStyle(.grouped)
+            .environment(\.stackedFields, true)   // labels above the text: the inspector is too narrow beside them
             .scrollContentBackground(.hidden)   // on the panel, not grey grouped rows
             // Picker values here are drawn as text: Nattblå (5.0 : 1 on these rows), not the fill (3.3).
             .tint(Theme.accent)

@@ -16,8 +16,27 @@ struct CommitField: View {
 
     @State private var draft: String?
     @FocusState private var focused: Bool
+    @Environment(\.stackedFields) private var stackedHere
+
+    /// The label above the text, which runs left to right across the whole width: always for text of several lines
+    /// (a grouped form right-aligned it beside its label), and for every field where the view asks (the inspector,
+    /// too narrow for a label beside a field: "Speaker notes, one / per line", "Keywords, separate…"; Anders
+    /// 2026-11-28). The field keeps its name for VoiceOver; the visible label isn't read twice.
+    private var stacked: Bool { axis == .vertical || stackedHere }
 
     var body: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(label).font(.callout).foregroundStyle(.secondary).accessibilityHidden(true)
+                field.labelsHidden().multilineTextAlignment(.leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            field
+        }
+    }
+
+    private var field: some View {
         TextField(label, text: Binding(get: { draft ?? value }, set: { draft = $0 }), prompt: prompt.isEmpty ? nil : Text(prompt), axis: axis)
             .lineLimit(axis == .vertical ? 2...12 : 1...1)
             .focused($focused)
@@ -33,6 +52,11 @@ struct CommitField: View {
         draft = nil
         if d != value { commit(d) }
     }
+}
+
+extension EnvironmentValues {
+    /// Fields show their label above the text (a narrow pane: the inspector).
+    @Entry var stackedFields = false
 }
 
 /// A list of lines (notes, points) edited as text, one item per line.
