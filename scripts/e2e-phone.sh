@@ -78,10 +78,16 @@ press "Open Voting"
 waitfor 'd["audience"]["poll"] and d["audience"]["poll"]["open"] and len(d["audience"]["poll"]["code"]) == 6' 12
 CODE=$(live 'd["audience"]["poll"]["code"]')
 echo "http://127.0.0.1:$RPORT/join?code=$CODE" > "$OUT/join"
+# The film: a room of invented votes, so the count and the result look like a real room (12 votes, 5/4/2/1 with the
+# stand-in's own below): seven in before the open poll is pictured, four after.
+vote() { for o in "$@"; do (cd $P2 && node --import tsx "$OLDPWD/scripts/relay/voter.mts" http://127.0.0.1:$RPORT "$OUT/join" $o) >> "$OUT/voters.log" 2>&1 || { echo "an invented vote failed: $(tail -1 "$OUT/voters.log")" >&2; exit 1; }; sleep 0.3; done; }
+EXPECT=1
+if (( FILM )); then vote 0 1 0 2 0 1 3; waitfor 'd["audience"]["poll"]["total"] == 7' 10; EXPECT=12; fi
 sleep 1; shot stage-poll-open.png "Stage"
+(( FILM )) && vote 0 0 1 2
 (cd $P2 && node --import tsx "$OLDPWD/scripts/relay/audience.mts" http://127.0.0.1:$RPORT "$OUT/join") > "$OUT/audience.log" 2>&1 &
 VOTER=$!
-waitfor 'd["audience"]["poll"]["total"] == 1' 10
+waitfor "d[\"audience\"][\"poll\"][\"total\"] == $EXPECT" 10
 press "Show Result"
 wait $VOTER && cat "$OUT/audience.log" || { cat "$OUT/audience.log"; echo "the audience didn't see the result" >&2; exit 1; }
 # After the result's entrance has finished (at 1 s the poll's own text still showed through, 2026-11-28).

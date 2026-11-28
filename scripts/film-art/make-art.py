@@ -38,7 +38,7 @@ for i, (c, o, dy) in enumerate([(BLUE, .55, 0), (LIGHT, .35, 60), (WARM, .45, 13
     ribbons += f'<path d="M -100 {700+dy} C 400 {420+dy}, 900 {980+dy}, 1400 {560+dy} S 2000 {380+dy}, 2100 {500+dy}" fill="none" stroke="{c}" stroke-opacity="{o}" stroke-width="{26-i*4}" stroke-linecap="round"/>'
 render("hero", svg(grid() + f'<circle cx="1420" cy="330" r="260" fill="{BLUE}" opacity=".35" filter="url(#glow)"/><circle cx="460" cy="820" r="300" fill="{LIGHT}" opacity=".12" filter="url(#glow)"/>'
                    f'<g filter="url(#soft)" opacity=".6">{ribbons}</g>{ribbons}'
-                   f'<circle cx="1420" cy="330" r="10" fill="{INK}"/><circle cx="1420" cy="330" r="44" fill="none" stroke="{INK}" stroke-opacity=".35" stroke-width="2"/>'))
+                   ))   # (a small ring and dot by the glow read as a glitch beside the title on the stage: gone, 2026-11-28)
 
 # 2. Chart: routine hours per week, an invented team (values in hours).
 data = [("Email triage", 6.1), ("Weekly reports", 4.3), ("Meeting notes", 3.2), ("Planning", 2.4), ("Data entry", 1.8)]
