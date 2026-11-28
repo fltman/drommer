@@ -2,10 +2,12 @@
 # Before and after the series' look, side by side, one picture per window (before left, after right), from
 # build/e2e-theme (scripts/e2e-theme.sh), with Glimmer's and Jämmer's main windows from their own published site
 # pictures for comparison (no new pictures of the other apps). Writes to the folder given (default
-# /Volumes/disk/tmp/drommer-theme) with a LÄS-MIG.md.
+# $TMPDIR/drommer-theme) with a LÄS-MIG.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-DEST=${1:-/Volumes/disk/tmp/drommer-theme}
+DEST=${1:-${TMPDIR:-/tmp}/drommer-theme}
+# Glimmer's published screens, from its folder beside this one (GLIMMER_DIR to point elsewhere).
+GLIMMER_DIR=${GLIMMER_DIR:-${0:A:h}/../../glimmer-native}
 SUFFIX=${2:-}   # "2" for the second round (the siblings' shape): <window>-fore-efter2.png beside the first round's
 mkdir -p "$DEST"
 B=build/e2e-theme/before A=build/e2e-theme/after L=build/e2e-theme/light
@@ -18,7 +20,7 @@ for w in studio library palette splash preflight presenter; do
 done
 for f in studio-chat studio-narrow; do [[ -f $A/$f.png ]] && magick $A/$f.png -resize 1600x\> "$DEST/$f$SUFFIX.png" && made+=$f; done
 for f in settings-light talk-settings-light; do [[ -f $L/$f.png ]] && magick $L/$f.png -resize 1400x\> "$DEST/$f.png" && made+=$f; done
-[[ -f /Volumes/disk/Projekt/glimmer-native/site/screens/main-window.webp ]] && magick /Volumes/disk/Projekt/glimmer-native/site/screens/main-window.webp -resize 1600x\> "$DEST/jamfor-glimmer.png" && made+=glimmer
+[[ -f $GLIMMER_DIR/site/screens/main-window.webp ]] && magick $GLIMMER_DIR/site/screens/main-window.webp -resize 1600x\> "$DEST/jamfor-glimmer.png" && made+=glimmer
 [[ -f ~/Projekt/jammer-native/site/screens/hero.webp ]] && magick ~/Projekt/jammer-native/site/screens/hero.webp -resize 1600x\> "$DEST/jamfor-jammer.png" && made+=jammer
 cat > "$DEST/LÄS-MIG.md" <<'MD'
 # Drömmer före och efter seriens utseende

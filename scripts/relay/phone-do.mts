@@ -1,8 +1,10 @@
 // A phone on presenter-2's own relay with its own crypto: sends the given commands one by one, each after the ack of
 // the one before, and prints the step it sees. Exits 0 when every command was acknowledged without an error.
 import { readFileSync } from 'node:fs';
-import { WebSocket } from '~/Projekt/presenter-2/node_modules/ws/wrapper.mjs';
-import { decryptRelay, encryptRelay, relayKey } from '~/Projekt/presenter-2/shared/relay.ts';
+// presenter-2's code, read where it lies (never changed): the run's working directory, or PRESENTER2.
+const P2 = process.env.PRESENTER2 ?? process.cwd();
+const { WebSocket } = await import(`${P2}/node_modules/ws/wrapper.mjs`);
+const { decryptRelay, encryptRelay, relayKey } = await import(`${P2}/shared/relay.ts`);
 const [linkFile, ...commands] = process.argv.slice(2);
 const link = new URL(readFileSync(linkFile, 'utf8').trim());
 const params = new URLSearchParams(link.hash.slice(1));

@@ -28,7 +28,7 @@ idle
 # Another Drömmer Debug app running would take the talk instead of the run copy (Launch Services opens it in the
 # running one with the same bundle id): not now.
 if pgrep -f 'com.brattoo.drommer.debug|Drommer.app/Contents/MacOS/Drommer' >/dev/null; then echo "another Drömmer is running; not now" >&2; exit 75; fi
-# The talk is a copy (the save changes it), next to the run's output, on disk.
+# The talk is a copy (the save changes it), next to the run's output, on the same disk.
 TALKDIR="$ROOT/build/e2e-perf-talk"; rm -rf "$TALKDIR"; mkdir -p "$TALKDIR"
 TALK="$TALKDIR/Big Invented Talk.drommer"; cp -R "$SRC" "$TALK"
 REPORT="$OUT/report.txt"; : > "$REPORT"

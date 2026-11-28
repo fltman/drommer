@@ -1,7 +1,9 @@
 // An audience member's phone on presenter-2's own relay: joins by code, votes Tea, waits to see the revealed result.
 import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
-import { WebSocket } from '~/Projekt/presenter-2/node_modules/ws/wrapper.mjs';
+// presenter-2's code, read where it lies (never changed): the run's working directory, or PRESENTER2.
+const P2 = process.env.PRESENTER2 ?? process.cwd();
+const { WebSocket } = await import(`${P2}/node_modules/ws/wrapper.mjs`);
 const [origin, linkFile] = process.argv.slice(2);
 const code = new URL(readFileSync(linkFile, 'utf8')).searchParams.get('code')!;
 const ws = new WebSocket(origin.replace(/^http/, 'ws') + '/audience/join');

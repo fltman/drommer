@@ -8,7 +8,7 @@
 # COMMIT_GATE_TEST_CMD replaces scripts/test.sh, for the gate's own self-test (scripts/check-commit-gate.zsh).
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-mount | grep -q ' on /Volumes/disk ' || { echo "commit: /Volumes/disk isn't mounted" >&2; exit 1; }
+[[ -w . && -d .git ]] || { echo "commit: the project folder isn't there or isn't writable (a disk not mounted?)" >&2; exit 1; }
 
 files() { git ls-files -z --cached --others --exclude-standard; }
 tree_hash() {

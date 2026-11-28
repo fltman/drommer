@@ -4,7 +4,7 @@
 # an audience vote through the same relay; one SMS from a stand-in bridge.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-P2=~/Projekt/presenter-2
+P2="${PRESENTER2:-$HOME/Projekt/presenter-2}"   # presenter-2, read where it lies (never changed)
 # A free port each time, so a relay left by an earlier run never answers in its place.
 port=$(python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')
 secret=$(openssl rand -hex 32)

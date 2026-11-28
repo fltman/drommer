@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 OUT="$PWD/build/e2e-phone"
 source scripts/e2e-common.zsh
 idle
-P2=~/Projekt/presenter-2
+P2="${PRESENTER2:-$HOME/Projekt/presenter-2}"   # presenter-2, read where it lies (never changed)
 free() { python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()'; }
 RPORT=$(free); SPORT=$(free); SECRET=$(openssl rand -hex 32)
 (cd $P2 && exec node --import tsx "$OLDPWD/scripts/relay/relay.mts" $RPORT $SECRET) > "$OUT/relay.log" 2>&1 &
