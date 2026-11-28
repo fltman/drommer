@@ -22,17 +22,23 @@ the GUI lock. Numbers are from the Debug build unless said.
 - **The preflight sheet's audio check** (9049459, round 2 2026-11-27): present.preflightAppeared 122 → 47.1 ms. The
   output device is read at launch and on change, off the main thread, so it is no longer in Present's path at all
   (preflight.audio isn't among the steps at Present); preflight.counts 4.6 ms.
+- **Memory per Present/Stop: a cache that fills, not a leak** (2026-11-27/28; e2e-probe's heap snapshots, then its
+  bisect, da3bd43). Each Present/Stop added four picture-sized blocks (3.7 MB each: 1280 × 720 × 4, the probe talk's
+  photos) to DefaultPurgeableMallocZone, about 14 MB a cycle, the same with 10 slides as with 250, with CoreGraphics'
+  image-data cache growing alongside (rip_image_data_key_retain +24 with the 24 blocks); no image object grew. The
+  blocks stop at 32 (113 MB) at the eighth Present and stay there: cycles 8 to 15 added nothing, malloc in use 160.5 →
+  160.2 MB. Every earlier run stopped at cycle 8, so it read as a leak. Nonvolatile (VOLATILE 0 in vmmap): macOS swaps
+  it rather than discarding it. So Drömmer carries up to ~113 MB more after about eight Presents, once.
+  Ruled out on the way: the hitch meter, the phone, polls, SMS and credits; the colour conversion of the pictures
+  (a17f47c, kept: pictures decoded into the screen's colour space) and NSImage drawing (c3fb8fd, kept: one CGImage
+  shared by the views). Which view's drawing fills the cache wasn't credited (the ceiling came before the decisive
+  segments); not chased further (coordinator 2026-11-28: 113 MB once on a 16 GB Mac doesn't justify another run; if it
+  comes back, it is a code question). Stack logging stays lite in the sandboxed guest, also with
+  MallocStackLoggingDirectory in its container. e2e-probe's criterion is now "levels off": malloc in use under 2 MB
+  more per cycle over cycles 8–12 of twelve.
 
 ## Open
 
-- **Memory per Present/Stop** (round 2, 2026-11-27, 05e1e74's counters, 250 slides, Present → Next ×5 → Stop):
-  the footprint grows 11.5 MB per cycle from cycle 2 to 8 (97.2 → 177.3 MB), and it is the malloc heap: mallocInUse
-  36.9 → 159.4 MB, about 14.3 MB per cycle, mallocAllocated the same (real allocations, not fragmentation). Flat:
-  graphics (1.8–1.9 MB), media (0), CALayers (605–609), windows (3), pictures (0), PacedStage (0), hosting (2),
-  StagePlayer (4). Without the hitch meter: 95.5, 111.8, 121.7 MB, the same slope, so not the meter. Ruled out: GPU
-  surfaces, AV, layers, windows, the picture caches. About 57 KB per slide per cycle, so a guess to test, not a finding:
-  something per slide made at each Present and kept (the session's steps, the journal, the preflight's lists).
-  Next: the same cycles with the 10-slide talk (does the slope scale with slides?), then counters for what is kept.
 - **The first frame at Present** (round 2): present.windows 202.8 ms; presenterAppeared, presenterStageAppeared,
   stageAppeared and nextAppeared all at 250.2 ms, in the same turn, so the split doesn't separate them; the worst
   frame at Present is 645 ms (574 before). The time is the first drawing after the views appear (about 400 ms), not

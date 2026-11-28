@@ -1,9 +1,12 @@
 #!/bin/zsh
 # Two short checks with the 250-slide talk (build/perf), in the guest copy (cleaned after), under the GUI lock, Anders
 # idle 90 s; Drömmer's own windows only, nothing pictured (≤3 min):
-#   1. Present → Next ×5 → Stop, eight times, memory after each Stop with what is still alive (debug.memory: windows,
-#      documents, live objects); then a fresh launch without the hitch meter, three cycles, memory only. One-time caches
-#      level off; a leak grows. The criterion: after the second cycle, under 2 MB more per cycle.
+#   1. Present → Next ×5 → Stop, twelve times, memory after each Stop with what is still alive (debug.memory: windows,
+#      documents, live objects); then a fresh launch without the hitch meter, three cycles, memory only. Caches fill and
+#      level off; a leak goes on growing. The criterion: malloc in use grows under 2 MB per cycle over the last four
+#      cycles. (Until 2026-11-28 it was the growth after the second of eight cycles: CoreGraphics' image-data cache
+#      fills to 32 picture-sized blocks, ~113 MB, at the eighth Present and then stops, so eight cycles read as a leak.
+#      Malloc in use, not the footprint: the footprint jumped by 190 MB in one cycle under swap.)
 #   2. Which of the slide list's modifiers gives AppKit's "reentrant operation in its NSTableView delegate" warning at
 #      open: the talk opened in fresh launches with none, each one alone, and all (-DrommerTestSlideListMods).
 #   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-probe.sh
@@ -216,24 +219,21 @@ for line in sys.stdin:
   exit 0
 fi
 
-# 1. Present → Next ×5 → Stop, five times.
+# 1. Present → Next ×5 → Stop, twelve times.
 launch -DrommerTestHitchMeter YES; findport || exit 1
 in_front
 open_talk; sleep 2
 say "memory before presenting   $("$BIN/footprint" "$PID")   $(alive)"
-foot=()
-for c in {1..8}; do
-  menu "Play" "Present" >/dev/null; sleep 1.5
-  press "preflightPresent" >/dev/null; sleep 2
-  press "allowAgentControl" >/dev/null; sleep 0.3
-  for n in {1..5}; do cmd '{"command": "next"}' >/dev/null; sleep 0.5; done
-  menu "Play" "Stop Presenting" >/dev/null; sleep 1.5
-  f=$("$BIN/footprint" "$PID"); foot+=("${f% MB}")
+heap=()
+for c in {1..12}; do
+  one_cycle
+  f=$("$BIN/footprint" "$PID")
+  heap+=("$(curl -s "$BASE/api/v1/status" | j 'd.get("debug", {}).get("memory", {}).get("mallocInUseMB", 0)')")
   say "memory after cycle $c        $f   $(alive)"
 done
 quitapp >/dev/null
-# The growth per cycle after the second (the criterion: under 2 MB).
-python3 -I -c 'import sys; v=[float(x) for x in sys.argv[1:]]; g=(v[-1]-v[1])/(len(v)-2); print("growth after cycle 2: %.1f MB per cycle (%s)" % (g, "ok" if g < 2 else "LEAK"))' "${foot[@]}" | tee -a "$REPORT"
+# Levels off: malloc in use grows under 2 MB per cycle over the last four cycles (cycles 8 to 12).
+python3 -I -c 'import sys; v=[float(x) for x in sys.argv[1:]]; g=(v[-1]-v[-5])/4; print("malloc in use over cycles 8-12: %+.1f MB per cycle (%s)" % (g, "levels off" if g < 2 else "LEAK: still growing"))' "${heap[@]}" | tee -a "$REPORT"
 # The same without the hitch meter (its display link is the one thing on only in these runs).
 launch; findport || exit 1
 in_front
