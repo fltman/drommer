@@ -59,7 +59,8 @@ public struct StageView: View {
                 if morphing || reduceMotion {
                     if let slide = stage.slide {
                         SlideScene(slide: slide, step: stage.step, media: media, player: player, compact: compact,
-                                   videoPlaying: stage.videoPlaying, scale: scale, morph: morphing ? morph : nil, terminalStartedAt: stage.terminalStartedAt)
+                                   videoPlaying: stage.videoPlaying, scale: scale, morph: morphing ? morph : nil, terminalStartedAt: stage.terminalStartedAt,
+                                   pollRevealed: poll?.counts != nil)
                             .id(stage.step)
                             .transition(reduceMotion ? .identity : .opacity)
                     }
@@ -74,7 +75,8 @@ public struct StageView: View {
                     }
                     if let slide = stage.slide {
                         SlideScene(slide: slide, step: stage.step, media: media, player: player, compact: compact,
-                                   videoPlaying: stage.videoPlaying, scale: scale, morph: nil, terminalStartedAt: stage.terminalStartedAt)
+                                   videoPlaying: stage.videoPlaying, scale: scale, morph: nil, terminalStartedAt: stage.terminalStartedAt,
+                                   pollRevealed: poll?.counts != nil)
                             .modifier(StageEntrance(effect: outgoing == nil ? .dissolve : running, progress: outgoing == nil ? 1 : progress,
                                                     direction: direction, size: geo.size, scale: scale))
                             .id(stage.step)
@@ -174,6 +176,11 @@ struct SlideScene: View {
     let scale: CGFloat
     let morph: Namespace.ID?
     var terminalStartedAt: Date? = nil
+    /// A poll slide whose result is on the stage: the slide steps aside, so the result stands alone over the talk's
+    /// background (the result's card at 92 % black let the question and the list show through as ghosts; Anders's
+    /// film, 2026-11-28).
+    var pollRevealed = false
+    var isPoll: Bool { if case .poll = slide.media { true } else { false } }
 
     var hasVisual: Bool {
         switch slide.media {
@@ -216,6 +223,8 @@ struct SlideScene: View {
                     .accessibilityLabel(Text(qr.url))
             }
         }
+        .opacity(pollRevealed && isPoll ? 0 : 1)
+        .animation(.easeInOut(duration: 0.4), value: pollRevealed)
     }
 
     @ViewBuilder var visual: some View {
@@ -356,7 +365,6 @@ struct PollOverlay: View {
                 .foregroundStyle(.white)
                 .padding(120 * scale)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .background(Color.black.opacity(0.92))
             } else if poll.open, let link = poll.joinLink, let qr = QRImage.make(link) {
                 VStack(spacing: 12 * scale) {
                     Image(nsImage: qr).interpolation(.none).resizable().frame(width: 260 * scale, height: 260 * scale)

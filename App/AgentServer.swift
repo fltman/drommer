@@ -167,6 +167,10 @@ final class AppAgentHost: AgentHost {
             guard let doc = document as? TalkDocument else { return nil }
             doc.autosave(withImplicitCancellability: true) { _ in }
             return ["asked": true]
+        case "select-last":   // the film's "window after": the slide an agent just added, selected as a click would
+            guard let doc = document as? TalkDocument, let last = doc.model.talk.slides.last else { return nil }
+            doc.model.selection = last.id
+            return ["selected": last.id.uuidString]
         case "pressure-relief":
             return DrommerTestHitchMeter.pressureRelief()
         case "duplicate":   // File › Duplicate (it goes through writeSafely too)

@@ -16,7 +16,9 @@ ws.on('message', raw => {
   if (m.type === 'snapshot' && m.poll) {
     console.log(`poll: "${m.poll.question}" open ${m.poll.open} revealed ${m.poll.revealed} total ${m.poll.total} counts ${JSON.stringify(m.poll.counts)}`);
     if (m.poll.open && !voted) { voted = true; ws.send(JSON.stringify({ type: 'vote', id: 'audience-vote-000001', pollId: m.poll.id, option: 1 })); }
-    if (acked && m.poll.revealed && JSON.stringify(m.poll.counts) === '[0,1]') done(true, 'the vote was counted and the result shown');
+    // One vote, on the second option, however many options the poll has ([0,1], [0,1,0,0]).
+    const counts: number[] = Array.isArray(m.poll.counts) ? m.poll.counts : [];
+    if (acked && m.poll.revealed && counts[1] === 1 && counts.reduce((a, b) => a + b, 0) === 1) done(true, 'the vote was counted and the result shown');
   }
   if (m.type === 'ack') { acked = !m.error; console.log(`ack${m.error ? ' error ' + m.error : ''}`); }
 });

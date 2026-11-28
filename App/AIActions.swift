@@ -229,6 +229,10 @@ final class CreditsController {
 
     func start() {
         guard task == nil else { return }
+        #if DEBUG
+        // The paid stub's placeholder key has no account: nothing to read, so no badge (it read "Credits unknown").
+        if PaidStub.on { return }
+        #endif
         task = Task {
             while !Task.isCancelled {
                 if let key = Keys.read(Provider.openRouter.id), !key.isEmpty {

@@ -12,8 +12,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         NSApp.mainMenu = MainMenu.build(target: self)
         #if DEBUG
         // A test copy can see the light pair of Settings, sheets and alerts without touching the Mac's own setting:
-        // -DrommerTestAppearance aqua (the dark windows stay dark).
-        if UserDefaults.standard.string(forKey: "DrommerTestAppearance") == "aqua" { NSApp.appearance = NSAppearance(named: .aqua) }
+        // -DrommerTestAppearance aqua (the dark windows stay dark), or darkAqua: everything dark, for the film's shots
+        // (the presenter and the sheets follow the Mac, which a test never changes).
+        switch UserDefaults.standard.string(forKey: "DrommerTestAppearance") {
+        case "aqua": NSApp.appearance = NSAppearance(named: .aqua)
+        case "darkAqua": NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: break
+        }
         // A performance run's frame-gap counter (scripts/e2e-perf.sh): -DrommerTestHitchMeter YES.
         if DrommerTestHitchMeter.wanted { DrommerTestHitchMeter.shared.start() }
         #endif

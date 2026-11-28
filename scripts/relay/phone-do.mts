@@ -10,6 +10,8 @@ const link = new URL(readFileSync(linkFile, 'utf8').trim());
 const params = new URLSearchParams(link.hash.slice(1));
 const room = params.get('room')!, token = params.get('token')!, key = await relayKey(params.get('key')!);
 const ws = new WebSocket(link.origin.replace(/^http/, 'ws') + '/relay/phone');
+// seq rises across runs too (hundredths of a second, under the protocol's 1e12): the host drops a phone's repeated seq
+// as a replay, so a second run's seq 1 got no ack.
 let epoch = 0, sentAt = -1, n = 0;
 const done = (ok: boolean, why: string) => { console.log(`${ok ? 'ok' : 'FAIL'}: ${why}`); ws.close(); process.exit(ok ? 0 : 1); };
 setTimeout(() => done(false, 'timed out'), 15000);
@@ -17,7 +19,7 @@ const sendNext = async () => {
   if (n >= commands.length) return done(true, `sent ${commands.join(', ')}`);
   const id = `e2e-phone-${Date.now()}-${n}`.padEnd(16, '0');
   sentAt = n;
-  ws.send(JSON.stringify({ type: 'command', packet: await encryptRelay(key, room, 'phone', { type: 'command', id, epoch, command: commands[n], phone: '0e2e0000000000000000aaaa', seq: n + 1 }) }));
+  ws.send(JSON.stringify({ type: 'command', packet: await encryptRelay(key, room, 'phone', { type: 'command', id, epoch, command: commands[n], phone: '0e2e0000000000000000aaaa', seq: Math.floor(Date.now() / 10) + n }) }));
 };
 ws.on('open', () => ws.send(JSON.stringify({ room, token })));
 ws.on('message', async raw => {

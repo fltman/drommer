@@ -26,19 +26,39 @@ waitfor() {  # waitfor <python expression on d> <seconds>
   echo "never true: $1 — $(curl -s "$BASE/api/v1/presentation")" >&2; return 1
 }
 
-launch -RelayOrigin "http://127.0.0.1:$RPORT" -DrommerTestRelaySecret "$SECRET" -DrommerTestSMSBridge "http://127.0.0.1:$SPORT/fetch"
+# DROMMER_FILM=1: the series film's look (the-apps film/PLAN.md): the film's talk, its designed pictures, dark
+# throughout and one window size; the checks are the same.
+FILM=${DROMMER_FILM:-0}
+extra=(); (( FILM )) && extra=(-DrommerTestAppearance darkAqua)
+launch -RelayOrigin "http://127.0.0.1:$RPORT" -DrommerTestRelaySecret "$SECRET" -DrommerTestSMSBridge "http://127.0.0.1:$SPORT/fetch" "${extra[@]}"
 findport || { echo "no agent API" >&2; exit 1; }
 echo "app pid $PID at $BASE; relay :$RPORT; bridge :$SPORT"
-D=$(post /api/v1/documents '{"name": "Invented Phone Talk"}' | j 'd["document"]["id"]')
-post /api/v1/documents/$D/steps '{"steps": [
-  {"op": "slide_add", "params": {"fields": {"title": "Welcome", "notes": ["Say hello to the room"]}}},
-  {"op": "slide_add", "params": {"fields": {"title": "A quick poll", "media": {"kind": "poll", "question": "Coffee or tea?", "options": ["Coffee", "Tea"]}}}},
-  {"op": "slide_add", "params": {"fields": {"title": "Thanks"}}}]}' | j '"slides:", d["document"]["slides"]'
+if (( FILM )); then
+  TALK="Agents at Work"; POLL="Your turn"
+  python3 -I scripts/film-art/make-art.py "${OUT}-art" >/dev/null
+  D=$(post /api/v1/documents '{"name": "Agents at Work"}' | j 'd["document"]["id"]')
+  up() { curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"${OUT}-art/$1.png" "$BASE/api/v1/documents/$D/media?name=$1.png" | j 'd["asset"]["id"]'; }
+  HERO=$(up hero); CLOSE=$(up closing)
+  post /api/v1/documents/$D/steps '{"steps": [
+    {"op": "talk_set", "params": {"title": "Agents at Work", "duration": 20}},
+    {"op": "appearance_set", "params": {"background": "ocean", "intensity": 70}},
+    {"op": "slide_add", "params": {"fields": {"title": "Agents at Work", "accent": "What changes when AI does the work, not just the answering", "media": {"kind": "image", "asset": "'$HERO'"}, "fullscreenMedia": true, "notes": ["Welcome. A show of hands: who handed a whole task to an AI this week?"]}}},
+    {"op": "slide_add", "params": {"fields": {"title": "Your turn", "media": {"kind": "poll", "question": "Which would you hand over first?", "options": ["Email triage", "Weekly reports", "Meeting notes", "Planning"]}}}},
+    {"op": "slide_add", "params": {"fields": {"title": "Start small this week", "accent": "One task, one agent, one review", "media": {"kind": "image", "asset": "'$CLOSE'"}, "fullscreenMedia": true}}}]}' | j '"slides:", d["document"]["slides"]'
+else
+  TALK="Invented Phone Talk"; POLL="A quick poll"
+  D=$(post /api/v1/documents '{"name": "Invented Phone Talk"}' | j 'd["document"]["id"]')
+  post /api/v1/documents/$D/steps '{"steps": [
+    {"op": "slide_add", "params": {"fields": {"title": "Welcome", "notes": ["Say hello to the room"]}}},
+    {"op": "slide_add", "params": {"fields": {"title": "A quick poll", "media": {"kind": "poll", "question": "Coffee or tea?", "options": ["Coffee", "Tea"]}}}},
+    {"op": "slide_add", "params": {"fields": {"title": "Thanks"}}}]}' | j '"slides:", d["document"]["slides"]'
+fi
 
 menuis off "Play" "Stop Presenting"
 menu "Play" "Present"; sleep 1.5
 press "preflightPresent"; sleep 2
 waitfor 'd["presenting"]' 5
+(( FILM )) && { "$BIN/axresize" "$PID" "Stage" 1440 838; "$BIN/axresize" "$PID" "Presenter" 1440 860; sleep 1.5; }
 menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Play" "Connect Phone…"
 
 # The phone: Connect Phone… shows the QR code; the link is copied, a stand-in phone moves the talk.
@@ -50,7 +70,7 @@ shot phone-sheet.png "Presenter"
 echo "the QR code holds the phone link"
 press "Done"; sleep 0.5
 (cd $P2 && node --import tsx "$OLDPWD/scripts/relay/phone-do.mts" "$OUT/link" next) | tee "$OUT/phone-next.log"
-waitfor 'd["step"] == 1 and d["current"] == "A quick poll"' 5
+waitfor "d[\"step\"] == 1 and d[\"current\"] == \"$POLL\"" 5
 echo "the phone moved the talk to the poll"
 
 # The poll: Open Voting, a stand-in audience member votes, Show Result.
@@ -64,7 +84,8 @@ VOTER=$!
 waitfor 'd["audience"]["poll"]["total"] == 1' 10
 press "Show Result"
 wait $VOTER && cat "$OUT/audience.log" || { cat "$OUT/audience.log"; echo "the audience didn't see the result" >&2; exit 1; }
-sleep 1; shot stage-poll-result.png "Stage"
+# After the result's entrance has finished (at 1 s the poll's own text still showed through, 2026-11-28).
+sleep 2.5; shot stage-poll-result.png "Stage"
 
 # SMS: on, one invented message from the stand-in bridge shown on the stage (no AI answer: no key).
 press "smsToggle"
