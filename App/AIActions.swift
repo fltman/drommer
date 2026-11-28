@@ -85,7 +85,9 @@ extension TalkDocument {
     func generateImage(for id: UUID, prompt: String, fromCurrent: Bool) {
         let service = AIChoice.imageProvider, modelID = AIChoice.imageModelID(service)
         guard let key = AIChoice.key(service) else { model.status = L10n.f("ai.noKeyFor", service.name); SettingsWindow.show(.services); return }
-        guard PaidAsk.confirm(title: L10n.f("paid.imageTitle", service.name), what: L10n.f("paid.imageWhat", service.name, modelID),
+        // What leaves the Mac is said first (rule 7): Hedra keeps an uploaded picture in its file storage.
+        let upload = fromCurrent && service.id == Provider.hedra.id ? " " + L10n.t("paid.hedraUpload") : ""
+        guard PaidAsk.confirm(title: L10n.f("paid.imageTitle", service.name), what: L10n.f("paid.imageWhat", service.name, modelID) + upload,
                               service: "\(service.id)-image", button: L10n.t("paid.generate")) else { return }
         let base: Data? = fromCurrent ? model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) : nil
         runAI("ai.generating", paid: true) { [self] in

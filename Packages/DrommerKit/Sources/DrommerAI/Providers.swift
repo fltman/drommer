@@ -17,7 +17,7 @@ public struct Provider: Sendable, Equatable, Identifiable {
         case anthropicMessages
     }
     /// How a provider makes a picture (Generate Image).
-    public enum ImageAdapter: String, Sendable { case openRouter, openAIImages, geminiGenerateContent, falSync }
+    public enum ImageAdapter: String, Sendable { case openRouter, openAIImages, geminiGenerateContent, falSync, hedraJobs }
 
     public var id: String          // the Keychain account and API slug (PROVIDERS rule 1)
     public var name: String
@@ -105,6 +105,16 @@ public struct Provider: Sendable, Equatable, Identifiable {
         baseURL: "https://fal.run", keysURL: "https://fal.ai/dashboard/keys", termsURL: "https://fal.ai/terms",
         defaultImageModel: "google/nano-banana-2.1")
 
+    // hedra.com/docs (v3): `Authorization: Key <key_id>:<secret>`; a picture is uploaded as bytes to /v3/files (its
+    // answer's url is Hedra's own handle, valid an hour), the job is POST /v3/models/{model}, polled at
+    // /v3/jobs/{id}/status, and its outputs[].url is a presigned download. Only gpt-image-2.5-sunburst's input fields
+    // are documented in full, so it is the default. Anders 2026-11-28, after reading the API terms' clause against
+    // integrating it: "hedra yes".
+    public static let hedra = Provider(
+        id: "hedra", name: "Hedra", serves: [.image], imageAdapter: .hedraJobs,
+        baseURL: "https://api.hedra.com/v3", keysURL: "https://www.hedra.com/docs/pages/developer/v3/authentication",
+        termsURL: "https://www.hedra.com/api-terms", defaultImageModel: "gpt-image-2.5-sunburst")
+
     // docs.ollama.com: OpenAI-compatible /v1 on this Mac (the key is ignored); JSON mode and tools, no tool_choice.
     // Offered only once a model has passed Drömmer's own evaluation (rule 6: ollama-eval, Swedish and tool calls), so
     // it isn't in `all` until then. 2026-11-28, Ollama 0.15.6 on this Mac: none passed. gemma3:1b and gemma3:4b
@@ -115,8 +125,8 @@ public struct Provider: Sendable, Equatable, Identifiable {
         baseURL: "http://127.0.0.1:11434/v1", modelsNeedKey: false, keysURL: "https://ollama.com", termsURL: "https://ollama.com",
         triedWithRealCall: false)
 
-    /// What Settings and the agent API list (Hedra waits for Anders: its API terms forbid integrating it, 2026-11-27).
-    public static let all: [Provider] = [.openRouter, .openAI, .anthropic, .xAI, .google, .berget, .grunden, .fal]
+    /// What Settings and the agent API list.
+    public static let all: [Provider] = [.openRouter, .openAI, .anthropic, .xAI, .google, .berget, .grunden, .fal, .hedra]
     public static func named(_ id: String) -> Provider? { (all + [.ollama]).first { $0.id == id } }
     public static var forText: [Provider] { all.filter { $0.serves.contains(.text) } }
     public static var forImages: [Provider] { all.filter { $0.serves.contains(.image) } }

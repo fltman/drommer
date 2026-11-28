@@ -53,9 +53,92 @@ public extension Provider {
                 throw AIError(.unreadable, "\(name) answered with a link instead of the picture; Drömmer takes only the picture itself.")
             }
             return data
+        case .hedraJobs?:
+            return try await hedraImage(prompt: prompt, base: base, model: model, key: key, send: send)
         case nil:
             throw AIError(.unreadable, "\(name) doesn't make pictures.")
         }
+    }
+}
+
+/// Hedra's v3 jobs: the picture up as bytes (multipart `file`, never a link to the app), the job submitted with it,
+/// its status polled until COMPLETED or FAILED, then the presigned output downloaded.
+enum Hedra {
+    /// Seconds between status reads (tests set 0).
+    nonisolated(unsafe) static var pollInterval: Double = 2
+    static let limit: Double = 300
+}
+
+extension Provider {
+    func hedraImage(prompt: String, base: Data?, model: String, key: String, send: @escaping Send) async throws(AIError) -> Data {
+        let auth = ["Authorization": "Key \(key)"]
+        var input: [String: Any] = ["prompt": prompt, "aspect_ratio": "16:9", "resolution": "1K", "output_format": "png"]
+        if let base {
+            let handle = try await upload(base, auth: auth, send: send)
+            input["images"] = [["source": "url", "url": handle]]
+        }
+        let job = try await Wire.post(URL(string: "\(baseURL)/models/\(model)")!, headers: auth, body: ["input": input], timeout: 60, provider: name, send: send)
+        guard let id = job["job_id"] as? String else { throw AIError(.unreadable, "\(name) started no job.") }
+        var waited = 0.0
+        while true {
+            let status = try await get(URL(string: "\(baseURL)/jobs/\(id)/status")!, auth: auth, send: send)
+            let state = status["status"] as? String ?? ""
+            if state == "COMPLETED" || state == "FAILED" { break }
+            guard waited < Hedra.limit else { throw AIError(.network, "\(name) didn't finish within \(Int(Hedra.limit)) s.") }
+            do { try await Task.sleep(for: .seconds(Hedra.pollInterval)) } catch { throw AIError(.canceled, "Stopped.") }
+            waited += max(Hedra.pollInterval, 1)
+        }
+        let full = try await get(URL(string: "\(baseURL)/jobs/\(id)")!, auth: auth, send: send)
+        if full["status"] as? String == "FAILED" {
+            throw AIError(.http, "\(name): \(((full["error"] as? [String: Any])?["message"] as? String) ?? "the job failed")")
+        }
+        guard let link = (full["outputs"] as? [[String: Any]])?.first(where: { $0["status"] as? String == "COMPLETED" })?["url"] as? String,
+              let url = URL(string: link) else { throw AIError(.unreadable, "\(name) gave no picture.") }
+        // A presigned download of the result: no key goes with it.
+        var r = URLRequest(url: url)
+        r.timeoutInterval = 60
+        do {
+            let (data, http) = try await send(r)
+            guard http.statusCode == 200, !data.isEmpty else { throw AIError(.http, "\(name): the picture couldn't be downloaded (HTTP \(http.statusCode)).") }
+            return data
+        } catch let e as AIError { throw e } catch { throw AIError(.network, "\(name) couldn't be reached: \(error.localizedDescription)") }
+    }
+
+    /// POST /v3/files, multipart with one field `file`; the answer's `url` is the handle, passed back verbatim.
+    private func upload(_ data: Data, auth: [String: String], send: @escaping Send) async throws(AIError) -> String {
+        let boundary = "drommer-\(UUID().uuidString)"
+        var body = Data()
+        let mime = ImageData.mime(data)
+        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"picture.\(mime == "image/jpeg" ? "jpg" : "png")\"\r\nContent-Type: \(mime)\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        var r = URLRequest(url: URL(string: "\(baseURL)/files")!)
+        r.httpMethod = "POST"
+        r.timeoutInterval = 120
+        r.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        for (k, v) in auth { r.setValue(v, forHTTPHeaderField: k) }
+        r.httpBody = body
+        let answer: Data, http: HTTPURLResponse
+        do { (answer, http) = try await send(r) } catch { throw AIError(.network, "\(name) couldn't be reached: \(error.localizedDescription)") }
+        let obj = (try? JSONSerialization.jsonObject(with: answer)) as? [String: Any]
+        guard (200..<300).contains(http.statusCode), let url = obj?["url"] as? String else {
+            throw AIError(.http, "\(name): \(Wire.words(obj) ?? "the picture couldn't be uploaded (HTTP \(http.statusCode))")")
+        }
+        return url
+    }
+
+    private func get(_ url: URL, auth: [String: String], send: @escaping Send) async throws(AIError) -> [String: Any] {
+        var r = URLRequest(url: url)
+        r.timeoutInterval = 30
+        for (k, v) in auth { r.setValue(v, forHTTPHeaderField: k) }
+        let data: Data, http: HTTPURLResponse
+        do { (data, http) = try await send(r) } catch {
+            if error is CancellationError { throw AIError(.canceled, "Stopped.") }
+            throw AIError(.network, "\(name) couldn't be reached: \(error.localizedDescription)")
+        }
+        let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        guard http.statusCode == 200, let obj else { throw AIError(.http, "\(name): \(Wire.words(obj) ?? "HTTP \(http.statusCode)")") }
+        return obj
     }
 }
 

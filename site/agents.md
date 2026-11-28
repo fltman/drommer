@@ -8,7 +8,7 @@ Drömmer 0.1.0 is a native macOS app for talks: build a talk of slides and subsl
 - Images and films travel as request bodies. The API never reads or writes file paths.
 - Changes land in talk windows the user can see, and can be undone. One `steps` request is one undo step.
 - A parameter the call doesn't know is refused by name before anything is done: a `2xx` means every value you sent was used. Every operation also takes `rationale` (why you are making the call), which has no effect.
-- Two calls cost money on the person's own key: `generate_image` (on the image service they chose in Settings: OpenRouter, OpenAI, Google Gemini or fal) and `describe_image` (OpenRouter). They are refused unless you pass `"allowPaid": true` (402 `paid_not_allowed`, also when no key is saved) and `"allowUnknownPrice": true` (422, reason `unknown_price`): Drömmer never knows the price in advance (`GET /api/v1/operations` says `"price": null, "priceKnown": false`). Ask the person before you send one. Everything else is free and stays on the Mac (`captions_transcribe` goes to Jämmer on the same Mac).
+- Two calls cost money on the person's own key: `generate_image` (on the image service they chose in Settings: OpenRouter, OpenAI, Google Gemini, fal or Hedra) and `describe_image` (OpenRouter). They are refused unless you pass `"allowPaid": true` (402 `paid_not_allowed`, also when no key is saved) and `"allowUnknownPrice": true` (422, reason `unknown_price`): Drömmer never knows the price in advance (`GET /api/v1/operations` says `"price": null, "priceKnown": false`). Ask the person before you send one. Everything else is free and stays on the Mac (`captions_transcribe` goes to Jämmer on the same Mac).
 
 ## Quick start
 
@@ -113,6 +113,7 @@ Drömmer's AI features (live analysis, translation, suggestions, the editor chat
 | Berget AI | `berget` | text | no: built from the documentation |
 | Grunden | `grunden` | text | no: built from the documentation |
 | fal | `fal` | image | no: built from the documentation |
+| Hedra | `hedra` | image | no: built from the documentation |
 
 
 ## What Drömmer may need installed
@@ -180,7 +181,7 @@ The phone remote, audience polls and audience SMS need a small server the user r
 
 ## Changes
 
-- 2026-11-27: more AI services, from one register as in the other apps (OpenAI, Anthropic, xAI, Google Gemini, Berget, Grunden beside OpenRouter for text; OpenAI, Google Gemini and fal beside OpenRouter for images): `GET /api/v1/status` fills `providerKeys`, the guide lists the services, and `generate_image` runs on the image service the person chose.
+- 2026-11-27: more AI services, from one register as in the other apps (OpenAI, Anthropic, xAI, Google Gemini, Berget, Grunden beside OpenRouter for text; OpenAI, Google Gemini, fal and Hedra beside OpenRouter for images): `GET /api/v1/status` fills `providerKeys`, the guide lists the services, and `generate_image` runs on the image service the person chose.
 - 2026-11-27: a failed job's `error` has `reason` (the same word as its `code`), as an up-front refusal does. A call to a talk that isn't open is checked first for its own shape: a wrong request is answered `400`, not `404`.
 - 2026-11-25: `generate_image` and `describe_image`, paid, with `allowPaid` and `allowUnknownPrice`, as jobs.
 - 2026-11-25: `captions_transcribe`: a film's captions from Jämmer, as a job, for `captions_set`.

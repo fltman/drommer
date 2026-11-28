@@ -5456,6 +5456,23 @@
         }
       }
     },
+    "paid.hedraUpload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current picture is first uploaded to Hedra's file storage (kept there an hour)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den nuvarande bilden laddas först upp till Hedras fillagring (sparas där en timme)."
+          }
+        }
+      }
+    },
     "paid.imageTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -10241,6 +10258,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grundens dokumentation: all behandling i Sverige. Sidorna säger inte hur länge chattext sparas eller om den används för träning."
+          }
+        }
+      }
+    },
+    "terms.hedra": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hedra's terms: upload only material of yourself; Hedra gets a licence to what is made, to run its service. Its API terms (2024) say a customer may not build it into an application and that customer content may be used to train its models."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hedras villkor: ladda bara upp material av dig själv; Hedra får en licens till det som görs, för att driva tjänsten. Dess API-villkor (2024) säger att en kund inte får bygga in den i en app och att kundens innehåll får användas för att träna dess modeller."
           }
         }
       }

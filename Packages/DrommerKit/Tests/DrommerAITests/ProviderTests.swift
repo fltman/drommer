@@ -15,7 +15,8 @@ import Testing
             { [self] r in
                 requests.append(r)
                 let a = answers.isEmpty ? [String: Any]() : answers.removeFirst()
-                return (try JSONSerialization.data(withJSONObject: a), HTTPURLResponse(url: r.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+                let data = try (a as? Data) ?? JSONSerialization.data(withJSONObject: a)   // raw bytes for a download
+                return (data, HTTPURLResponse(url: r.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
             }
         }
         func body(_ i: Int = 0) -> [String: Any] { (try? JSONSerialization.jsonObject(with: requests[i].httpBody ?? Data())) as? [String: Any] ?? [:] }
@@ -23,8 +24,7 @@ import Testing
 
     @Test func theRegisterFollowsTheSeriesList() {
         let ids = Provider.all.map(\.id)
-        #expect(ids == ["openrouter", "openai", "anthropic", "xai", "google", "berget", "grunden", "fal"])
-        #expect(!ids.contains("hedra"), "Hedra waits for Anders (its API terms)")
+        #expect(ids == ["openrouter", "openai", "anthropic", "xai", "google", "berget", "grunden", "fal", "hedra"])
         #expect(!ids.contains("ollama"), "a local server only after Drömmer's own evaluation (rule 6)")
         for p in Provider.all {
             if p.serves.contains(.text) { #expect(p.textAdapter != nil && p.defaultTextModel != nil, "\(p.id) has no text adapter or default") }
@@ -33,7 +33,7 @@ import Testing
             #expect(p.termsKey == "terms.\(p.id)")
         }
         #expect(Provider.all.filter(\.triedWithRealCall).map(\.id) == ["openrouter"], "only what a real call from Drömmer has worked for")
-        #expect(Provider.forImages.map(\.id) == ["openrouter", "openai", "google", "fal"])
+        #expect(Provider.forImages.map(\.id) == ["openrouter", "openai", "google", "fal", "hedra"])
     }
 
     @Test func chatCompletionsWithJSONMode() async throws {
@@ -186,6 +186,30 @@ import Testing
         let none = Wire()
         await #expect(throws: AIError.self) { _ = try await Provider.fal.generateImage(prompt: "x", base: nil, model: "m", key: "", send: none.send) }
         #expect(none.requests.isEmpty, "no key, no request")
+    }
+
+    @Test func hedraUploadsTheBytesThenPollsItsJob() async throws {
+        Hedra.pollInterval = 0
+        let w = Wire(["url": "https://files.hedra.com/u/abc?sig=1", "content_type": "image/png", "expires_at": "2026-11-28T13:00:00Z"],
+                     ["job_id": "j1", "model": "gpt-image-2.5-sunburst", "status": "IN_QUEUE"],
+                     ["job_id": "j1", "status": "IN_PROGRESS"], ["job_id": "j1", "status": "COMPLETED"],
+                     ["job_id": "j1", "status": "COMPLETED", "outputs": [["status": "COMPLETED", "url": "https://cdn.hedra.com/out.png?sig=2"]]],
+                     Self.png)
+        #expect(try await Provider.hedra.generateImage(prompt: "sky", base: Self.png, model: "gpt-image-2.5-sunburst", key: "id:secret", send: w.send) == Self.png)
+        #expect(w.requests.map { $0.url?.path ?? "" } == ["/v3/files", "/v3/models/gpt-image-2.5-sunburst", "/v3/jobs/j1/status", "/v3/jobs/j1/status", "/v3/jobs/j1", "/out.png"])
+        #expect(w.requests[0].value(forHTTPHeaderField: "Authorization") == "Key id:secret")
+        #expect(w.requests[0].value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
+        #expect(w.requests[0].httpBody.map { $0.range(of: Self.png) != nil } == true, "the picture's bytes go up, never a link to the app")
+        let input = w.body(1)["input"] as? [String: Any] ?? [:]
+        #expect(input["prompt"] as? String == "sky" && input["aspect_ratio"] as? String == "16:9" && input["resolution"] as? String == "1K")
+        #expect(((input["images"] as? [[String: Any]])?.first)?["url"] as? String == "https://files.hedra.com/u/abc?sig=1", "the handle passed back verbatim")
+        #expect(w.requests[5].value(forHTTPHeaderField: "Authorization") == nil, "the presigned download goes without the key")
+
+        let failed = Wire(["job_id": "j2"], ["status": "FAILED"], ["status": "FAILED", "error": ["code": "MODERATION_FAILED", "message": "The prompt was refused."]])
+        await #expect(throws: AIError(.http, "Hedra: The prompt was refused.")) {
+            _ = try await Provider.hedra.generateImage(prompt: "x", base: nil, model: "gpt-image-2.5-sunburst", key: "k", send: failed.send)
+        }
+        #expect(failed.requests.first?.url?.path == "/v3/models/gpt-image-2.5-sunburst", "no picture, no upload")
     }
 
     @Test func modelListsComeFromEachProvidersListEndpoint() async throws {
