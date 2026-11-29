@@ -259,6 +259,11 @@ minutes at the Mac, in the Debug build, with any invented talk of three or more 
    - while Listening, the small level beside the engine's name moves with your voice (28); a web slide whose page
      can't load shows its address with a globe on the stage, not a white page (69).
 2. *Drag reorder* in the slide list: the slide lands where it was dropped, ⌘Z puts it back in one step.
+2b. *The chat's change in view* (COMFORT 56, 77; 30c55c1): in a talk longer than the list, ask the chat to add a slide:
+   the new slide is selected, shown on the canvas, and the list scrolls to it. Ask again and click another slide while
+   it works: your click stays. Without a key or a paid call: open the Debug build with `-DrommerTestChatStub YES` (a
+   scripted chat that adds one slide at the end; nothing leaves the Mac; the chat's header still names your chosen
+   service). `scripts/e2e-chat-focus.sh` checks the same in the guest copy.
 3. *Your talks*: File › Import presenter-2 Talk… on one or two of your real talks (read where they are, never copied
    into the repo); slides, media and notes come over; anything odd goes into PLAN.
 4. *Your key* (each a paid call, only on your yes): Listen with Live Analysis for a minute, so the film's

@@ -55,6 +55,9 @@ enum AIChoice {
 
     /// The chat's model, which calls tools.
     static func toolModel() -> (any ToolModel)? {
+        #if DEBUG
+        if DrommerTestChat.on { return DrommerTestChat() }
+        #endif
         let p = textProvider
         guard let k = key(p) else { return nil }
         return p.toolModel(chatModelID(p), key: k, send: send(p))

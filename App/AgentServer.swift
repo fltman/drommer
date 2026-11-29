@@ -167,6 +167,13 @@ final class AppAgentHost: AgentHost {
             guard let doc = document as? TalkDocument else { return nil }
             doc.autosave(withImplicitCancellability: true) { _ in }
             return ["asked": true]
+        case "select-first":   // e2e-chat-focus: the first slide selected, as a click would
+            guard let doc = document as? TalkDocument, let first = doc.model.talk.slides.first else { return nil }
+            doc.model.selection = first.id
+            return ["selected": first.id.uuidString]
+        case "selection":   // e2e-chat-focus: what the window has selected (read only)
+            guard let doc = document as? TalkDocument else { return nil }
+            return ["selected": doc.model.selected.map(\.uuidString)]
         case "select-last":   // the film's "window after": the slide an agent just added, selected as a click would
             guard let doc = document as? TalkDocument, let last = doc.model.talk.slides.last else { return nil }
             doc.model.selection = last.id

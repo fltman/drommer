@@ -57,7 +57,11 @@ final class ChatController {
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !running, let doc = document else { return }
         guard let model = AIChoice.toolModel() else { error = AIChoice.noKeyMessage; errorNeedsKey = true; SettingsWindow.show(.services); return }
-        guard ChatNotice.accept() else { return }
+        var noticeNeeded = true
+        #if DEBUG
+        if DrommerTestChat.on { noticeNeeded = false }   // nothing leaves the Mac: no notice
+        #endif
+        guard !noticeNeeded || ChatNotice.accept() else { return }
         error = nil
         errorNeedsKey = false
         running = true
