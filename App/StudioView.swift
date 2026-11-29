@@ -303,8 +303,12 @@ struct SlideList: View {
                 .tag(row.id)
         }
         .onMove(perform: has("move") ? { from, to in document.moveRows(from, to: to, rows: rows) } : nil)
-        Group {
-            if has("selection") { List(selection: $model.selected) { content } } else { List { content } }
+        ScrollViewReader { proxy in
+            Group {
+                if has("selection") { List(selection: $model.selected) { content } } else { List { content } }
+            }
+            // A step selected out of the person's hands (the chat's change) is scrolled into view (COMFORT 56).
+            .onChange(of: model.reveal.count) { if let id = model.reveal.id { withAnimation { proxy.scrollTo(id) } } }
         }
         .when(has("plain")) { $0.listStyle(.plain) }
         .scrollContentBackground(.hidden)

@@ -88,6 +88,21 @@ nonisolated(unsafe) let ops = EditorChat.operationTools([("slide_add", "Add a sl
         #expect(o.reply == "I added two slides.")
     }
 
+    /// COMFORT 56 and 77, with an injected model: what the chat added is the step to select once its build is in,
+    /// unless the person chose another slide while it worked.
+    @Test func whatTheChatAddsIsTheStepToShow() async throws {
+        var talk = Talk()
+        let first = UUID()
+        talk.slides = [Slide(id: first, content: SlideContent(title: "Agents at Work"))]
+        let added = UUID().uuidString
+        let model = ScriptedModel([reply("", [call("slide_add", ["id": added, "fields": ["title": "Customer support"]])]), reply("Added a slide.")])
+        let o = try await EditorChat.run(message: "Add a slide about customer support", history: [], talk: talk, language: "en", model: model,
+                                         operations: ops, readers: .none, toEdits: toEdits)
+        let after = try talk.applying(o.edits)
+        #expect(ChangeFocus.select(before: talk, after: after, selectedAtRequest: [first], selectedNow: [first]) == UUID(uuidString: added))
+        #expect(ChangeFocus.select(before: talk, after: after, selectedAtRequest: [first], selectedNow: []) == nil)
+    }
+
     @Test func unsupportedNumbersAreHeldBack() async throws {
         let model = ScriptedModel([reply("", [call("slide_add", ["fields": ["title": "One"]])]),
                                    reply("I added 1 slide. It will save you 40 minutes a week.")])

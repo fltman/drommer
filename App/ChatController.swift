@@ -65,6 +65,7 @@ final class ChatController {
         let flag = CancelFlag()
         canceled = flag
         let talk = doc.model.talk
+        let selectedAtSend = doc.model.selected
         let language = talk.settings.language
         // Made here and handed over, never shared: the JSON isn't Sendable, nothing else holds it.
         nonisolated(unsafe) let operations = EditorChat.operationTools(Operations.all.map { ($0.name, $0.description, $0.params.json) })
@@ -74,7 +75,7 @@ final class ChatController {
             do throws(AIError) {
                 let outcome = try await EditorChat.run(message: message, history: history, talk: talk, language: language, model: model,
                                                        operations: operations, readers: readers, toEdits: Self.toEdits, isCanceled: { flag.isSet })
-                finish(outcome, message: message, doc: doc)
+                finish(outcome, message: message, doc: doc, selectedAtSend: selectedAtSend)
             } catch {
                 running = false
                 task = nil
@@ -92,7 +93,7 @@ final class ChatController {
         draft = ""
     }
 
-    private func finish(_ o: EditorChat.Outcome, message: String, doc: TalkDocument) {
+    private func finish(_ o: EditorChat.Outcome, message: String, doc: TalkDocument, selectedAtSend: Set<UUID>) {
         running = false
         task = nil
         let names = o.done.map { L10n.t("op.\($0)") }
@@ -105,11 +106,13 @@ final class ChatController {
             return
         }
         if !o.edits.isEmpty {
+            let before = doc.model.talk
             do { try doc.apply(o.edits, actionName: L10n.t("undo.chatBuild"), separate: true) } catch {
                 self.error = L10n.f("status.refused", error.message)
                 turns.append(Turn(role: .app, text: L10n.t("chat.nothingChanged")))
                 return
             }
+            Self.focus(doc, before: before, selectedAtRequest: selectedAtSend)
         }
         // The model's words when they pass the checks; otherwise the app's own line about what was (not) done.
         let text = o.reply.isEmpty ? (o.edits.isEmpty ? L10n.t("chat.nothingChanged") : L10n.count("chat.didChanges", names.count)) : o.reply
@@ -124,17 +127,27 @@ final class ChatController {
     func applyOffered(_ id: UUID) {
         guard let i = turns.firstIndex(where: { $0.id == id }), !turns[i].offered.isEmpty, let doc = document else { return }
         let t = turns[i]
+        let before = doc.model.talk, selected = doc.model.selected   // Apply is the request: the selection as it is now
         do {
             try doc.apply(t.offered, actionName: L10n.t("undo.chatBuild"), separate: true)
         } catch {
             self.error = L10n.f("status.refused", error.message)
             return
         }
+        Self.focus(doc, before: before, selectedAtRequest: selected)
         turns[i].done = t.offeredNames
         turns[i].offered = []
         history.append(["role": "user", "content": t.message])
         history.append(["role": "assistant", "content": t.modelReply])
         if history.count > Self.keptMessages { history.removeFirst(history.count - Self.keptMessages) }
+    }
+
+    /// What the chat added, or else changed, is selected and shown on the canvas and in the list (COMFORT 56), unless the
+    /// person chose something else while it worked (COMFORT 77).
+    private static func focus(_ doc: TalkDocument, before: Talk, selectedAtRequest: Set<UUID>) {
+        if let id = ChangeFocus.select(before: before, after: doc.model.talk, selectedAtRequest: selectedAtRequest, selectedNow: doc.model.selected) {
+            doc.model.show(id)
+        }
     }
 
     /// The agent API's own conversion: the chat follows exactly the same rules as the window and agents.

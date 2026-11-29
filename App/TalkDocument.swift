@@ -17,6 +17,10 @@ final class TalkModel {
         get { selected.count == 1 ? selected.first : nil }
         set { selected = newValue.map { [$0] } ?? [] }
     }
+    /// A request to scroll the slide list to a step selected out of the person's hands (the chat's change, COMFORT 56);
+    /// a count, so the same step can be asked for twice. A click never sets it: the list doesn't jump under the pointer.
+    private(set) var reveal: (id: UUID?, count: Int) = (nil, 0)
+    func show(_ id: UUID) { selection = id; reveal = (id, reveal.count + 1) }
     /// A line in the window's footer, e.g. "Requested by Flimmer". A new line drops the old one's way on.
     var status: String? { didSet { if status != oldValue { statusAction = nil } } }
     /// The footer line's way on, when what it reports changed out of sight (COMFORT 56).
