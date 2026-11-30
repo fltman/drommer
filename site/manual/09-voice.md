@@ -28,7 +28,7 @@ The **Mode** in the voice bar decides whether Drömmer suggests steps:
 
 **Live Analysis** in the voice bar sends what you say to the text service you chose in Settings › AI Services, as text, never sound, for:
 
-- **Live insight:** a short line (at most about 70 characters) in your own voice, on the stage. It has to be supported word for word by what you just said; commentary like "the speaker says…", stage directions, questions, numbers you didn't say and the wrong language are filtered out. **Remove** takes it away. The language is set in Talk Settings (*Live insights in*).
+- **Live insight:** a short line (at most about 70 characters) in your own voice, on the stage. Its words gather from the middle one after another, and the one or two your point leans on show in a lighter blue (with Reduce Motion on, the line simply appears). It has to be supported word for word by what you just said; commentary like "the speaker says…", stage directions, questions, numbers you didn't say and the wrong language are filtered out. **Remove** takes it away. The language is set in Talk Settings (*Live insights in*).
 - **Private support:** a short tip, a question you could ask the audience, and a careful answer when someone asked something (a suggestion to judge, not a checked answer). In the presenter window and on your phone, never on the stage.
 - **Next-step suggestions** in Assisted mode.
 

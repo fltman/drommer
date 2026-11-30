@@ -156,6 +156,12 @@ final class AppAgentHost: AgentHost {
         case "next-preview-off", "next-preview-on":   // seen from the next Present on (the window is made then)
             PresenterView.DrommerTestNoNextPreview = name == "next-preview-off"
             return ["nextPreview": name == "next-preview-on"]
+        case "insight-sv", "insight-en":   // e2e-insight: an invented live insight through live analysis's own path, no call
+            let c = PresentationController.shared
+            guard let s = c.session else { return ["insight": false] }
+            let line = name == "insight-sv" ? "AI kan hjälpa, men har inte **alltid rätt**." : "The agent does the steps; you decide **what ships**."
+            c.applyAnalysis(Analysis(advance: false, insight: line), epoch: s.state.epoch, utterance: "")
+            return ["insight": line]
         case "timings-reset":   // e2e-present-frame: the frame gaps and step timings from now on only
             DrommerTestHitchMeter.shared.reset()
             return ["reset": true]

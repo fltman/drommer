@@ -12,6 +12,9 @@ public struct StageView: View {
     /// The stage's accent, Nattblå, part of the talk's design (not the app's chrome, whose AccentColor asset is the
     /// darker fill for system controls).
     public static let accent = Color(.sRGB, red: 0x5B / 255.0, green: 0x8C / 255.0, blue: 0xFF / 255.0)
+    /// The live insight's emphasized words: Nattblå lifted so it reads on the stage's own blue backgrounds, as
+    /// presenter-2's lime did on its dark stage.
+    static let insightEmphasis = Color(.sRGB, red: 0xA9 / 255.0, green: 0xC3 / 255.0, blue: 0xFF / 255.0)
 
     public var stage: StageState
     public var transition: TransitionStyle
@@ -95,10 +98,7 @@ public struct StageView: View {
                         .transition(.opacity)
                 }
                 if !stage.insight.isEmpty {
-                    Text(stage.insight)
-                        .font(.system(size: (stage.slide?.media == nil ? 110 : 64) * scale, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
+                    AnimatedInsight(text: stage.insight, size: (stage.slide?.media == nil ? 110 : 64) * scale, motion: !reduceMotion)
                         .shadow(color: .black.opacity(0.7), radius: 18 * scale)
                         .padding(.horizontal, 140 * scale)
                         .frame(maxHeight: .infinity, alignment: stage.slide?.media == nil ? .center : .bottom)
