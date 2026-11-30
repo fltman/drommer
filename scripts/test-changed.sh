@@ -57,7 +57,7 @@ if [ "$build" = build ]; then
 fi
 if [ "$run" != "-" ]; then
   echo "test-changed: the package tests for $run"
-  (cd "$pkg" && env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY swift test --skip-build --filter "^($run)\\.")
+  (cd "$pkg" && env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY sh ../../scripts/swift-test.sh --skip-build --filter "^($run)\\.")
 else
   echo "test-changed: no test target covers what changed: no package tests"
 fi

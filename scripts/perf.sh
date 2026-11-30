@@ -13,5 +13,5 @@ ROOT="$PWD"
 mkdir -p build/perf/bin
 for h in axwait axscroll footprint; do swiftc -O -o "build/perf/bin/$h" "scripts/$h.swift"; done
 cd Packages/DrommerKit
-env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY DROMMER_PERF=1 swift test -c release --filter PerfTests
+env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY DROMMER_PERF=1 sh "$ROOT/scripts/swift-test.sh" -c release --filter PerfTests
 echo "report: $ROOT/build/perf/report.txt"

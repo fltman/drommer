@@ -84,6 +84,7 @@ kräver ett GUI-prov, och står inte som ok förrän det är gjort).
 | 76 | Haptik vid snäpp | – |
 | 77 | Sent resultat tar inte markeringen | ok (analysresultat från en äldre epok släpps; bild och översättning ändrar inte markeringen) |
 | 78 | Menyhänvisningar i texter finns i menyn, på alla språk | ok: MenuPathTests läser menyerna ur MainMenu, registret och inställningsflikarna och prövar varje "Meny › Post" i katalogen (en, sv), manualen, FAQ:n och guiden, med en tredje nivå mot katalogens titlar; den hittade guidens "Settings › Speech › Download" (knappen heter Download Apple's … Speech Model) |
+| 79 | Ingen tråd i en pool väntar på arbete i samma pool; testkörningen har en vakthund | ok: ingen semafor, wait eller sync i GCD:s globala köer eller Swifts pool (sökt i App/, paketets källor och tester: DispatchSemaphore, DispatchGroup, .wait, .sync, NSCondition, Thread.sleep, waitUntilExit); den enda semaforen (handoutens filmstillbild, LibraryController.still) väntar på huvudtråden, högst 5 s, på AVFoundations egen kö; PerfTests sover på huvudtråden medan kopian går i en Task.detached. scripts/swift-test.sh stoppar körningen efter DROMMER_TEST_LIMIT (20 min) och namnger testen som startade men aldrig slutade; test.sh, test-changed.sh och perf.sh går genom den |
 
 Rättat i denna genomgång: 42 och 68 (2b40430). Rättat efteråt: 36, 7, 55, 17, 65, 5 (⌘K) och 33 (Klistra in här),
 båda i 633c20c. Inga rader står kvar som fel.

@@ -13,4 +13,5 @@ fi
 cd "$(dirname "$0")/.."
 sh scripts/checks.sh
 cd Packages/DrommerKit
-env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY swift test "$@"
+# With a watchdog: a blocked test is stopped after DROMMER_TEST_LIMIT seconds and named (COMFORT 79).
+env -u OPENROUTER_API_KEY -u OPENAI_API_KEY -u ELEVENLABS_API_KEY sh ../../scripts/swift-test.sh "$@"
