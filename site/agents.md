@@ -1,6 +1,6 @@
 # Drömmer: guide for agents
 
-Drömmer 0.1.0 is a native macOS app for talks: build a talk of slides and subslides, and (in coming versions) present it on a stage screen with a presenter view and a phone. This page tells an agent how to drive the running app through its local HTTP API. Everything here works today; nothing else does yet. Any agent the user runs themselves can use it (Claude Code, Codex, or another that can make HTTP requests on this Mac): Drömmer doesn't start agents and never sees an agent's login.
+Drömmer 0.1.0 is a native macOS app for talks: build a talk of slides and subslides, and present it on a stage screen with a presenter view, the person's phone as a remote and audience polls. This page tells an agent how to drive the running app through its local HTTP API. Everything here works today. Any agent the user runs themselves can use it (Claude Code, Codex, or another that can make HTTP requests on this Mac): Drömmer doesn't start agents and never sees an agent's login.
 
 - Base URL: `http://127.0.0.1:9004` (this Mac only; the server listens on loopback). Before you change anything, check that `app.name` in `GET /api/v1/status` is exactly `"Drommer"` (ASCII, no ö); `app.bundleID` is `com.brattoo.drommer`, or `com.brattoo.drommer.debug` for a development build. The window says "Drömmer"; it's the same app. Glimmer, Flimmer and Jämmer run similar APIs on nearby ports.
 - Every request that isn't a GET needs the header **`X-Drommer-Agent: 1`**. Without it you get `403 forbidden`.
@@ -44,9 +44,9 @@ curl -s $BASE/api/v1/documents/$ID
 |---|---|---|
 | GET | `/drommer` | This guide (Markdown). |
 | GET | `/drommer/relay-setup` | Setting up the user's own phone relay and its SMS bridge (Markdown; see "Setting up the phone relay"). |
-| GET | `/api/v1/status` | App name, version and bundle id, API version, port, pid, number of open talks, running jobs (`[{"id", "kind", "progress"}]`), `providerKeys` (none yet) and `linkJournal`. |
+| GET | `/api/v1/status` | App name, version and bundle id, API version, port, pid, number of open talks, running jobs (`[{"id", "kind", "progress"}]`), `providerKeys` (per AI service: whether a key is saved, never the key; see "AI services") and `linkJournal`. |
 | GET | `/api/v1/operations` | Everything this API can do, as JSON: each step operation with its parameters as a closed JSON Schema (`additionalProperties: false`; media settings per kind under `x-byType`, keyed by `x-byTypeKey`), and the calls with an endpoint of their own, which carry `"call": {"method", "path"}` and are not valid in `steps`. |
-| GET | `/api/v1/requirements` | What Drömmer may need installed: nothing yet (`{"items": []}`). |
+| GET | `/api/v1/requirements` | What Drömmer may need installed, each with whether it is there: Apple's speech models, the person's own relay and its SMS bridge (see "What Drömmer may need installed"). |
 | GET | `/api/v1/documents` | The open talks: `id`, `name`, `title`, `slides`, `subslides`, `assets`, `edited` (unsaved changes) and `frontmost` (the one the user has in front: "this talk"). |
 | POST | `/api/v1/documents` | Open a new, empty talk in a window: JSON `{"name"}` (optional). Answers `201` with `{"document"}`. If the empty talk Drömmer opened at launch is still untouched, it is used instead of leaving it behind. |
 | GET | `/api/v1/documents/{id}` | The talk: `{"document": {…, "talk": {"settings", "appearance", "assets", "slides": [{"id", "content", "subslides": [{"id", "content"}]}]}}}`. |
@@ -96,7 +96,7 @@ Errors are JSON: `{"error": {"code", "message"}}`, with `step` (its index) when 
 ## Rules
 
 - Drömmer never starts the microphone, never starts presenting and never opens the stage on a screen for an agent. A talk in front of an audience moves only while the presenter allows it, visibly, in the presenter window.
-- Everything stays on this Mac.
+- The API listens only on this Mac. What leaves it goes only on the person's own choice: the two paid calls above, on their key, and the AI features they turn on in the window.
 - Sibling apps call like any agent, with `X-Sibling: <slug>` added; the window shows "Requested by …". It gives no extra rights.
 
 ## AI services
@@ -164,7 +164,7 @@ Nothing is needed to build or present a talk. Some features need one of these; `
 
 ## Setting up the phone relay
 
-The phone remote, audience polls and audience SMS need a small server the user runs: Drömmer's own relay (`relay/` in Drömmer's source). It only forwards AES-GCM packets it can't read; the key travels only in the fragment of the link the phone scans. The full setup guide, with fixed versions, sums, checks, TLS and ports, connecting Drömmer, updating and taking it down, is `GET /drommer/relay-setup` (Markdown; the same text as `relay/README.md`), and on the site the manual chapter [Setting up the phone relay](manual/12-setting-up-the-phone-relay.md). It covers the requirements `relay` and `sms-bridge` above. Show the user each step and run it only after their yes: nothing is installed or deployed for the user without asking, and keys are typed or pasted by the user, never passed through you.
+The phone remote, audience polls and audience SMS need a small server the user runs: Drömmer's own relay (`relay/` in Drömmer's source). It only forwards AES-GCM packets it can't read; the key travels only in the fragment of the link the phone scans. The full setup guide, with fixed versions, sums, checks, TLS and ports, connecting Drömmer, updating and taking it down, is `GET /drommer/relay-setup` (Markdown; the same text as `relay/README.md`), and on the site the manual chapter [Setting up the phone relay](manual/17-setting-up-the-phone-relay.md). It covers the requirements `relay` and `sms-bridge` above. Show the user each step and run it only after their yes: nothing is installed or deployed for the user without asking, and keys are typed or pasted by the user, never passed through you.
 
 ## What the window does that you can't, and why
 

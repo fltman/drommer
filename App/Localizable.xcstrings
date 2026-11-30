@@ -398,13 +398,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stopped. OpenRouter may still charge for the request that had left; what comes back is not used."
+            "value": "Stopped. The service may still charge for the request that had left; what comes back is not used."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade skickats; det som kommer tillbaka används inte."
+            "value": "Stoppat. Tjänsten kan ändå ta betalt för anropet som redan hade skickats; det som kommer tillbaka används inte."
           }
         }
       }
@@ -5462,13 +5462,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's private notes."
+            "value": "The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's “What the picture shows” field."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens privata anteckningar."
+            "value": "Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens fält ”Vad bilden visar”."
           }
         }
       }
@@ -5581,13 +5581,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The price isn't known in advance: OpenRouter charges your own key for what the model uses. Source: openrouter.ai."
+            "value": "The price isn't known in advance: the service charges your own key for what the model uses."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Priset är inte känt i förväg: OpenRouter debiterar din egen nyckel för det modellen använder. Källa: openrouter.ai."
+            "value": "Priset är inte känt i förväg: tjänsten debiterar din egen nyckel för det modellen använder."
           }
         }
       }
@@ -7697,13 +7697,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Local first: this Mac, then Jämmer on this Mac (KB-Whisper or Pianissimo). A cloud service comes last, always asks, and is never the default."
+            "value": "On this Mac only: for Swedish, Jämmer first (KB-Whisper or Pianissimo), then this Mac; for English, this Mac first, then Jämmer. The sound never leaves this Mac."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokalt först: den här Macen, sedan Jämmer på den här Macen (KB-Whisper eller Pianissimo). En molntjänst kommer sist, frågar alltid och är aldrig standard."
+            "value": "Bara på den här Macen: för svenska Jämmer först (KB-Whisper eller Pianissimo), sedan den här Macen; för engelska den här Macen först, sedan Jämmer. Ljudet lämnar aldrig den här Macen."
           }
         }
       }
@@ -7901,13 +7901,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Running: Swedish goes there when this Mac can't"
+            "value": "Running: Swedish goes there first"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Igång: svenska går dit när Macen inte kan"
+            "value": "Igång: svenska går dit först"
           }
         }
       }
@@ -9928,13 +9928,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No slides yet. Choose Slide › Add Slide, or let an agent build the talk (Help › Agents…)."
+            "value": "No slides yet. Choose Slide › Add Slide, or let an agent build the talk (Help › Agent Access)."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inga slides än. Välj Slide › Ny slide, eller låt en agent bygga föredraget (Hjälp › Agenter…)."
+            "value": "Inga slides än. Välj Slide › Ny slide, eller låt en agent bygga föredraget (Hjälp › Agentåtkomst)."
           }
         }
       }

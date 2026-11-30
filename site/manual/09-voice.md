@@ -1,28 +1,45 @@
-# Voice and live insights
+# Voice and transcription
 
-While you present, Drömmer can listen and help: a short **live insight** on the stage that restates your point, private support in the presenter window, a suggested next step, and a library slide when you ask for one.
+While you present, Drömmer can listen and help: a short **live insight** on the stage that restates your point, private support in the presenter window and on your phone, a suggested next step, and a library slide when you ask for one. Speech is turned into text on this Mac; the sound never leaves it.
 
 ## Listening
 
-Press **Listen** in the presenter window. Only you can turn the microphone on; an agent or another app never can. The bar says which engine listens:
+Press **Listen** in the presenter window. Only you can turn the microphone on; an agent or another app never can. The first time, macOS asks whether Drömmer may use the microphone; if you said no, Drömmer says where to allow it (System Settings › Privacy & Security › Microphone).
 
-- **For Swedish, Jämmer first** when it runs on this Mac: its local Pianissimo or KB-Whisper engine, and the sound never leaves the Mac. Measured on an invented talk they made 0–4 % word errors against 5–7 % for the Mac's own dictation. When you press Listen, Drömmer sends Jämmer a second of near-silence so its model starts loading before you speak. If Jämmer isn't running, or its setting for siblings is off, Drömmer says so and uses this Mac.
-- **This Mac**: Apple's speech recognition. It comes first for English; for Swedish it uses the dictation engine, whose Swedish model has to be installed.
-- A cloud service comes last, always asks first, and is never chosen for you.
+The bar says which engine listens ("Listening: …"), and a small level beside it moves with your voice, so you can see the microphone hears you. **Stop Listening** turns it off; nothing you said after that is used.
 
-While you listen, a small level beside the engine's name moves with your voice, so you can see the microphone hears you.
+## Who listens
 
-Settings › Speech shows which engine would listen for each language, and why one isn't there.
+Two engines on this Mac turn speech into text:
 
-## What you get
+- **For Swedish, Jämmer first,** when it runs on this Mac: its local Pianissimo or KB-Whisper engine. Measured on an invented talk they made 0–4 % word errors against 5–7 % for the Mac's own dictation. When you press Listen, Drömmer sends Jämmer a second of near-silence so its model starts loading before you speak. If Jämmer isn't running, or its setting for the other apps is off, Drömmer says so and uses this Mac.
+- **This Mac:** Apple's speech recognition. It comes first for English, with Jämmer after it; for Swedish it uses the dictation engine, whose Swedish model has to be installed.
 
-- **Live insight:** a short line (at most about 70 characters) in your own voice, on the stage. It has to be supported word for word by what you just said; commentary like "the speaker says…", stage directions, questions, numbers you didn't say and the wrong language are filtered out. **Remove** takes it away.
-- **Private support:** a short tip, a question you could ask the audience, and a careful answer when someone asked something (a suggestion to judge, not a checked answer). Only in the presenter window.
-- **Next step?** In Assisted mode Drömmer may suggest moving on when you clearly make the transition. **Show Next Step** moves; **Not Now** drops it. Drömmer never moves by itself. "Not yet", "wait" or "later" never counts. In Manual mode there are no suggestions.
-- **A library slide by asking:** say for example "show the slide about the team". With live analysis on, Drömmer picks the slide from your library and shows it on top of the talk; → walks through its subslides and then returns, ← returns at once.
+There is no cloud speech engine. **Settings › Speech** shows which engine would listen for each language and why one isn't there, with **Download Apple's … Speech Model** when this Mac's model for a language is missing. Jämmer shows in its own window that it is working for Drömmer.
 
-## Live analysis and rehearsing
+## Modes
 
-**Live Analysis** sends what you say (as text, never sound), the current and next slide's notes and the talk's brief to the text service you chose, with your own key (Settings › AI Services). You are asked once per service; you can take it back in Settings. It is free of Drömmer and costs what that service charges your key.
+The **Mode** in the voice bar decides whether Drömmer suggests steps:
 
-With live analysis off, a limited rehearsal engine on this Mac suggests the next step when you say a slide's cue, or a transition phrase with one of its keywords. To rehearse without a microphone, type a line in **Type a line to rehearse**: it is treated as if you had said it, and marked as typed.
+- **Manual:** you move; no suggestions.
+- **Assisted:** Drömmer may suggest moving on when you clearly make the transition. **Next step?** appears with **Show Next Step**, which moves, and **Not Now**, which drops it. Drömmer never moves by itself, and no suggestion comes while the talk is held. Words that hold you back ("not yet", "don't", "inte", "vänta", "stanna", "håll kvar", "senare") never count as a transition.
+
+## Live analysis
+
+**Live Analysis** in the voice bar sends what you say to the text service you chose in Settings › AI Services, as text, never sound, for:
+
+- **Live insight:** a short line (at most about 70 characters) in your own voice, on the stage. It has to be supported word for word by what you just said; commentary like "the speaker says…", stage directions, questions, numbers you didn't say and the wrong language are filtered out. **Remove** takes it away. The language is set in Talk Settings (*Live insights in*).
+- **Private support:** a short tip, a question you could ask the audience, and a careful answer when someone asked something (a suggestion to judge, not a checked answer). In the presenter window and on your phone, never on the stage.
+- **Next-step suggestions** in Assisted mode.
+
+What it sends: the last few lines of what you said (up to six); for the current and the next slide their title, second line, notes, source text, summary, points, what the picture shows, question and keywords; and the talk's title, brief, customer context and audience, with your name as the speaker. You are asked once per service, and you can take the yes back in Settings. It is free of Drömmer and costs what that service charges your key. Without a key, Drömmer says so and the rehearsal engine works instead.
+
+## Without live analysis: rehearsing
+
+With Live Analysis off, a limited rehearsal engine on this Mac suggests the next step when you say a slide's cue, or a transition phrase with one of its keywords. Nothing leaves the Mac.
+
+To rehearse without a microphone, type a line in **Type a line to rehearse**: it is treated as if you had said it. After each line, a *Heard:* or *Typed:* line shows what was taken in.
+
+## A library slide by asking
+
+Say for example "show the slide about the team" (or "visa sliden om teamet"). Drömmer finds it in your slide library and shows it on top of the talk: → walks through its subslides and then returns, ← returns at once, and **Back to the Talk** returns from anywhere. With Live Analysis on, the text service picks the slide from your library's descriptions (summaries, what the pictures show, sources or notes); with it off, the library's own search on this Mac does. If nothing matches, the stage stays as it is.

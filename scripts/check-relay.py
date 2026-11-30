@@ -34,7 +34,7 @@ for r in rules: need(r in guide, f"the agent's rule isn't word for word: {r}")
 need("cat .env" in guide and "Never `cat .env`" in guide, "the guide doesn't forbid printing .env")
 need(".env" in read("relay/.gitignore"), ".env isn't ignored")
 # The guide's two copies: served by the app at GET /drommer/relay-setup, and the site manual's chapter.
-for copy in ["Packages/DrommerKit/Sources/DrommerAgent/Resources/relay-setup.md", "site/manual/12-setting-up-the-phone-relay.md"]:
+for copy in ["Packages/DrommerKit/Sources/DrommerAgent/Resources/relay-setup.md", "site/manual/17-setting-up-the-phone-relay.md"]:
     need(read(copy) == guide, f"{copy} isn't the same as relay/README.md (copy it over)")
 # The install register's entries say what the guide says: where it lives, how to remove it, how to check it
 # (compared with the guide's line breaks taken out).

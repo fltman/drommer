@@ -61,7 +61,7 @@ reason.unknown	This command isn't available here.	Kommandot finns inte här.
 status.requestedBy	Requested by %@	Begärt av %@
 status.refused	Couldn't change the talk: %@	Kunde inte ändra föredraget: %@
 error.read	The talk couldn't be opened.	Föredraget kunde inte öppnas.
-studio.empty	No slides yet. Choose Slide › Add Slide, or let an agent build the talk (Help › Agents…).	Inga slides än. Välj Slide › Ny slide, eller låt en agent bygga föredraget (Hjälp › Agenter…).
+studio.empty	No slides yet. Choose Slide › Add Slide, or let an agent build the talk (Help › Agent Access).	Inga slides än. Välj Slide › Ny slide, eller låt en agent bygga föredraget (Hjälp › Agentåtkomst).
 studio.listEmpty	No slides	Inga slides
 studio.noSelection	Select a slide to see it here.	Markera en slide för att se den här.
 studio.untitledSlide	Untitled slide	Namnlös slide
@@ -411,12 +411,12 @@ terms.fal	fal's terms: no apps that integrate with its services unless fal autho
 terms.hedra	Hedra's terms: upload only material of yourself; Hedra gets a licence to what is made, to run its service. Its API terms (2024) say a customer may not build it into an application and that customer content may be used to train its models.	Hedras villkor: ladda bara upp material av dig själv; Hedra får en licens till det som görs, för att driva tjänsten. Dess API-villkor (2024) säger att en kund inte får bygga in den i en app och att kundens innehåll får användas för att träna dess modeller.
 terms.ollama	Runs on this Mac: nothing leaves it.	Körs på den här Macen: inget lämnar den.
 settings.enginesTitle	Who listens	Vem som lyssnar
-settings.enginesHelp	Local first: this Mac, then Jämmer on this Mac (KB-Whisper or Pianissimo). A cloud service comes last, always asks, and is never the default.	Lokalt först: den här Macen, sedan Jämmer på den här Macen (KB-Whisper eller Pianissimo). En molntjänst kommer sist, frågar alltid och är aldrig standard.
+settings.enginesHelp	On this Mac only: for Swedish, Jämmer first (KB-Whisper or Pianissimo), then this Mac; for English, this Mac first, then Jämmer. The sound never leaves this Mac.	Bara på den här Macen: för svenska Jämmer först (KB-Whisper eller Pianissimo), sedan den här Macen; för engelska den här Macen först, sedan Jämmer. Ljudet lämnar aldrig den här Macen.
 settings.engineMac	This Mac (%@)	Den här Macen (%@)
 settings.engineMacMissing	This Mac can (%@), but its model isn't installed	Den här Macen kan (%@), men modellen är inte installerad
 settings.engineMacNone	This Mac doesn't do this language	Den här Macen klarar inte språket
 settings.engineJammer	Jämmer	Jämmer
-settings.jammerRunning	Running: Swedish goes there when this Mac can't	Igång: svenska går dit när Macen inte kan
+settings.jammerRunning	Running: Swedish goes there first	Igång: svenska går dit först
 settings.jammerNotRunning	Not running	Inte igång
 rehearsal.advanceReason	The transition points to the next step.	Övergången pekar mot nästa steg.
 rehearsal.stayReason	Staying with the current point.	Vi stannar i det pågående resonemanget.
@@ -448,7 +448,7 @@ undo.translate	Translate	översätt
 undo.fromPost	Slide from Post	slide från inlägg
 notice.chatTitle	The chat sends text to %@	Chatten skickar text till %@
 notice.archive	Excerpts from your LinkedIn archive (your own posts and articles, never other people's) go with it when the chat looks there.	Utdrag ur ditt LinkedIn-arkiv (dina egna inlägg och artiklar, aldrig andras) skickas med när chatten letar där.
-paid.unknownPrice	The price isn't known in advance: OpenRouter charges your own key for what the model uses. Source: openrouter.ai.	Priset är inte känt i förväg: OpenRouter debiterar din egen nyckel för det modellen använder. Källa: openrouter.ai.
+paid.unknownPrice	The price isn't known in advance: the service charges your own key for what the model uses.	Priset är inte känt i förväg: tjänsten debiterar din egen nyckel för det modellen använder.
 paid.understandUnknown	I understand the price isn't known in advance	Jag förstår att priset inte är känt i förväg
 paid.tickFirst	Tick that you understand the price isn't known in advance; nothing was started.	Kryssa i att du förstår att priset inte är känt i förväg; inget startades.
 paid.imageTitle	Generate an image with %@?	Generera en bild med %@?
@@ -456,7 +456,7 @@ paid.imageWhat	Your description (and the current picture, if you chose it) goes 
 paid.hedraUpload	The current picture is first uploaded to Hedra's file storage (kept there an hour).	Den nuvarande bilden laddas först upp till Hedras fillagring (sparas där en timme).
 paid.generate	Generate	Generera
 paid.describeTitle	Describe the picture with OpenRouter?	Beskriva bilden med OpenRouter?
-paid.describeWhat	The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's private notes.	Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens privata anteckningar.
+paid.describeWhat	The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's “What the picture shows” field.	Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens fält ”Vad bilden visar”.
 paid.describe	Describe	Beskriv
 ai.generateImage	Generate Image…	Generera bild…
 ai.generateHelp	Makes an image with AI, after a question with the price.	Gör en bild med AI, men först får du se priset och godkänna.
@@ -597,7 +597,7 @@ ai.busy	Another AI step is running in this window; stop it or wait.	Ett annat AI
 ai.stop	Stop	Stoppa
 ai.stopHelp	Stops this AI step only; the chat and other windows go on.	Stoppar bara det här AI-steget; chatten och andra fönster fortsätter.
 ai.stopped	Stopped. Nothing was changed.	Stoppat. Inget ändrades.
-ai.stoppedPaid	Stopped. OpenRouter may still charge for the request that had left; what comes back is not used.	Stoppat. OpenRouter kan ändå ta betalt för anropet som redan hade skickats; det som kommer tillbaka används inte.
+ai.stoppedPaid	Stopped. The service may still charge for the request that had left; what comes back is not used.	Stoppat. Tjänsten kan ändå ta betalt för anropet som redan hade skickats; det som kommer tillbaka används inte.
 settings.intensityHelp	Double-click or ⌥-click to go back to the default.	Dubbelklicka eller ⌥-klicka för att gå tillbaka till standardvärdet.
 undo.resetIntensity	Reset Colour Strength	återställ färgstyrka
 cmd.app.palette	Command Palette…	Kommandopalett…
