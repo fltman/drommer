@@ -143,7 +143,9 @@ final class FakeHost: AgentHost {
     }
     var pdfGate: CheckedContinuation<Void, Never>?
     var holdPDF = false
+    var pdfReturned = false
     func handoutPDF(_ document: AgentDocument, options: Handout.Options) async throws(EditError) -> Data {
+        defer { pdfReturned = true }
         if holdPDF { await withCheckedContinuation { pdfGate = $0 } }
         if Task.isCancelled { throw EditError("canceled", "Stopped.") }
         return Data("%PDF-1.7 \(document.talk.slides.count) slides".utf8)
@@ -157,6 +159,12 @@ final class FakeHost: AgentHost {
 struct Client {
     let host = FakeHost()
     let port: UInt16 = 9004
+
+    /// A job has ended when it has left /api/v1/status's running jobs (reading the job itself would hand a finished
+    /// result over once). Waits for that, with the suite's time limit as the only ceiling.
+    func ended(_ job: String) async throws {
+        try await until { !((call("GET", "/api/v1/status").object?["jobs"] as? [[String: Any]]) ?? []).contains { $0["id"] as? String == job } }
+    }
 
     func call(_ method: String, _ path: String, json: Any? = nil, body: Data? = nil, headers: [String: String] = [:]) -> AgentAPI.Response {
         var h = ["host": "127.0.0.1:9004", "x-drommer-agent": "1"]
@@ -177,7 +185,7 @@ struct Client {
 }
 
 @MainActor
-@Suite struct RouterTests {
+@Suite(.timeLimit(.minutes(1))) struct RouterTests {
     @Test func securityRules() {
         let ok = AgentAPI.Request(method: "POST", path: "/api/v1/documents", headers: ["host": "127.0.0.1:9004", "x-drommer-agent": "1"])
         #expect(AgentAPI.check(ok, port: 9004) == nil)
@@ -459,14 +467,14 @@ struct Client {
         #expect(c.call("PUT", "/api/v1/library/\(libID)").status == 405)
     }
 
-    @Test func thePDFHandoutIsAJobAndItsFileIsFetchedOnce() async {
+    @Test func thePDFHandoutIsAJobAndItsFileIsFetchedOnce() async throws {
         let c = Client()
         let id = c.newTalk()
         _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add", "params": ["fields": ["title": "Shown"]]]]])
         let start = c.call("POST", "/api/v1/documents/\(id)/handout", json: ["format": "pdf"])
         #expect(start.status == 202)
         let job = (start.object!["job"] as! [String: Any])["id"] as! String
-        for _ in 0..<50 where (c.call("GET", "/api/v1/jobs/\(job)").object?["job"] as? [String: Any])?["status"] as? String != "done" { await Task.yield() }
+        try await c.ended(job)
         let done = c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
         #expect(done["status"] as? String == "done" && (done["result"] as? [String: Any])?["contentType"] as? String == "application/pdf")
         let file = c.call("GET", "/api/v1/jobs/\(job)/result")
@@ -477,18 +485,18 @@ struct Client {
         #expect(c.call("POST", "/api/v1/documents/\(id)/handout", json: ["format": "docx"]).status == 400)
     }
 
-    @Test func aRunningJobIsListedAndCanBeStopped() async {
+    @Test func aRunningJobIsListedAndCanBeStopped() async throws {
         let c = Client()
         c.host.holdPDF = true
         let id = c.newTalk()
         let job = (c.call("POST", "/api/v1/documents/\(id)/handout", json: ["format": "pdf"]).object!["job"] as! [String: Any])["id"] as! String
-        for _ in 0..<20 { await Task.yield() }
+        try await until { c.host.pdfGate != nil }   // the PDF work is at its gate
         let listed = c.call("GET", "/api/v1/status").object!["jobs"] as! [[String: Any]]
         #expect(listed.map { $0["id"] as? String } == [job] && listed.first?["kind"] as? String == "handout_pdf")
         let stopped = c.call("DELETE", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
         #expect(stopped["status"] as? String == "canceled" && stopped["mayHaveBeenCharged"] == nil, "free work says nothing about charges")
         c.host.pdfGate?.resume()
-        for _ in 0..<20 { await Task.yield() }
+        try await until { c.host.pdfReturned }   // the work came back after the stop
         #expect((c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any])["status"] as? String == "canceled", "a stopped job stays stopped")
         #expect((c.call("GET", "/api/v1/status").object!["jobs"] as! [Any]).isEmpty)
     }
@@ -506,7 +514,7 @@ struct Client {
         let start = c.call("POST", "/api/v1/documents/\(id)/captions-transcription", json: ["slide": slide])
         #expect(start.status == 202, "\(String(decoding: start.body, as: UTF8.self))")
         let job = (start.object!["job"] as! [String: Any])["id"] as! String
-        for _ in 0..<50 { await Task.yield() }
+        try await c.ended(job)
         let done = c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
         let captions = try #require((done["result"] as? [String: Any])?["captions"] as? [String: Any])
         let cues = captions["cues"] as! [[String: Any]]
@@ -520,7 +528,7 @@ struct Client {
 
         c.host.transcription = .failure(EditError("busy", "Jämmer is busy: a turn for Glimmer."))
         let busy = (c.call("POST", "/api/v1/documents/\(id)/captions-transcription", json: ["slide": slide]).object!["job"] as! [String: Any])["id"] as! String
-        for _ in 0..<50 { await Task.yield() }
+        try await c.ended(busy)
         let failed = c.call("GET", "/api/v1/jobs/\(busy)").object!["job"] as! [String: Any]
         #expect(failed["status"] as? String == "failed" && (failed["error"] as? [String: Any])?["code"] as? String == "busy", "Jämmer's reason comes through")
         #expect((failed["error"] as? [String: Any])?["reason"] as? String == "busy", "as error.reason too, as in an up-front refusal")
@@ -557,13 +565,13 @@ struct Client {
         let started = c.call("POST", path, json: ["slide": slide, "prompt": "a calm invented sky", "allowPaid": true, "allowUnknownPrice": true])
         #expect(started.status == 202)
         let job = (started.object!["job"] as! [String: Any])["id"] as! String
-        for _ in 0..<50 { await Task.yield() }
+        try await c.ended(job)
         let done = c.call("GET", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
         #expect(done["status"] as? String == "done" && (done["result"] as? [String: Any])?["slide"] as? String == slide)
 
         let described = c.call("POST", "/api/v1/documents/\(id)/image-description", json: ["slide": slide, "allowPaid": true, "allowUnknownPrice": true])
         let djob = (described.object!["job"] as! [String: Any])["id"] as! String
-        for _ in 0..<50 { await Task.yield() }
+        try await c.ended(djob)
         #expect(((c.call("GET", "/api/v1/jobs/\(djob)").object!["job"] as! [String: Any])["result"] as? [String: Any])?["description"] as? String == "A dot.")
         #expect(c.host.paidCalls == ["generate:a calm invented sky", "describe"])
         let ops = c.call("GET", "/api/v1/operations").object!
@@ -645,14 +653,14 @@ struct Client {
         #expect(c.call("GET", "/api/v1/documents/\(closed)/steps").status == 405, "the method before the open talk")
     }
 
-    @Test func stoppingAPaidJobAfterItsRequestLeftMayHaveBeenCharged() async {
+    @Test func stoppingAPaidJobAfterItsRequestLeftMayHaveBeenCharged() async throws {
         let c = Client()
         c.host.holdPaid = true
         let id = c.newTalk()
         let slide = UUID().uuidString
         _ = c.call("POST", "/api/v1/documents/\(id)/steps", json: ["steps": [["op": "slide_add", "params": ["id": slide, "fields": ["title": "Empty"]]]]])
         let job = (c.call("POST", "/api/v1/documents/\(id)/image-generation", json: ["slide": slide, "prompt": "x", "allowPaid": true, "allowUnknownPrice": true]).object!["job"] as! [String: Any])["id"] as! String
-        for _ in 0..<20 { await Task.yield() }
+        try await until { c.host.paidCalls.contains("generate:x") }   // the request has left
         let stopped = c.call("DELETE", "/api/v1/jobs/\(job)").object!["job"] as! [String: Any]
         #expect(stopped["status"] as? String == "canceled" && stopped["mayHaveBeenCharged"] as? Bool == true)
         #expect(c.call("POST", "/api/v1/documents/\(id)/image-description", json: ["slide": slide, "allowPaid": true, "allowUnknownPrice": true]).status == 422, "no picture to describe")

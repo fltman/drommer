@@ -188,7 +188,7 @@ final class FakeFileJammer: @unchecked Sendable {
     }
 }
 
-@Suite struct JammerFileTests {
+@Suite(.timeLimit(.minutes(1))) struct JammerFileTests {
     func client(_ j: FakeFileJammer) -> JammerFileTranscriber {
         var c = JammerFileTranscriber(ownBundleID: "com.brattoo.drommer.debug") { r in j.handle(r) }
         c.pollInterval = .milliseconds(1)
@@ -241,7 +241,8 @@ final class FakeFileJammer: @unchecked Sendable {
         }
         c.pollInterval = .milliseconds(1)
         let task = Task { try await c.transcribe(Data([1]), contentType: "audio/mp4", language: "sv-SE") }
-        for _ in 0..<200 where !j.lock.withLock({ j.log.contains("GET /api/v1/jobs/j1") }) { try await Task.sleep(for: .milliseconds(5)) }
+        // Until Drömmer has polled the job once, in cancellable steps; the suite's time limit is the only ceiling.
+        while !j.lock.withLock({ j.log.contains("GET /api/v1/jobs/j1") }) { try await Task.sleep(for: .milliseconds(1)) }
         task.cancel()
         _ = await task.result
         #expect(j.lock.withLock { j.log.contains("DELETE /api/v1/jobs/j1") }, "Stop in Drömmer stops the job in Jämmer")

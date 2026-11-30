@@ -4,8 +4,12 @@ import Testing
 @testable import DrommerAgent
 
 @MainActor
-@Suite struct JobTests {
-    func settle() async { for _ in 0..<20 { await Task.yield() } }
+@Suite(.timeLimit(.minutes(1))) struct JobTests {
+    /// A job has ended (done, failed or canceled) when it has left the running list; read() of a finished JSON job
+    /// hands its result over once, so the wait watches the list, not the job.
+    func ended(_ b: JobBoard, _ id: String) async throws { try await until { !b.running.contains { $0.id == id } } }
+
+    final class Flag: @unchecked Sendable { var on = false }
 
     /// A job answers at once and never makes its caller wait for it (Glimmer's find, the-apps COMFORT 7b3c2e1: a time
     /// limit raced in a task group still waits for the job). Drömmer has no such race: start returns the id at once and
@@ -16,7 +20,7 @@ import Testing
         func release() { released = true; waiting?.resume(); waiting = nil }
     }
 
-    @Test func aHeldJobAnswersRunningAtOnceAndIsDoneWhenReleased() async {
+    @Test func aHeldJobAnswersRunningAtOnceAndIsDoneWhenReleased() async throws {
         let b = JobBoard()
         let held = Held()
         let started = Date()
@@ -25,18 +29,18 @@ import Testing
             return .json(["n": 1])
         }
         #expect(Date().timeIntervalSince(started) < 0.5, "start returns at once")
-        await settle()
+        try await until { held.waiting != nil }   // the job is at its gate
         #expect(["queued", "running"].contains(b.read(id)?["status"] as? String ?? ""), "held: still running, not waited for")
         #expect(b.running.map(\.id) == [id])
         held.release()
-        await settle()
+        try await ended(b, id)
         #expect(b.read(id)?["status"] as? String == "done")
     }
 
-    @Test func aJsonResultComesOnceThenIsGone() async {
+    @Test func aJsonResultComesOnceThenIsGone() async throws {
         let b = JobBoard()
         let id = b.start(kind: "t", label: "x") { _ throws(EditError) in .json(["n": 1]) }
-        await settle()
+        try await ended(b, id)
         let first = b.read(id)!
         #expect(first["status"] as? String == "done" && (first["result"] as? [String: Any])?["n"] as? Int == 1)
         let second = b.read(id)!["result"] as? [String: Any]
@@ -44,41 +48,43 @@ import Testing
         #expect(b.running.isEmpty)
     }
 
-    @Test func aFileIsFetchedOnce() async {
+    @Test func aFileIsFetchedOnce() async throws {
         let b = JobBoard()
         let id = b.start(kind: "pdf", label: "x") { _ throws(EditError) in .file(Data("%PDF".utf8), contentType: "application/pdf", name: "Talk.pdf") }
-        await settle()
+        try await ended(b, id)
         #expect((b.read(id)!["result"] as? [String: Any])?["file"] as? String == "/api/v1/jobs/\(id)/result")
         #expect(b.takeFile(id)?.data == Data("%PDF".utf8))
         #expect(b.takeFile(id) == nil)
     }
 
-    @Test func anUnreadResultExpires() async {
+    @Test func anUnreadResultExpires() async throws {
         let b = JobBoard()
         var t = Date()
         b.now = { t }
         let id = b.start(kind: "t", label: "x") { _ throws(EditError) in .json(["n": 1]) }
-        await settle()
+        try await ended(b, id)
         t += 601
         #expect((b.read(id)!["result"] as? [String: Any])?["why"] as? String == "expired")
     }
 
-    @Test func failuresCarryTheirCode() async {
+    @Test func failuresCarryTheirCode() async throws {
         let b = JobBoard()
         let id = b.start(kind: "t", label: "x") { _ throws(EditError) in throw EditError("busy", "Jämmer is busy.") }
-        await settle()
+        try await ended(b, id)
         let d = b.read(id)!
         #expect(d["status"] as? String == "failed" && (d["error"] as? [String: Any])?["code"] as? String == "busy")
     }
 
-    @Test func cancelingAPaidJobAfterItsRequestLeftSaysSo() async {
+    @Test func cancelingAPaidJobAfterItsRequestLeftSaysSo() async throws {
         let b = JobBoard()
+        let left = Flag()
         let id = b.start(kind: "img", label: "x", paid: true) { h throws(EditError) in
             h.requestLeft()
+            left.on = true
             try? await Task.sleep(for: .seconds(30))
             return .json([:])
         }
-        await settle()
+        try await until { left.on }   // the request has left
         #expect(b.running.map(\.id) == [id])
         #expect(b.cancel(id))
         #expect(!b.cancel(id), "already ended")

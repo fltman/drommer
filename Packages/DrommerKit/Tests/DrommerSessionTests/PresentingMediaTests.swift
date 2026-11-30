@@ -6,7 +6,7 @@ import Testing
 /// The presenting folder for a big talk (heavy point #3 of the 250-slide run): a few files at once, the rest in the
 /// background, any jump placing its own first, and Continue after a crash finding everything again.
 @MainActor
-@Suite struct PresentingMediaTests {
+@Suite(.timeLimit(.minutes(1))) struct PresentingMediaTests {
     /// 250 slides with a picture each, saved in a package (tiny invented files, one per slide).
     struct Fixture {
         let root: URL, package: URL, folder: URL
@@ -34,12 +34,30 @@ import Testing
         func remove() { try? FileManager.default.removeItem(at: root) }
     }
 
-    /// Holds the background copy until the test opens it.
+    /// Holds the background copy until the test opens it: the copy waits on the opening itself (a continuation), not
+    /// on a poll that swallowed cancellation.
     final class Gate: @unchecked Sendable {
         private let lock = NSLock()
         private var isOpen = false
-        func open() { lock.withLock { isOpen = true } }
-        func wait() async { while !lock.withLock({ isOpen }) { try? await Task.sleep(for: .milliseconds(2)) } }
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+        func open() {
+            let resume = lock.withLock { () -> [CheckedContinuation<Void, Never>] in
+                isOpen = true
+                defer { waiting = [] }
+                return waiting
+            }
+            resume.forEach { $0.resume() }
+        }
+        func wait() async {
+            await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+                let now = lock.withLock { () -> Bool in
+                    if isOpen { return true }
+                    waiting.append(c)
+                    return false
+                }
+                if now { c.resume() }
+            }
+        }
     }
 
     /// The background copy held at its start, as if the Mac were slow.
