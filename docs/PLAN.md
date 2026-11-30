@@ -207,39 +207,48 @@ Kept out of the first version unless Anders says otherwise: the live agents demo
 - No keys in the environment for tests (`env -u OPENROUTER_API_KEY`); injected providers in documented form; no paid calls without Anders.
 - GUI only under the series GUI lock after `user-idle.sh --atleast 90`, in a guest copy, screenshots only of Drömmer's own windows; sample talks invented.
 
-**Still to run by automation, Anders's gathered round only as a fallback** (coordinator 2026-11-25):
-- `scripts/e2e-jammer.sh <jämmer guest pid> <port>` (≤4 min, against a Jämmer guest Jämmer's session starts): an agent's `captions_transcribe` job and its captions set with `captions_set`, then the window's Transcribe Again stopped from the footer while Jämmer works (a 4-minute invented `say` clip). Guest 2 at 15:35 went unused: Anders was at the Mac; next try when he has been away a while, with the paid check below. Captions from the window already passed live at 15:12; Stop → DELETE is unit-tested.
-- Generate Image / Describe Image: only the price question and Cancel (nothing paid without Anders's yes in the window).
+**Run by automation** (coordinator 2026-11-25), **both passed 2026-11-25**:
+- `scripts/e2e-jammer.sh <jämmer guest pid> <port>` (≤4 min, against a Jämmer guest Jämmer's session starts): an agent's `captions_transcribe` job and its captions set with `captions_set`, then the window's Transcribe Again stopped from the footer while Jämmer works (a 4-minute invented `say` clip). **Passed 21:44** ("stopped: the captions are unchanged (89 cues)"), after the live run found Stop didn't reach Jämmer and 88b6e2c fixed it.
+- `scripts/e2e-paid.sh`, Generate Image / Describe Image: only the price question and Cancel, through the Debug-only paid stub (bae21de; nothing paid). **Passed 21:29.**
 
 ## 7. Phase 7: the plan (planning only until Anders says yes)
 
 Nothing here builds for release, signs, notarizes, pushes or publishes. Those steps are under "Release" and each
 waits for Anders's yes in this window.
 
-**Can be done now** (tests and GUI under the series' rules):
+**Can be done now** (tests and GUI under the series' rules). **All done as of 2026-11-30**; what is left of phase 7 is
+Anders's gathered round and the release steps below.
 1. Last automated runs: `e2e-paid.sh` (the price questions and Cancel, through the Debug-only paid stub) and the Stop run of
-   `e2e-jammer.sh` (a Jämmer guest from Jämmer's session), when Anders has been away a while.
+   `e2e-jammer.sh` (a Jämmer guest from Jämmer's session). **Both passed 2026-11-25** (§4).
 2. Site pictures: `e2e-screens.sh` (≤6 min, Drömmer's own windows, invented talk). **Retaken on the series' shape
    2026-11-25 (b0ab4ed); once more after the presenter's slide became the hero (624cc48).** Taken once on the old look (12b4c5b): `hero.webp` and `studio.webp` (the Studio), `presenter.webp` and
    `polls.webp` (the presenter), `talk-settings.webp` (a sheet; it follows the system). `stage.webp` keeps the talk's
    own design and stands.
 3. Manual pass: every chapter against the app as it is now (Help › Agent Access, ⌘K, Paste Here, Continue the Talk as a
    window, the presenter's poll row, captions from Jämmer, what costs money). FAQ the same. `site/agents.md` is generated.
-4. `site/app.json`: features brought up to date (the agent splash, ⌘K, film captions, the phone and polls).
+   **Done** (0972c03, 647049d, 738dc58; the last pass 9098a07 on 2026-11-28 for what was built since: Esc, Quick Look,
+   drops anywhere, Try Again, the services).
+4. `site/app.json`: features brought up to date (the agent splash, ⌘K, film captions, the phone and polls). **Done**
+   (0972c03, 04d08ab: 12 features, the contract's most).
 5. Site check: the-apps' `build.mjs --strict` on a scratch copy (never rebuilding the-apps' own `site/dist`), zero warnings. **Passed 2026-11-26** after d0e7131 and 64b1605 (a scratch copy with `site/` and `icons/` side by side, under the build lock; 4 app sites and the hub, zero warnings).
 5b. Swedish in the GUI (a run with `-AppleLanguages '(sv)'`): the longest button and menu labels fit without being cut:
    "Importera föredrag från presenter-2…" (36), "Föreslå för föredraget överst" (29), "Transkribera igen med Jämmer"
    (28), "Föredragets inställningar…" (26), "Spara slide i biblioteket" and "Starta eller stoppa tiden" (25),
    "Radera från biblioteket…", "Tillbaka till föredraget", "Spela eller pausa filmen", "Använd på den här sliden" (24),
-   and the presenter's top bar with "Tillåt agentstyrning" at the window's narrowest (900 pt).
+   and the presenter's top bar with "Tillåt agentstyrning" at the window's narrowest (900 pt). **Done** (9843a1b,
+   `scripts/e2e-swedish.sh` in the guest copy, 8aa4dfd).
 6. Comfort: all 77 rows of COMFORT.md are ok or fixed (docs/COMFORT-REVIEW.md); a last pass over what is new since
-   (splash, palette, Continue window, footer job line, paid stub only in Debug).
+   (splash, palette, Continue window, footer job line, paid stub only in Debug). **Done** (716460f and the rows built
+   2026-11-27/28); the rows that need a pointer, his eyes or the microphone (21, 23, 28, 38, 41, 48, 56, 74, 77) are in
+   his round below. FLASH-AND-STOP-REVIEW's F1–F4 and S1–S5 are fixed, each with its test (its status table).
 7. Film (FILMS.md, Glimmer's film as the model): `script.json` and the shot scripts, leading with what is new: an agent
    building a talk through the local API (real requests), Listen with insights in your own words, the phone and a poll,
    captions from Jämmer and Edit in Glimmer. Pictures only of Drömmer's own windows. Voice (ElevenLabs `eleven_v4`, his
-   cloned voice) and music cost money and need his yes and his track.
+   cloned voice) and music cost money and need his yes and his track. **Script and shots done** (8436115, 98eca3e;
+   the series film's Drömmer shots 1c2808c, 953860e, 7296c0d, and clips D1 and D2 on 2026-11-30); `stage-insight`,
+   the voice and the music wait for him (his round, 4 and 6).
 8. Housekeeping: LICENSE (MIT, added 2026-11-25), README status, third-party notes (the relay's `ws` and Node; Apple's
-   speech models are fetched by macOS), the version (0.1.0, build 1).
+   speech models are fetched by macOS), the version (0.1.0, build 1). **Done** (e56eba9, 37ee738).
 
 **Anders's gathered round** (what automation can't do: a real pointer, his eyes, his key, his material). About 20
 minutes at the Mac, in the Debug build, with any invented talk of three or more slides:
