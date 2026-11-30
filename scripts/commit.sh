@@ -2,10 +2,12 @@
 # Commit only what the tests saw (Jämmer's gate item, the-apps COMFORT.md 4f051b7):
 #   scripts/commit.sh -F message.txt        (or any `git commit` arguments; stage what you commit first)
 # At the start a marker file is made and the tree's content is hashed (every tracked file and every new file git
-# doesn't ignore, plus the index). Then scripts/test.sh runs. The commit is refused if any of those files has a newer
+# doesn't ignore, plus the index). Then scripts/test-changed.sh runs: the fast checks, a build and the tests for what
+# changed (Anders's rule, the-apps SIBLINGS.md 60820e0; the whole scripts/test.sh runs when a block merges and before
+# every release). The commit is refused if any of those files has a newer
 # mtime than the marker, or if the hash differs at the end: a change made during the run is caught, also one made and
 # undone again (its mtime stays new).
-# COMMIT_GATE_TEST_CMD replaces scripts/test.sh, for the gate's own self-test (scripts/check-commit-gate.zsh).
+# COMMIT_GATE_TEST_CMD replaces scripts/test-changed.sh, for the gate's own self-test (scripts/check-commit-gate.zsh).
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 [[ -w . && -d .git ]] || { echo "commit: the project folder isn't there or isn't writable (a disk not mounted?)" >&2; exit 1; }
@@ -22,7 +24,7 @@ start=$(tree_hash)
 if [[ -n "${COMMIT_GATE_TEST_CMD:-}" ]]; then
   zsh -c "$COMMIT_GATE_TEST_CMD" || { echo "commit: the tests failed; nothing committed" >&2; exit 1; }
 else
-  scripts/test.sh || { echo "commit: scripts/test.sh failed; nothing committed" >&2; exit 1; }
+  scripts/test-changed.sh || { echo "commit: scripts/test-changed.sh failed; nothing committed" >&2; exit 1; }
 fi
 
 changed=()
