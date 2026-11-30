@@ -21,7 +21,15 @@ COMMIT_GATE_TEST_CMD="cp a.txt a.bak; echo x >> a.txt; sleep 1; mv a.bak a.txt" 
 git diff --quiet -- a.txt || { echo "FAIL: the scratch file wasn't restored"; fail=1; }
 COMMIT_GATE_TEST_CMD="echo new > b.txt" zsh scripts/commit.sh >/dev/null 2>&1 \
   && { echo "FAIL: a new file made during the run was let through"; fail=1; }
+# A tracked file changed but not staged: the tests would see what git wouldn't commit (442ab24).
+echo "unstaged" >> a.txt
+COMMIT_GATE_TEST_CMD="true" zsh scripts/commit.sh >/dev/null 2>&1 \
+  && { echo "FAIL: a tracked file with unstaged changes was let through"; fail=1; }
+git checkout -q -- a.txt
+# The same change staged passes; an untracked file beside it doesn't count.
+echo "staged" >> a.txt; git add a.txt; echo "untracked" > c.txt
+COMMIT_GATE_TEST_CMD="true" zsh scripts/commit.sh >/dev/null 2>&1 || { echo "FAIL: a staged change with an untracked file beside it was refused"; fail=1; }
 cd / && rm -rf "$repo"
 
 (( fail )) && exit 1
-echo "check-commit-gate: a change during the test run is refused, also one undone again; an unchanged tree passes"
+echo "check-commit-gate: a change during the test run is refused, also one undone again, and unstaged changes to tracked files; an unchanged or fully staged tree passes"

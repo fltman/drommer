@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Commit only what the tests saw (Jämmer's gate item, the-apps COMFORT.md 4f051b7):
+# Commit only what the tests saw (Jämmer's gate item, the-apps COMFORT.md 4f051b7; nothing unstaged, 442ab24):
 #   scripts/commit.sh -F message.txt        (or any `git commit` arguments; stage what you commit first)
 # At the start a marker file is made and the tree's content is hashed (every tracked file and every new file git
 # doesn't ignore, plus the index). Then scripts/test-changed.sh runs: the fast checks, a build and the tests for what
@@ -11,6 +11,15 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 [[ -w . && -d .git ]] || { echo "commit: the project folder isn't there or isn't writable (a disk not mounted?)" >&2; exit 1; }
+
+# The tests see the working tree and git commits the index: they must be the same, so a tracked file with unstaged
+# changes refuses the commit (442ab24: a fix made after staging was tested but not committed). New files git doesn't
+# track yet (AGENTS.md) don't count; they aren't committed unless staged, and then they are in the index.
+if ! git diff --quiet; then
+  echo "commit: refused: tracked files have changes that aren't staged, so the tests would see what isn't committed: $(git diff --name-only | tr '\n' ' ')" >&2
+  echo "commit: stage them (git add) or set them aside first" >&2
+  exit 1
+fi
 
 files() { git ls-files -z --cached --others --exclude-standard; }
 tree_hash() {
