@@ -21,9 +21,9 @@ final class OutputDevice {
         watching = true
         refresh()
         var address = Self.defaultOutput
-        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, DispatchQueue.global(qos: .utility)) { _, _ in
-            Task { @MainActor in OutputDevice.shared.refresh() }
-        }
+        // The block is made outside this @MainActor class (CoreAudioListener): CoreAudio calls it on the utility queue.
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, DispatchQueue.global(qos: .utility),
+                                            CoreAudioListener.block { Task { @MainActor in OutputDevice.shared.refresh() } })
     }
 
     private func refresh() {
