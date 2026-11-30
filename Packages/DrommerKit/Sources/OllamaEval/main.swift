@@ -8,6 +8,9 @@ import Foundation
 // unloaded after (keep_alive 0):
 //   ~/Projekt/the-apps/tools/with-model-lock.sh drommer -- Packages/DrommerKit/.build/debug/ollama-eval [model …]
 // With no models named, every model Ollama lists except embedders. Invented material only.
+//   ollama-eval --chat "<request>" --times N <model>   one chat request through Drömmer's own chat turn (EditorChat.run,
+//   the register's tools, each call checked as in the window), N times on an invented talk: did it add a slide, which,
+//   and how long it took (2026-11-30, the series film's clip D1).
 
 let base = "http://127.0.0.1:11434"
 // Ollama on 127.0.0.1: through LocalHTTP, which caches nothing (the shared session kept redirects, a964872).
@@ -93,7 +96,48 @@ func evaluate(_ model: String) async -> [Outcome] {
     return out
 }
 
+/// The chat turn the window runs, on an invented talk; what it added each time.
+func chatProbe(_ model: String, request: String, times: Int) async -> Int {
+    guard let tools = Provider.ollama.toolModel(model, key: "", send: send) else { return 0 }
+    var talk = Talk()
+    talk.settings.title = "Agents at Work"
+    talk.settings.audience = "Team leads who already use AI chat every day"
+    talk.slides = ["Agents at Work", "Where the hours go", "From asking to handing over", "You stay in charge"].map { Slide(content: SlideContent(title: $0)) }
+    let ops = EditorChat.operationTools(Operations.all.map { ($0.name, $0.description, $0.params.json) })
+    let toEdits: @Sendable (String, [String: Any], Talk) throws -> (edits: [TalkEdit], created: UUID?) = { name, args, talk in
+        guard let op = Operations.named(name) else { throw EditError("unknown_op", "\(name) isn't an operation.") }
+        do throws(Schema.Failure) { return try Operations.edits(for: op, params: args, talk: talk) } catch { throw EditError("bad_params", error.description) }
+    }
+    var good = 0
+    for i in 1...times {
+        let start = Date()
+        var line = ""
+        do throws(AIError) {
+            let o = try await EditorChat.run(message: request, history: [], talk: talk, language: "en", model: tools, operations: ops, readers: .none, toEdits: toEdits)
+            let after = (try? talk.applying(o.edits)) ?? talk
+            let had = Set(talk.slides.map(\.id))
+            let added: [SlideContent] = after.slides.flatMap { s in (had.contains(s.id) ? [] : [s.content]) + s.subslides.map(\.content) }
+            let ok = added.count == 1 && added[0].title.lowercased().contains("start small")
+            if ok { good += 1 }
+            line = "\(ok ? "ok  " : "FAIL") added \(added.map { "\"\($0.title)\" / \"\($0.accent)\"" }) done \(o.done) reply \"\(o.reply.prefix(100))\""
+        } catch { line = "FAIL \(error.message)" }
+        print(String(format: "  %d  %5.1f s  %@", i, Date().timeIntervalSince(start), line))
+    }
+    await unload(model)
+    print("  \(model): \(good)/\(times) added the slide asked for")
+    return good
+}
+
 var models = Array(CommandLine.arguments.dropFirst())
+if let c = models.firstIndex(of: "--chat"), c + 1 < models.count {
+    let request = models[c + 1]
+    var times = 5
+    if let t = models.firstIndex(of: "--times"), t + 1 < models.count { times = Int(models[t + 1]) ?? 5; models.removeSubrange(t...(t + 1)) }
+    models.removeAll { $0 == "--chat" || $0 == request }
+    guard let m = models.first else { print("name the model"); exit(2) }
+    print("== \(m), chat: \(request)")
+    exit(await chatProbe(m, request: request, times: times) == times ? 0 : 1)
+}
 if models.isEmpty { models = await listed() }
 guard !models.isEmpty else { print("Ollama lists no models (is it running on 127.0.0.1:11434?)"); exit(2) }
 var passed: [String] = []
