@@ -72,7 +72,8 @@ Under it, **Background Film** puts a silent film behind any slide (Choose Film�
 
 **File › Talk Settings…** holds:
 
-- **Talk:** title, subtitle, speaker, the planned length (1 to 600 minutes, in steps of 5), who is listening, the brief, and the customer context. The brief and the customer context are private: they help you and AI prepare, and never reach the audience or the handout.
+- **Talk:** title, subtitle, speaker, and the planned length (1 to 600 minutes, in steps of 5).
+- **Audience:** who is listening, the brief, and the customer context. These are private: they help you and AI prepare, and never reach the audience or the handout.
 - **Languages:** what the stage shows, what you speak, and what live insights are in (English or Swedish).
 - **Look:** the background (Mist, Aurora, Depth, Dusk, Graphite or Black), its colour strength, whether it moves, and the talk's transition. Colour strength can be dragged (the value shows while you drag, and one drag is one step), typed, or nudged with ↑ and ↓; double-click or ⌥-click the slider to reset it. **Try** plays the chosen transition between two of the talk's own slides, as the stage will.
 
