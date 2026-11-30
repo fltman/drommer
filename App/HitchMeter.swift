@@ -28,6 +28,13 @@ final class DrommerTestHitchMeter: NSObject {
 
     @objc private func tick(_ l: CADisplayLink) { gaps.frame(at: l.timestamp) }
 
+    /// The gaps and the named steps start again from nothing (POST /api/v1/debug/timings-reset), so the worst gap is
+    /// this run's, not the worst since launch.
+    func reset() {
+        gaps = FrameGaps()
+        StepTimings.shared.reset()
+    }
+
     var status: [String: Any]? { link == nil ? nil : ["hitches": gaps.json, "steps": StepTimings.shared.json, "memory": Self.memory] }
 
     /// What the app holds: its physical footprint (as Activity Monitor's Memory), and the stage's decoded pictures.

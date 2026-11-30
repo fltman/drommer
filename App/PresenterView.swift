@@ -300,8 +300,11 @@ struct PreflightView: View {
                 Button(L10n.t("preflight.present")) {
                     let screens = NSScreen.screens
                     let screen = screens.indices.contains(screenIndex) ? screens[screenIndex] : nil
-                    close()
-                    PresentationController.shared.start(document, on: screen)
+                    // The stage first, the sheet after: AppKit closes a sheet inside endSheet on the main thread, about
+                    // 265 ms whatever its animation settings (measured 2026-11-30), and that stood before the stage's
+                    // first frame. A second later the stage shows a still slide, where the pause can't be seen.
+                    StepTimings.shared.measure("present.start") { PresentationController.shared.start(document, on: screen) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { StepTimings.shared.measure("present.sheetClose") { close() } }
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(steps.isEmpty)

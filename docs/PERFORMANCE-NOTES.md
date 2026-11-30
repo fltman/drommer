@@ -37,10 +37,24 @@ the GUI lock. Numbers are from the Debug build unless said.
   MallocStackLoggingDirectory in its container. e2e-probe's criterion is now "levels off": malloc in use under 2 MB
   more per cycle over cycles 8–12 of twelve.
 
+- **The first frame at Present: the check sheet's close** (2026-11-30, `scripts/e2e-present-frame.sh`, the 250-slide
+  talk, six Presents per run with the frame gaps and step timings reset before each). Pressing Present in the check
+  before presenting closed the sheet first, and AppKit closes a sheet inside `orderOut`/`endSheet` on the main thread:
+  present.sheetClose 265 ms every time, whatever `animationBehavior` or `animationResizeTime` say (both tried; neither
+  changed it). Then start() (present.windows 20–330 ms) and the first Core Animation commit (present.firstCommit, from
+  start to the end of that commit, 60–420 ms) came on top. Now the stage starts first and the sheet closes a second
+  later, on a still slide: the worst gap in the first 0.8 s went from 428–449 ms to 247–262 ms (Presents 2–4, with the
+  presenter window), 676 → 583 ms for the first Present after launch, 345–365 → 77–121 ms with the stage alone. The
+  sheet's 265 ms is still there, a second later, where nothing on the stage moves visibly. SwiftUI's layout passes
+  (timed per window as layout.<View>) are not the cost: 0.03–0.25 ms each.
+
 ## Open
 
-- **The first frame at Present** (round 2): present.windows 202.8 ms; presenterAppeared, presenterStageAppeared,
-  stageAppeared and nextAppeared all at 250.2 ms, in the same turn, so the split doesn't separate them; the worst
-  frame at Present is 645 ms (574 before). The time is the first drawing after the views appear (about 400 ms), not
-  one view's building. Left as it is for now (coordinator 2026-11-27); if it is chased: a timing at each window's
-  first committed frame.
+- **The first frame at Present: the windows.** What is left at the first frame is start() itself, mostly
+  present.windows (making the stage and presenter windows and hosting their views: 115–330 ms with the presenter,
+  20–40 ms without it), then the first commit. The presenter window is most of it; if it is chased: its views'
+  building in the hosting controller, measured the same way.
+- **Layout on every frame while presenting.** The presenter and stage windows run a SwiftUI layout pass about 225
+  times a second while a talk is presented (layout.PresenterView and layout.StageWindowView, about 680 each in 3 s),
+  cheap each (0.03–0.25 ms, 20–170 ms in 3 s) but steady: something in them (a TimelineView, the clock) invalidates
+  layout, not only drawing. Not chased yet.

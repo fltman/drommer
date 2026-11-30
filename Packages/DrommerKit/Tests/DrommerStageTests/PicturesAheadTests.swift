@@ -143,6 +143,17 @@ import UniformTypeIdentifiers
         #expect(j?["count"] as? Int == 2 && (j?["worstMs"] as? Double ?? 0) >= 9)
     }
 
+    @Test func aResetForgetsTheStepsButKeepsRecording() {
+        let t = StepTimings()
+        t.enabled = true
+        t.measure("present.windows") { Thread.sleep(forTimeInterval: 0.01) }
+        t.reset()
+        #expect(t.json.isEmpty)
+        t.measure("present.windows") { _ = 1 }
+        let j = t.json["present.windows"] as? [String: Any]
+        #expect(j?["count"] as? Int == 1 && (j?["worstMs"] as? Double ?? 99) < 9)
+    }
+
     // Moved here from PictureCacheTests: it empties the shared cache, so it runs in this serialized suite.
     @Test func stopPresentingLetsTheStagesPicturesGo() async throws {
         let picture = try Self.jpeg(1600, 900)

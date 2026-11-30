@@ -35,4 +35,19 @@ final class CountedHosting<V: View>: NSHostingController<V> {
     }
     @MainActor required dynamic init?(coder: NSCoder) { fatalError("not from a nib") }
     deinit { LiveObjects.shared.died("hosting") }
+
+    // SwiftUI's layout pass for this window (where its view graph is brought up to date), timed per root view as
+    // layout.<View> when the step timer is on (Debug runs; PERFORMANCE-NOTES, the first frame at Present).
+    private var layoutStarted: ContinuousClock.Instant?
+    override func viewWillLayout() {
+        if StepTimings.shared.enabled { layoutStarted = .now }
+        super.viewWillLayout()
+    }
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        guard let started = layoutStarted else { return }
+        layoutStarted = nil
+        let d = ContinuousClock.now - started
+        StepTimings.shared.record("layout.\(V.self)", ms: Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+    }
 }

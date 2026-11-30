@@ -44,6 +44,9 @@ public final class StepTimings: @unchecked Sendable {
         return try body()
     }
 
+    /// Forgets every step's numbers, so a run can measure one thing at a time (e2e-present-frame's Presents).
+    public func reset() { lock.withLock { steps = [:] } }
+
     public var json: [String: Any] {
         lock.withLock {
             steps.mapValues { ["count": $0.count, "totalMs": ($0.total * 10).rounded() / 10, "worstMs": ($0.worst * 10).rounded() / 10] as [String: Any] }

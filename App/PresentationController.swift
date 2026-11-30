@@ -155,6 +155,19 @@ final class PresentationController {
         if Self.phoneOn { CreditsController.shared.start() }
         watchTerminal()
         afterChange()
+        timeFirstCommit()
+    }
+
+    /// When the step timer is on: the time from Present to the end of the first Core Animation commit after it (a
+    /// one-shot observer ordered just after Core Animation's own, 2 000 000), as present.firstCommit. What the first
+    /// frame costs on the main thread beyond start() itself (PERFORMANCE-NOTES, the first frame at Present).
+    private func timeFirstCommit() {
+        guard StepTimings.shared.enabled, let started = presentStarted else { return }
+        let observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, false, 2_000_001) { _, _ in
+            let d = ContinuousClock.now - started
+            StepTimings.shared.record("present.firstCommit", ms: Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
     }
 
     /// Picks up after a crash or restart (the journal), on the stage screen if there is one.

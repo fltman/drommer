@@ -156,6 +156,9 @@ final class AppAgentHost: AgentHost {
         case "next-preview-off", "next-preview-on":   // seen from the next Present on (the window is made then)
             PresenterView.DrommerTestNoNextPreview = name == "next-preview-off"
             return ["nextPreview": name == "next-preview-on"]
+        case "timings-reset":   // e2e-present-frame: the frame gaps and step timings from now on only
+            DrommerTestHitchMeter.shared.reset()
+            return ["reset": true]
         case "slow-save-on", "slow-save-off":
             TalkDocument.DrommerTestSlowSave = name == "slow-save-on"
             return ["slowSave": name == "slow-save-on"]
