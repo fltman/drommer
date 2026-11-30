@@ -230,7 +230,7 @@ Anders's gathered round and the release steps below.
    drops anywhere, Try Again, the services).
 4. `site/app.json`: features brought up to date (the agent splash, ⌘K, film captions, the phone and polls). **Done**
    (0972c03, 04d08ab: 12 features, the contract's most).
-5. Site check: the-apps' `build.mjs --strict` on a scratch copy (never rebuilding the-apps' own `site/dist`), zero warnings. **Passed 2026-11-26** after d0e7131 and 64b1605 (a scratch copy with `site/` and `icons/` side by side, under the build lock; 4 app sites and the hub, zero warnings).
+5. Site check: the-apps' `build.mjs --strict` on a scratch copy (never rebuilding the-apps' own `site/dist`), zero warnings. **Passed 2026-11-26** after d0e7131 and 64b1605 (a scratch copy with `site/` and `icons/` side by side, under the build lock; 4 app sites and the hub, zero warnings). Since 2026-11-30 the gate runs it whenever site/ changes: `scripts/check-site.sh`, the-apps' builder with `--out` a temporary folder (faa2b7d), removed afterwards.
 5b. Swedish in the GUI (a run with `-AppleLanguages '(sv)'`): the longest button and menu labels fit without being cut:
    "Importera föredrag från presenter-2…" (36), "Föreslå för föredraget överst" (29), "Transkribera igen med Jämmer"
    (28), "Föredragets inställningar…" (26), "Spara slide i biblioteket" and "Starta eller stoppa tiden" (25),

@@ -8,7 +8,8 @@
 #   Package.swift or Package.resolved   every package test
 #   App/, project.yml, the package's sources   also the app's Debug build (scripts/build.sh)
 #   A package executable (a probe)  the package's build, no tests
-#   Anything else (scripts, docs, site)   the fast checks only
+#   site/ (the manual, the FAQ, the guide)   also the series site, --strict, in a temporary folder (check-site.sh)
+#   Anything else (scripts, docs)   the fast checks only
 # No keys in the environment, no network beyond this Mac.
 set -eu
 if [ -z "${DROMMER_BUILD_LOCKED:-}" ] && [ -x "$HOME/Projekt/the-apps/tools/with-build-lock.sh" ]; then
@@ -44,6 +45,11 @@ print(("app" if app else "-") + " " + ("build" if build else "-") + " " + ("|".j
 ' "$changed")
 set -- $plan
 app=$1; build=$2; run=$3
+
+if printf '%s\n' "$changed" | grep -q '^site/'; then
+  echo "test-changed: site/ changed: the series site, --strict"
+  sh scripts/check-site.sh
+fi
 
 if [ "$build" = build ]; then
   echo "test-changed: the package's build, its tests included"
