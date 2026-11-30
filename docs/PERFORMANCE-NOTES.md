@@ -48,13 +48,23 @@ the GUI lock. Numbers are from the Debug build unless said.
   sheet's 265 ms is still there, a second later, where nothing on the stage moves visibly. SwiftUI's layout passes
   (timed per window as layout.<View>) are not the cost: 0.03–0.25 ms each.
 
+- **The moving background ran every window's layout at the display's rate** (2026-11-30, `scripts/e2e-present-idle.sh`:
+  an invented four-slide talk, layouts per second per window, the app's CPU and frame gaps on a still slide and during
+  one Glide). Its TimelineView (minimum interval 1/30 s) ticked every window's SwiftUI layout about 244 times a second,
+  in every open window, talk window included: 22 % CPU presenting a still slide, 8.8 % with only the talk window open;
+  with the background held still, 0.8 % and one layout a second (the clock). Now a moving background is Core Animation
+  layers (MovingBackgroundLayers: radial lights on endless keyframe animations along the same path, started where the
+  clock puts them so every window shows the same phase), which the render server moves alone: 22 → 0.8–1.4 % CPU and
+  244 → 1 layout a second on a still slide, 8.8 → 0.6–1.0 % for the talk window. During an entrance the cost is the
+  entrance's own (about 150 layouts a second, 26–39 % CPU for its second, as before). Single slow frames during an
+  entrance (67–432 ms) turned up in some runs, in a different variant each run, also with the background held still
+  (drawn exactly as before); none in the same variant the next run: load from elsewhere on the Mac, not the layers.
+  ImageRenderer can't draw an AppKit view, so the flash tests' sampler and the swirl's snapshot draw the background
+  with SwiftUI (environment `stageBackgroundLayers` false).
+
 ## Open
 
 - **The first frame at Present: the windows.** What is left at the first frame is start() itself, mostly
   present.windows (making the stage and presenter windows and hosting their views: 115–330 ms with the presenter,
   20–40 ms without it), then the first commit. The presenter window is most of it; if it is chased: its views'
   building in the hosting controller, measured the same way.
-- **Layout on every frame while presenting.** The presenter and stage windows run a SwiftUI layout pass about 225
-  times a second while a talk is presented (layout.PresenterView and layout.StageWindowView, about 680 each in 3 s),
-  cheap each (0.03–0.25 ms, 20–170 ms in 3 s) but steady: something in them (a TimelineView, the clock) invalidates
-  layout, not only drawing. Not chased yet.

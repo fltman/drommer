@@ -8,6 +8,7 @@ public struct StageBackground: View {
     public var paused: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.stageBackgroundLayers) private var layers
 
     public init(background: Background, paused: Bool) {
         self.background = background
@@ -17,18 +18,28 @@ public struct StageBackground: View {
     public var body: some View {
         let palette = Self.palette(background.style)
         let still = paused || !background.moving || reduceMotion || background.style == .black
+        if !still, layers {
+            // Moving: Core Animation layers that the render server moves on its own. The TimelineView below ran every
+            // window's SwiftUI layout at the display's rate while a talk was open (244 passes a second in each window,
+            // 22 % CPU presenting; still, 0.8 % and one a second: e2e-present-idle 2026-11-30).
+            MovingBackgroundLayers(base: palette.base, lights: palette.lights, strength: Double(background.intensity) / 100)
+                .accessibilityHidden(true)
+        } else {
+            canvas(palette: palette, still: still)
+        }
+    }
+
+    /// The same light drawn by SwiftUI: a still background, and anywhere layers can't be drawn (ImageRenderer).
+    private func canvas(palette: Palette, still: Bool) -> some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { context in
             let t = still ? 0 : context.date.timeIntervalSinceReferenceDate
             Canvas { g, size in
                 g.fill(Path(CGRect(origin: .zero, size: size)), with: .color(palette.base))
                 guard background.style != .black else { return }
                 let strength = Double(background.intensity) / 100
-                let periods: [Double] = [72, 89, 113]
                 for (i, colour) in palette.lights.enumerated() {
-                    let p = periods[i % periods.count]
-                    let x = 0.5 + 0.38 * sin(2 * .pi * t / p + Double(i) * 2.1)
-                    let y = 0.5 + 0.32 * cos(2 * .pi * t / (p * 1.3) + Double(i) * 1.3)
-                    let r = max(size.width, size.height) * (0.55 + 0.1 * Double(i))
+                    let (x, y) = Self.light(i, at: t)
+                    let r = max(size.width, size.height) * Self.radius(i)
                     let centre = CGPoint(x: x * size.width, y: y * size.height)
                     let shading = GraphicsContext.Shading.radialGradient(
                         Gradient(colors: [colour.opacity(0.9 * strength), colour.opacity(0)]),
@@ -39,6 +50,15 @@ public struct StageBackground: View {
         }
         .accessibilityHidden(true)
     }
+
+    /// Where each light is at time `t` (seconds), as a fraction of the stage, and its radius as a fraction of the
+    /// stage's longer side: the Canvas and the layers draw the same light.
+    static let periods: [Double] = [72, 89, 113]
+    static func light(_ i: Int, at t: Double) -> (x: Double, y: Double) {
+        let p = periods[i % periods.count]
+        return (0.5 + 0.38 * sin(2 * .pi * t / p + Double(i) * 2.1), 0.5 + 0.32 * cos(2 * .pi * t / (p * 1.3) + Double(i) * 1.3))
+    }
+    static func radius(_ i: Int) -> Double { 0.55 + 0.1 * Double(i) }
 
     struct Palette {
         var base: Color

@@ -134,7 +134,7 @@ struct ParticleGrid: Equatable, @unchecked Sendable {
     /// A view rendered small and read back; nil when it can't be (then Dream Light runs instead).
     @MainActor
     static func sample<V: View>(_ view: V) -> ParticleGrid? {
-        let r = ImageRenderer(content: view.frame(width: CGFloat(columns), height: CGFloat(rows)))
+        let r = ImageRenderer(content: view.frame(width: CGFloat(columns), height: CGFloat(rows)).environment(\.stageBackgroundLayers, false))
         r.scale = 1
         guard let cg = r.cgImage else { return nil }
         var bytes = [UInt8](repeating: 0, count: columns * rows * 4)
