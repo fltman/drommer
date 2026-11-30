@@ -47,7 +47,8 @@ public enum Siblings {
     /// no default among the copies, the unread versions count as equal and the rest of the order decides.
     public static func choose(_ candidates: [Candidate], launchServicesDefault: URL? = nil) -> Candidate? {
         if candidates.contains(where: { $0.version == nil }),
-           let chosen = candidates.first(where: { $0.url.standardizedFileURL == launchServicesDefault?.standardizedFileURL }) {
+           let wanted = launchServicesDefault?.standardizedFileURL.path,   // .path: LaunchServices' URLs end in "/"
+           let chosen = candidates.first(where: { $0.url.standardizedFileURL.path == wanted }) {
             return chosen
         }
         let known = !candidates.contains { $0.version == nil }
