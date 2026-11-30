@@ -101,4 +101,22 @@ let siteVersion = "0.1.0"
         #expect(Siblings.choose([a, b]) == b, "then the latest build")
         #expect(Siblings.newer("1.2.10", than: "1.2.9") && !Siblings.newer("1.2", than: "1.2.0"))
     }
+
+    /// Flimmer's finding (2026-11-30): in the sandbox another app's Info.plist can't be read. Such a copy is still a
+    /// candidate; LaunchServices' default decides, or else /Applications and the latest build, as if the versions were equal.
+    @Test func aCopyWhoseInfoPlistCantBeReadIsStillChosen() {
+        let apps = Siblings.Candidate(url: URL(fileURLWithPath: "/Applications/Glimmer.app"), version: nil, inApplications: true, built: .distantPast)
+        let built = Siblings.Candidate(url: URL(fileURLWithPath: "/tmp/b/Glimmer.app"), version: nil, inApplications: false, built: Date(timeIntervalSince1970: 2))
+        #expect(Siblings.choose([built]) == built, "the only copy, unread, is chosen")
+        #expect(Siblings.choose([apps, built]) == apps, "no default: /Applications, the versions counted as equal")
+        #expect(Siblings.choose([apps, built], launchServicesDefault: URL(fileURLWithPath: "/tmp/b/Glimmer.app/")) == built, "LaunchServices' default")
+        var read = apps; read.version = "9"
+        #expect(Siblings.choose([read, built], launchServicesDefault: URL(fileURLWithPath: "/tmp/b/Glimmer.app")) == built,
+                "one version unread: the default decides, not the one version read")
+        var b = built; b.url = URL(fileURLWithPath: "/tmp/c/Glimmer.app"); b.built = Date(timeIntervalSince1970: 3)
+        #expect(Siblings.choose([built, b]) == b, "outside /Applications: the latest build")
+        let r9 = Siblings.Candidate(url: URL(fileURLWithPath: "/tmp/d/Glimmer.app"), version: "9", inApplications: false, built: .distantPast)
+        var r10 = r9; r10.version = "10"; r10.url = URL(fileURLWithPath: "/tmp/e/Glimmer.app")
+        #expect(Siblings.choose([r10, r9], launchServicesDefault: r9.url) == r10, "every version read: the default doesn't decide")
+    }
 }

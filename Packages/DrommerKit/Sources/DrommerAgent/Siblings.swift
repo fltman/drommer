@@ -16,12 +16,14 @@ public enum Siblings {
         }
     }
 
+    /// An installed copy. `version` is nil when its Info.plist couldn't be read: a sandboxed app can't read another
+    /// app's bundle outside its container (Flimmer's finding, 2026-11-30), so the copy is kept, never filtered out.
     public struct Candidate: Equatable, Sendable {
         public var url: URL
-        public var version: String
+        public var version: String?
         public var inApplications: Bool
         public var built: Date
-        public init(url: URL, version: String, inApplications: Bool, built: Date) {
+        public init(url: URL, version: String?, inApplications: Bool, built: Date) {
             self.url = url
             self.version = version
             self.inApplications = inApplications
@@ -40,11 +42,20 @@ public enum Siblings {
     }
 
     /// Which installed copy to open when none runs (SIBLINGS §1): the highest version, then the one in
-    /// /Applications, then the most recently built. LaunchServices' own default can be an old build.
-    public static func choose(_ candidates: [Candidate]) -> Candidate? {
-        candidates.max { a, b in
-            if newer(b.version, than: a.version) { return true }
-            if newer(a.version, than: b.version) { return false }
+    /// /Applications, then the most recently built. LaunchServices' own default can be an old build, so it decides
+    /// only when a copy's version couldn't be read (it read the versions itself when it registered the copies); with
+    /// no default among the copies, the unread versions count as equal and the rest of the order decides.
+    public static func choose(_ candidates: [Candidate], launchServicesDefault: URL? = nil) -> Candidate? {
+        if candidates.contains(where: { $0.version == nil }),
+           let chosen = candidates.first(where: { $0.url.standardizedFileURL == launchServicesDefault?.standardizedFileURL }) {
+            return chosen
+        }
+        let known = !candidates.contains { $0.version == nil }
+        return candidates.max { a, b in
+            if known, let x = a.version, let y = b.version {
+                if newer(y, than: x) { return true }
+                if newer(x, than: y) { return false }
+            }
             if a.inApplications != b.inApplications { return b.inApplications }
             return a.built < b.built
         }

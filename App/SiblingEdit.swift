@@ -35,16 +35,18 @@ final class LinkedEdits {
 
     static func siblingName(_ slug: String) -> String { slug == "glimmer" ? "Glimmer" : "Flimmer" }
 
-    /// The copy of the sibling to open (SIBLINGS §1): a running one of the same kind, else the newest installed.
+    /// The copy of the sibling to open (SIBLINGS §1): a running one of the same kind, else the newest installed. The
+    /// bundle id is the one asked of NSRunningApplication and LaunchServices, never read from the copy's Info.plist;
+    /// the version is read from it where the sandbox lets it, and is nil where it doesn't (Siblings.choose).
     static func siblingApp(_ slug: String) -> URL? {
         let id = Siblings.bundleID(slug, sameKindAs: Bundle.main.bundleIdentifier ?? "com.brattoo.drommer")
         if let running = NSRunningApplication.runningApplications(withBundleIdentifier: id).first?.bundleURL { return running }
         let candidates = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: id).map { url in
-            let info = Bundle(url: url)?.infoDictionary
+            let version = Bundle(url: url)?.infoDictionary?["CFBundleVersion"] as? String
             let built = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            return Siblings.Candidate(url: url, version: info?["CFBundleVersion"] as? String ?? "0", inApplications: url.path.hasPrefix("/Applications/"), built: built)
+            return Siblings.Candidate(url: url, version: version, inApplications: url.path.hasPrefix("/Applications/"), built: built)
         }
-        return Siblings.choose(candidates)?.url
+        return Siblings.choose(candidates, launchServicesDefault: NSWorkspace.shared.urlForApplication(withBundleIdentifier: id))?.url
     }
 
     func edit(_ document: TalkDocument, slide: UUID, in slug: String) {
