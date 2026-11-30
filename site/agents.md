@@ -124,7 +124,7 @@ Nothing is needed to build or present a talk. Some features need one of these; `
 - Needed by: Listen (voice) in English talks (optional).
 - Source: Apple, part of macOS, https://developer.apple.com/documentation/speech/speechanalyzer, macOS 27. Licence: LicenseRef-Apple-macOS (https://www.apple.com/legal/sla/).
 - Checksum: none (not published by the source; macOS downloads and checks its own speech assets).
-- Install: the user clicks Settings › Speech › Download in Drömmer; macOS fetches it.
+- Install: the user clicks Settings › Speech › Download Apple's … Speech Model in Drömmer; macOS fetches it.
 - Where: managed by macOS (shared with the system's own speech features). Remove: macOS removes speech assets it no longer needs.
 
 ### `apple-speech-sv-SE`: Apple on-device speech model (Swedish)
@@ -132,7 +132,7 @@ Nothing is needed to build or present a talk. Some features need one of these; `
 - Needed by: Listen (voice) in Swedish talks (optional).
 - Source: Apple, part of macOS, https://developer.apple.com/documentation/speech/speechanalyzer, macOS 27. Licence: LicenseRef-Apple-macOS (https://www.apple.com/legal/sla/).
 - Checksum: none (not published by the source; macOS downloads and checks its own speech assets).
-- Install: the user clicks Settings › Speech › Download in Drömmer; macOS fetches it.
+- Install: the user clicks Settings › Speech › Download Apple's … Speech Model in Drömmer; macOS fetches it.
 - Where: managed by macOS (shared with the system's own speech features). Remove: macOS removes speech assets it no longer needs.
 
 ### `relay`: Your own phone relay

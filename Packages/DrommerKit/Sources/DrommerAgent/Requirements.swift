@@ -49,7 +49,7 @@ public enum Requirements {
                     license: ("LicenseRef-Apple-macOS", "https://www.apple.com/legal/sla/"),
                     publisher: "Apple, part of macOS", url: "https://developer.apple.com/documentation/speech/speechanalyzer", version: "macOS 27",
                     checksum: nil, checksumNote: "not published by the source; macOS downloads and checks its own speech assets",
-                    install: .inApp(where: "Settings › Speech › Download"), whereItLives: "managed by macOS (shared with the system's own speech features)",
+                    install: .inApp(where: "Settings › Speech › Download Apple's … Speech Model"), whereItLives: "managed by macOS (shared with the system's own speech features)",
                     remove: "macOS removes speech assets it no longer needs", modes: ["local"])
     }
 
