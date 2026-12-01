@@ -4,7 +4,7 @@ Drömmer has no AI of its own and no servers, and you need no account. The AI fe
 
 ## Choosing a service
 
-![Settings › AI Services: the text service OpenRouter with its model and chat model and List Models buttons, and the image service with its image model; with no key saved, each says to add a key below](../screens/settings-ai-services.webp)
+![Settings › AI Services: the text service OpenRouter with its model and chat model and List Models buttons, and the image service with its image model; under them OpenRouter's key, saved in the Keychain, with Remove Key](../screens/settings-ai-services.webp)
 
 In **Drömmer › Settings… › AI Services** (⌘,):
 

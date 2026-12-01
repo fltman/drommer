@@ -26,6 +26,8 @@ The **Mode** in the voice bar decides whether Drömmer suggests steps:
 
 ## Live analysis
 
+![The presenter window during a talk: the slide "You stay in charge" with the live insight "Agents can test their own work." on it in italics, a quote; beside the next slide, the support card names the kind and has Remove and Insight Now; Live Analysis is on, with a typed rehearsal line](../screens/insight.webp)
+
 **Live Analysis** in the voice bar sends what you say to the text service you chose in Settings › AI Services, as text, never sound, for:
 
 - **Live insight:** a short line (at most about 70 characters) in your own voice, on the stage. Its words gather from the middle one after another, and the one or two your point leans on show in a lighter blue (with Reduce Motion on, the line simply appears). It has to be supported word for word by what you just said; commentary like "the speaker says…", stage directions, questions, numbers you didn't say and the wrong language are filtered out. **Remove** takes it away. The language is set in Talk Settings (*Live insights in*).

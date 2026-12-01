@@ -2,7 +2,7 @@
 
 The stage is what the audience sees: the slide's title and picture or film over the talk's background, with each step entering in its own way. It never shows your notes, the brief, the customer context or anything else private; it is built only from what is meant for the room.
 
-![The stage in a window: the slide "Agents at work, what changes on Monday" over a picture of mountains at dusk](../screens/stage.webp)
+![The stage in a window: the opening slide "Agents at Work, what changes when AI does the work, not just the answering" over its picture, a drawn wave of light on deep blue](../screens/stage.webp)
 
 ## Backgrounds
 

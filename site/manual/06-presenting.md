@@ -56,6 +56,10 @@ While you present and move through the talk, the talk you edit isn't autosaved i
 
 Agents and the other apps can't move a talk you are presenting until you turn on **Allow Agent Control** in the presenter window. It is off at every start, and you can turn it off at any time. An agent can never start presenting, open the stage or start the microphone. When one moves the talk, the presenter window says who.
 
+## With VoiceOver
+
+The presenter window tells VoiceOver what changes in the talk, whoever changed it: a key, a clicker, the presenter's buttons, your phone, an agent or your voice. A new step is said as "Step 3 of 12: its title", a library slide asked for by voice as "Library slide: its title", and a new live insight as "Insight:" and its words. Hold and black on and off are said, and so are the timer starting and stopping, two minutes left of the planned time (in a talk planned for more than five minutes) and the planned time being up. A poll on the stage is said as it opens and as its result is shown or hidden. When an agent made the change, "Requested by" and its name are said with it, as one announcement.
+
 ## More
 
 Entrances, the terminal intro, film captions and the hidden easter egg are in [The stage](07-the-stage.md); the phone remote, audience polls and SMS in [Phone and audience](08-phone-and-audience.md); listening and live insights in [Voice and transcription](09-voice.md).

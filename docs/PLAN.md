@@ -229,7 +229,7 @@ Anders's gathered round and the release steps below.
 1. Last automated runs: `e2e-paid.sh` (the price questions and Cancel, through the Debug-only paid stub) and the Stop run of
    `e2e-jammer.sh` (a Jämmer guest from Jämmer's session). **Both passed 2026-11-25** (§4).
 2. Site pictures: `e2e-screens.sh` (≤6 min, Drömmer's own windows, invented talk). **Retaken on the series' shape
-   2026-11-25 (b0ab4ed); once more after the presenter's slide became the hero (624cc48).** Taken once on the old look (12b4c5b): `hero.webp` and `studio.webp` (the Studio), `presenter.webp` and
+   2026-11-25 (b0ab4ed); once more after the presenter's slide became the hero (624cc48).** **Retaken 2026-12-01** on the series film's talk "Agents at Work" and its drawn pictures, with a new `insight.webp` (a live insight, a quote, in the presenter window; the product page's listening feature and the voice chapter); the product film (YouTube) on the product page; the manual's VoiceOver section; `--strict` with zero warnings. Taken once on the old look (12b4c5b): `hero.webp` and `studio.webp` (the Studio), `presenter.webp` and
    `polls.webp` (the presenter), `talk-settings.webp` (a sheet; it follows the system). `stage.webp` keeps the talk's
    own design and stands.
 3. Manual pass: every chapter against the app as it is now (Help › Agent Access, ⌘K, Paste Here, Continue the Talk as a

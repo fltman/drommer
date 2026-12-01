@@ -7,6 +7,7 @@
   "version": "0.1.0",
   "requires": "macOS 27 or later, Apple silicon",
   "hero": "screens/hero.webp",
+  "video": "https://youtu.be/3QLKz1Y1Uhg",
   "features": [
     {
       "title": "Slides with steps inside them",
@@ -15,7 +16,7 @@
     },
     {
       "title": "A stage and a presenter view",
-      "text": "The stage on its own screen; your notes, the next step and the timer in the presenter window. Keys and clickers work, and a crash never loses your place: Continue the Talk picks up on the same step.",
+      "text": "The stage on its own screen; your notes, the next step and the timer in the presenter window. Keys and clickers work, VoiceOver says each step and the timer's cues whoever moved the talk, and a crash never loses your place: Continue the Talk picks up on the same step.",
       "screen": "screens/presenter.webp"
     },
     {
@@ -24,7 +25,8 @@
     },
     {
       "title": "It listens, and helps",
-      "text": "Turn on Listen and Drömmer turns your speech into text on your Mac, shows a short insight in your own words on the stage, gives you private support, and suggests the next step without ever moving by itself."
+      "text": "Turn on Listen and Drömmer turns your speech into text on your Mac and lifts short insights onto the stage, word by word: a quote in italics when they are really your words, a statement in bold when your point is reworded, or a distilled insight, never the same one twice on a slide. Insight Now lifts one from what you just said; private support and a suggested next step stay in the presenter window, and Drömmer never moves by itself.",
+      "screen": "screens/insight.webp"
     },
     {
       "title": "Your agent can build the talk",
