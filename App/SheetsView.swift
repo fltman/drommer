@@ -41,6 +41,7 @@ struct TalkSettingsView: View {
                     Stepper(value: Binding(get: { s.duration }, set: { v in document.updateSettings("undo.duration") { $0.duration = min(600, max(1, v)) } }), in: 1...600, step: 5) {
                         LabeledContent(L10n.t("settings.duration"), value: L10n.f("settings.minutes", s.duration))
                     }
+                    .accessibilityValue(L10n.f("settings.minutes", s.duration))   // read with its unit, not a bare number
                 }
                 Section(L10n.t("settings.audience")) {
                     CommitField(label: L10n.t("settings.audienceField"), value: s.audience, axis: .vertical) { v in document.updateSettings("undo.talkDetails") { $0.audience = v } }
@@ -68,6 +69,7 @@ struct TalkSettingsView: View {
                             .simultaneousGesture(TapGesture().onEnded { if NSEvent.modifierFlags.contains(.option) { resetIntensity(a) } })
                             .help(L10n.t("settings.intensityHelp"))
                             .accessibilityLabel(L10n.t("settings.intensity"))
+                            .accessibilityValue(((intensity ?? Double(a.background.intensity)) / 100).formatted(.percent.precision(.fractionLength(0))))
                             .accessibilityAction(named: Text(L10n.t("settings.intensityReset"))) { resetIntensity(a) }
                             // The value can be typed too, and changed with ↑↓ (COMFORT 17).
                             CommitNumber(label: L10n.t("settings.intensity"), value: Int((intensity ?? Double(a.background.intensity)).rounded()), range: 0...100) { v in

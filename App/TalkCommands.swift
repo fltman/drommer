@@ -35,7 +35,10 @@ extension TalkDocument {
             if chosen.count > 1 { return .off("reason.oneSlide") }
             return location == nil ? .off("reason.selectSlide") : .on
         case "media.editInGlimmer", "media.editInFlimmer":
-            guard let one, let media = talk.content(of: one)?.media else { return .off(chosen.count > 1 ? "reason.oneSlide" : "reason.selectSlide") }
+            guard let one, location != nil else { return .off(chosen.count > 1 ? "reason.oneSlide" : "reason.selectSlide") }
+            // A slide is chosen: one without a picture or film is told what it lacks, not to select a slide (seen in
+            // the accessibility pass, 2026-12-01, where the palette read "Select a slide first." on a chosen slide).
+            let media = talk.content(of: one)?.media
             let image: Bool = if case .image = media { true } else { false }
             let film: Bool = if case .video = media { true } else { false }
             return (id == "media.editInGlimmer" ? image : film) ? .on : .off(id == "media.editInGlimmer" ? "reason.needImage" : "reason.needFilm")

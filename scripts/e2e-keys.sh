@@ -31,7 +31,7 @@ LINE=$(value chatRunsOn)
 
 # 2. Remove Key in Settings, the talk left open.
 menu "Drömmer" "Settings…"; sleep 1
-press "Remove the key for OpenRouter"; sleep 0.8
+press "Remove the Key for OpenRouter"; sleep 0.8
 [[ "$(value chatRunsOn)" == "No key" ]] && echo "2: the chat's line says No key at once" || fail "2: the chat's line still says \"$(value chatRunsOn)\""
 setfield chatField "Add a slide about invented tea." --no-confirm; sleep 0.3
 press "Send"; sleep 0.8
@@ -46,10 +46,10 @@ shot keys-needed.png "Invented Keys Talk"
 
 # 3. A real-looking key is refused in this mode; the placeholder is saved.
 setfield key-openrouter "not-a-placeholder" --no-confirm; sleep 0.3
-press "Save the key for OpenRouter"; sleep 0.6
+press "Save the Key for OpenRouter"; sleep 0.6
 [[ "$(value statusLine)" == "$NEEDS" ]] && echo "3: a key that isn't a placeholder is refused, nothing changed" || fail "3: the footer says \"$(value statusLine)\" after a refused key"
 setfield key-openrouter "stub-not-a-key" --no-confirm; sleep 0.3
-press "Save the key for OpenRouter"; sleep 0.8
+press "Save the Key for OpenRouter"; sleep 0.8
 [[ "$(value statusLine)" == "(0 fields)" ]] && echo "3: the footer's \"needs a key\" line went at once" || fail "3: the footer still says \"$(value statusLine)\""
 press "Chat"; sleep 0.8
 LINE=$(value chatRunsOn)

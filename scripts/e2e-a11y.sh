@@ -1,0 +1,119 @@
+#!/bin/zsh
+# The accessibility pass (2026-12-01, after Glimmer's): the-apps/tools/axaudit --strict on every part of Drömmer with
+# content in it, and the app must survive being read each time. The states: the Studio with an invented talk, the
+# chat with a conversation, the inspector's four tabs, Generate Image, Talk Settings, Share with Audience, the
+# library with a slide in it, Settings' four tabs, Agent Access, the command palette, the preflight check, the
+# presenter window with the stage in a window, the phone sheet, and every menu. English titles of menus and buttons
+# are checked for Title Case at the end (scripts/check-title-case.py, from what the running app names them).
+#
+# Nothing leaves the Mac: no key (the paid stub keeps placeholders in memory and answers every AI request locally;
+# the chat runs on the scripted test model), and the phone and SMS services point at a local port nothing listens on.
+# The microphone and Listen are never touched. In the guest copy, about three minutes per language:
+#   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
+#   UI_LANG=sv ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
+set -uo pipefail
+cd "$(dirname "$0")/.."
+LANG_="${UI_LANG:-en}"
+OUT="$PWD/build/e2e-a11y-$LANG_"
+source scripts/e2e-common.zsh
+[[ -x "$BIN/axtitles" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/axtitles)" >&2; exit 1; }
+AUDIT="$TOOLS/axaudit/axaudit"
+[[ -x "$AUDIT" ]] || { echo "no axaudit at $AUDIT (the-apps/tools/axaudit/build.sh)" >&2; exit 1; }
+cleanguest() { stopapp; sleep 1; scripts/guest-clean.sh >/dev/null 2>&1 || true; }
+trap cleanguest EXIT INT TERM
+unfunction TRAPZERR   # a finding is not an error here: every state is read, and the app stays up between them
+# The app's words in the copy's language, from the string table the catalogue is made from.
+tx() { awk -F'\t' -v k="$1" -v c=$([[ $LANG_ == sv ]] && echo 3 || echo 2) '$1 == k { print $c; exit }' scripts/strings.tsv; }
+fails=0; n=0
+TITLES="$OUT/titles.txt"; : > "$TITLES"
+ok() { echo "✔ $1"; }
+bad() { echo "✘ $1"; fails=$((fails + 1)); }
+# state <name> [seconds]: audits every window of the app as it is now, reads the titles, and checks the app survived.
+state() {
+  sleep "${2:-1}"
+  n=$((n + 1))
+  local file="$OUT/$(printf '%02d' $n)-$(echo "$1" | tr -c 'A-Za-z0-9' '-' | cut -c1-40).txt" code=0
+  "$AUDIT" --pid "$PID" --strict --all > "$file" 2>&1 || code=$?
+  kill -0 "$PID" 2>/dev/null || { bad "$1: the app is gone after being read"; exit 1; }
+  "$BIN/axtitles" "$PID" >> "$TITLES" 2>/dev/null
+  if (( code == 0 )); then ok "$1 ($(tail -1 "$file"))"
+  else bad "$1:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$file" | sed 's/^/    /'; fi
+}
+closed_port() { python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()'; }
+NOWHERE="http://127.0.0.1:$(closed_port)"
+
+idle
+magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' "$OUT/sky.png"
+launch -DrommerTestPaidStub YES -DrommerTestChatStub YES -RelayOrigin "$NOWHERE" -DrommerTestSMSBridge "$NOWHERE/fetch"
+findport || { echo "no agent API" >&2; exit 1; }
+D=$(post /api/v1/documents '{"name": "Invented Accessibility Talk"}' | j 'd["document"]["id"]')
+A=$(curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$OUT/sky.png" "$BASE/api/v1/documents/$D/media?name=sky.png" | j 'd["asset"]["id"]')
+post /api/v1/documents/$D/steps '{"steps": [
+  {"op": "slide_add", "params": {"fields": {"title": "Invented Tea", "accent": "A talk made up for a test"}}},
+  {"op": "slide_add", "params": {"fields": {"title": "The Sky", "media": {"kind": "image", "asset": "'$A'"}}}},
+  {"op": "slide_add", "params": {"fields": {"title": "Which First?", "media": {"kind": "poll", "question": "Coffee or tea?", "options": ["Coffee", "Tea"]}}}}]}' >/dev/null
+sleep 1.2
+
+# The Studio and its parts.
+state "the Studio with three slides"
+press "$(tx inspector.part.chat)" >/dev/null
+setfield chatField "Add a slide about invented tea." --no-confirm >/dev/null; sleep 0.3
+press "$(tx chat.send)" >/dev/null
+state "the chat with a request, a change and an answer" 3
+press "$(tx inspector.part.slide)" >/dev/null
+for tab in slide media notes language; do
+  press "$(tx inspector.tab.$tab)" >/dev/null && state "the inspector's $(tx inspector.tab.$tab) tab" 0.8 || bad "the inspector's $tab tab didn't open"
+done
+press "$(tx inspector.tab.media)" >/dev/null; sleep 0.4
+press "$(tx ai.generateImage)" >/dev/null && state "sheet: Generate Image" 1 || bad "Generate Image didn't open"
+press "$(tx common.cancel)" >/dev/null; sleep 0.6
+
+# The sheets from the File menu.
+menu "$(tx menu.file)" "$(tx cmd.talk.settings)" >/dev/null && state "sheet: Talk Settings" 1.2 || bad "Talk Settings didn't open"
+press "$(tx common.done)" >/dev/null; sleep 0.6
+menu "$(tx menu.file)" "$(tx cmd.file.share)" >/dev/null && state "sheet: Share with Audience" 1.2 || bad "Share didn't open"
+press "$(tx common.close)" >/dev/null; sleep 0.6
+
+# The library, with a slide saved to it.
+S=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides"][1]["id"]')
+post /api/v1/library '{"document": "'$D'", "slide": "'$S'"}' >/dev/null
+menu "$(tx menu.window)" "$(tx cmd.library.show)" >/dev/null && state "the library with a slide" 1.2 || bad "the library didn't open"
+menu "$(tx menu.file)" "$(tx menu.file.close)" >/dev/null; sleep 0.6
+
+# Settings, each tab.
+menu "Drömmer" "$(tx menu.app.settings)" >/dev/null; sleep 1.2
+for tab in Services Voice Material Phone; do
+  press "$(tx settings.tab$tab)" >/dev/null && state "Settings › $(tx settings.tab$tab)" 1 || bad "Settings › $tab didn't open"
+done
+menu "$(tx menu.file)" "$(tx menu.file.close)" >/dev/null; sleep 0.6
+
+# Agent Access and the command palette.
+menu "$(tx menu.help)" "$(tx cmd.help.agentAccess)" >/dev/null && state "Agent Access" 1.2 || bad "Agent Access didn't open"
+press "$(tx splash.close)" >/dev/null; sleep 0.6
+menu "$(tx menu.view)" "$(tx cmd.app.palette)" >/dev/null && state "the command palette" 1 || bad "the command palette didn't open"
+# The chosen slide (the chat's, no picture) is told what it lacks, not to select a slide (found by this pass).
+grep -q "“$(tx cmd.media.editInGlimmer)”  value=\"$(tx palette.unavailable), $(tx reason.needImage)\"" "$OUT/$(printf '%02d' $n)-"*.txt \
+  && ok "the palette's Edit in Glimmer says the slide needs a picture" || bad "the palette's Edit in Glimmer: $(grep "“$(tx cmd.media.editInGlimmer)”" "$OUT/$(printf '%02d' $n)-"*.txt)"
+menu "$(tx menu.view)" "$(tx cmd.app.palette)" >/dev/null; sleep 0.6   # the same item puts it away
+
+# Every menu, walked: each item named.
+code=0; "$AUDIT" --pid "$PID" --menus --strict > "$OUT/menus.txt" 2>&1 || code=$?
+(( code == 0 )) && ok "the menus, walked ($(tail -1 "$OUT/menus.txt"))" || { bad "the menus:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$OUT/menus.txt" | sed 's/^/    /'; }
+
+# Presenting: the preflight check, the presenter window with the stage in a window, the phone sheet.
+menu "$(tx menu.play)" "$(tx cmd.present.start)" >/dev/null && state "sheet: the preflight check" 1.5 || bad "the preflight check didn't open"
+press preflightPresent >/dev/null; sleep 2.5
+state "the presenter window and the stage, on the first slide"
+press "$(tx presenter.nextButton)" >/dev/null; sleep 0.6; press "$(tx presenter.nextButton)" >/dev/null
+state "the presenter window and the stage, on the poll" 1.5
+menu "$(tx menu.play)" "$(tx cmd.present.phone)" >/dev/null && state "sheet: Connect Phone (its service out of reach)" 2.5 || bad "the phone sheet didn't open"
+press "$(tx common.done)" >/dev/null; sleep 0.6
+menu "$(tx menu.play)" "$(tx cmd.present.stop)" >/dev/null; sleep 1
+
+if [[ $LANG_ == en ]]; then
+  if report=$(python3 -I scripts/check-title-case.py "$TITLES"); then ok "$report"; else echo "$report" | sed 's/^/    /'; bad "buttons or menu items not in Title Case (above)"; fi
+fi
+quitapp >/dev/null
+cleanguest; echo "drömmer guest cleaned"
+echo "Language: $LANG_. Each state's full read: $OUT."
+if (( fails == 0 )); then echo "e2e-a11y: all passed"; else echo "e2e-a11y: $fails check(s) failed"; exit 1; fi

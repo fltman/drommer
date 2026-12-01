@@ -165,6 +165,7 @@ struct Omnibar: View {
             Image(systemName: "sparkles").foregroundStyle(Theme.accent).accessibilityHidden(true)
             TextField(L10n.t("omnibar.prompt"), text: $text)
                 .textFieldStyle(.plain)
+                .accessibilityLabel(L10n.t("omnibar.label"))   // the placeholder goes once something is typed (axaudit WEAK)
                 .accessibilityIdentifier("omnibar")
                 .onKeyPress(.return, phases: .down) { press in
                     guard press.modifiers.contains(.command) else { return .ignored }

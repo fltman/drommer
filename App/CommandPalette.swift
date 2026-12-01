@@ -110,6 +110,7 @@ private struct PaletteView: View {
                 .font(.title2)
                 .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 10)
                 .focused($focused)
+                .accessibilityLabel(L10n.t("palette.fieldLabel"))
                 .accessibilityIdentifier("paletteField")
                 .onSubmit { runChosen() }
                 .onKeyPress(.downArrow) { move(1); return .handled }
@@ -180,7 +181,10 @@ private struct PaletteRowView: View {
         }
         .padding(.vertical, 2)
         .padding(.horizontal, 8)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(entry.enabled ? "" : L10n.t("palette.unavailable"))
+        // Named by the command alone, as its menu item is; where it lives, or why it is off, and its shortcut are the value.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.title)
+        .accessibilityValue([entry.enabled ? nil : L10n.t("palette.unavailable"), entry.reason ?? entry.path, entry.shortcut]
+            .compactMap { $0 }.joined(separator: ", "))
     }
 }

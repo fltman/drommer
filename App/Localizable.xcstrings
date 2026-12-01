@@ -273,6 +273,23 @@
         }
       }
     },
+    "ai.imagePromptLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image description"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildbeskrivning"
+          }
+        }
+      }
+    },
     "ai.imageSheetTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -1031,6 +1048,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Be assistenten bygga eller ändra föredraget, till exempel ”Bygg ett föredrag på 20 minuter utifrån briefen, med slides ur mitt bibliotek.” Varje ändring den gör är ett steg i Redigera › Ångra."
+          }
+        }
+      }
+    },
+    "chat.fieldLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message to the assistant"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meddelande till assistenten"
           }
         }
       }
@@ -4912,6 +4946,23 @@
         }
       }
     },
+    "omnibar.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change or command"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändring eller kommando"
+          }
+        }
+      }
+    },
     "omnibar.prompt": {
       "extractionState": "manual",
       "localizations": {
@@ -5588,6 +5639,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Priset är inte känt i förväg: tjänsten debiterar din egen nyckel för det modellen använder."
+          }
+        }
+      }
+    },
+    "palette.fieldLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommando"
           }
         }
       }
@@ -7187,7 +7255,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Select a slide with a film"
+            "value": "Select a slide with a film."
           }
         },
         "sv": {
@@ -7204,7 +7272,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Select a slide with a picture"
+            "value": "Select a slide with a picture."
           }
         },
         "sv": {
@@ -8326,7 +8394,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove the key for %@"
+            "value": "Remove the Key for %@"
           }
         },
         "sv": {
@@ -8360,7 +8428,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save the key for %@"
+            "value": "Save the Key for %@"
           }
         },
         "sv": {
@@ -11703,6 +11771,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skriv en rad att repetera"
+          }
+        }
+      }
+    },
+    "voice.typeLineLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line to rehearse"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rad att repetera"
           }
         }
       }

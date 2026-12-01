@@ -24,6 +24,13 @@ enum LibraryWindow {
             window = w
         }
         window?.makeKeyAndOrderFront(nil)
+        // .searchable gives its field only a placeholder, which goes once something is typed (axaudit WEAK): the
+        // toolbar's search field gets the same words as its name.
+        DispatchQueue.main.async {
+            for case let item as NSSearchToolbarItem in window?.toolbar?.items ?? [] {
+                item.searchField.setAccessibilityLabel(L10n.t("library.search"))
+            }
+        }
     }
 }
 

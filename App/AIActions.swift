@@ -203,6 +203,7 @@ struct GenerateImageView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.t("ai.imageSheetTitle")).font(.title2.bold())
             TextField(L10n.t("ai.imagePrompt"), text: $prompt, axis: .vertical).lineLimit(3...8)
+                .accessibilityLabel(L10n.t("ai.imagePromptLabel"))
                 .accessibilityIdentifier("imagePrompt")
                 .focused($promptFocused)
                 .onAppear { promptFocused = true }   // the sheet exists to type into it

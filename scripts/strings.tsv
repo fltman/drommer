@@ -355,6 +355,7 @@ voice.modeHelp	Manual: you move. Assisted: Drömmer suggests the next step and y
 voice.live	Live Analysis	Liveanalys
 voice.liveHelp	On: what you say goes to your AI service for insights and support. Off: a limited rehearsal engine on this Mac.	På: det du säger går till din AI-tjänst för insikter och stöd. Av: en begränsad repetitionsmotor på den här Macen.
 voice.typeLine	Type a line to rehearse	Skriv en rad att repetera
+voice.typeLineLabel	Line to rehearse	Rad att repetera
 voice.typeHelp	Rehearse without a microphone: the line is treated as if you had said it.	Repetera utan mikrofon: raden behandlas som om du hade sagt den.
 voice.suggestion	Next step?	Nästa steg?
 voice.confirm	Show Next Step	Visa nästa steg
@@ -398,8 +399,8 @@ settings.pickModel	Pick	Välj
 settings.listing	Listing models	Hämtar modeller
 settings.noModels	The service listed no text models.	Tjänsten listade inga textmodeller.
 settings.keyFor	Key for %@	Nyckel till %@
-settings.saveKeyFor	Save the key for %@	Spara nyckeln till %@
-settings.removeKeyFor	Remove the key for %@	Ta bort nyckeln till %@
+settings.saveKeyFor	Save the Key for %@	Spara nyckeln till %@
+settings.removeKeyFor	Remove the Key for %@	Ta bort nyckeln till %@
 terms.openrouter	OpenRouter passes your text on to the model's own provider, at that provider's price with no markup; buying credits has a fee.	OpenRouter skickar texten vidare till modellens egen leverantör, till dess pris utan påslag; köp av krediter kostar en avgift.
 terms.openai	OpenAI's docs: data sent to the API isn't used to train its models unless you opt in; abuse-monitoring logs are kept up to 30 days.	OpenAI:s dokumentation: data som skickas till API:t används inte för att träna modellerna om du inte väljer det; loggar för missbruksbevakning sparas upp till 30 dagar.
 terms.anthropic	Anthropic's docs: retained data is never used for training without your permission; conversation content isn't kept by default (30 days for Fable models).	Anthropics dokumentation: sparad data används aldrig för träning utan ditt tillstånd; samtalsinnehåll sparas inte som standard (30 dagar för Fable-modeller).
@@ -428,6 +429,7 @@ inspector.part.chat	Chat	Chatt
 chat.empty	Ask the assistant to build or change the talk, for example “Build a 20-minute talk from the brief, using slides from my library.” Every change it makes is one step in Edit › Undo.	Be assistenten bygga eller ändra föredraget, till exempel ”Bygg ett föredrag på 20 minuter utifrån briefen, med slides ur mitt bibliotek.” Varje ändring den gör är ett steg i Redigera › Ångra.
 chat.working	Working on it…	Arbetar…
 chat.prompt	Ask the assistant…	Fråga assistenten…
+chat.fieldLabel	Message to the assistant	Meddelande till assistenten
 chat.send	Send	Skicka
 chat.sendHelp	Sends the message (Return). ⇧Return makes a new line.	Skickar meddelandet (Retur). ⇧Retur ger en ny rad.
 chat.stop	Stop	Stoppa
@@ -472,6 +474,7 @@ ai.translationKept	Used the translation already made of this text; nothing new w
 ai.failed	Couldn't finish: %@	Kunde inte slutföra: %@
 ai.imageSheetTitle	Generate Image	Generera bild
 ai.imagePrompt	Describe the image	Beskriv bilden
+ai.imagePromptLabel	Image description	Bildbeskrivning
 ai.fromCurrent	Start from the slide's current picture	Utgå från slidens nuvarande bild
 settings.tabMaterial	Material	Material
 settings.archive	LinkedIn Archive	LinkedIn-arkiv
@@ -555,8 +558,8 @@ settings.tryNeedsTwo	Add two slides to try the entrance.	Lägg till två slides 
 stage.thinking	Thinking	Tänker
 cmd.media.editInGlimmer	Edit in Glimmer	Redigera i Glimmer
 cmd.media.editInFlimmer	Edit in Flimmer	Redigera i Flimmer
-reason.needImage	Select a slide with a picture	Markera en slide med en bild.
-reason.needFilm	Select a slide with a film	Markera en slide med en film.
+reason.needImage	Select a slide with a picture.	Markera en slide med en bild.
+reason.needFilm	Select a slide with a film.	Markera en slide med en film.
 sibling.notInstalled	%@ isn't installed on this Mac.	%@ finns inte på den här Macen.
 sibling.opened	Opened in %@. Save there (⌘S) and the new version comes back to this slide.	Öppnad i %@. Spara där (⌘S) så kommer den nya versionen tillbaka till den här sliden.
 sibling.couldntOpen	%@ couldn't be opened.	%@ gick inte att öppna.
@@ -602,6 +605,7 @@ settings.intensityHelp	Double-click or ⌥-click to go back to the default.	Dubb
 undo.resetIntensity	Reset Colour Strength	återställ färgstyrka
 cmd.app.palette	Command Palette…	Kommandopalett…
 palette.placeholder	Type a command	Skriv ett kommando
+palette.fieldLabel	Command	Kommando
 palette.none	No command matches.	Inget kommando passar.
 palette.help	Return runs it, Esc closes.	Retur kör, Esc stänger.
 studio.pasteHere	Paste Here	Klistra in här
@@ -679,6 +683,7 @@ studio.subtitle	%1$@ · %2$lld min	%1$@ · %2$lld min
 studio.chipSlides	Slides	Slides
 studio.chipLibrary	Library	Bibliotek
 omnibar.prompt	Describe a change, or type a command…	Beskriv en ändring, eller skriv ett kommando…
+omnibar.label	Change or command	Ändring eller kommando
 omnibar.hints	↩ run · ⌘↩ ask AI · ⌘K palette	↩ kör · ⌘↩ fråga AI · ⌘K palett
 chat.runsOn	%1$@ · %2$@	%1$@ · %2$@
 chat.noKeyShort	No key	Ingen nyckel

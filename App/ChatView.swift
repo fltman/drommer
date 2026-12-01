@@ -47,6 +47,7 @@ struct ChatView: View {
                     .textFieldStyle(.plain)
                     .onSubmit { chat.send() }
                     .disabled(chat.running)
+                    .accessibilityLabel(L10n.t("chat.fieldLabel"))
                     .accessibilityIdentifier("chatField")
                 if chat.running {
                     Button(L10n.t("chat.stop")) { chat.stop() }.help(L10n.t("chat.stopHelp"))
