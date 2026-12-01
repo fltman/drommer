@@ -8,8 +8,8 @@ Drömmer has no AI of its own and no servers, and you need no account. The AI fe
 
 In **Drömmer › Settings… › AI Services** (⌘,):
 
-- **Text:** the service, the **model** and the **chat model**. Type a model's name, or click **List Models** to choose from the service's own list. The text service runs the chat, live analysis, Translate with AI, suggestions and SMS answers.
-- **Images:** the service for **Generate Image** (OpenRouter, OpenAI, Google Gemini, fal or Hedra) and its image model. **Describe with AI** always uses OpenRouter.
+- **Text:** the service, the **model** and the **chat model**. Type a model's name, or click **List Models** to choose from the service's own list. The text service runs the chat, live analysis, Translate with AI, suggestions and SMS answers, and **Describe with AI**, on a model of that service that can see pictures (named in the question before it sends).
+- **Images:** the service for **Generate Image** (OpenRouter, OpenAI, Google Gemini, fal or Hedra) and its image model.
 
 Below that, every service has its own section with its key (**Remove Key** takes it out of the Keychain), its terms in short with a link to the full terms, and whether you have said yes to sending it text. The services and their state are listed in [Settings](12-settings.md).
 
@@ -36,7 +36,7 @@ Below that, every service has its own section with its key (**Remove Key** takes
 | Translate with AI | the slide's title, second line, notes, summary, points, question and cue | the text service | once per service |
 | Suggestions | the talk's title, audience, brief and outline; titles and summaries of up to 120 library slides; excerpts of up to 30 of your posts | the text service | once per service |
 | SMS answers | the audience member's message, and the talk's public text (titles, second lines, summaries, points) | the text service | needs your earlier yes to that service |
-| Describe with AI | the picture | OpenRouter | every time, with the price |
+| Describe with AI | the picture, as a JPEG of at most 1568 pixels on its longest side | the text service, its model that sees pictures | every time, with the price |
 | Generate Image | your description, and the slide's picture if you start from it (on Hedra uploaded to its file storage, kept an hour) | the image service | every time, with the price |
 | AI credits | your OpenRouter key, to read what is left | OpenRouter | once a minute while presenting, when an OpenRouter key is saved |
 | List Models | the key, where the service needs it | that service | when you click |

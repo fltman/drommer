@@ -29,7 +29,7 @@ When another app in the series makes a change, the status band says "Requested b
 
 ## Paid calls
 
-Two things an agent can ask for cost money on your own key: generating an image (on the image service you chose in Settings) and describing one (on OpenRouter). Drömmer refuses them unless the agent says it may spend money and accepts that the price isn't known in advance, so a good agent asks you first. While one runs, the talk window shows it with **Stop**. A picture or description you paid for stays in the talk even if you undo the step.
+Two things an agent can ask for cost money on your own key: generating an image (on the image service you chose in Settings) and describing one (on your text service, by its model that can see pictures). Drömmer refuses them unless the agent says it may spend money and accepts that the price isn't known in advance, so a good agent asks you first. While one runs, the talk window shows it with **Stop**. A picture or description you paid for stays in the talk even if you undo the step.
 
 ## Where it listens
 

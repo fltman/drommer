@@ -77,6 +77,14 @@ enum AIChoice {
     }
     static func setImageModel(_ id: String, for p: Provider) { UserDefaults.standard.set(id, forKey: modelKey("ImageModel", p)); AIWatch.shared.changed() }
 
+    /// Why Describe with AI can't run on the chosen text service (no model there sees pictures), naming the ones that
+    /// can; nil when it can.
+    static var describeRefusal: String? {
+        let p = textProvider
+        guard p.visionModel == nil else { return nil }
+        return L10n.f("ai.cantDescribe", p.name, Provider.forDescribing.map(\.name).formatted(.list(type: .or)))
+    }
+
     /// "This needs a key for Berget AI (Settings › AI Services)."
     static var noKeyMessage: String { L10n.f("ai.noKeyFor", textProvider.name) }
 

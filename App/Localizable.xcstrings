@@ -86,6 +86,23 @@
         }
       }
     },
+    "ai.cantDescribe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ can't describe pictures. Choose a text service that can in Settings › AI Services: %2$@."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ kan inte beskriva bilder. Välj en texttjänst som kan i Inställningar › AI-tjänster: %2$@."
+          }
+        }
+      }
+    },
     "ai.describe": {
       "extractionState": "manual",
       "localizations": {
@@ -269,23 +286,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Generera bild"
-          }
-        }
-      }
-    },
-    "ai.noKey": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This needs an OpenRouter key (Settings › AI Services)."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Det här behöver en OpenRouter-nyckel (Inställningar › AI-tjänster)."
           }
         }
       }
@@ -5445,13 +5445,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Describe the picture with OpenRouter?"
+            "value": "Describe the picture with %@?"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beskriva bilden med OpenRouter?"
+            "value": "Beskriva bilden med %@?"
           }
         }
       }
@@ -5462,13 +5462,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's “What the picture shows” field."
+            "value": "The picture goes to %1$@'s model %2$@, a paid call on your key. The description lands in the slide's “What the picture shows” field."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens fält ”Vad bilden visar”."
+            "value": "Bilden skickas till modellen %2$@ hos %1$@, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens fält ”Vad bilden visar”."
           }
         }
       }
@@ -8258,13 +8258,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I understand picture descriptions' price isn't known in advance"
+            "value": "I understand that a picture description's price at %@ isn't known in advance"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jag förstår att priset för bildbeskrivningar inte är känt i förväg"
+            "value": "Jag förstår att priset för en bildbeskrivning hos %@ inte är känt i förväg"
           }
         }
       }

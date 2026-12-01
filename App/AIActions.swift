@@ -54,8 +54,6 @@ extension TalkDocument {
         return (d, http)
     }
 
-    var openRouterKey: String? { Keys.read(Provider.openRouter.id).flatMap { $0.isEmpty ? nil : $0 } }
-
     /// One AI step per window; Stop in the footer cancels that step and nothing else (COMFORT 7): not the chat, not
     /// captions, not another window. A plain Task, never detached, so the cancel reaches URLSession's request.
     func runAI(_ label: String, paid: Bool, _ work: @escaping @MainActor () async -> Void) {
@@ -104,15 +102,23 @@ extension TalkDocument {
         }
     }
 
-    /// Describe with AI: the image goes to the service, so it asks every time.
+    /// Describe with AI on the chosen text service, by its model that sees pictures (Glimmer's check of the siblings,
+    /// 2026-12-01: it always went to OpenRouter). The picture goes to the service, so it asks every time, with the price.
     func describeImage(for id: UUID) {
-        guard let key = openRouterKey else { model.needsKey(L10n.t("ai.noKey"), for: .openRouter); return }
+        let service = AIChoice.textProvider
+        if let refusal = AIChoice.describeRefusal {
+            model.status = refusal
+            model.statusAction = TalkModel.StatusAction(title: L10n.t("ai.openSettings")) { SettingsWindow.show(.services) }
+            return
+        }
+        guard let key = AIChoice.key(service) else { model.needsKey(L10n.f("ai.noKeyFor", service.name), for: service); return }
         guard let data = model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) else { NSSound.beep(); return }
-        guard PaidAsk.confirm(title: L10n.t("paid.describeTitle"), what: L10n.t("paid.describeWhat"), service: "openrouter-vision", button: L10n.t("paid.describe")) else { return }
+        guard PaidAsk.confirm(title: L10n.f("paid.describeTitle", service.name), what: L10n.f("paid.describeWhat", service.name, service.visionModel ?? ""),
+                              service: "\(service.id)-vision", button: L10n.t("paid.describe")) else { return }
         let language = model.talk.settings.language
         runAI("ai.describing", paid: true) { [self] in
             do throws(AIError) {
-                let text = try await ImageAI.describe(data, language: language, model: UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? ""), key: key, send: Self.send)
+                let text = try await service.describe(data, language: language, key: key, send: AIChoice.send(service))
                 if let assetID = model.talk.content(of: id)?.media?.assetID { keepPaid(description: text, for: assetID) }
                 guard !Task.isCancelled else { return }
                 var p = SlidePatch()

@@ -12,7 +12,7 @@ Yes. Drömmer is free and open source under the MIT License. The source code is 
 
 ## Does it cost anything to use AI?
 
-Only what your chosen service charges your own key. The text features (the chat, live analysis, Translate, suggestions and SMS answers) run on OpenRouter, OpenAI, Anthropic, xAI, Google Gemini, Berget AI or Grunden; Generate Image runs on OpenRouter, OpenAI, Google Gemini, fal or Hedra; Describe with AI uses OpenRouter. Generate Image and Describe ask every time, with the price or that it isn't known in advance. An agent can ask Drömmer only for those two image steps, and only when it says it may spend money and accepts the unknown price on every call. Transcription, the handout, the stage and the agent API stay on your Mac and cost nothing.
+Only what your chosen service charges your own key. The text features (the chat, live analysis, Translate, suggestions and SMS answers) run on OpenRouter, OpenAI, Anthropic, xAI, Google Gemini, Berget AI or Grunden; Generate Image runs on OpenRouter, OpenAI, Google Gemini, fal or Hedra; Describe with AI uses the text service, on its model that can see pictures. Generate Image and Describe ask every time, with the price or that it isn't known in advance. An agent can ask Drömmer only for those two image steps, and only when it says it may spend money and accepts the unknown price on every call. Transcription, the handout, the stage and the agent API stay on your Mac and cost nothing.
 
 ## What stays on my Mac?
 

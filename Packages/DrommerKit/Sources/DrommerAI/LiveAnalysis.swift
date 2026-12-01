@@ -9,7 +9,7 @@ public protocol TextModel: Sendable {
 }
 
 public struct AIError: Error, Equatable, Sendable, CustomStringConvertible {
-    public enum Kind: String, Sendable { case noKey, credits, http, unreadable, network, canceled }
+    public enum Kind: String, Sendable { case noKey, credits, http, unreadable, network, canceled, unsupported }
     public var kind: Kind
     /// The provider's own words where there are some (PROVIDERS rule 3: shown verbatim).
     public var message: String

@@ -37,6 +37,12 @@ public struct Provider: Sendable, Equatable, Identifiable {
     public var triedWithRealCall = false
     public var defaultTextModel: String?
     public var defaultImageModel: String?
+    /// A model of this service that takes a picture with the question (Describe with AI follows the text service, and
+    /// uses this model on it); nil when none is documented. Read on 2026-12-01: OpenAI's and xAI's image guides send
+    /// `input_image` to gpt-6.2-astra and grok-4.7; Anthropic's vision page lists claude-sonnet-5-5; Google's
+    /// OpenAI-compatible page: "Gemini models are natively multimodal"; Berget's and Grunden's public model lists mark
+    /// zai-org/GLM-5.3-Flash and deepseek-v4.1-flash-1017 `vision`.
+    public var visionModel: String?
     /// The localized short terms shown at the key field (rule 8): `terms.<id>` in the app's string catalog.
     public var termsKey: String { "terms.\(id)" }
     public var needsKey: Bool { kind == .cloud }
@@ -48,7 +54,7 @@ public struct Provider: Sendable, Equatable, Identifiable {
         baseURL: "https://openrouter.ai/api/v1", keysURL: "https://openrouter.ai/settings/keys", termsURL: "https://openrouter.ai/terms",
         triedWithRealCall: true,
         // presenter-2's measured fast choice for live analysis (about 1 s, October 2026).
-        defaultTextModel: "google/gemini-3.5-flash-lite", defaultImageModel: ImageAI.defaultModel)
+        defaultTextModel: "google/gemini-3.5-flash-lite", defaultImageModel: ImageAI.defaultModel, visionModel: "google/gemini-3.5-flash-lite")
 
     // developers.openai.com: "GPT-6 Astra and GPT-6.1 Sol require the Responses API for tool calling"; "If you're not
     // sure where to start, use GPT-6.2 Astra". Images: /v1/images/generations and /edits, base64 back; gpt-image-1 was
@@ -56,21 +62,21 @@ public struct Provider: Sendable, Equatable, Identifiable {
     public static let openAI = Provider(
         id: "openai", name: "OpenAI", serves: [.text, .image], textAdapter: .responses, imageAdapter: .openAIImages,
         baseURL: "https://api.openai.com/v1", keysURL: "https://platform.openai.com/api-keys", termsURL: "https://openai.com/policies/",
-        defaultTextModel: "gpt-6.2-astra", defaultImageModel: "gpt-image-2.5-sunburst")
+        defaultTextModel: "gpt-6.2-astra", defaultImageModel: "gpt-image-2.5-sunburst", visionModel: "gpt-6.2-astra")
 
     // platform.claude.com: Messages, `anthropic-version: 2026-10-21` (temperature, top_p and top_k removed: sending
     // one is a 400). "start with Claude Opus 5.5 for most workloads"; Sonnet 5.5 is the default here for speed and price.
     public static let anthropic = Provider(
         id: "anthropic", name: "Anthropic", serves: [.text], textAdapter: .anthropicMessages,
         baseURL: "https://api.anthropic.com/v1", jsonMode: false, keysURL: "https://platform.claude.com/settings/keys",
-        termsURL: "https://www.anthropic.com/legal/commercial-terms", defaultTextModel: "claude-sonnet-5-5")
+        termsURL: "https://www.anthropic.com/legal/commercial-terms", defaultTextModel: "claude-sonnet-5-5", visionModel: "claude-sonnet-5-5")
 
     // docs.x.ai: "The Responses API is the recommended way"; Chat Completions is "Deprecated". "For everything else,
     // including code, use Grok 4.7."
     public static let xAI = Provider(
         id: "xai", name: "xAI", serves: [.text], textAdapter: .responses,
         baseURL: "https://api.x.ai/v1", keysURL: "https://console.x.ai", termsURL: "https://x.ai/legal/terms-of-service-enterprise",
-        defaultTextModel: "grok-4.7")
+        defaultTextModel: "grok-4.7", visionModel: "grok-4.7")
 
     // aistudio.google.com/docs/openai: the OpenAI-compatible base (beta), Bearer key; response_format is shown only with
     // a schema, so JSON is asked for in the prompt. Images: the native generateContent with inline base64 (documented,
@@ -81,21 +87,21 @@ public struct Provider: Sendable, Equatable, Identifiable {
         id: "google", name: "Google Gemini", serves: [.text, .image], textAdapter: .chatCompletions, imageAdapter: .geminiGenerateContent,
         baseURL: "https://generativelanguage.googleapis.com/v1beta/openai", jsonMode: false,
         keysURL: "https://aistudio.google.com/apikey", termsURL: "https://ai.google.dev/gemini-api/terms",
-        defaultTextModel: "gemini-3.5-flash-lite", defaultImageModel: "gemini-nano-banana-2.1")
+        defaultTextModel: "gemini-3.5-flash-lite", defaultImageModel: "gemini-nano-banana-2.1", visionModel: "gemini-3.5-flash-lite")
 
     // docs.berget.ai and api.berget.ai/openapi.json: OpenAI-compatible, response_format json_object, tools, a public
     // model list with capabilities. Tried in Glimmer with a real call on 2026-11-16, not yet from Drömmer.
     public static let berget = Provider(
         id: "berget", name: "Berget AI", serves: [.text], textAdapter: .chatCompletions,
         baseURL: "https://api.berget.ai/v1", modelsNeedKey: false, keysURL: "https://console.berget.ai",
-        termsURL: "https://berget.ai/terms", defaultTextModel: "zai-org/GLM-5.3-Flash")
+        termsURL: "https://berget.ai/terms", defaultTextModel: "zai-org/GLM-5.3-Flash", visionModel: "zai-org/GLM-5.3-Flash")
 
     // grunden.ai and api.grunden.ai/openapi.json: chat completions with tools; no response_format documented, so JSON is
     // asked for in the prompt; a public model list. reasoning_effort "omitted = max": low is sent for short answers.
     public static let grunden = Provider(
         id: "grunden", name: "Grunden", serves: [.text], textAdapter: .chatCompletions,
         baseURL: "https://api.grunden.ai/v1", modelsNeedKey: false, jsonMode: false, keysURL: "https://grunden.ai",
-        termsURL: "https://grunden.ai/terms", defaultTextModel: "deepseek-v4.1-flash-1017")
+        termsURL: "https://grunden.ai/terms", defaultTextModel: "deepseek-v4.1-flash-1017", visionModel: "deepseek-v4.1-flash-1017")
 
     // fal.ai docs: `https://fal.run/{endpoint}` holds the connection ("no queue and no status polling"),
     // `Authorization: Key …`; `sync_mode` returns the picture as a data URI; input pictures as data URIs.
@@ -130,6 +136,8 @@ public struct Provider: Sendable, Equatable, Identifiable {
     public static func named(_ id: String) -> Provider? { (all + [.ollama]).first { $0.id == id } }
     public static var forText: [Provider] { all.filter { $0.serves.contains(.text) } }
     public static var forImages: [Provider] { all.filter { $0.serves.contains(.image) } }
+    /// The text services Describe with AI can use (a model there takes a picture).
+    public static var forDescribing: [Provider] { forText.filter { $0.visionModel != nil } }
 }
 
 /// The JSON object in a model's answer when the provider has no JSON mode: fences and words around it cut away.

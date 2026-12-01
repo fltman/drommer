@@ -136,10 +136,9 @@ public protocol AgentHost: AnyObject {
     /// worked, and which one the text features use (PROVIDERS rule 2: the agent API's key status).
     var providerKeys: [String: Any] { get }
     /// The paid service a picture call uses and whether its key is saved: Generate Image the image service the person
-    /// chose (OpenRouter, OpenAI, Google Gemini or fal), Describe OpenRouter's vision model.
-    func paidService(generate: Bool) -> (name: String, keySaved: Bool)
-    /// Whether a key for the paid image and vision service is saved (OpenRouter, in the Keychain).
-    var hasPaidImageKey: Bool { get }
+    /// chose, Describe a model that sees pictures on their text service. `refusal`: why that service can't do it (a
+    /// text service with no such model), said before the price.
+    func paidService(generate: Bool) -> (name: String, keySaved: Bool, refusal: String?)
     /// Generate Image for an agent: the image on the slide as one undo step; the new asset. Calls
     /// `handle.requestLeft()` right before the paid request is sent.
     func generateImage(_ document: AgentDocument, slide: UUID, prompt: String, fromCurrent: Bool, handle: JobBoard.Handle) async throws(EditError) -> MediaAsset
@@ -387,8 +386,9 @@ public enum AgentRouter {
                 if !generate || body["fromCurrent"] as? Bool == true {
                     guard case .image? = content.media else { throw APIError(422, "step_failed", "That slide doesn't show a picture.", reason: "not_an_image") }
                 }
-                // Price: refused as a whole before anything is sent (SIBLINGS "Okänt pris", as Glimmer).
                 let paid = host.paidService(generate: generate)
+                if let refusal = paid.refusal { throw APIError(422, "step_failed", refusal, reason: "cant_describe") }
+                // Price: refused as a whole before anything is sent (SIBLINGS "Okänt pris", as Glimmer).
                 guard body["allowPaid"] as? Bool == true, paid.keySaved else {
                     throw APIError(402, "paid_not_allowed", paid.keySaved
                         ? "This costs money on the person's \(paid.name) key: pass \"allowPaid\": true (ask them first)."

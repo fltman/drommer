@@ -24,19 +24,6 @@ public enum ImageAI {
         return data
     }
 
-    /// What an image shows, for the speaker's private notes and the chat (never the stage).
-    public static func describe(_ image: Data, language: String, model: String, key: String,
-                                send: @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)) async throws(AIError) -> String {
-        let ask = "Describe what this image shows in two or three plain sentences in \(LiveAnalysis.languageName(language)), for a speaker's private notes. Only what is visible; no guesses about who people are."
-        let body: [String: Any] = ["model": model, "max_tokens": 300, "messages": [["role": "user", "content": [
-            ["type": "text", "text": ask], ["type": "image_url", "image_url": ["url": "data:image/png;base64,\(image.base64EncodedString())"]]]]]]
-        let obj = try await post(body, key: key, send: send)
-        guard let text = ((obj["choices"] as? [[String: Any]])?.first?["message"] as? [String: Any])?["content"] as? String, !text.isEmpty else {
-            throw AIError(.unreadable, "OpenRouter's answer was empty.")
-        }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
     static func post(_ body: [String: Any], key: String, send: @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)) async throws(AIError) -> [String: Any] {
         guard !key.isEmpty else { throw AIError(.noKey, "Add an OpenRouter key in Settings.") }
         var r = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!)

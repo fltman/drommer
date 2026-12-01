@@ -455,8 +455,8 @@ paid.imageTitle	Generate an image with %@?	Generera en bild med %@?
 paid.imageWhat	Your description (and the current picture, if you chose it) goes to %1$@'s image model %2$@, a paid call on your key.	Din beskrivning (och den nuvarande bilden, om du valde det) skickas till bildmodellen %2$@ hos %1$@, ett betalt anrop på din nyckel.
 paid.hedraUpload	The current picture is first uploaded to Hedra's file storage (kept there an hour).	Den nuvarande bilden laddas först upp till Hedras fillagring (sparas där en timme).
 paid.generate	Generate	Generera
-paid.describeTitle	Describe the picture with OpenRouter?	Beskriva bilden med OpenRouter?
-paid.describeWhat	The picture goes to OpenRouter's model, a paid call on your key. The description lands in the slide's “What the picture shows” field.	Bilden skickas till OpenRouters modell, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens fält ”Vad bilden visar”.
+paid.describeTitle	Describe the picture with %@?	Beskriva bilden med %@?
+paid.describeWhat	The picture goes to %1$@'s model %2$@, a paid call on your key. The description lands in the slide's “What the picture shows” field.	Bilden skickas till modellen %2$@ hos %1$@, ett betalt anrop på din nyckel. Beskrivningen hamnar i slidens fält ”Vad bilden visar”.
 paid.describe	Describe	Beskriv
 ai.generateImage	Generate Image…	Generera bild…
 ai.generateHelp	Makes an image with AI, after a question with the price.	Gör en bild med AI, men först får du se priset och godkänna.
@@ -481,7 +481,7 @@ settings.archiveForget	Forget	Glöm
 settings.archiveHelp	The folder with linkedin.db from linkedinexporter. Drömmer only reads it, where it lies, and only your own posts and articles.	Mappen med linkedin.db från linkedinexporter. Drömmer läser den bara, där den ligger, och bara dina egna inlägg och artiklar.
 settings.paid	Paid Steps	Betalda steg
 settings.paidImage	I understand that an image's price at %@ isn't known in advance	Jag förstår att priset för en bild hos %@ inte är känt i förväg
-settings.paidVision	I understand picture descriptions' price isn't known in advance	Jag förstår att priset för bildbeskrivningar inte är känt i förväg
+settings.paidVision	I understand that a picture description's price at %@ isn't known in advance	Jag förstår att priset för en bildbeskrivning hos %@ inte är känt i förväg
 settings.paidHelp	Every paid step still asks each time; these ticks only say you know the price can't be shown first.	Varje betalt steg frågar ändå varje gång; kryssen säger bara att du vet att priset inte kan visas först.
 archive.choose	Choose the folder with linkedin.db.	Välj mappen med linkedin.db.
 archive.notThere	That folder has no linkedin.db.	Den mappen har ingen linkedin.db.
@@ -563,7 +563,7 @@ sibling.couldntOpen	%@ couldn't be opened.	%@ gick inte att öppna.
 sibling.cameBack	A new version came back from %@. Undo takes the old one back.	En ny version kom tillbaka från %@. Ångra tar tillbaka den gamla.
 undo.fromSibling	Version from %@	version från %@
 op.captions_set	Set Film Captions	Ange filmens undertexter
-ai.noKey	This needs an OpenRouter key (Settings › AI Services).	Det här behöver en OpenRouter-nyckel (Inställningar › AI-tjänster).
+ai.cantDescribe	%1$@ can't describe pictures. Choose a text service that can in Settings › AI Services: %2$@.	%1$@ kan inte beskriva bilder. Välj en texttjänst som kan i Inställningar › AI-tjänster: %2$@.
 ai.noKeyFor	This needs a key for %@ (Settings › AI Services).	Det här behöver en nyckel till %@ (Inställningar › AI-tjänster).
 ai.tryAgain	Try Again	Försök igen
 ai.openSettings	Open Settings	Öppna Inställningar

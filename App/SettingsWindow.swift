@@ -194,7 +194,7 @@ struct MaterialTab: View {
     @State private var folder = ArchiveAccess.folder?.path
     /// The tick for the image service chosen now: each service's unknown price is understood on its own.
     @State private var image = PaidAsk.accepted("\(AIChoice.imageProvider.id)-image")
-    @State private var vision = PaidAsk.accepted("openrouter-vision")
+    @State private var vision = PaidAsk.accepted("\(AIChoice.textProvider.id)-vision")
 
     var body: some View {
         Form {
@@ -208,7 +208,7 @@ struct MaterialTab: View {
             }
             Section(L10n.t("settings.paid")) {
                 Toggle(L10n.f("settings.paidImage", AIChoice.imageProvider.name), isOn: Binding(get: { image }, set: { image = $0; PaidAsk.set("\(AIChoice.imageProvider.id)-image", $0) }))
-                Toggle(L10n.t("settings.paidVision"), isOn: Binding(get: { vision }, set: { vision = $0; PaidAsk.set("openrouter-vision", $0) }))
+                Toggle(L10n.f("settings.paidVision", AIChoice.textProvider.name), isOn: Binding(get: { vision }, set: { vision = $0; PaidAsk.set("\(AIChoice.textProvider.id)-vision", $0) }))
                 Text(L10n.t("settings.paidHelp")).font(.caption).foregroundStyle(.secondary)
             }
         }

@@ -149,6 +149,53 @@ import Testing
 
     static let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3])
 
+    /// Describe with AI follows the text service (Glimmer's check, 2026-12-01: it always went to OpenRouter): the
+    /// picture goes with the question in each adapter's documented form, to that service's model that sees pictures.
+    @Test func describeGoesToTheTextServiceInItsOwnForm() async throws {
+        #expect(Provider.forDescribing.map(\.id) == Provider.forText.map(\.id), "every text service has a model that sees pictures")
+        let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")!
+        let chat: [String: Any] = ["choices": [["message": ["content": " A red dot. "]]]]
+        for p in [Provider.openRouter, .google, .berget, .grunden] {
+            let w = Wire(chat)
+            #expect(try await p.describe(png, language: "sv", key: "k", send: w.send) == "A red dot.")
+            #expect(w.requests[0].url?.absoluteString == p.baseURL + "/chat/completions")
+            #expect(w.requests[0].value(forHTTPHeaderField: "Authorization") == "Bearer k")
+            let b = w.body()
+            #expect(b["model"] as? String == p.visionModel, "\(p.id): its model that sees pictures")
+            let parts = ((b["messages"] as? [[String: Any]])?.first?["content"] as? [[String: Any]]) ?? []
+            #expect(parts.map { $0["type"] as? String ?? "" } == ["text", "image_url"], "\(p.id)")
+            #expect(((parts.last?["image_url"] as? [String: Any])?["url"] as? String)?.hasPrefix("data:image/jpeg;base64,") == true, "\(p.id): a data URL")
+            #expect((parts.first?["text"] as? String)?.contains("Swedish") == true)
+        }
+        for p in [Provider.openAI, .xAI] {
+            let w = Wire(["output": [["type": "message", "content": [["type": "output_text", "text": "A dot."]]]]])
+            #expect(try await p.describe(png, language: "en", key: "k", send: w.send) == "A dot.")
+            #expect(w.requests[0].url?.absoluteString == p.baseURL + "/responses")
+            let b = w.body()
+            #expect(b["model"] as? String == p.visionModel && b["store"] as? Bool == false)
+            let parts = ((b["input"] as? [[String: Any]])?.first?["content"] as? [[String: Any]]) ?? []
+            #expect(parts.map { $0["type"] as? String ?? "" } == ["input_text", "input_image"], "\(p.id)")
+            #expect((parts.last?["image_url"] as? String)?.hasPrefix("data:image/jpeg;base64,") == true, "\(p.id): a data URL as text")
+        }
+        let w = Wire(["content": [["type": "text", "text": "A dot."]]])
+        #expect(try await Provider.anthropic.describe(png, language: "en", key: "k", send: w.send) == "A dot.")
+        #expect(w.requests[0].url?.absoluteString == "https://api.anthropic.com/v1/messages")
+        #expect(w.requests[0].value(forHTTPHeaderField: "anthropic-version") == "2026-10-21")
+        let parts = ((w.body()["messages"] as? [[String: Any]])?.first?["content"] as? [[String: Any]]) ?? []
+        #expect(parts.map { $0["type"] as? String ?? "" } == ["image", "text"])
+        let source = parts.first?["source"] as? [String: Any] ?? [:]
+        #expect(source["type"] as? String == "base64" && source["media_type"] as? String == "image/jpeg", "raw base64 with its media type")
+        #expect(Data(base64Encoded: source["data"] as? String ?? "")?.starts(with: [0xFF, 0xD8]) == true, "the picture as a JPEG")
+
+        // A service with no model that sees pictures is refused before anything is sent; so is a missing key.
+        var blind = Provider.grunden
+        blind.visionModel = nil
+        let none = Wire(chat)
+        await #expect(throws: AIError(.unsupported, "Grunden can't describe pictures.")) { try await blind.describe(png, language: "en", key: "k", send: none.send) }
+        await #expect(throws: AIError.self) { try await Provider.openAI.describe(png, language: "en", key: "", send: none.send) }
+        #expect(none.requests.isEmpty, "nothing left")
+    }
+
     @Test func openAIImagesGenerateAndEditWithBase64() async throws {
         let w = Wire(["data": [["b64_json": Self.png.base64EncodedString()]]], ["data": [["b64_json": Self.png.base64EncodedString()]]])
         #expect(try await Provider.openAI.generateImage(prompt: "sky", base: nil, model: "gpt-image-2.5-sunburst", key: "k", send: w.send) == Self.png)

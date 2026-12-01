@@ -289,11 +289,11 @@ final class AppAgentHost: AgentHost {
 
     var jobs: JobBoard { AgentServer.shared.jobs }
 
-    var hasPaidImageKey: Bool { Keys.has(Provider.openRouter.id) }
-
-    func paidService(generate: Bool) -> (name: String, keySaved: Bool) {
-        let p = generate ? AIChoice.imageProvider : .openRouter
-        return (p.name, Keys.has(p.id))
+    func paidService(generate: Bool) -> (name: String, keySaved: Bool, refusal: String?) {
+        let p = generate ? AIChoice.imageProvider : AIChoice.textProvider
+        let refusal = generate || p.visionModel != nil ? nil
+            : "The text service chosen in Drömmer, \(p.name), can't describe pictures; the person can choose one that can in Settings › AI Services: \(Provider.forDescribing.map(\.name).joined(separator: ", "))."
+        return (p.name, !p.needsKey || Keys.has(p.id), refusal)
     }
 
     /// The agent API's key status, from the register: saved or not, never the key itself.
@@ -327,12 +327,13 @@ final class AppAgentHost: AgentHost {
 
     func describeImage(_ document: AgentDocument, slide: UUID, handle: JobBoard.Handle) async throws(EditError) -> String {
         guard let doc = document as? TalkDocument else { throw EditError("not_found", "That talk isn't open.") }
-        guard let key = doc.openRouterKey else { throw EditError("paid_not_allowed", "No OpenRouter key is saved in Drömmer.") }
+        // The text service, by its model that sees pictures (the router refused one without such a model already).
+        let service = AIChoice.textProvider
+        guard let key = AIChoice.key(service) else { throw EditError("paid_not_allowed", "No \(service.name) key is saved in Drömmer.") }
         guard let data = doc.model.talk.content(of: slide)?.media?.assetID.flatMap(doc.imageData(for:)) else { throw EditError("not_an_image", "That slide doesn't show a picture.") }
-        let model = UserDefaults.standard.string(forKey: "TextModel") ?? (Provider.openRouter.defaultTextModel ?? "")
         handle.requestLeft()
         let text: String
-        do throws(AIError) { text = try await ImageAI.describe(data, language: doc.model.talk.settings.language, model: model, key: key, send: TalkDocument.send) }
+        do throws(AIError) { text = try await service.describe(data, language: doc.model.talk.settings.language, key: key, send: AIChoice.send(service)) }
         catch { throw EditError("service_failed", error.message) }
         if let assetID = doc.model.talk.content(of: slide)?.media?.assetID { doc.keepPaid(description: text, for: assetID) }
         guard !handle.isCanceled else { throw EditError("canceled", "Stopped; what came back isn't used.") }

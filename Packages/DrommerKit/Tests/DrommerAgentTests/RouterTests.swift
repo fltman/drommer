@@ -112,7 +112,8 @@ final class FakeHost: AgentHost {
     let jobs = JobBoard()
     // Paid image work: a stub, never a real service, never a key.
     var hasPaidImageKey = true
-    func paidService(generate: Bool) -> (name: String, keySaved: Bool) { ("OpenRouter", hasPaidImageKey) }
+    var describeRefusal: String?
+    func paidService(generate: Bool) -> (name: String, keySaved: Bool, refusal: String?) { ("OpenRouter", hasPaidImageKey, generate ? nil : describeRefusal) }
     var providerKeys: [String: Any] = ["openrouter": ["name": "OpenRouter", "saved": true, "serves": ["image", "text"], "triedWithRealCall": true, "usedForText": true],
                                        "berget": ["name": "Berget AI", "saved": false, "serves": ["text"], "triedWithRealCall": false, "usedForText": false]]
     var paidCalls: [String] = []
@@ -600,7 +601,7 @@ struct Client {
     }
 
     /// The series' order of refusals (Flimmer K2a, the-apps COMFORT 706a66d): schema, then the open talk and what the
-    /// request points at, then what is missing (the key), then allowPaid, then allowUnknownPrice. Each condition alone,
+    /// request points at, then what is missing (a service that can do it, then the key), then allowPaid, then allowUnknownPrice. Each condition alone,
     /// then each with the next one also failing: the earlier one is the answer.
     @Test func refusalsComeInTheSeriesOrderOneConditionAtATime() {
         let c = Client()
@@ -613,8 +614,9 @@ struct Client {
             ["op": "slide_add", "params": ["id": plain, "fields": ["title": "No picture"]]],
         ]])
         let closed = UUID().uuidString
-        func describe(talk: String = id, slide: String = pictured, extra: [String: Any] = [:], paid: Bool = true, unknown: Bool = true, key: Bool = true) -> (Int, String, String) {
+        func describe(talk: String = id, slide: String = pictured, extra: [String: Any] = [:], paid: Bool = true, unknown: Bool = true, key: Bool = true, sees: Bool = true) -> (Int, String, String) {
             c.host.hasPaidImageKey = key
+            c.host.describeRefusal = sees ? nil : "Grunden can't describe pictures."
             var body: [String: Any] = ["slide": slide]
             if paid { body["allowPaid"] = true }
             if unknown { body["allowUnknownPrice"] = true }
@@ -630,6 +632,8 @@ struct Client {
         let noSlide = describe(slide: UUID().uuidString)
         #expect(noSlide.0 == 404 && noSlide.2.contains("No slide"), "what it points at isn't there")
         #expect(describe(slide: plain).1 == "not_an_image", "the slide has no picture")
+        let blind = describe(sees: false)
+        #expect(blind.0 == 422 && blind.1 == "cant_describe" && blind.2.contains("can't describe pictures"), "the text service sees no pictures")
         let noKey = describe(key: false)
         #expect(noKey.0 == 402 && noKey.2.contains("No OpenRouter key"), "what is missing: the key")
         let notAllowed = describe(paid: false)
@@ -640,10 +644,13 @@ struct Client {
         #expect(describe(talk: closed, slide: UUID().uuidString).2.contains("No open talk"), "the talk before the slide")
         #expect(describe(slide: UUID().uuidString, key: false).2.contains("No slide"), "the slide before the key")
         #expect(describe(slide: plain, key: false).1 == "not_an_image", "the picture before the key")
+        #expect(describe(slide: plain, sees: false).1 == "not_an_image", "the picture before what the service can do")
+        #expect(describe(paid: false, key: false, sees: false).1 == "cant_describe", "what the service can do before the key and allowPaid")
         #expect(describe(paid: false, key: false).2.contains("No OpenRouter key"), "the key before allowPaid")
         #expect(describe(paid: false, unknown: false).1 == "paid_not_allowed", "allowPaid before allowUnknownPrice")
         #expect(c.host.paidCalls.isEmpty, "nothing paid ran")
         c.host.hasPaidImageKey = true
+        c.host.describeRefusal = nil
         // Steps, captions and the handout: the request's own shape before the open talk too.
         let badStep = c.call("POST", "/api/v1/documents/\(closed)/steps", json: ["steps": [["op": "slide_add", "params": ["fields": ["titel": "x"]]]]])
         #expect(badStep.status == 400, "a step's schema before the open talk")
