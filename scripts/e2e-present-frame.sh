@@ -35,8 +35,15 @@ for i in {1..200}; do
 done
 sleep 3   # the talk settled
 say "$(git log --oneline -1)"
-for run in 1 2 3 4 5 6; do
+# AB=1: ten Presents with the presenter window, alternating where it is built: in the same turn as the stage (A, as
+# before 2026-12-01) and just after the stage's first commit (B, as now), so the Mac's state is shared by both.
+RUNS=(1 2 3 4 5 6); [[ -n "${AB:-}" ]] && RUNS=(1 2 3 4 5 6 7 8 9 10)
+for run in "${RUNS[@]}"; do
+  if [[ -n "${AB:-}" ]]; then
+    if (( run % 2 )); then dbg presenter-same-turn; what=" A (same turn)"; else dbg presenter-after-commit; what=" B (after commit)"; fi
+  else
   case $run in 3) dbg next-preview-off; what=" (no next preview)" ;; 5) dbg next-preview-on; dbg presenter-off; what=" (no presenter)" ;; 1) what="" ;; esac
+  fi
   idle; front
   menu "Play" "Present" >/dev/null; sleep 1.5
   dbg timings-reset
@@ -50,7 +57,7 @@ for run in 1 2 3 4 5 6; do
   curl -s "$BASE/api/v1/status" | python3 -I -c '
 import json, sys
 d = json.load(sys.stdin).get("debug", {}); h = d.get("hitches", {}); s = d.get("steps", {})
-keep = ["present.sheetClose", "present.start", "present.windows", "present.firstCommit", "present.stageAppeared", "present.presenterAppeared", "present.nextAppeared"]
+keep = ["present.sheetClose", "present.start", "present.windows", "present.firstCommit", "present.stageAppeared", "present.presenterAppeared", "present.nextAppeared", "present.presenterWindow"]
 steps = "  ".join("%s %.0f" % (k.split(".")[1], s[k]["worstMs"]) for k in keep if k in s)
 other = "  ".join("%s %d× %.0f" % (k, v["count"], v["totalMs"]) for k, v in sorted(s.items(), key=lambda kv: -kv[1]["totalMs"]) if k not in keep and v["totalMs"] >= 5)
 if other: steps += "\n    other steps (count × total ms): " + other
@@ -58,6 +65,6 @@ print("present %s%s: worst gap %4.0f ms in the first 0.8 s, %4.0f ms in 3 s  >10
 ' $run "$what" "$early" | tee -a "$REPORT"
   menu "Play" "Stop Presenting" >/dev/null; sleep 2
 done
-dbg presenter-on
+dbg presenter-on; dbg presenter-after-commit
 quitapp
 say "e2e-present-frame: done"

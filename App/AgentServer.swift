@@ -153,6 +153,9 @@ final class AppAgentHost: AgentHost {
             guard PresentationController.shared.isPresenting else { return ["allowAgentControl": false] }
             PresentationController.shared.allowAgentControl = true
             return ["allowAgentControl": true]
+        case "presenter-same-turn", "presenter-after-commit":   // e2e-present-frame's A/B, from the next Present on
+            PresentationController.DrommerTestPresenterSameTurn = name == "presenter-same-turn"
+            return ["sameTurn": name == "presenter-same-turn"]
         case "next-preview-off", "next-preview-on":   // seen from the next Present on (the window is made then)
             PresenterView.DrommerTestNoNextPreview = name == "next-preview-off"
             return ["nextPreview": name == "next-preview-on"]

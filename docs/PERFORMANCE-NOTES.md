@@ -62,9 +62,19 @@ the GUI lock. Numbers are from the Debug build unless said.
   ImageRenderer can't draw an AppKit view, so the flash tests' sampler and the swirl's snapshot draw the background
   with SwiftUI (environment `stageBackgroundLayers` false).
 
+- **The first frame at Present: the presenter window waits for the stage's first commit** (2026-12-01,
+  `AB=1 scripts/e2e-present-frame.sh`: ten Presents of the 250-slide talk in one session, alternating A and B so both
+  share the Mac's state). present.windows split into its parts showed the presenter's (its window 6, its view's
+  hosting 22–61, showing it 11–26 ms) built in the same turn as the stage, so the stage's first frame waited for it.
+  Now the presenter window is built just after the stage's first Core Animation commit (a one-shot observer after
+  Core Animation's own; nothing if a Stop or a new Present came in between). A (same turn, as before) against B
+  (after the commit): the stage appeared 79–147 ms after Present (median 87) against 41–51 (median 41); the first
+  commit 104–194 against 46–58 ms; the presenter window appeared 79–147 (median 87) against 68–83 ms (median 69), so
+  not later; the worst gap in the first 0.8 s 106–201 (median 119) against 74–148 ms (median 81). Still in Present's
+  path: the stage's own hosting (12–16 ms) and the check sheet's close a second later (264 ms, above), where nothing
+  on the stage moves. The A/B stays as Debug switches (`presenter-same-turn`, `presenter-after-commit`).
+
 ## Open
 
-- **The first frame at Present: the windows.** What is left at the first frame is start() itself, mostly
-  present.windows (making the stage and presenter windows and hosting their views: 115–330 ms with the presenter,
-  20–40 ms without it), then the first commit. The presenter window is most of it; if it is chased: its views'
-  building in the hosting controller, measured the same way.
+- Nothing open about Present's first frame. If it is chased again, the stage's hosting (present.windows.stageHost)
+  is what remains on the stage's path.

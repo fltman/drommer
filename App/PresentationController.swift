@@ -47,6 +47,9 @@ final class PresentationController {
     /// out (POST /api/v1/debug/phone-off), and no presenter window (…/presenter-off), each from the next Present on.
     static var DrommerTestNoPhone = false
     static var DrommerTestNoPresenter = false
+    /// Debug only, e2e-present-frame's A/B (AB=1): the presenter window built in the same turn as the stage, as before
+    /// 2026-12-01 (POST /api/v1/debug/presenter-same-turn; …/presenter-after-commit is the way it is now).
+    static var DrommerTestPresenterSameTurn = false
     #endif
     private static var phoneOn: Bool {
         #if DEBUG
@@ -434,16 +437,43 @@ final class PresentationController {
             w.center()
         }
         // The stage has no size of its own (it fills what it gets); the window decides, never the content.
-        w.host(StageWindowView())
+        // (present.windows.* split the step for PERFORMANCE-NOTES' open item, the first frame at Present.)
+        StepTimings.shared.measure("present.windows.stageHost") { w.host(StageWindowView()) }
         w.isReleasedWhenClosed = false
         w.backgroundColor = .black
-        w.orderFront(nil)
+        StepTimings.shared.measure("present.windows.stageShow") { w.orderFront(nil) }
         stageWindow = w
         watchStageScreen(w)
 
-        guard Self.presenterOn else { installKeys(); return }
-        let p = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
-                         backing: .buffered, defer: false)
+        installKeys()
+        guard Self.presenterOn else { return }
+        // The presenter window comes just after the stage's first frame is committed. Built in the same turn, it held
+        // the stage's first frame back by 60–140 ms (side by side 2026-12-01: the stage appeared 95–184 ms after
+        // Present with it, 38–47 ms without; PERFORMANCE-NOTES, the first frame at Present). Only for this
+        // presentation: a Stop or a new Present in between leaves it alone.
+        #if DEBUG
+        if Self.DrommerTestPresenterSameTurn { StepTimings.shared.measure("present.presenterWindow") { makePresenterWindow(stageScreen: screen) }; return }
+        #endif
+        afterNextCommit { [weak self, weak w] in
+            guard let self, self.isPresenting, let w, w === self.stageWindow, self.presenterWindow == nil else { return }
+            StepTimings.shared.measure("present.presenterWindow") { self.makePresenterWindow(stageScreen: screen) }
+        }
+    }
+
+    /// Runs `body` on the main queue once the current turn's Core Animation commit is done (a one-shot observer ordered
+    /// just after Core Animation's own, 2 000 000, as timeFirstCommit).
+    private func afterNextCommit(_ body: @escaping @MainActor () -> Void) {
+        let observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, false, 2_000_001) { _, _ in
+            DispatchQueue.main.async { MainActor.assumeIsolated { body() } }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+    }
+
+    private func makePresenterWindow(stageScreen screen: NSScreen?) {
+        let p = StepTimings.shared.measure("present.windows.presenterWindow") {
+            NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
+                     backing: .buffered, defer: false)
+        }
         // The talk window's shape: no title band, the title small at the top left beside the window buttons, the top bar
         // right under them (SwiftUI's safe area keeps it out of the band, so its presses aren't eaten).
         p.titlebarAppearsTransparent = true
@@ -451,9 +481,11 @@ final class PresentationController {
         p.toolbar = NSToolbar(identifier: "Presenter")
         p.title = L10n.f("presenter.windowTitle", documentName)
         p.darkChrome()   // the presenter follows the theme; the stage keeps the talk's own design
-        p.host(PresenterView())
+        StepTimings.shared.measure("present.windows.presenterHost") { p.host(PresenterView()) }
         p.isReleasedWhenClosed = false
-        p.restoreFrame("PresenterWindow", minimum: NSSize(width: 900, height: 600), otherwise: NSSize(width: 1100, height: 720))
+        StepTimings.shared.measure("present.windows.presenterFrame") {
+            p.restoreFrame("PresenterWindow", minimum: NSSize(width: 900, height: 600), otherwise: NSSize(width: 1100, height: 720))
+        }
         if p.frame.origin == .zero { p.center() }
         // Never under the stage: a presenter window remembered on the screen the stage now fills moves to another
         // screen (Anders 2026-11-28: it opened beneath the stage on his ultrawide, out of reach).
@@ -464,9 +496,8 @@ final class PresentationController {
             p.setFrame(NSRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height), display: false)
         }
         p.delegate = PresenterWindowDelegate.shared
-        p.makeKeyAndOrderFront(nil)
+        StepTimings.shared.measure("present.windows.presenterShow") { p.makeKeyAndOrderFront(nil) }
         presenterWindow = p
-        installKeys()
     }
 
     /// The presenter's keys, in the presenter window and on the stage (presenter-2: arrows and space move, H holds,
