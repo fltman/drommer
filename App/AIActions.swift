@@ -208,7 +208,7 @@ struct GenerateImageView: View {
                 .focused($promptFocused)
                 .onAppear { promptFocused = true }   // the sheet exists to type into it
             if hasImage { Toggle(L10n.t("ai.fromCurrent"), isOn: $fromCurrent) }
-            Text(L10n.t("paid.unknownPrice")).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.t("paid.unknownPrice")).font(.caption).foregroundStyle(Theme.secondary)
             HStack {
                 Spacer()
                 Button(L10n.t("common.cancel"), role: .cancel) { close() }.keyboardShortcut(.cancelAction)

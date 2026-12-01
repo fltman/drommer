@@ -18,7 +18,7 @@ enum LibraryWindow {
             w.titlebarAppearsTransparent = true   // the series' shape: no title band
             w.toolbarStyle = .unifiedCompact
             w.isReleasedWhenClosed = false
-            w.host(LibraryView())
+            w.host(LibraryView(), .dark)
             w.restoreFrame("LibraryWindow", minimum: NSSize(width: 600, height: 380), otherwise: NSSize(width: 720, height: 520))
             if w.frame.origin == .zero { w.center() }
             window = w
@@ -61,11 +61,12 @@ struct LibraryView: View {
                         Thumbnail(url: library.imageURL(for: e))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.title.isEmpty ? L10n.t("studio.untitledSlide") : e.title).lineLimit(1)
-                            Text(L10n.count("library.row", e.subslideCount)).font(.caption).foregroundStyle(.secondary)
+                            Text(L10n.count("library.row", e.subslideCount)).font(.caption).foregroundStyle(Theme.secondary)
                         }
                     }
                     .accessibilityElement(children: .combine)
                     .tag(e.id)
+                    .chosenRow(selection == e.id)
                 }
                 // A click chooses a slide, a double-click (or Return) adds it to the talk in front (COMFORT 38).
                 .contextMenu(forSelectionType: UUID.self) { ids in
@@ -90,21 +91,21 @@ struct LibraryView: View {
                 .background(Theme.panel)   // the list on the panel, the chosen slide on the background
                 .overlay {
                     if found.isEmpty {
-                        Text(L10n.t(library.library.slides.isEmpty ? "library.empty" : "library.noMatch")).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
+                        Text(L10n.t(library.library.slides.isEmpty ? "library.empty" : "library.noMatch")).foregroundStyle(Theme.secondary).multilineTextAlignment(.center).padding()
                     }
                 }
                 Group {
                     if let id = selection, let e = library.library.slide(id) {
                         LibraryDetail(entry: e, imageURL: library.imageURL(for: e))
                     } else {
-                        Text(L10n.t("library.choose")).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                        Text(L10n.t("library.choose")).foregroundStyle(Theme.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
                 .frame(minWidth: 300)
             }
             SuggestionsBar(frontTalk: frontTalk)
             HStack {
-                if frontTalk == nil { Text(L10n.t("library.noTalk")).font(.caption).foregroundStyle(.secondary) }
+                if frontTalk == nil { Text(L10n.t("library.noTalk")).font(.caption).foregroundStyle(Theme.secondary) }
                 Spacer()
                 Button(L10n.t("library.add")) { if let s = selection { add(s) } }
                     .keyboardShortcut(.defaultAction)
@@ -158,7 +159,7 @@ struct Thumbnail: View {
             if let url, let image = NSImage(contentsOf: url) {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
             } else {
-                Image(systemName: "rectangle.on.rectangle").foregroundStyle(.secondary)
+                Image(systemName: "rectangle.on.rectangle").foregroundStyle(Theme.secondary)
             }
         }
         .frame(width: 64, height: 36)
@@ -181,13 +182,13 @@ struct LibraryDetail: View {
                 Text(entry.title.isEmpty ? L10n.t("studio.untitledSlide") : entry.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 if !entry.slide.content.accent.isEmpty { Text(entry.slide.content.accent).font(.title3).foregroundStyle(Theme.accent) }
                 ForEach(Array(entry.slide.subslides.enumerated()), id: \.offset) { i, s in
-                    Text(L10n.f("library.subslideRow", i + 1, s.content.title.isEmpty ? L10n.t("studio.untitledSlide") : s.content.title)).foregroundStyle(.secondary)
+                    Text(L10n.f("library.subslideRow", i + 1, s.content.title.isEmpty ? L10n.t("studio.untitledSlide") : s.content.title)).foregroundStyle(Theme.secondary)
                 }
                 if !entry.slide.content.notes.isEmpty {
                     Text(L10n.t("studio.notes")).font(.headline)
                     ForEach(Array(entry.slide.content.notes.enumerated()), id: \.offset) { _, n in Text(n) }
                 }
-                Text(L10n.f("library.saved", entry.savedAt.formatted(date: .abbreviated, time: .shortened))).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.f("library.saved", entry.savedAt.formatted(date: .abbreviated, time: .shortened))).font(.caption).foregroundStyle(Theme.secondary)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -217,12 +218,12 @@ struct SuggestionsBar: View {
             }
             ForEach(suggestions) { s in
                 HStack(alignment: .top) {
-                    Image(systemName: s.source == .library ? "rectangle.on.rectangle" : "text.bubble").foregroundStyle(.secondary)
+                    Image(systemName: s.source == .library ? "rectangle.on.rectangle" : "text.bubble").foregroundStyle(Theme.secondary)
                         .accessibilityLabel(L10n.t(s.source == .library ? "suggest.fromLibrary" : "suggest.fromPost"))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.title).bold()
                         Text(s.reason).font(.caption)
-                        if !s.angle.isEmpty { Text(s.angle).font(.caption).foregroundStyle(.secondary) }
+                        if !s.angle.isEmpty { Text(s.angle).font(.caption).foregroundStyle(Theme.secondary) }
                     }
                     Spacer()
                     Button(L10n.t("suggest.add")) { add(s) }.accessibilityLabel(L10n.f("suggest.addNamed", s.title))

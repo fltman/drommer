@@ -39,7 +39,7 @@ struct TalkSettingsView: View {
                     CommitField(label: L10n.t("settings.subtitle"), value: s.subtitle) { v in document.updateSettings("undo.talkDetails") { $0.subtitle = v } }
                     CommitField(label: L10n.t("settings.speaker"), value: s.speaker) { v in document.updateSettings("undo.talkDetails") { $0.speaker = v } }
                     Stepper(value: Binding(get: { s.duration }, set: { v in document.updateSettings("undo.duration") { $0.duration = min(600, max(1, v)) } }), in: 1...600, step: 5) {
-                        LabeledContent(L10n.t("settings.duration"), value: L10n.f("settings.minutes", s.duration))
+                        LabeledContent(L10n.t("settings.duration")) { Text(verbatim: L10n.f("settings.minutes", s.duration)).foregroundStyle(Theme.secondary) }
                     }
                     .accessibilityValue(L10n.f("settings.minutes", s.duration))   // read with its unit, not a bare number
                 }
@@ -47,7 +47,7 @@ struct TalkSettingsView: View {
                     CommitField(label: L10n.t("settings.audienceField"), value: s.audience, axis: .vertical) { v in document.updateSettings("undo.talkDetails") { $0.audience = v } }
                     CommitField(label: L10n.t("settings.brief"), value: s.brief, axis: .vertical) { v in document.updateSettings("undo.talkDetails") { $0.brief = v } }
                     CommitField(label: L10n.t("settings.context"), value: s.context, axis: .vertical) { v in document.updateSettings("undo.talkDetails") { $0.context = v } }
-                    Text(L10n.t("settings.privateHelp")).font(.caption).foregroundStyle(.secondary)
+                    Text(L10n.t("settings.privateHelp")).font(.caption).foregroundStyle(Theme.secondary)
                 }
                 Section(L10n.t("settings.languages")) {
                     languagePicker("settings.language", s.language, \.language)
@@ -76,7 +76,7 @@ struct TalkSettingsView: View {
                                 document.updateAppearance("undo.background") { $0.intensity = v }
                             }
                             .frame(width: 52)
-                            Text(verbatim: "%").foregroundStyle(.secondary)
+                            Text(verbatim: "%").foregroundStyle(Theme.secondary)
                         }
                     }
                     Toggle(L10n.t("settings.moving"), isOn: Binding(get: { a.background.moving }, set: { v in document.updateAppearance("undo.background") { $0.moving = v } }))
@@ -140,18 +140,18 @@ struct ShareView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(L10n.t("share.title")).font(.title2.bold())
-            Text(L10n.t("share.explain")).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("share.explain")).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             Picker(L10n.t("share.language"), selection: $language) {
                 ForEach(TalkSettings.languages, id: \.self) { Text(L10n.t("language.\($0)")).tag($0) }
             }
             .frame(maxWidth: 300)
             if hasSummaries {
                 Toggle(L10n.t("share.summary"), isOn: $includeSummary)
-                Text(L10n.t("share.summaryHelp")).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.t("share.summaryHelp")).font(.caption).foregroundStyle(Theme.secondary)
             }
             if let result {
                 HStack {
-                    Label(result, systemImage: failed ? "exclamationmark.triangle" : "checkmark.circle").foregroundStyle(.secondary)
+                    Label(result, systemImage: failed ? "exclamationmark.triangle" : "checkmark.circle").foregroundStyle(Theme.secondary)
                     if let saved, !failed {
                         Button(L10n.t("share.showInFinder")) { NSWorkspace.shared.activateFileViewerSelecting([saved]) }.buttonStyle(.link)
                     }
@@ -290,11 +290,11 @@ struct TransitionTryout: View {
                         withAnimation(.easeInOut(duration: StageView.duration(effect))) { second.toggle() }
                     }
                     .accessibilityIdentifier("tryTransition")
-                    Text(L10n.f("settings.tryBetween", p[0].content.title, p[1].content.title)).font(.caption).foregroundStyle(.secondary)
+                    Text(L10n.f("settings.tryBetween", p[0].content.title, p[1].content.title)).font(.caption).foregroundStyle(Theme.secondary)
                 }
             }
         } else {
-            Text(L10n.t("settings.tryNeedsTwo")).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.t("settings.tryNeedsTwo")).font(.caption).foregroundStyle(Theme.secondary)
         }
     }
 }

@@ -27,7 +27,7 @@ struct CommitField: View {
     var body: some View {
         if stacked {
             VStack(alignment: .leading, spacing: 4) {
-                Text(label).font(.callout).foregroundStyle(.secondary).accessibilityHidden(true)
+                Text(label).font(.callout).foregroundStyle(Theme.secondary).accessibilityHidden(true)
                 field.labelsHidden().multilineTextAlignment(.leading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -89,7 +89,7 @@ struct CommitURL: View {
                 if t.isEmpty || Self.isWeb(t) { problem = false; commit(t) } else { problem = true; NSSound.beep() }
             }
             if problem {
-                Label(L10n.t("field.badURL"), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.secondary)
+                Label(L10n.t("field.badURL"), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(Theme.secondary)
             }
         }
     }

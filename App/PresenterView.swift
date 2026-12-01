@@ -46,7 +46,7 @@ struct PresenterView: View {
                     }
                     .frame(maxWidth: .infinity)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(L10n.t("presenter.next")).font(.headline).foregroundStyle(.secondary)
+                        Text(L10n.t("presenter.next")).font(.headline).foregroundStyle(Theme.secondary)
                         if Self.showsNextPreview { NextPreview(session: s, controller: controller) }
                         Divider()
                         SupportCard(session: s)
@@ -82,7 +82,7 @@ struct TopBar: View {
                 let planned = session.talk.settings.duration
                 Text(L10n.f("presenter.time", t / 60, t % 60, planned))
                     .font(.system(.title, design: .monospaced).weight(.medium))
-                    .foregroundStyle(session.state.runningSince == nil ? .secondary : .primary)
+                    .foregroundStyle(session.state.runningSince == nil ? Theme.secondary : .primary)
                     .accessibilityValue(L10n.t(session.state.runningSince == nil ? "presenter.timerStopped" : "presenter.timerRunning"))
             }
             if session.state.held { StateBadge(symbol: "pause.circle", key: "presenter.held") }
@@ -93,7 +93,7 @@ struct TopBar: View {
             }
             Spacer()
             CreditsBadge()
-            if let r = controller.lastRequest { Text(r).foregroundStyle(.secondary).lineLimit(1) }
+            if let r = controller.lastRequest { Text(r).foregroundStyle(Theme.secondary).lineLimit(1) }
             Toggle(isOn: $controller.allowAgentControl) {
                 Label(L10n.t("presenter.allowAgents"), systemImage: "point.3.connected.trianglepath.dotted")
             }
@@ -142,10 +142,10 @@ struct Notes: View {
             VStack(alignment: .leading, spacing: 10) {
                 if let c = content {
                     if c.notes.isEmpty, c.question.isEmpty, c.cue.isEmpty {
-                        Text(L10n.t("studio.noNotes")).foregroundStyle(.secondary)
+                        Text(L10n.t("studio.noNotes")).foregroundStyle(Theme.secondary)
                     }
                     ForEach(Array(c.notes.enumerated()), id: \.offset) { _, n in Text(n).font(.title3) }
-                    if !c.question.isEmpty { Label(c.question, systemImage: "questionmark.bubble").font(.title3).foregroundStyle(.secondary) }
+                    if !c.question.isEmpty { Label(c.question, systemImage: "questionmark.bubble").font(.title3).foregroundStyle(Theme.secondary) }
                     if case .link(let url) = c.media, let u = URL(string: url) {
                         Link(destination: u) { Label(url, systemImage: "link") }
                     }
@@ -173,9 +173,9 @@ struct NextPreview: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                 .accessibilityHidden(true)   // its title follows
             Text(n.currentContent?.title ?? "").font(.headline).lineLimit(2)
-            if session.videoWaiting { Label(L10n.t("presenter.filmWaits"), systemImage: "film").foregroundStyle(.secondary) }
+            if session.videoWaiting { Label(L10n.t("presenter.filmWaits"), systemImage: "film").foregroundStyle(Theme.secondary) }
         } else {
-            Text(L10n.t("presenter.end")).foregroundStyle(.secondary)
+            Text(L10n.t("presenter.end")).foregroundStyle(Theme.secondary)
         }
     }
 }
@@ -266,34 +266,34 @@ struct PreflightView: View {
                 GridRow {
                     Image(systemName: "speaker.wave.2").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.sound"))
-                    Text(OutputDevice.shared.name ?? L10n.t("preflight.soundUnknown")).foregroundStyle(.secondary)
+                    Text(OutputDevice.shared.name ?? L10n.t("preflight.soundUnknown")).foregroundStyle(Theme.secondary)
                 }
                 GridRow {
                     Image(systemName: steps.isEmpty ? "xmark.square.fill" : "checkmark.circle").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.steps"))
-                    Text(skipped > 0 ? L10n.f("preflight.stepsSkipped", L10n.count("preflight.stepsCount", steps.count), skipped) : L10n.count("preflight.stepsCount", steps.count)).foregroundStyle(.secondary)
+                    Text(skipped > 0 ? L10n.f("preflight.stepsSkipped", L10n.count("preflight.stepsCount", steps.count), skipped) : L10n.count("preflight.stepsCount", steps.count)).foregroundStyle(Theme.secondary)
                 }
                 GridRow {
                     Image(systemName: missing > 0 ? "exclamationmark.triangle" : "checkmark.circle").frame(width: 20).accessibilityHidden(true)
                     Text(L10n.t("preflight.media"))
-                    Text(missing > 0 ? L10n.count("preflight.mediaMissing", missing) : L10n.count("preflight.mediaOK", talk.assets.count)).foregroundStyle(.secondary)
+                    Text(missing > 0 ? L10n.count("preflight.mediaMissing", missing) : L10n.count("preflight.mediaOK", talk.assets.count)).foregroundStyle(Theme.secondary)
                 }
                 if web > 0 {
                     GridRow {
                         Image(systemName: "info.circle").frame(width: 20).accessibilityHidden(true)
                         Text(L10n.t("preflight.web"))
-                        Text(L10n.count("preflight.webCount", web)).foregroundStyle(.secondary)
+                        Text(L10n.count("preflight.webCount", web)).foregroundStyle(Theme.secondary)
                     }
                 }
                 if flashing > 0 {
                     GridRow {
                         Image(systemName: "exclamationmark.triangle").frame(width: 20).accessibilityHidden(true)
                         Text(L10n.t("preflight.flashes"))
-                        Text(L10n.count("preflight.flashesCount", flashing)).foregroundStyle(.secondary)
+                        Text(L10n.count("preflight.flashesCount", flashing)).foregroundStyle(Theme.secondary)
                     }
                 }
             }
-            Text(L10n.t("preflight.keys")).font(.callout).foregroundStyle(.secondary)
+            Text(L10n.t("preflight.keys")).font(.callout).foregroundStyle(Theme.secondary)
             HStack {
                 Spacer()
                 Button(L10n.t("common.cancel"), role: .cancel) { close() }.keyboardShortcut(.cancelAction)
@@ -335,7 +335,7 @@ struct VoiceBar: View {
             switch voice.listening {
             case .listening:
                 MicLevel()
-                Text(voice.engine.map { L10n.f("voice.engine", $0) } ?? L10n.t("voice.waiting")).foregroundStyle(.secondary).lineLimit(1)
+                Text(voice.engine.map { L10n.f("voice.engine", $0) } ?? L10n.t("voice.waiting")).foregroundStyle(Theme.secondary).lineLimit(1)
                     .help(voice.skipped.joined(separator: "\n"))
             case .starting: ProgressView().controlSize(.small).accessibilityLabel(L10n.t("voice.starting"))
             case .failed(let m): StatusLine(.error, m).lineLimit(1)
@@ -394,7 +394,7 @@ struct SupportCard: View {
             if let sg = session.state.suggestion {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(L10n.t("voice.suggestion"), systemImage: "arrow.right.circle").font(.headline)
-                    if !sg.reason.isEmpty { Text(sg.reason).foregroundStyle(.secondary) }
+                    if !sg.reason.isEmpty { Text(sg.reason).foregroundStyle(Theme.secondary) }
                     HStack {
                         Button(L10n.t("voice.confirm")) { PresentationController.shared.tap(.confirm) }.keyboardShortcut(.defaultAction)
                         Button(L10n.t("voice.dismiss")) { PresentationController.shared.tap(.dismiss) }
@@ -414,7 +414,7 @@ struct SupportCard: View {
             if !session.state.answer.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
                     Label(session.state.answer, systemImage: "text.bubble")
-                    Text(L10n.t("voice.answerNote")).font(.caption).foregroundStyle(.secondary)
+                    Text(L10n.t("voice.answerNote")).font(.caption).foregroundStyle(Theme.secondary)
                 }
             }
             // The insight on the stage, drawn as its kind is (a quote in italics, a statement in bold) and named; Insight
@@ -426,7 +426,7 @@ struct SupportCard: View {
                     Label { Text(line).italic(kind == .quote).fontWeight(kind == .statement ? .bold : nil) } icon: { Image(systemName: "quote.bubble") }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(L10n.f("voice.insightLine", L10n.t("insightKind.\(kind.rawValue)"), line))
-                    Text(L10n.t("insightKind.\(kind.rawValue)")).font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                    Text(L10n.t("insightKind.\(kind.rawValue)")).font(.caption).foregroundStyle(Theme.secondary).accessibilityHidden(true)
                     Button(L10n.t("voice.clearInsight")) { PresentationController.shared.tap(.clearInsight) }
                 }
                 let why = session.state.analyzing ? L10n.t("voice.analyzing") : voice.insightNowUnavailable
@@ -435,7 +435,7 @@ struct SupportCard: View {
                     .help(why ?? L10n.t("voice.insightNowHelp"))
             }
             if let last = session.state.transcripts.last {
-                Text(L10n.f(last.source == .text ? "voice.heardTyped" : "voice.heard", last.text)).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                Text(L10n.f(last.source == .text ? "voice.heardTyped" : "voice.heard", last.text)).font(.caption).foregroundStyle(Theme.secondary).lineLimit(3)
             }
         }
         .textSelection(.enabled)

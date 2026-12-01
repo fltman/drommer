@@ -86,10 +86,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         w.titlebarAppearsTransparent = true
         w.isReleasedWhenClosed = false
         w.hidesOnDeactivate = false
-        w.contentView = NSHostingView(rootView: ContinueQuestion(title: title, text: text, warning: style == .warning,
-                                                                 buttons: buttons.map { L10n.t($0) }) { [weak self] i in
+        w.contentView = hostingView(ContinueQuestion(title: title, text: text, warning: style == .warning,
+                                                    buttons: buttons.map { L10n.t($0) }) { [weak self] i in
             self?.continueAnswered(i)
-        })
+        }, .system)
         w.setContentSize(w.contentView!.fittingSize)
         w.center()
         w.makeKeyAndOrderFront(nil)
@@ -182,7 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         w.host(ImportView(source: source) { [weak self, weak w] entry in
             w?.close()
             self?.importTalk(entry, from: source)
-        })
+        }, .system)
         w.contentMinSize = NSSize(width: 440, height: 320)
         w.center()
         w.makeKeyAndOrderFront(nil)
@@ -267,16 +267,17 @@ struct ImportView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.t("import.explain")).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("import.explain")).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             List(source.entries, selection: $selection) { e in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(e.title)
-                    Text(L10n.f(e.edited ? "import.rowEdited" : "import.row", L10n.count("count.slides", e.slides), L10n.count("count.subslides", e.subslides))).font(.caption).foregroundStyle(.secondary)
+                    Text(L10n.f(e.edited ? "import.rowEdited" : "import.row", L10n.count("count.slides", e.slides), L10n.count("count.subslides", e.subslides))).font(.caption).foregroundStyle(Theme.secondary)
                 }
                 .accessibilityElement(children: .combine)
                 .tag(e.id)
+                .chosenRow(selection == e.id)
             }
-            .overlay { if source.entries.isEmpty { Text(L10n.t("import.none")).foregroundStyle(.secondary) } }
+            .overlay { if source.entries.isEmpty { Text(L10n.t("import.none")).foregroundStyle(Theme.secondary) } }
             HStack {
                 Spacer()
                 Button(L10n.t("import.import")) {
@@ -309,7 +310,7 @@ private struct ContinueQuestion: View {
                         .accessibilityLabel(warning ? L10n.f("continue.warningTitle", title) : title)
                         .accessibilityAddTraits(.isHeader)
                         .labelStyle(.titleAndIcon)
-                    Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(text).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
             HStack {

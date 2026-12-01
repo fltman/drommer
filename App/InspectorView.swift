@@ -151,7 +151,7 @@ struct InspectorView: View {
             }
             switch content.media {
             case .image(let a):
-                LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)
+                LabeledContent(L10n.t("inspector.file")) { Text(verbatim: talk.asset(a)?.name ?? a).foregroundStyle(Theme.secondary) }
                 // One row when the three fit at their full width, else two, else one each: never a cut-off title
                 // (Anders 2026-11-28: "Choose Im…", "Generate I…", "Describe w…" in the 340-point inspector).
                 let choose = Button(L10n.t("inspector.chooseImage")) { document.chooseMedia(for: id, films: false) }.fixedSize()
@@ -165,7 +165,7 @@ struct InspectorView: View {
                 Button(L10n.t("cmd.media.editInGlimmer")) { LinkedEdits.shared.edit(document, slide: id, in: "glimmer") }
                 Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
             case .video(let a, let autoplay, let startLabel):
-                LabeledContent(L10n.t("inspector.file"), value: talk.asset(a)?.name ?? a)
+                LabeledContent(L10n.t("inspector.file")) { Text(verbatim: talk.asset(a)?.name ?? a).foregroundStyle(Theme.secondary) }
                 Button(L10n.t("inspector.chooseFilm")) { document.chooseMedia(for: id, films: true) }
                 Toggle(L10n.t("inspector.autoplay"), isOn: Binding(get: { autoplay }, set: { v in
                     document.update(id, "undo.autoplay") { $0.media = .some(.video(asset: a, autoplay: v, startLabel: startLabel)) }
@@ -192,14 +192,14 @@ struct InspectorView: View {
             case .poll(let q, let options):
                 CommitField(label: L10n.t("inspector.question"), value: q) { v in setPoll(v, options) }
                 CommitLines(label: L10n.t("inspector.options"), value: options) { v in setPoll(q, v) }
-                Text(L10n.t("inspector.pollRules")).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.t("inspector.pollRules")).font(.caption).foregroundStyle(Theme.secondary)
             case nil:
-                Text(L10n.t("inspector.noMedia")).foregroundStyle(.secondary)
+                Text(L10n.t("inspector.noMedia")).foregroundStyle(Theme.secondary)
                 Button(L10n.t("ai.generateImage")) { generate(hasImage: false) }.help(L10n.t("ai.generateHelp"))
             }
         }
         Section(header: SmallCaps(L10n.t("inspector.backgroundFilm"))) {
-            LabeledContent(L10n.t("inspector.file"), value: content.backgroundFilm.flatMap { talk.asset($0)?.name } ?? L10n.t("inspector.none"))
+            LabeledContent(L10n.t("inspector.file")) { Text(verbatim: content.backgroundFilm.flatMap { talk.asset($0)?.name } ?? L10n.t("inspector.none")).foregroundStyle(Theme.secondary) }
             if let film = content.backgroundFilm { FilmFlashNote(document: document, asset: film) }
             HStack {
                 Button(L10n.t("inspector.chooseFilm")) { document.chooseMedia(for: id, films: true, asBackground: true) }
@@ -244,7 +244,7 @@ struct InspectorView: View {
 
     @ViewBuilder var notesSection: some View {
         Section {
-            Text(L10n.t("inspector.private")).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.t("inspector.private")).font(.caption).foregroundStyle(Theme.secondary)
             CommitLines(label: L10n.t("inspector.notes"), value: content.notes) { v in document.update(id, "undo.notes") { $0.notes = v } }
             CommitField(label: L10n.t("inspector.question"), value: content.question) { v in document.update(id, "undo.question") { $0.question = v } }
             CommitField(label: L10n.t("inspector.cue"), value: content.cue) { v in document.update(id, "undo.cue") { $0.cue = v } }
@@ -271,7 +271,7 @@ struct InspectorView: View {
             Picker(L10n.t("inspector.version"), selection: Binding(get: { lang }, set: { language = $0 })) {
                 ForEach(others, id: \.self) { Text(L10n.t("language.\($0)")).tag($0) }
             }
-            Text(L10n.f("inspector.versionHelp", L10n.t("language.\(talk.settings.language)"))).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.f("inspector.versionHelp", L10n.t("language.\(talk.settings.language)"))).font(.caption).foregroundStyle(Theme.secondary)
             Button(L10n.t("ai.translate")) { document.translate(id, to: lang) }.help(L10n.t("ai.translateHelp"))
             CommitField(label: L10n.t("inspector.title"), value: t.title ?? "", prompt: content.title) { v in
                 document.updateTranslation(id, language: lang) { $0.title = v.isEmpty ? nil : v }

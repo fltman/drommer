@@ -12,12 +12,25 @@
 # The microphone and Listen are never touched. In the guest copy, about three minutes per language:
 #   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
 #   UI_LANG=sv ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
+#
+# The contrast run (2026-12-01): CONTRAST=aqua or CONTRAST=darkAqua also measures every text in every state as drawn
+# (scripts/axcontrast.swift: the app's own windows pictured, WCAG 2.1 ratios), with the test app alone in that
+# appearance (-DrommerTestAppearance; the Mac's own setting is never touched). The stage is the talk's own design and
+# is left out. Run both:
+# The same run gives the test app a purple system accent of its own (-AppleAccentColor 5, the argument domain; the Mac's
+# setting is never touched) and fails where that purple shows: Drömmer's accent holds whatever the user chose (Anders,
+# 2026-12-01). The windows measured go onto a contact sheet, $OUT/contact-sheet.png.
+#   CONTRAST=aqua ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
+#   CONTRAST=darkAqua ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
 LANG_="${UI_LANG:-en}"
-OUT="$PWD/build/e2e-a11y-$LANG_"
+CONTRAST="${CONTRAST:-}"
+[[ -z "$CONTRAST" || "$CONTRAST" == aqua || "$CONTRAST" == darkAqua ]] || { echo "CONTRAST is aqua or darkAqua" >&2; exit 2; }
+OUT="$PWD/build/e2e-a11y-$LANG_${CONTRAST:+-$CONTRAST}"
 source scripts/e2e-common.zsh
 [[ -x "$BIN/axtitles" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/axtitles)" >&2; exit 1; }
+[[ -z "$CONTRAST" || -x "$BIN/axcontrast" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/axcontrast)" >&2; exit 1; }
 AUDIT="$TOOLS/axaudit/axaudit"
 [[ -x "$AUDIT" ]] || { echo "no axaudit at $AUDIT (the-apps/tools/axaudit/build.sh)" >&2; exit 1; }
 cleanguest() { stopapp; sleep 1; scripts/guest-clean.sh >/dev/null 2>&1 || true; }
@@ -39,6 +52,20 @@ state() {
   "$BIN/axtitles" "$PID" >> "$TITLES" 2>/dev/null
   if (( code == 0 )); then ok "$1 ($(tail -1 "$file"))"
   else bad "$1:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$file" | sed 's/^/    /'; fi
+  [[ -n "$CONTRAST" ]] && contrast "$1"
+}
+# contrast <name>: every text of every window but the stage, measured as drawn in this appearance; the window measured
+# goes onto the run's contact sheet ($OUT/contact-sheet.png).
+SHEET=()
+contrast() {
+  local said
+  front
+  local code=0 pic
+  said=$("$BIN/axcontrast" --pid "$PID" --out "$OUT" --prefix "contrast-$(printf '%02d' $n)-" --skip-window "${$(tx stage.windowTitle)%%\%@}" --foreign 953d96 2>&1) || code=$?
+  pic=$(echo "$said" | sed -n 's/^PICTURE //p')
+  [[ -n "$pic" ]] && SHEET+=("$1=$pic")
+  if (( code == 0 )); then ok "contrast, $1: ${said##*$'\n'}"
+  else bad "contrast, $1: ${said##*$'\n'}"; echo "$said" | grep -E '^(BELOW|FOREIGN)' | sed 's/^/    /'; fi
 }
 dbg() { post /api/v1/debug/$1 '{"document": "'$D'"}'; }
 # slide_menu_back <after what>: once a sheet is gone, the talk's Slide › Save Slide to Library (a slide is chosen)
@@ -58,7 +85,10 @@ NOWHERE="http://127.0.0.1:$(closed_port)"
 idle
 magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' "$OUT/sky.png"
 magick -size 1600x900 gradient:'#3a1a0b'-'#ffb35b' "$OUT/dawn.png"
-launch -DrommerTestPaidStub YES -DrommerTestChatStub YES -RelayOrigin "$NOWHERE" -DrommerTestSMSBridge "$NOWHERE/fetch"
+# The contrast run's app also has a purple system accent of its own (the argument domain: the Mac's setting is never
+# touched), and axcontrast fails on that purple wherever it shows: Drömmer's accent must hold whatever the user chose.
+LOOK=(); [[ -n "$CONTRAST" ]] && LOOK=(-DrommerTestAppearance "$CONTRAST" -AppleAccentColor 5 -AppleHighlightColor "0.968627 0.831373 1.000000 Purple")
+launch -DrommerTestPaidStub YES -DrommerTestChatStub YES -RelayOrigin "$NOWHERE" -DrommerTestSMSBridge "$NOWHERE/fetch" "${LOOK[@]}"
 findport || { echo "no agent API" >&2; exit 1; }
 D=$(post /api/v1/documents '{"name": "Invented Accessibility Talk"}' | j 'd["document"]["id"]')
 A=$(curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$OUT/sky.png" "$BASE/api/v1/documents/$D/media?name=sky.png" | j 'd["asset"]["id"]')
@@ -155,7 +185,7 @@ press "$(tx common.done)" >/dev/null; sleep 0.6
 # Continue the Talk: quitting mid-talk keeps the journal, and the next start asks. Start Over clears it again.
 quitapp >/dev/null
 kill -0 "$PID" 2>/dev/null && { bad "the app didn't quit mid-talk"; exit 1; }
-launch -DrommerTestPaidStub YES -DrommerTestChatStub YES -RelayOrigin "$NOWHERE" -DrommerTestSMSBridge "$NOWHERE/fetch"
+launch -DrommerTestPaidStub YES -DrommerTestChatStub YES -RelayOrigin "$NOWHERE" -DrommerTestSMSBridge "$NOWHERE/fetch" "${LOOK[@]}"
 sleep 3
 state "the Continue the Talk question" 0.5
 press "$(tx continue.startOver)" >/dev/null || bad "Start Over couldn't be pressed"
@@ -168,4 +198,5 @@ fi
 quitapp >/dev/null
 cleanguest; echo "drömmer guest cleaned"
 echo "Language: $LANG_. Each state's full read: $OUT."
+(( ${#SHEET} )) && "$BIN/contactsheet" --out "$OUT/contact-sheet.png" --columns 4 "${SHEET[@]}" >/dev/null && echo "contact sheet: $OUT/contact-sheet.png"
 if (( fails == 0 )); then echo "e2e-a11y: all passed"; else echo "e2e-a11y: $fails check(s) failed"; exit 1; fi

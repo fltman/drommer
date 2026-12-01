@@ -73,6 +73,12 @@ the GUI lock. Numbers are from the Debug build unless said.
   not later; the worst gap in the first 0.8 s 106–201 (median 119) against 74–148 ms (median 81). Still in Present's
   path: the stage's own hosting (12–16 ms) and the check sheet's close a second later (264 ms, above), where nothing
   on the stage moves. The A/B stays as Debug switches (`presenter-same-turn`, `presenter-after-commit`).
+- The session journal on every Next (2026-12-01, looked at again): the whole talk (~390 KB of JSON for the 250-slide
+  talk) is encoded and written atomically on the main thread at each change. e2e-perf measured it at 3.4–3.5 ms a
+  step (40 Nexts, worst 5 ms), against 7.6 ms for decoding the next picture. Left as it is: it can't be seen, and a
+  write on another queue would have to be ordered against the journal's removal at Stop (a late write would bring back
+  a Continue question for a talk that ended), which costs more than it saves. If the talk ever grows the write past a
+  frame, the talk can be written once at Present and only the state at each step.
 
 ## Open
 

@@ -37,4 +37,17 @@ struct ThemeTests {
             #expect(Contrast.ratio(c, 0xFFFFFF) >= 4.5 && Contrast.ratio(c, 0xECECEC) >= 4.5)
         }
     }
+
+    /// A chosen row in a light list (2026-12-01: Drömmer draws its own, the system's would be the user's accent).
+    @Test func aChosenRowOnALightSurfaceKeepsItsTextReadable() {
+        let chosen = Contrast.blend(T.accentFill, over: 0xFFFFFF, alpha: T.chosenRowAlphaLight)
+        #expect(Contrast.ratio(T.secondaryLight, chosen) >= 4.5 && Contrast.ratio(0x000000, chosen) >= 4.5)
+    }
+
+    /// Secondary text on the light surfaces (2026-12-01): macOS's own grey, as the contrast pass measured it on the
+    /// sheets' white, falls short; Drömmer's own passes on white, Settings' #F8F8F8 and the window grey #ECECEC.
+    @Test func secondaryTextPassesOnLightSurfacesWhereTheSystemsGreyDidNot() {
+        #expect(Contrast.ratio(0x878787, 0xFEFEFE) < 4.5)
+        for surface: UInt32 in [0xFFFFFF, 0xF8F8F8, 0xECECEC] { #expect(Contrast.ratio(T.secondaryLight, surface) >= 4.5) }
+    }
 }

@@ -26,14 +26,14 @@ struct AgentSplashView: View {
                     Text(verbatim: MainMenu.appName).font(.largeTitle.bold())
                         .shadow(color: SplashTheme.neon.opacity(0.6), radius: 10)
                         .accessibilityAddTraits(.isHeader)
-                    Text(L10n.t("splash.tagline")).foregroundStyle(.secondary)
+                    Text(L10n.t("splash.tagline")).foregroundStyle(Theme.secondary)
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.t("splash.heading")).font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Text(L10n.t("splash.text"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // A job Drömmer is waiting on in a sibling (Jämmer transcribing a film), with Stop.
                 if captions.working != nil {
@@ -43,7 +43,7 @@ struct AgentSplashView: View {
                         Button { captions.stop() } label: { Image(systemName: "stop.circle.fill") }
                             .buttonStyle(.plain)
                             .hoverHighlight()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondary)
                             .help(L10n.t("splash.stopJob"))
                             .accessibilityLabel(L10n.t("splash.stopJob"))
                     }
@@ -84,7 +84,7 @@ struct AgentSplashView: View {
                 } else if server.failed {
                     StatusLine(.error, L10n.t("agents.failed"))
                 } else {
-                    HStack { ProgressView().controlSize(.small); Text(L10n.t("agents.starting")).foregroundStyle(.secondary) }
+                    HStack { ProgressView().controlSize(.small); Text(L10n.t("agents.starting")).foregroundStyle(Theme.secondary) }
                         .accessibilityElement(children: .combine)
                 }
             }
@@ -240,7 +240,7 @@ enum AgentSplash {
         w.isReleasedWhenClosed = false
         w.hidesOnDeactivate = false
         w.onCancel = { AgentSplash.close() }
-        w.contentView = NSHostingView(rootView: AgentSplashView { AgentSplash.close() })
+        w.contentView = hostingView(AgentSplashView { AgentSplash.close() }, .dark)
         w.setContentSize(w.contentView!.fittingSize)
         w.center()
         w.makeKeyAndOrderFront(nil)

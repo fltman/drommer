@@ -47,7 +47,7 @@ struct GeneratedPicturesView: View {
         let generated = talk.assets.filter { $0.paid == true }
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.t("generated.title")).font(.title3.bold()).accessibilityAddTraits(.isHeader)
-            Text(L10n.t("generated.explain")).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("generated.explain")).font(.callout).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                     ForEach(generated) { asset in
@@ -57,7 +57,7 @@ struct GeneratedPicturesView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 6))
                                     .accessibilityLabel(asset.aiDescription ?? asset.name)
                             }
-                            Text(L10n.t(used.contains(asset.id) ? "generated.used" : "generated.unused")).font(.caption).foregroundStyle(.secondary)
+                            Text(L10n.t(used.contains(asset.id) ? "generated.used" : "generated.unused")).font(.caption).foregroundStyle(Theme.secondary)
                             Button(L10n.t("generated.use")) {
                                 document.update(slide, "undo.media") { $0.media = .some(.image(asset: asset.id)) }
                             }

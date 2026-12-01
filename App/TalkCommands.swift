@@ -176,7 +176,7 @@ extension TalkDocument {
             if let sheet { window?.endSheet(sheet) }
         }
         sheet.onEscape = close
-        sheet.contentViewController = NSHostingController(rootView: make(close))
+        sheet.contentViewController = hostingController(make(close), .system)
         window.beginSheet(sheet)
     }
 }

@@ -268,7 +268,10 @@ struct SlideScene: View {
                 Text(question).font(.system(size: 64 * scale, weight: .semibold))
                 ForEach(Array(options.enumerated()), id: \.offset) { i, o in
                     HStack(spacing: 24 * scale) {
-                        Text(String(UnicodeScalar(UInt8(65 + i)))).font(.system(size: 44 * scale, weight: .bold)).foregroundStyle(StageView.accent)
+                        // The lifted accent, as the insight's emphasis: Nattblå itself gave 2.75 : 1 on the ocean background
+                        // (the contrast run, 2026-12-01); with the title's shadow, readable on every background.
+                        Text(String(UnicodeScalar(UInt8(65 + i)))).font(.system(size: 44 * scale, weight: .bold)).foregroundStyle(StageView.insightEmphasis)
+                            .shadow(color: .black.opacity(0.6), radius: 44 * scale * 0.15)
                         Text(o).font(.system(size: 48 * scale))
                     }
                 }

@@ -105,8 +105,8 @@ struct PhoneView: View {
                 Image(nsImage: qr).interpolation(.none).resizable().frame(width: 220, height: 220)
                     .padding(10).background(RoundedRectangle(cornerRadius: 10).fill(.white))
                     .accessibilityLabel(L10n.t("phone.qr"))
-                Text(L10n.f("phone.connected", phone.status.phones)).foregroundStyle(.secondary)
-                Text(L10n.t("phone.privateLink")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(L10n.f("phone.connected", phone.status.phones)).foregroundStyle(Theme.secondary)
+                Text(L10n.t("phone.privateLink")).font(.caption).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 360)
                 HStack {
                     Button(L10n.t(copied ? "splash.copied" : "phone.copyLink")) {
@@ -117,7 +117,7 @@ struct PhoneView: View {
                     Button(L10n.t("phone.newCode")) { phone.connect() }.help(L10n.t("phone.newCodeHelp"))
                 }
             } else if phone.pairing {
-                ProgressView(); Text(L10n.t("phone.pairing")).foregroundStyle(.secondary)
+                ProgressView(); Text(L10n.t("phone.pairing")).foregroundStyle(Theme.secondary)
             } else if let e = phone.error {
                 StatusLine(.error, e)
                 Button(L10n.t("phone.tryAgain")) { phone.connect() }
@@ -153,7 +153,7 @@ struct PhoneTab: View {
                     SecureField(L10n.t("phone.secret"), text: $secret).onSubmit { saveSecret() }
                     Button(L10n.t("settings.saveKey")) { saveSecret() }.disabled(secret.count < 32)
                 }
-                Text(L10n.t("phone.relayHelp")).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.t("phone.relayHelp")).font(.caption).foregroundStyle(Theme.secondary)
             }
             SMSSettings()
         }
@@ -309,8 +309,8 @@ struct PollControls: View {
                 }
                 Button(L10n.t(r.revealed ? "poll.hideResult" : "poll.showResult")) { polls.perform(r.revealed ? .hide : .reveal) }
                 Button(L10n.t("poll.reset")) { polls.perform(.reset) }.help(L10n.t("poll.resetHelp"))
-                if !polls.status.code.isEmpty { Text(polls.status.code).font(.body.monospacedDigit()).foregroundStyle(.secondary).speechSpellsOutCharacters() }
-                if let e = polls.error { Text(e).foregroundStyle(.secondary).lineLimit(1) }
+                if !polls.status.code.isEmpty { Text(polls.status.code).font(.body.monospacedDigit()).foregroundStyle(Theme.secondary).speechSpellsOutCharacters() }
+                if let e = polls.error { Text(e).foregroundStyle(Theme.secondary).lineLimit(1) }
             }
         }
     }
@@ -433,7 +433,7 @@ struct SMSControls: View {
                 .help(L10n.t("sms.toggleHelp"))
                 .accessibilityIdentifier("smsToggle")
                 if sms.view.enabled {
-                    Text(sms.statusText).foregroundStyle(.secondary).lineLimit(1)
+                    Text(sms.statusText).foregroundStyle(Theme.secondary).lineLimit(1)
                     if sms.view.card != nil { Button(L10n.t("sms.skip")) { sms.skip() } }
                 }
             }
@@ -457,7 +457,7 @@ struct SMSSettings: View {
             }
             TextField(L10n.t("sms.phone"), text: $phone).onSubmit { UserDefaults.standard.set(phone, forKey: SMSController.phoneKey) }
                 .onChange(of: phone) { UserDefaults.standard.set(phone, forKey: SMSController.phoneKey) }
-            Text(L10n.t("sms.help")).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.t("sms.help")).font(.caption).foregroundStyle(Theme.secondary)
         }
     }
 

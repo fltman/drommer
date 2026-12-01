@@ -43,6 +43,9 @@ fi
 # guest frontmost (safemenu, axpress).
 GO_GRACE_UNTIL=$(( $(date +%s) + 15 ))
 idle() {
+  # A locked screen (2026-12-01: the dark contrast run started idle, the Mac locked, and every press was refused until
+  # the GUI lock's 5400 s ran out): loginwindow is in front and nothing of the app's can be pressed or pictured.
+  if ioreg -n Root -d1 | grep -q '"IOConsoleLocked" = Yes'; then echo "The screen is locked; stopping here." >&2; exit 75; fi
   if [[ -n "${DROMMER_E2E_ANDERS_SAID_GO:-}" ]]; then
     local i; i=$("$TOOLS/user-idle.sh" 2>/dev/null) || i=0
     if (( ${i:-0} < 5 && $(date +%s) > GO_GRACE_UNTIL )); then echo "Anders is using the Mac again; stopping here." >&2; exit 75; fi

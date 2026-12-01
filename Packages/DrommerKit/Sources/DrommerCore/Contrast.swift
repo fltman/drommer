@@ -41,6 +41,9 @@ public enum ThemeColors {
     public static let accentFill: UInt32 = 0x3D6BE0
     /// A chosen row: Nattblå at this strength over `panel` keeps `muted` text at 4.9 : 1 (28 % gave 4.1).
     public static let chosenRowAlpha = 0.18
+    /// A chosen row on the light surfaces (a sheet's list): the fill at this strength over white keeps the secondary
+    /// text at 4.5 : 1 or more and black text far above.
+    public static let chosenRowAlphaLight = 0.16
     public static let error: UInt32 = 0xFF6B6B
     public static let warning: UInt32 = 0xFFB340
     public static let success: UInt32 = 0x4CD787
@@ -49,5 +52,7 @@ public enum ThemeColors {
     public static let errorLight: UInt32 = 0xC22A26
     public static let warningLight: UInt32 = 0x9A5600
     public static let noticeLight: UInt32 = 0x5F636F
+    /// Secondary text on the light surfaces (Settings, sheets, alerts), in place of macOS's own grey (3.4 : 1 measured).
+    public static let secondaryLight: UInt32 = 0x5F636F
     public static let successLight: UInt32 = 0x1A733D
 }

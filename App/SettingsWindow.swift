@@ -19,7 +19,7 @@ enum SettingsWindow {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 460), styleMask: [.titled, .closable], backing: .buffered, defer: false)
             w.title = L10n.t("settings.windowTitle")
             w.isReleasedWhenClosed = false
-            w.contentViewController = NSHostingController(rootView: SettingsView())
+            w.contentViewController = hostingController(SettingsView(), .system)
             w.center()
             window = w
         }
@@ -64,7 +64,7 @@ struct ServicesTab: View {
                 ModelField(title: L10n.t("settings.model"), provider: p, read: AIChoice.textModelID, write: AIChoice.setTextModel).id("text-\(p.id)")
                 ModelField(title: L10n.t("settings.chatModel"), provider: p, read: AIChoice.chatModelID, write: AIChoice.setChatModel).id("chat-\(p.id)")
                 if !AIWatch.shared.ready(p) {
-                    Label(L10n.f("settings.needsKeyBelow", p.name), systemImage: "key").font(.caption).foregroundStyle(.secondary)
+                    Label(L10n.f("settings.needsKeyBelow", p.name), systemImage: "key").font(.caption).foregroundStyle(Theme.secondary)
                 }
             }
             Section(L10n.t("settings.imageService")) {
@@ -73,9 +73,9 @@ struct ServicesTab: View {
                 }
                 let ip = Provider.named(imageID) ?? .openRouter
                 ModelField(title: L10n.t("settings.imageModel"), provider: ip, read: AIChoice.imageModelID, write: AIChoice.setImageModel, listable: false).id("image-\(ip.id)")
-                Text(L10n.t("settings.imageHelp")).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.t("settings.imageHelp")).font(.caption).foregroundStyle(Theme.secondary)
                 if !AIWatch.shared.ready(ip) {
-                    Label(L10n.f("settings.needsKeyBelow", ip.name), systemImage: "key").font(.caption).foregroundStyle(.secondary)
+                    Label(L10n.f("settings.needsKeyBelow", ip.name), systemImage: "key").font(.caption).foregroundStyle(Theme.secondary)
                 }
             }
             ForEach(Provider.all) { ProviderSection(provider: $0) }
@@ -164,10 +164,10 @@ struct ProviderSection: View {
                 if let problem { StatusLine(.error, problem).font(.caption) }
             }
             if !p.triedWithRealCall {
-                Label(L10n.t("settings.notTried"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+                Label(L10n.t("settings.notTried"), systemImage: "info.circle").font(.caption).foregroundStyle(Theme.secondary)
             }
-            Text(L10n.t(p.termsKey)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Text(L10n.t("settings.ownKey")).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.t(p.termsKey)).font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("settings.ownKey")).font(.caption).foregroundStyle(Theme.secondary)
             HStack {
                 Link(L10n.t("settings.getKey"), destination: URL(string: p.keysURL)!)
                 Link(L10n.t("settings.terms"), destination: URL(string: p.termsURL)!)
@@ -199,17 +199,17 @@ struct MaterialTab: View {
     var body: some View {
         Form {
             Section(L10n.t("settings.archive")) {
-                LabeledContent(L10n.t("settings.archiveFolder"), value: folder ?? L10n.t("inspector.none"))
+                LabeledContent(L10n.t("settings.archiveFolder")) { Text(verbatim: folder ?? L10n.t("inspector.none")).foregroundStyle(Theme.secondary) }
                 HStack {
                     Button(L10n.t("settings.archiveChoose")) { ArchiveAccess.choose(); folder = ArchiveAccess.folder?.path }
                     if folder != nil { Button(L10n.t("settings.archiveForget")) { ArchiveAccess.forget(); folder = nil } }
                 }
-                Text(L10n.t("settings.archiveHelp")).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.t("settings.archiveHelp")).font(.caption).foregroundStyle(Theme.secondary)
             }
             Section(L10n.t("settings.paid")) {
                 Toggle(L10n.f("settings.paidImage", AIChoice.imageProvider.name), isOn: Binding(get: { image }, set: { image = $0; PaidAsk.set("\(AIChoice.imageProvider.id)-image", $0) }))
                 Toggle(L10n.f("settings.paidVision", AIChoice.textProvider.name), isOn: Binding(get: { vision }, set: { vision = $0; PaidAsk.set("\(AIChoice.textProvider.id)-vision", $0) }))
-                Text(L10n.t("settings.paidHelp")).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.t("settings.paidHelp")).font(.caption).foregroundStyle(Theme.secondary)
             }
         }
         .formStyle(.grouped)
@@ -226,7 +226,7 @@ struct VoiceTab: View {
     var body: some View {
         Form {
             Section(L10n.t("settings.enginesTitle")) {
-                ForEach(rows, id: \.0) { r in LabeledContent(r.0, value: r.1) }
+                ForEach(rows, id: \.0) { r in LabeledContent(r.0) { Text(verbatim: r.1).foregroundStyle(Theme.secondary) } }
                 // Apple's model is fetched by macOS, only on this click (requirement apple-speech-<language>).
                 ForEach(missing, id: \.code) { m in
                     HStack {
@@ -235,7 +235,7 @@ struct VoiceTab: View {
                     }
                 }
                 if let failed { StatusLine(.error, failed).font(.caption) }
-                Text(L10n.t("settings.enginesHelp")).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.t("settings.enginesHelp")).font(.caption).foregroundStyle(Theme.secondary)
             }
         }
         .formStyle(.grouped)

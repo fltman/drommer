@@ -6,9 +6,9 @@ extension NSWindow {
     /// Hosts a SwiftUI view in a window whose size the window decides, never the content: a view that fills what it
     /// gets (a list, a split view, the stage) has no size of its own, and an NSHostingController would otherwise shrink
     /// the window to almost nothing (found 2026-11-25: the stage in rehearsal mode and the library window).
-    func host<V: View>(_ view: V) {
+    func host<V: View>(_ view: V, _ chrome: Chrome) {
         let frame = self.frame
-        let hosting = CountedHosting(rootView: view)
+        let hosting = CountedHosting(rootView: view.chromeTint(chrome))
         hosting.sizingOptions = []
         contentViewController = hosting
         setFrame(frame, display: false)
@@ -25,6 +25,40 @@ extension NSWindow {
             center()
         }
     }
+}
+
+/// Which of Drömmer's two accents a window's controls are tinted with (2026-12-01, Anders: "a user's system accent must
+/// not change Drömmer's identity colour"). macOS gives an app's own AccentColor only while the system accent is
+/// Multicolor; with any other choice the system's colour wins wherever a window sets none, so every window root sets
+/// one here. scripts/check-colours.py allows SwiftUI hosting nowhere else.
+enum Chrome {
+    /// The always-dark windows: Nattblå (5.7 : 1 on the panel). A control that puts white text on it (a segmented
+    /// control) takes the fill itself, where it is drawn.
+    case dark
+    /// Settings, sheets and questions, which follow the system: the fill (4.9 : 1 on white; white on it 4.8 : 1).
+    case system
+    /// The stage: the talk's own design, untouched.
+    case stage
+}
+
+extension View {
+    @ViewBuilder func chromeTint(_ chrome: Chrome) -> some View {
+        switch chrome {
+        case .dark: tint(Theme.accent)
+        case .system: tint(Theme.accentFill)
+        case .stage: self
+        }
+    }
+}
+
+/// A SwiftUI view as a window's content controller, tinted for its chrome.
+@MainActor func hostingController<V: View>(_ view: V, _ chrome: Chrome) -> NSHostingController<some View> {
+    NSHostingController(rootView: view.chromeTint(chrome))
+}
+
+/// A SwiftUI view as a window's content view, tinted for its chrome.
+@MainActor func hostingView<V: View>(_ view: V, _ chrome: Chrome) -> NSHostingView<some View> {
+    NSHostingView(rootView: view.chromeTint(chrome))
 }
 
 /// A hosting controller counted in LiveObjects ("hosting"), so a run sees whether closed windows' views stay alive.

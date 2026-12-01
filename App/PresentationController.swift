@@ -441,9 +441,9 @@ final class PresentationController {
         guard let window = presenterWindow, window.attachedSheet == nil else { return }
         let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
         sheet.followsSystemAppearance()
-        sheet.contentViewController = NSHostingController(rootView: PhoneView { [weak window, weak sheet] in
+        sheet.contentViewController = hostingController(PhoneView { [weak window, weak sheet] in
             if let sheet { window?.endSheet(sheet) }
-        })
+        }, .system)
         window.makeKeyAndOrderFront(nil)
         window.beginSheet(sheet)
     }
@@ -477,7 +477,7 @@ final class PresentationController {
         }
         // The stage has no size of its own (it fills what it gets); the window decides, never the content.
         // (present.windows.* split the step for PERFORMANCE-NOTES' open item, the first frame at Present.)
-        StepTimings.shared.measure("present.windows.stageHost") { w.host(StageWindowView()) }
+        StepTimings.shared.measure("present.windows.stageHost") { w.host(StageWindowView(), .stage) }
         w.isReleasedWhenClosed = false
         w.backgroundColor = .black
         StepTimings.shared.measure("present.windows.stageShow") { w.orderFront(nil) }
@@ -520,7 +520,7 @@ final class PresentationController {
         p.toolbar = NSToolbar(identifier: "Presenter")
         p.title = L10n.f("presenter.windowTitle", documentName)
         p.darkChrome()   // the presenter follows the theme; the stage keeps the talk's own design
-        StepTimings.shared.measure("present.windows.presenterHost") { p.host(PresenterView()) }
+        StepTimings.shared.measure("present.windows.presenterHost") { p.host(PresenterView(), .dark) }
         p.isReleasedWhenClosed = false
         StepTimings.shared.measure("present.windows.presenterFrame") {
             p.restoreFrame("PresenterWindow", minimum: NSSize(width: 900, height: 600), otherwise: NSSize(width: 1100, height: 720))

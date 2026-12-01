@@ -27,6 +27,15 @@ enum Theme {
     /// A field's outline: 3 : 1 against `panel`, where `edge` gives 1.3 : 1.
     static let fieldEdge = color(ThemeColors.muted).opacity(0.6)
     static let backgroundNS = nsColor(ThemeColors.background)
+    /// Secondary text, in place of SwiftUI's `.secondary` (2026-12-01, the contrast pass): in light, macOS's own
+    /// secondary grey measured #878787 on the sheets' and Settings' near-white, 3.4 : 1, under WCAG's 4.5; here the
+    /// series' light grey (6.2 : 1 on white). In dark, the system's secondary label, which passes (the dark run).
+    static let secondary = Color(nsColor: NSColor(name: "drommer.secondary") { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? .secondaryLabelColor
+            : NSColor(srgbRed: CGFloat(ThemeColors.secondaryLight >> 16 & 0xff) / 255, green: CGFloat(ThemeColors.secondaryLight >> 8 & 0xff) / 255,
+                      blue: CGFloat(ThemeColors.secondaryLight & 0xff) / 255, alpha: 1)
+    })
 }
 
 extension NSWindow {

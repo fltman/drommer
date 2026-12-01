@@ -22,11 +22,11 @@ enum CommandPalette {
         p.darkChrome()
         p.isReleasedWhenClosed = false
         p.isMovableByWindowBackground = true
-        p.contentViewController = NSHostingController(rootView: PaletteView(entries: items.map(\.entry)) { id in
+        p.contentViewController = hostingController(PaletteView(entries: items.map(\.entry)) { id in
             run(items.first { $0.entry.id == id }?.item)
         } close: {
             panel?.close()
-        })
+        }, .dark)
         if let frame = host?.frame {
             p.setFrameTopLeftPoint(NSPoint(x: frame.midX - 280, y: frame.maxY - 90))
         } else {
@@ -121,7 +121,7 @@ private struct PaletteView: View {
             Divider()
             let list = rows
             if list.isEmpty {
-                Text(L10n.t("palette.none")).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                Text(L10n.t("palette.none")).foregroundStyle(Theme.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollViewReader { proxy in
                     List(Array(list.enumerated()), id: \.element.id) { i, e in
@@ -145,7 +145,7 @@ private struct PaletteView: View {
                     .onChange(of: chosen) { if list.indices.contains(chosen) { proxy.scrollTo(list[chosen].id) } }
                 }
             }
-            Text(L10n.t("palette.help")).font(.caption).foregroundStyle(.secondary).padding(8)
+            Text(L10n.t("palette.help")).font(.caption).foregroundStyle(Theme.secondary).padding(8)
         }
         .frame(width: 560, height: 380)
         .onAppear { focused = true }
@@ -173,11 +173,11 @@ private struct PaletteRowView: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 1) {
-                Text(entry.title).foregroundStyle(entry.enabled ? .primary : .secondary)
-                Text(entry.reason ?? entry.path).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(entry.title).foregroundStyle(entry.enabled ? .primary : Theme.secondary)
+                Text(entry.reason ?? entry.path).font(.caption).foregroundStyle(Theme.secondary).lineLimit(1)
             }
             Spacer()
-            if let key = entry.shortcut { Text(key).font(.callout.monospaced()).foregroundStyle(.secondary) }
+            if let key = entry.shortcut { Text(key).font(.callout.monospaced()).foregroundStyle(Theme.secondary) }
         }
         .padding(.vertical, 2)
         .padding(.horizontal, 8)

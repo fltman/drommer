@@ -302,6 +302,7 @@ struct SlideList: View {
         let content = ForEach(rows) { row in
             SlideRow(content: row.content, number: row.number, indented: row.parent != nil)
                 .tag(row.id)
+                .chosenRow(model.selected.contains(row.id))
         }
         .onMove(perform: has("move") ? { from, to in document.moveRows(from, to: to, rows: rows) } : nil)
         ScrollViewReader { proxy in
@@ -339,7 +340,7 @@ struct SlideList: View {
         .when(has("drop")) { $0.mediaDrop(document, as: .newSlides) }
         .when(has("overlay")) { $0.overlay {
             if model.talk.slides.isEmpty {
-                Text(L10n.t("studio.listEmpty")).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
+                Text(L10n.t("studio.listEmpty")).foregroundStyle(Theme.secondary).multilineTextAlignment(.center).padding()
             }
         } }
     }
@@ -379,18 +380,18 @@ struct SlideRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(number).font(.caption.monospacedDigit()).foregroundStyle(.secondary).frame(minWidth: 26, alignment: .trailing)
+            Text(number).font(.caption.monospacedDigit()).foregroundStyle(Theme.secondary).frame(minWidth: 26, alignment: .trailing)
             VStack(alignment: .leading, spacing: 1) {
                 Text(content.title.isEmpty ? L10n.t("studio.untitledSlide") : content.title)
-                    .foregroundStyle(content.title.isEmpty ? .secondary : .primary)
+                    .foregroundStyle(content.title.isEmpty ? Theme.secondary : .primary)
                     .lineLimit(1)
                 if !content.enabled {
-                    Text(L10n.t("studio.skipped")).font(.caption).foregroundStyle(.secondary)
+                    Text(L10n.t("studio.skipped")).font(.caption).foregroundStyle(Theme.secondary)
                 }
             }
             Spacer(minLength: 0)
             if let symbol = MediaSymbol.name(content.media) {
-                Image(systemName: symbol).foregroundStyle(.secondary).font(.caption)
+                Image(systemName: symbol).foregroundStyle(Theme.secondary).font(.caption)
                     .accessibilityLabel(MediaSymbol.kindKey(content.media).map(L10n.t) ?? "")
             }
         }
@@ -430,7 +431,7 @@ enum MediaSymbol {
 struct EmptyState: View {
     let text: String
     var body: some View {
-        Text(text).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(40)
+        Text(text).font(.title3).foregroundStyle(Theme.secondary).multilineTextAlignment(.center).padding(40)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

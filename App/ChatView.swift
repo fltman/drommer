@@ -12,13 +12,13 @@ struct ChatView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 10) {
                         if chat.turns.isEmpty {
-                            Text(L10n.t("chat.empty")).foregroundStyle(.secondary).padding(.top, 20)
+                            Text(L10n.t("chat.empty")).foregroundStyle(Theme.secondary).padding(.top, 20)
                         }
                         ForEach(chat.turns) { t in
                             TurnView(turn: t) { chat.applyOffered(t.id) }.id(t.id)
                         }
                         if chat.running {
-                            HStack { ProgressView().controlSize(.small); Text(L10n.t("chat.working")).foregroundStyle(.secondary) }
+                            HStack { ProgressView().controlSize(.small); Text(L10n.t("chat.working")).foregroundStyle(Theme.secondary) }
                         }
                     }
                     .padding(12)
@@ -86,14 +86,14 @@ struct TurnView: View {
                 .background(RoundedRectangle(cornerRadius: 8).fill(turn.role == .user ? Theme.accentFill : Theme.raised))
                 .frame(maxWidth: .infinity, alignment: turn.role == .user ? .trailing : .leading)
             if !turn.done.isEmpty {
-                Text(L10n.f("chat.done", turn.done.joined(separator: ", "))).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.f("chat.done", turn.done.joined(separator: ", "))).font(.caption).foregroundStyle(Theme.secondary)
             }
             if turn.heldBack > 0 {
-                Label(L10n.t("chat.heldBack"), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+                Label(L10n.t("chat.heldBack"), systemImage: "info.circle").font(.caption).foregroundStyle(Theme.secondary)
             }
             if !turn.offered.isEmpty {
                 HStack(spacing: 8) {
-                    Label(L10n.count("chat.stoppedNotApplied", turn.offered.count), systemImage: "pause.circle").font(.caption).foregroundStyle(.secondary)
+                    Label(L10n.count("chat.stoppedNotApplied", turn.offered.count), systemImage: "pause.circle").font(.caption).foregroundStyle(Theme.secondary)
                     Button(L10n.t("chat.applyOffered"), action: apply)
                         .controlSize(.small)
                         .help(L10n.t("chat.applyOfferedHelp"))

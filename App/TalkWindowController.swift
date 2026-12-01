@@ -16,9 +16,9 @@ final class TalkWindowController: NSWindowController, NSMenuItemValidation, NSTo
         // title band can't eat their presses (the comfort lesson), the content up to the top edge.
         window.titlebarAppearsTransparent = true
         window.toolbarStyle = .unifiedCompact
-        let chipsView = NSHostingView(rootView: StudioChips(model: document.model, document: document))
+        let chipsView = hostingView(StudioChips(model: document.model, document: document), .dark)
         chips = chipsView
-        window.host(StudioView(model: document.model, document: document))
+        window.host(StudioView(model: document.model, document: document), .dark)
         // The list, the canvas and the inspector side by side need about 1000 points; at 780 the inspector was cut off
         // on the right (its tabs, the chat's Send; found in the phase 4 test with a frame saved at the old minimum).
         window.restoreFrame("TalkWindow", minimum: NSSize(width: 1000, height: 560), otherwise: NSSize(width: 1180, height: 760))
