@@ -60,6 +60,8 @@ public enum LiveAnalysis {
         Requirements: one short self-contained point of at most 70 characters including spaces, at least 3 words. Longer lines are discarded, so keep only the core. A statement, never a question. You may **emphasise** 1–2 meaningful words. No quotation marks, introductions or labels.
         NEVER describe the delivery, the intention, the transition or the speaker from outside. Phrases like "The speaker indicated…", "The presenter explains…", "This is about…" don't belong on the audience's screen.
         If latest is only an ending, a greeting, a pause, an audience question without an answer, an instruction about the next slide or an unfinished fragment: insight="" and insightEvidence="". Don't make up a point to fill the space. Don't repeat an old point from recent.
+        shownOnThisSlide lists the insights the audience has already seen on this slide. Never repeat them or write one that resembles them; if the latest point is one of them, insight="".
+        insightKind says how the insight relates to the speech: "quote" if it is the speaker's own words verbatim (only when they are already short and strong), "statement" if you reworded the point, "insight" if you distilled it hard.
         insightEvidence is a verbatim excerpt of at least 3 words from latest that directly supports the whole insight. It is only used for checking and never shown to the audience. If you can't give such support, leave both fields empty.
 
         Examples (invented utterances, insight in \(name)):
@@ -79,12 +81,12 @@ public enum LiveAnalysis {
         The speaker may ask to show a slide that isn't in the order, in any language, for example "visa sliden om barnskyddsteamet" or "show me the slide about the rollercoaster".
         Then set slideRequest to the subject in the speaker's own words and advance to false. Otherwise slideRequest is an empty string.
         Only an explicit request to show something counts. Mentioning a subject, saying "next slide", pointing at the slide already shown ("as you see on the slide") or quoting someone else is no request.
-        Answer ONLY JSON: {"insight":"at most 70 characters in \(name) or empty","insightEvidence":"verbatim support from latest or empty","advance":boolean,"reason":"short private reason","coach":"","question":"","answer":"","slideRequest":""}.
+        Answer ONLY JSON: {"insight":"at most 70 characters in \(name) or empty","insightKind":"quote|statement|insight","insightEvidence":"verbatim support from latest or empty","advance":boolean,"reason":"short private reason","coach":"","question":"","answer":"","slideRequest":""}.
         """
     }
 
     /// The user message: the talk's private context, the current and next step, recent and latest speech.
-    public static func userPayload(talk: Talk, current: SlideContent?, next: SlideContent?, recent: [String], latest: String) -> String {
+    public static func userPayload(talk: Talk, current: SlideContent?, next: SlideContent?, recent: [String], latest: String, shown: [String] = []) -> String {
         func context(_ c: SlideContent?) -> Any {
             guard let c else { return NSNull() }
             return ["title": c.title, "accent": c.accent, "notes": String(c.notes.joined(separator: "\n").prefix(7_000)),
@@ -92,13 +94,14 @@ public enum LiveAnalysis {
                     "mediaDescription": c.mediaDescription, "question": c.question, "keywords": c.keywords]
         }
         let obj: [String: Any] = ["presentation": ["title": talk.settings.title, "context": talk.settings.context, "audience": talk.settings.audience, "brief": talk.settings.brief],
-                                  "current": context(current), "nextForNavigationOnly": context(next), "recent": recent.filter { $0 != latest }.suffix(6).map { $0 }, "latest": latest]
+                                  "current": context(current), "nextForNavigationOnly": context(next), "recent": recent.filter { $0 != latest }.suffix(6).map { $0 }, "latest": latest,
+                                  "shownOnThisSlide": shown.suffix(SessionState.shownInsightsKept).map { $0 }]
         return String(decoding: (try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys])) ?? Data(), as: UTF8.self)
     }
 
     /// Reads the model's answer through the filters (presenter-2 `validateAnalysis`), then the hard rules: an explicit
     /// "not yet" never moves, there is no move past the last step, and a library request is never a move or an insight.
-    public static func parse(_ content: String, latest: String, insightLanguage: String, hasNext: Bool) throws(AIError) -> Analysis {
+    public static func parse(_ content: String, latest: String, insightLanguage: String, hasNext: Bool, recent: [String] = []) throws(AIError) -> Analysis {
         let cleaned = content.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: #"^```(?:json)?\s*"#, with: "", options: .regularExpression)
             .replacingOccurrences(of: #"\s*```$"#, with: "", options: .regularExpression)
@@ -110,16 +113,30 @@ public enum LiveAnalysis {
         let request = text("slideRequest", 120)
         let insight = request.isEmpty ? InsightFilter.grounded(text("insight", 200), evidence: text("insightEvidence", 900), latest: latest, language: insightLanguage) : ""
         var a = Analysis(advance: advance && request.isEmpty, reason: text("reason", 180), insight: insight, coach: text("coach", 400),
-                         question: text("question", 250), answer: text("answer", 600), slideRequest: request.isEmpty ? nil : request)
+                         question: text("question", 250), answer: text("answer", 600), slideRequest: request.isEmpty ? nil : request,
+                         insightKind: kind(claimed: text("insightKind", 20), insight: insight, said: recent + [latest]))
         if InsightFilter.isExplicitHold(latest) || !hasNext { a.advance = false }
         return a
     }
 
-    public static func analyze(_ latest: String, talk: Talk, current: SlideContent?, next: SlideContent?, recent: [String], model: TextModel) async throws(AIError) -> Analysis {
+    /// The insight's kind: what the model said if it is one of the three, else derived (verbatim: a quote, otherwise
+    /// a statement); a "quote" whose words aren't in what was said is a statement (the session checks it again).
+    static func kind(claimed: String, insight: String, said: [String]) -> InsightKind {
+        let verbatim = InsightText.isVerbatim(insight, in: said)
+        switch InsightKind(rawValue: claimed.lowercased()) {
+        case .quote?: return verbatim ? .quote : .statement
+        case let k?: return k
+        case nil: return verbatim ? .quote : .statement
+        }
+    }
+
+    /// `shown`: the insights already seen on this slide, which the model is told not to repeat.
+    public static func analyze(_ latest: String, talk: Talk, current: SlideContent?, next: SlideContent?, recent: [String], shown: [String] = [],
+                               model: TextModel) async throws(AIError) -> Analysis {
         let insightLanguage = talk.settings.insightLanguage
         let system = systemPrompt(talkTitle: talk.settings.title, speaker: talk.settings.speaker, insightLanguage: insightLanguage, spokenLanguage: talk.settings.spokenLanguage)
-        let answer = try await model.completeJSON(system: system, user: userPayload(talk: talk, current: current, next: next, recent: recent, latest: latest), maxTokens: 850)
-        return try parse(answer, latest: latest, insightLanguage: insightLanguage, hasNext: next != nil)
+        let answer = try await model.completeJSON(system: system, user: userPayload(talk: talk, current: current, next: next, recent: recent, latest: latest, shown: shown), maxTokens: 850)
+        return try parse(answer, latest: latest, insightLanguage: insightLanguage, hasNext: next != nil, recent: recent)
     }
 }
 

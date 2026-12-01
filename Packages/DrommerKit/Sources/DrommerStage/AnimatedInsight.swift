@@ -1,3 +1,4 @@
+import DrommerSession
 import SwiftUI
 
 /// One word of the live insight; `emphasized` for the one or two words the point leans on (`**…**` from live analysis).
@@ -51,9 +52,11 @@ public enum InsightWords {
 
 /// The live insight on the stage: the words gather from the middle of the line, each from small, blurred and
 /// transparent to sharp, one after another (presenter-2: 760 ms each, an ease with a slight overshoot). Without motion
-/// (Reduce Motion) the line simply shows; the stage's own fade still brings it in.
+/// (Reduce Motion) the line simply shows; the stage's own fade still brings it in. Its kind (aipresenterv5): a quote,
+/// the speaker's own words, in italics; a statement, the point reworded, in bold; an insight as it is.
 struct AnimatedInsight: View {
     let text: String
+    var kind: InsightKind = .insight
     let size: CGFloat
     let motion: Bool
     @State private var centre: CGPoint = .zero
@@ -63,7 +66,7 @@ struct AnimatedInsight: View {
         let stagger = InsightWords.stagger(count: words.count)
         InsightFlow(spacing: size * 0.27, lineSpacing: size * 0.06) {
             ForEach(Array(words.enumerated()), id: \.offset) { i, word in
-                InsightWordView(word: word, size: size, delay: Double(i) * stagger, motion: motion, centre: centre)
+                InsightWordView(word: word, kind: kind, size: size, delay: Double(i) * stagger, motion: motion, centre: centre)
             }
         }
         .coordinateSpace(.named(InsightWordView.space))
@@ -76,6 +79,7 @@ struct AnimatedInsight: View {
 private struct InsightWordView: View {
     static let space = "insight"
     let word: InsightWord
+    let kind: InsightKind
     let size: CGFloat
     let delay: TimeInterval
     let motion: Bool
@@ -85,10 +89,13 @@ private struct InsightWordView: View {
     var body: some View {
         let p = motion ? shown : 1
         let centre = centre
+        let plain: Font.Weight = kind == .statement ? .bold : .semibold
+        let italic = kind == .quote
         (Text(verbatim: word.text)
-            .font(.system(size: size, weight: word.emphasized ? .heavy : .semibold))
+            .font(.system(size: size, weight: word.emphasized ? .heavy : plain))
+            .italic(italic)
             .foregroundStyle(word.emphasized ? StageView.insightEmphasis : .white)
-         + Text(verbatim: word.trailing).font(.system(size: size, weight: .semibold)).foregroundStyle(.white))
+         + Text(verbatim: word.trailing).font(.system(size: size, weight: plain)).italic(italic).foregroundStyle(.white))
             .fixedSize()
             .visualEffect { content, proxy in
                 let f = proxy.frame(in: .named(Self.space))

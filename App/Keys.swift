@@ -81,8 +81,41 @@ enum PaidStub {
     static func remove(_ slug: String) { _ = saved.withLock { $0.removeValue(forKey: slug) } }
     /// Every request to a paid or text service is answered here, refused: nothing is sent.
     static func answer(_ r: URLRequest) -> (Data, HTTPURLResponse) {
+        if let scripted = InsightStub.answer(r) { return scripted }
         let body = Data(#"{"error":{"code":503,"message":"Test stub: nothing left this Mac."}}"#.utf8)
         return (body, HTTPURLResponse(url: r.url ?? URL(fileURLWithPath: "/"), statusCode: 503, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
+    }
+}
+#endif
+
+#if DEBUG
+/// -DrommerTestInsightStub YES (with the paid stub; Debug only, kept out of a release by check-release-binary.sh): the
+/// text service's live analysis answered with a scripted analysis, as the service would send it, so the whole path
+/// (adapter, filters, the session's checks, the stage) runs with nothing leaving the Mac. Its lines are e2e-insight's
+/// invented ones: a quote that is verbatim; a "quote" that isn't (shown as a statement); the first insight again
+/// (dropped as a repeat); and for Insight Now over both lines, an insight.
+enum InsightStub {
+    static let script: [(said: String, insight: String, kind: String, evidence: String)] = [
+        ("Agents can test their own work. And a person still has to look at the result before it ships.",
+         "Agents test, and a **person** checks.", "insight", "a person still has to look at the result"),
+        ("And a person still has to look at the result before it ships.",
+         "A **person** looks before it ships.", "quote", "a person still has to look at the result before it ships"),
+        ("Agents can test their own work.", "Agents can test **their own** work.", "quote", "Agents can test their own work"),
+    ]
+
+    static func answer(_ r: URLRequest) -> (Data, HTTPURLResponse)? {
+        guard UserDefaults.standard.bool(forKey: "DrommerTestInsightStub"), let body = r.httpBody,
+              let o = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any], let messages = o["messages"] as? [[String: Any]],
+              (messages.first?["content"] as? String)?.contains("THE AUDIENCE'S LIVE INSIGHT") == true,
+              let user = messages.last?["content"] as? String,
+              let payload = (try? JSONSerialization.jsonObject(with: Data(user.utf8))) as? [String: Any],
+              let latest = payload["latest"] as? String else { return nil }
+        let line = script.first { latest.hasSuffix($0.said) }
+        let analysis: [String: Any] = ["insight": line?.insight ?? "", "insightKind": line?.kind ?? "", "insightEvidence": line?.evidence ?? "",
+                                       "advance": false, "reason": "", "coach": "", "question": "", "answer": "", "slideRequest": ""]
+        let content = String(decoding: (try? JSONSerialization.data(withJSONObject: analysis)) ?? Data(), as: UTF8.self)
+        let reply = (try? JSONSerialization.data(withJSONObject: ["choices": [["message": ["role": "assistant", "content": content]]]])) ?? Data()
+        return (reply, HTTPURLResponse(url: r.url ?? URL(fileURLWithPath: "/"), statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
     }
 }
 #endif

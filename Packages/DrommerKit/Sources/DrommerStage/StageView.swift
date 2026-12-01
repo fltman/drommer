@@ -98,7 +98,7 @@ public struct StageView: View {
                         .transition(.opacity)
                 }
                 if !stage.insight.isEmpty {
-                    AnimatedInsight(text: stage.insight, size: (stage.slide?.media == nil ? 110 : 64) * scale, motion: !reduceMotion)
+                    AnimatedInsight(text: stage.insight, kind: stage.insightKind, size: (stage.slide?.media == nil ? 110 : 64) * scale, motion: !reduceMotion)
                         .shadow(color: .black.opacity(0.7), radius: 18 * scale)
                         .padding(.horizontal, 140 * scale)
                         .frame(maxHeight: .infinity, alignment: stage.slide?.media == nil ? .center : .bottom)

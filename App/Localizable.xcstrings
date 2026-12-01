@@ -2797,6 +2797,108 @@
         }
       }
     },
+    "insightKind.insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insight"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insikt"
+          }
+        }
+      }
+    },
+    "insightKind.quote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quote"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citat"
+          }
+        }
+      }
+    },
+    "insightKind.statement": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statement"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påstående"
+          }
+        }
+      }
+    },
+    "insightNow.needsLive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insight Now needs Live Analysis: turn it on in the presenter window."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insikt nu behöver Liveanalys: slå på den i talarfönstret."
+          }
+        }
+      }
+    },
+    "insightNow.nothingNew": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing new to lift from what was said."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget nytt att lyfta ur det som sades."
+          }
+        }
+      }
+    },
+    "insightNow.nothingSaid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been said on this step yet."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget har sagts på det här steget ännu."
+          }
+        }
+      }
+    },
     "inspector.accent": {
       "extractionState": "manual",
       "localizations": {
@@ -7075,6 +7177,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tillbaka"
+          }
+        }
+      }
+    },
+    "presenter.sayInsight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insight: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insikt: %@"
           }
         }
       }
@@ -11618,6 +11737,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skrev: %@"
+          }
+        }
+      }
+    },
+    "voice.insightLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ on the stage: %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ på scenen: %2$@"
+          }
+        }
+      }
+    },
+    "voice.insightNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insight Now"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insikt nu"
+          }
+        }
+      }
+    },
+    "voice.insightNowHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifts an insight from what was just said, now, on your text service."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyfter en insikt ur det som just sades, nu, med din texttjänst."
           }
         }
       }

@@ -10,7 +10,7 @@
 set -uo pipefail
 APP="${1:?usage: check-release-binary.sh <Drommer.app>}"
 [[ -d "$APP/Contents/MacOS" ]] || { echo "No app at $APP"; exit 2; }
-markers='DrommerTest|PaidStub|stub-not-a-key|Test stub: nothing left this Mac|prefetch-off|next-preview-off|presenter-off|phone-off|agent-control-on|slow-save-on|pressure-relief|save-to-container'
+markers='DrommerTest|PaidStub|InsightStub|Agents test, and a|mark-generated|import-list|menu-shortcuts|key-tab|key-state|menu-state|announced|presenter-same-turn|stub-not-a-key|Test stub: nothing left this Mac|prefetch-off|next-preview-off|presenter-off|phone-off|agent-control-on|slow-save-on|pressure-relief|save-to-container'
 found=0
 for bin in "$APP"/Contents/MacOS/*(.N) "$APP"/Contents/Frameworks/*.dylib(N); do
   hits=$(strings -a "$bin" | grep -E "$markers" | sort -u | head -8)

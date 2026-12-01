@@ -153,6 +153,10 @@ final class AppAgentHost: AgentHost {
             guard PresentationController.shared.isPresenting else { return ["allowAgentControl": false] }
             PresentationController.shared.allowAgentControl = true
             return ["allowAgentControl": true]
+        case "insight":   // e2e-insight: the insight on the stage, its kind, this step's history, why Insight Now is off (read only)
+            guard let s = PresentationController.shared.session else { return ["text": "", "kind": "", "shown": [String](), "now": ""] }
+            return ["text": s.state.insight, "kind": s.state.insightKind?.rawValue ?? "", "shown": s.state.shownInsights ?? [],
+                    "now": VoiceController.shared.insightNowUnavailable ?? ""]
         case "announced":   // what was last said to VoiceOver (read only)
             return ["text": Announce.DrommerTestLast]
         case "menu-shortcuts":   // check-shortcuts.py: every menu item as the menu bar has it, with its key and modifiers

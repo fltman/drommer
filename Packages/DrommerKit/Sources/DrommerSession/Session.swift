@@ -36,6 +36,11 @@ public struct SessionState: Codable, Equatable, Sendable {
     public var elapsed: Double
     /// The live insight on the stage (empty: none).
     public var insight: String
+    /// How the insight relates to what was said; nil in a journal from before 2026-12-01 (read as `.insight`).
+    public var insightKind: InsightKind?
+    /// The insights shown on this step, newest last (at most `shownInsightsKept`): the analysis is told not to repeat
+    /// or resemble them, and one that does anyway is dropped (aipresenterv5's per-slide history). Nil: none yet.
+    public var shownInsights: [String]?
     /// A film without autoplay has been started on this step (the first Next starts it, presenter-2 `videoWaiting`).
     public var videoStarted: Bool
     public var videoPaused: Bool
@@ -72,6 +77,8 @@ public struct SessionState: Codable, Equatable, Sendable {
         runningSince = nil
         elapsed = 0
         insight = ""
+        insightKind = nil
+        shownInsights = nil
         videoStarted = false
         videoPaused = false
         recentCommands = []
@@ -88,6 +95,8 @@ public struct SessionState: Codable, Equatable, Sendable {
     }
 
     public static let keptTranscripts = 50
+
+    public static let shownInsightsKept = 8
 
     public static let rememberedCommands = 64
 
@@ -202,21 +211,55 @@ public struct Transcript: Codable, Equatable, Sendable {
     }
 }
 
+/// How a live insight relates to what the speaker said (aipresenterv5's `kind`); the stage draws each its own way.
+public enum InsightKind: String, Codable, Sendable, CaseIterable {
+    /// The speaker's own words, verbatim (checked against what was said: otherwise it is shown as a statement).
+    case quote
+    /// The point, reworded.
+    case statement
+    /// The point, distilled hard.
+    case insight
+}
+
+/// Comparing insights and speech as words: case, **emphasis**, punctuation and spacing aside.
+public enum InsightText {
+    public static func normalised(_ text: String) -> String {
+        text.replacingOccurrences(of: "**", with: "").lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// The same insight again, as words.
+    public static func same(_ a: String, _ b: String) -> Bool {
+        let x = normalised(a)
+        return !x.isEmpty && x == normalised(b)
+    }
+
+    /// The insight's words stand, in that order, in what was said.
+    public static func isVerbatim(_ insight: String, in said: [String]) -> Bool {
+        let words = normalised(insight)
+        guard !words.isEmpty else { return false }
+        return said.contains { " \(normalised($0)) ".contains(" \(words) ") } || " \(normalised(said.joined(separator: " "))) ".contains(" \(words) ")
+    }
+}
+
 /// What the live analysis made of an utterance (presenter-2 `Analysis`). Built by DrommerAI after its filters.
 public struct Analysis: Equatable, Sendable {
     public var advance: Bool
     public var reason: String
     public var insight: String
+    public var insightKind: InsightKind
     public var coach: String
     public var question: String
     public var answer: String
     /// An explicit request to show a library slide, in the speaker's words.
     public var slideRequest: String?
 
-    public init(advance: Bool, reason: String = "", insight: String = "", coach: String = "", question: String = "", answer: String = "", slideRequest: String? = nil) {
+    public init(advance: Bool, reason: String = "", insight: String = "", coach: String = "", question: String = "", answer: String = "",
+                slideRequest: String? = nil, insightKind: InsightKind = .insight) {
         self.advance = advance
         self.reason = reason
         self.insight = insight
+        self.insightKind = insightKind
         self.coach = coach
         self.question = question
         self.answer = answer
@@ -350,6 +393,8 @@ public struct Session: Equatable, Sendable {
     private mutating func resetForNewPicture() {
         state.epoch += 1
         state.insight = ""
+        state.insightKind = nil
+        state.shownInsights = nil
         state.videoStarted = false
         state.videoPaused = false
         state.suggestion = nil
@@ -393,7 +438,14 @@ public struct Session: Equatable, Sendable {
         } else {
             state.suggestion = nil
         }
-        if !a.insight.isEmpty { state.insight = a.insight }
+        let shown = [state.insight] + (state.shownInsights ?? [])
+        if !a.insight.isEmpty, !shown.contains(where: { InsightText.same($0, a.insight) }) {
+            state.insight = a.insight
+            // A quote is shown as the speaker's own words, so it must be them: else a statement, whatever was claimed.
+            let said = state.transcripts.filter { $0.step == state.step }.map(\.text) + [utterance]
+            state.insightKind = a.insightKind == .quote && !InsightText.isVerbatim(a.insight, in: said) ? .statement : a.insightKind
+            state.shownInsights = Array(((state.shownInsights ?? []) + [a.insight]).suffix(SessionState.shownInsightsKept))
+        }
         if !a.coach.isEmpty { state.coach = a.coach }
         if !a.question.isEmpty { state.question = a.question }
         if !a.answer.isEmpty { state.answer = a.answer }
@@ -466,7 +518,8 @@ public struct Session: Equatable, Sendable {
         StageState(step: state.step, count: steps.count, epoch: state.epoch, version: state.version, blackout: state.blackout,
                    insight: state.insight, slide: currentContent.map { StageSlide($0, talk: talk) }, videoPlaying: videoPlaying,
                    videoWaiting: videoWaiting, background: talk.appearance.background, transition: talk.appearance.transition,
-                   glitchStartedAt: state.glitchStartedAt, terminalStartedAt: state.terminalStartedAt)
+                   glitchStartedAt: state.glitchStartedAt, terminalStartedAt: state.terminalStartedAt,
+                   insightKind: state.insight.isEmpty ? .insight : state.insightKind ?? .insight)
     }
 }
 
@@ -478,6 +531,8 @@ public struct StageState: Codable, Equatable, Sendable {
     public var version: Int
     public var blackout: Bool
     public var insight: String
+    /// How the insight is drawn: a quote in italics, a statement in bold, an insight as it is.
+    public var insightKind: InsightKind
     public var slide: StageSlide?
     public var videoPlaying: Bool
     /// A film waits for Next (the stage shows its first frame, without controls).
@@ -491,7 +546,8 @@ public struct StageState: Codable, Equatable, Sendable {
 
     public init(step: Int, count: Int, epoch: Int, version: Int, blackout: Bool, insight: String, slide: StageSlide?,
                 videoPlaying: Bool, videoWaiting: Bool, background: Background, transition: TransitionStyle, glitchStartedAt: Date? = nil,
-                terminalStartedAt: Date? = nil) {
+                terminalStartedAt: Date? = nil, insightKind: InsightKind = .insight) {
+        self.insightKind = insightKind
         self.glitchStartedAt = glitchStartedAt
         self.terminalStartedAt = terminalStartedAt
         self.step = step

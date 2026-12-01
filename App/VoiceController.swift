@@ -219,13 +219,14 @@ final class VoiceController {
         let current = s.currentContent
         let next: SlideContent? = s.state.detour == nil && s.steps.indices.contains(s.state.step + 1) ? talk.content(of: s.steps[s.state.step + 1].subslide ?? s.steps[s.state.step + 1].slide) : nil
         let recent = s.state.transcripts.suffix(6).map(\.text)
+        let shown = s.state.shownInsights ?? []
         let useAI = liveAnalysis && source != .rehearsal
         controller.setAnalyzing(true)
         analyses[number] = Task {
             defer { analyses[number] = nil }
             let result: Result<Analysis, AIError>
             if useAI, let model = model() {
-                do throws(AIError) { result = .success(try await LiveAnalysis.analyze(text, talk: talk, current: current, next: next, recent: recent, model: model)) }
+                do throws(AIError) { result = .success(try await LiveAnalysis.analyze(text, talk: talk, current: current, next: next, recent: recent, shown: shown, model: model)) }
                 catch { result = .failure(error) }
             } else if useAI {
                 result = .failure(AIError(.noKey, L10n.f("voice.noKey", AIChoice.textProvider.name)))
@@ -244,6 +245,53 @@ final class VoiceController {
             case .success(let a):
                 controller.applyAnalysis(a, epoch: epoch, utterance: text)
                 if let request = a.slideRequest { await findLibrarySlide(request, epoch: epoch, ticket: ticket) }
+            case .failure(let e):
+                controller.setAnalyzing(false, error: e.message)
+            }
+        }
+    }
+
+    // MARK: Insight Now
+
+    /// How many of this step's latest utterances Insight Now reads (aipresenterv5: the last four phrases).
+    static let insightNowUtterances = 4
+
+    /// Why Insight Now can't run now, or nil: it needs live analysis on the chosen text service, and something said on
+    /// this step.
+    var insightNowUnavailable: String? {
+        guard let s = controller.session else { return L10n.t("reason.notPresenting") }
+        guard liveAnalysis else { return L10n.t("insightNow.needsLive") }
+        guard model() != nil else { return AIChoice.noKeyMessage }
+        guard s.state.transcripts.contains(where: { $0.step == s.state.step }) else { return L10n.t("insightNow.nothingSaid") }
+        return nil
+    }
+
+    /// Insight Now (aipresenterv5's manual trigger): this step's latest utterances, analysed at once on the chosen text
+    /// service, also when nothing new was said since the last insight. It only lifts an insight: it suggests no move
+    /// and asks for no library slide. A newer utterance supersedes it, as it supersedes any analysis.
+    func insightNow() {
+        guard insightNowUnavailable == nil, let s = controller.session, let model = model() else { NSSound.beep(); return }
+        let said = s.state.transcripts.filter { $0.step == s.state.step }.suffix(Self.insightNowUtterances).map(\.text)
+        let latest = said.joined(separator: " ")
+        analysisNumber += 1
+        let number = analysisNumber, epoch = s.state.epoch, talk = s.talk, current = s.currentContent
+        let recent = s.state.transcripts.suffix(6).map(\.text).filter { !said.contains($0) }
+        let shown = s.state.shownInsights ?? []
+        controller.setAnalyzing(true)
+        analyses[number] = Task {
+            defer { analyses[number] = nil }
+            let result: Result<Analysis, AIError>
+            do throws(AIError) { result = .success(try await LiveAnalysis.analyze(latest, talk: talk, current: current, next: nil, recent: recent, shown: shown, model: model)) }
+            catch { result = .failure(error) }
+            guard number == analysisNumber, !Task.isCancelled else { return }
+            switch result {
+            case .success(var a):
+                a.advance = false
+                a.slideRequest = nil
+                let before = controller.session?.state.insight
+                controller.applyAnalysis(a, epoch: epoch, utterance: latest)
+                // Nothing new to lift (empty, or one already shown on this step): said, so the press isn't lost.
+                if controller.session?.state.insight == before { controller.setAnalyzing(false, error: nil); Announce.say(L10n.t("insightNow.nothingNew")) }
             case .failure(let e):
                 controller.setAnalyzing(false, error: e.message)
             }

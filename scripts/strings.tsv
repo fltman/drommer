@@ -696,3 +696,13 @@ presenter.sayTimeUp	The planned time is up	Den planerade tiden är slut
 poll.sayOpen	Voting is open.	Röstningen är öppen.
 poll.sayShown	The result is on the stage.	Resultatet visas på scenen.
 poll.sayHidden	The result is hidden.	Resultatet är dolt.
+presenter.sayInsight	Insight: %@	Insikt: %@
+insightNow.needsLive	Insight Now needs Live Analysis: turn it on in the presenter window.	Insikt nu behöver Liveanalys: slå på den i talarfönstret.
+insightNow.nothingSaid	Nothing has been said on this step yet.	Inget har sagts på det här steget ännu.
+insightNow.nothingNew	Nothing new to lift from what was said.	Inget nytt att lyfta ur det som sades.
+voice.insightNow	Insight Now	Insikt nu
+voice.insightNowHelp	Lifts an insight from what was just said, now, on your text service.	Lyfter en insikt ur det som just sades, nu, med din texttjänst.
+voice.insightLine	%1$@ on the stage: %2$@	%1$@ på scenen: %2$@
+insightKind.quote	Quote	Citat
+insightKind.statement	Statement	Påstående
+insightKind.insight	Insight	Insikt

@@ -208,3 +208,42 @@ actor FakeModel: TextModel {
         #expect(CreditBalance.from(credits: r(200, #"{"data":{"total_credits":true,"total_usage":1}}"#), key: nil).status == .unavailable)
     }
 }
+
+/// Live insights as aipresenterv5 had them (2026-12-01): the insights already shown on the slide go to the model as a
+/// list not to repeat, and each insight has a kind: a quote only when its words were really said.
+@Suite struct InsightKindAndHistoryTests {
+    let talk = Talk(settings: TalkSettings(title: "Invented", language: "en", spokenLanguage: "en", insightLanguage: "en"))
+    let latest = "Agents can test their own work."
+
+    @Test func theInsightsShownOnTheSlideGoToTheModelAsOnesNotToRepeat() async throws {
+        let model = FakeModel(#"{"advance": false, "insight": "", "insightEvidence": ""}"#)
+        _ = try await LiveAnalysis.analyze(latest, talk: talk, current: SlideContent(title: "Now"), next: nil, recent: [],
+                                           shown: ["Older **point** one.", "Older point two."], model: model)
+        let asked = try #require(await model.asked.first)
+        #expect(asked.user.contains(#""shownOnThisSlide":["Older **point** one.","Older point two."]"#))
+        #expect(asked.system.contains("shownOnThisSlide lists the insights the audience has already seen on this slide. Never repeat them"))
+        #expect(asked.system.contains(#""insightKind":"quote|statement|insight""#))
+    }
+
+    func parse(_ insight: String, kind: String?, evidence: String = "Agents can test their own work", latest: String? = nil, recent: [String] = []) throws -> Analysis {
+        var o: [String: Any] = ["advance": false, "insight": insight, "insightEvidence": evidence]
+        if let kind { o["insightKind"] = kind }
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: o), as: UTF8.self)
+        return try LiveAnalysis.parse(json, latest: latest ?? self.latest, insightLanguage: "en", hasNext: false, recent: recent)
+    }
+
+    @Test func theKindIsTheModelsWhenItHoldsAndAQuoteMustBeVerbatim() throws {
+        #expect(try parse("Agents can test **their own work**.", kind: "quote").insightKind == .quote)
+        #expect(try parse("Agents check **their own** output.", kind: "quote").insightKind == .statement, "words that weren't said are no quote")
+        #expect(try parse("Agents check **their own** output.", kind: "statement").insightKind == .statement)
+        #expect(try parse("Agents **self-test**.", kind: "INSIGHT", evidence: "Agents can test their own work").insightKind == .insight)
+        // A quote of what was said a moment before (in recent) is verbatim too.
+        #expect(try parse("A **person** still has to look", kind: "quote", evidence: "Agents can test their own work",
+                          recent: ["And a person still has to look at it."]).insightKind == .quote)
+    }
+
+    @Test func aMissingOrUnknownKindIsDerived() throws {
+        #expect(try parse("Agents can test **their own work**.", kind: nil).insightKind == .quote)
+        #expect(try parse("Agents check **their own** output.", kind: "slogan").insightKind == .statement)
+    }
+}

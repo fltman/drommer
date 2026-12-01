@@ -13,6 +13,8 @@ public enum PresenterSpoken: Equatable, Sendable {
     case timer(running: Bool)
     case twoMinutesLeft
     case timeUp
+    /// A new live insight on the stage (its line with the emphasis marks; the app says the words).
+    case insight(String)
 }
 
 public enum PresenterSpeech {
@@ -26,6 +28,7 @@ public enum PresenterSpeech {
             out.append(new.state.detour != nil ? .librarySlide(title: title)
                                                : .step(number: new.state.step + 1, count: new.steps.count, title: title))
         }
+        if !new.state.insight.isEmpty, new.state.insight != old.state.insight { out.append(.insight(new.state.insight)) }
         if old.state.held != new.state.held { out.append(.held(new.state.held)) }
         if old.state.blackout != new.state.blackout { out.append(.blackout(new.state.blackout)) }
         if (old.state.runningSince == nil) != (new.state.runningSince == nil) { out.append(.timer(running: new.state.runningSince != nil)) }

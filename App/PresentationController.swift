@@ -323,6 +323,7 @@ final class PresentationController {
             case .timer(let running): L10n.t(running ? "presenter.sayTimerStarted" : "presenter.sayTimerStopped")
             case .twoMinutesLeft: L10n.t("presenter.sayTwoMinutesLeft")
             case .timeUp: L10n.t("presenter.sayTimeUp")
+            case .insight(let line): L10n.f("presenter.sayInsight", InsightWords.plain(line))
             }
         })
     }

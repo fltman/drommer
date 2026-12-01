@@ -123,6 +123,10 @@ func presentedTalk() -> Talk {
         // The stage's slide type has exactly the public fields; a new field has to be added here on purpose.
         let keys = Set(Mirror(reflecting: StageSlide(SlideContent())).children.compactMap(\.label))
         #expect(keys == ["title", "accent", "showTitle", "media", "qr", "fullscreenMedia", "backgroundFilm", "videoBackdrop", "transition", "captions"])
+        // And the stage's state likewise (insightKind 2026-12-01: how the public insight is drawn).
+        let state = Set(Mirror(reflecting: s.stage).children.compactMap(\.label))
+        #expect(state == ["step", "count", "epoch", "version", "blackout", "insight", "insightKind", "slide", "videoPlaying", "videoWaiting",
+                          "background", "transition", "glitchStartedAt", "terminalStartedAt"])
     }
 }
 

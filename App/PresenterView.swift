@@ -387,6 +387,7 @@ struct MicLevel: View {
 /// question (an unconfirmed suggestion), and what was heard. Never on the stage.
 struct SupportCard: View {
     let session: Session
+    @State private var voice = VoiceController.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -416,11 +417,22 @@ struct SupportCard: View {
                     Text(L10n.t("voice.answerNote")).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            if !session.state.insight.isEmpty {
-                HStack {
-                    Label(session.state.insight.replacingOccurrences(of: "**", with: ""), systemImage: "quote.bubble")
+            // The insight on the stage, drawn as its kind is (a quote in italics, a statement in bold) and named; Insight
+            // Now beside it, off with its reason when it can't run (COMFORT 6).
+            HStack {
+                if !session.state.insight.isEmpty {
+                    let kind = session.state.insightKind ?? .insight
+                    let line = InsightWords.plain(session.state.insight)
+                    Label { Text(line).italic(kind == .quote).fontWeight(kind == .statement ? .bold : nil) } icon: { Image(systemName: "quote.bubble") }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(L10n.f("voice.insightLine", L10n.t("insightKind.\(kind.rawValue)"), line))
+                    Text(L10n.t("insightKind.\(kind.rawValue)")).font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
                     Button(L10n.t("voice.clearInsight")) { PresentationController.shared.tap(.clearInsight) }
                 }
+                let why = session.state.analyzing ? L10n.t("voice.analyzing") : voice.insightNowUnavailable
+                Button(L10n.t("voice.insightNow")) { voice.insightNow() }
+                    .disabled(why != nil)
+                    .help(why ?? L10n.t("voice.insightNowHelp"))
             }
             if let last = session.state.transcripts.last {
                 Text(L10n.f(last.source == .text ? "voice.heardTyped" : "voice.heard", last.text)).font(.caption).foregroundStyle(.secondary).lineLimit(3)
