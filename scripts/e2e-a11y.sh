@@ -1,9 +1,10 @@
 #!/bin/zsh
 # The accessibility pass (2026-12-01, after Glimmer's): the-apps/tools/axaudit --strict on every part of Drömmer with
 # content in it, and the app must survive being read each time. The states: the Studio with an invented talk, the
-# chat with a conversation, the inspector's four tabs, Generate Image, Talk Settings, Share with Audience, the
-# library with a slide in it, Settings' four tabs, Agent Access, the command palette, the preflight check, the
-# presenter window with the stage in a window, the phone sheet, and every menu. English titles of menus and buttons
+# chat with a conversation, the inspector's four tabs, Generate Image, Generated Pictures, Talk Settings, Share with
+# Audience, the library with a slide in it, Settings' four tabs, Agent Access, the command palette, the presenter-2
+# import list, the preflight check, the presenter window with the stage in a window, the phone sheet, every menu, and
+# the Continue the Talk question after quitting mid-talk. English titles of menus and buttons
 # are checked for Title Case at the end (scripts/check-title-case.py, from what the running app names them).
 #
 # Nothing leaves the Mac: no key (the paid stub keeps placeholders in memory and answers every AI request locally;
@@ -56,6 +57,7 @@ NOWHERE="http://127.0.0.1:$(closed_port)"
 
 idle
 magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' "$OUT/sky.png"
+magick -size 1600x900 gradient:'#3a1a0b'-'#ffb35b' "$OUT/dawn.png"
 launch -DrommerTestPaidStub YES -DrommerTestChatStub YES -RelayOrigin "$NOWHERE" -DrommerTestSMSBridge "$NOWHERE/fetch"
 findport || { echo "no agent API" >&2; exit 1; }
 D=$(post /api/v1/documents '{"name": "Invented Accessibility Talk"}' | j 'd["document"]["id"]')
@@ -79,6 +81,13 @@ done
 press "$(tx inspector.tab.media)" >/dev/null; sleep 0.4
 press "$(tx ai.generateImage)" >/dev/null && state "sheet: Generate Image" 1 || bad "Generate Image didn't open"
 press "$(tx common.cancel)" >/dev/null; slide_menu_back "Generate Image was cancelled"
+# Generated Pictures: both pictures (one on a slide, one on none) kept as Generate Image keeps its own (Debug only, no
+# call), so the sheet shows a used and an unused one and Remove Unused… is on.
+curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$OUT/dawn.png" "$BASE/api/v1/documents/$D/media?name=dawn.png" >/dev/null
+[[ "$(dbg mark-generated | j 'len(d["generated"])')" == 2 ]] || bad "the two pictures weren't kept as generated"
+sleep 0.4
+press "$(tx generated.button)" >/dev/null && state "sheet: Generated Pictures, one used and one not" 1.2 || bad "Generated Pictures didn't open"
+press "$(tx common.done)" >/dev/null; slide_menu_back "Generated Pictures closed"
 
 # The sheets from the File menu.
 menu "$(tx menu.file)" "$(tx cmd.talk.settings)" >/dev/null && state "sheet: Talk Settings" 1.2 || bad "Talk Settings didn't open"
@@ -108,6 +117,15 @@ grep -q "“$(tx cmd.media.editInGlimmer)”  value=\"$(tx palette.unavailable),
   && ok "the palette's Edit in Glimmer says the slide needs a picture" || bad "the palette's Edit in Glimmer: $(grep "“$(tx cmd.media.editInGlimmer)”" "$OUT/$(printf '%02d' $n)-"*.txt)"
 menu "$(tx menu.view)" "$(tx cmd.app.palette)" >/dev/null; sleep 0.6   # the same item puts it away
 
+# The presenter-2 import list, on an invented folder the Debug build writes to its own temporary folder (the open
+# panel before it is the system's, in another process: never pressed in).
+[[ "$(dbg import-list | j 'len(d.get("talks", []))')" == 2 ]] && state "the import list (two invented presenter-2 talks)" 1.2 || bad "the import list didn't open: $(dbg import-list)"
+menu "$(tx menu.file)" "$(tx menu.file.close)" >/dev/null
+for i in {1..40}; do "$TOOLS/safemenu/safemenu" --pid "$PID" --check "$(tx menu.play)" "$(tx cmd.present.start)" >/dev/null 2>&1 && break; sleep 0.05; done
+"$TOOLS/safemenu/safemenu" --pid "$PID" --check "$(tx menu.play)" "$(tx cmd.present.start)" >/dev/null 2>&1 \
+  && ok "Play › Present is on again once the import list is closed" \
+  || bad "Play › Present still off 2 s after the import list closed: $(dbg menu-state | tr -d '\n ')"
+
 # Every menu, walked: each item named.
 code=0; "$AUDIT" --pid "$PID" --menus --strict > "$OUT/menus.txt" 2>&1 || code=$?
 (( code == 0 )) && ok "the menus, walked ($(tail -1 "$OUT/menus.txt"))" || { bad "the menus:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$OUT/menus.txt" | sed 's/^/    /'; }
@@ -120,7 +138,16 @@ press "$(tx presenter.nextButton)" >/dev/null; sleep 0.6; press "$(tx presenter.
 state "the presenter window and the stage, on the poll" 1.5
 menu "$(tx menu.play)" "$(tx cmd.present.phone)" >/dev/null && state "sheet: Connect Phone (its service out of reach)" 2.5 || bad "the phone sheet didn't open"
 press "$(tx common.done)" >/dev/null; sleep 0.6
-menu "$(tx menu.play)" "$(tx cmd.present.stop)" >/dev/null; sleep 1
+
+# Continue the Talk: quitting mid-talk keeps the journal, and the next start asks. Start Over clears it again.
+quitapp >/dev/null
+kill -0 "$PID" 2>/dev/null && { bad "the app didn't quit mid-talk"; exit 1; }
+launch -DrommerTestPaidStub YES -DrommerTestChatStub YES -RelayOrigin "$NOWHERE" -DrommerTestSMSBridge "$NOWHERE/fetch"
+sleep 3
+state "the Continue the Talk question" 0.5
+press "$(tx continue.startOver)" >/dev/null || bad "Start Over couldn't be pressed"
+findport || { echo "no agent API after the restart" >&2; exit 1; }
+[[ "$(curl -s "$BASE/api/v1/presentation" | j 'd["presenting"]')" == False ]] && ok "Start Over left nothing on the stage" || bad "presenting after Start Over"
 
 if [[ $LANG_ == en ]]; then
   if report=$(python3 -I scripts/check-title-case.py "$TITLES"); then ok "$report"; else echo "$report" | sed 's/^/    /'; bad "buttons or menu items not in Title Case (above)"; fi

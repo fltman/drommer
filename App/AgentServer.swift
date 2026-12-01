@@ -196,6 +196,13 @@ final class AppAgentHost: AgentHost {
             guard let doc = document as? TalkDocument, let last = doc.model.talk.slides.last else { return nil }
             doc.model.selection = last.id
             return ["selected": last.id.uuidString]
+        case "mark-generated":   // e2e-a11y: the talk's pictures as if Generate Image had made them (its own keep path), no call
+            guard let doc = document as? TalkDocument else { return nil }
+            let pictures = doc.model.talk.assets.filter { $0.kind == .image }
+            for a in pictures { if let data = doc.imageData(for: a.id) { doc.keepPaid(data, asset: a) } }
+            return ["generated": pictures.map(\.id)]
+        case "import-list":   // e2e-a11y: the import list on an invented presenter-2 folder, without the system's open panel
+            return (NSApp.delegate as? AppDelegate)?.debugShowImportList()
         case "pressure-relief":
             return DrommerTestHitchMeter.pressureRelief()
         case "duplicate":   // File › Duplicate (it goes through writeSafely too)

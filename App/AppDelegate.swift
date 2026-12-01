@@ -189,6 +189,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         importWindow = w
     }
 
+    #if DEBUG
+    /// e2e-a11y: the import list as File › Import presenter-2 Talk… shows it, on an invented folder in presenter-2's
+    /// format written to the app's own temporary folder (two talks, one with a subslide). The open panel is the
+    /// system's, in another process, so a test never presses in it; nothing of presenter-2's is read.
+    func debugShowImportList() -> [String: Any] {
+        let root = FileManager.default.temporaryDirectory.appending(path: "a11y-invented-p2")
+        let local = root.appending(path: ".local")
+        let library: [String: Any] = ["version": 1, "assets": [:] as [String: String], "decks": [
+            ["deck": ["id": "tea", "title": "Invented Tea Talk"],
+             "steps": [["id": "deck-0", "title": "Tea"], ["id": "deck-0-sub-0", "title": "Leaves", "parentId": "deck-0"], ["id": "deck-1", "title": "Cups"]]],
+            ["deck": ["id": "sky", "title": "Invented Sky Talk"], "steps": [["id": "deck-0", "title": "Sky"]]],
+        ]]
+        do {
+            try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
+            try JSONSerialization.data(withJSONObject: library).write(to: local.appending(path: "library.json"))
+            let source = try Presenter2Import(root: root)
+            showImportList(source)
+            return ["talks": source.entries.map(\.title)]
+        } catch {
+            return ["error": String(describing: error)]
+        }
+    }
+    #endif
+
     private func importTalk(_ entry: Presenter2Import.Entry, from source: Presenter2Import) {
         Task {
             // Films are read mapped, off the main thread.
