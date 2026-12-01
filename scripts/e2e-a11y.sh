@@ -39,6 +39,18 @@ state() {
   if (( code == 0 )); then ok "$1 ($(tail -1 "$file"))"
   else bad "$1:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$file" | sed 's/^/    /'; fi
 }
+dbg() { post /api/v1/debug/$1 '{"document": "'$D'"}'; }
+# slide_menu_back <after what>: once a sheet is gone, the talk's Slide › Save Slide to Library (a slide is chosen)
+# reads as on within 2 s. Once (2026-12-01) it read off 0.6 s after a sheet closed and could not be made again in 45
+# tries (on after about 40 ms each time), so the pass keeps the menu path and, should it happen again, says what the
+# app had then: its key window, first responder and the command's target (the Debug-only menu-state).
+slide_menu_back() {
+  for i in {1..40}; do
+    "$TOOLS/safemenu/safemenu" --pid "$PID" --check "$(tx menu.slide)" "$(tx cmd.slide.saveToLibrary)" >/dev/null 2>&1 && return 0
+    sleep 0.05
+  done
+  bad "Slide › Save Slide to Library still off 2 s after $1, with a slide chosen: $(dbg menu-state | tr -d '\n ')"
+}
 closed_port() { python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()'; }
 NOWHERE="http://127.0.0.1:$(closed_port)"
 
@@ -66,17 +78,17 @@ for tab in slide media notes language; do
 done
 press "$(tx inspector.tab.media)" >/dev/null; sleep 0.4
 press "$(tx ai.generateImage)" >/dev/null && state "sheet: Generate Image" 1 || bad "Generate Image didn't open"
-press "$(tx common.cancel)" >/dev/null; sleep 0.6
+press "$(tx common.cancel)" >/dev/null; slide_menu_back "Generate Image was cancelled"
 
 # The sheets from the File menu.
 menu "$(tx menu.file)" "$(tx cmd.talk.settings)" >/dev/null && state "sheet: Talk Settings" 1.2 || bad "Talk Settings didn't open"
-press "$(tx common.done)" >/dev/null; sleep 0.6
+press "$(tx common.done)" >/dev/null; slide_menu_back "Talk Settings closed"
 menu "$(tx menu.file)" "$(tx cmd.file.share)" >/dev/null && state "sheet: Share with Audience" 1.2 || bad "Share didn't open"
-press "$(tx common.close)" >/dev/null; sleep 0.6
+press "$(tx common.close)" >/dev/null; slide_menu_back "Share closed"
 
 # The library, with a slide saved to it.
-S=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides"][1]["id"]')
-post /api/v1/library '{"document": "'$D'", "slide": "'$S'"}' >/dev/null
+menu "$(tx menu.slide)" "$(tx cmd.slide.saveToLibrary)" >/dev/null || bad "Slide › Save Slide to Library didn't run"
+[[ "$(curl -s "$BASE/api/v1/library" | j 'len(d["slides"])')" == 1 ]] && ok "Slide › Save Slide to Library saved the chosen slide" || bad "the library has no slide after Slide › Save Slide to Library"
 menu "$(tx menu.window)" "$(tx cmd.library.show)" >/dev/null && state "the library with a slide" 1.2 || bad "the library didn't open"
 menu "$(tx menu.file)" "$(tx menu.file.close)" >/dev/null; sleep 0.6
 

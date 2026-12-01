@@ -180,6 +180,15 @@ final class AppAgentHost: AgentHost {
             guard let doc = document as? TalkDocument, let first = doc.model.talk.slides.first else { return nil }
             doc.model.selection = first.id
             return ["selected": first.id.uuidString]
+        case "menu-state":   // the Slide menu's Save Slide to Library as AppKit last left it, and after a validation now
+            let item = NSApp.mainMenu?.items.lazy.compactMap(\.submenu).flatMap(\.items)
+                .first { $0.representedObject as? String == "slide.saveToLibrary" }
+            let before = item?.isEnabled
+            let target = item.flatMap { NSApp.target(forAction: $0.action!, to: nil, from: $0) }
+            item?.menu?.update()
+            return ["key": NSApp.keyWindow?.title ?? "", "main": NSApp.mainWindow?.title ?? "",
+                    "responder": NSApp.keyWindow?.firstResponder.map { String(describing: type(of: $0)) } ?? "",
+                    "target": target.map { String(describing: type(of: $0)) } ?? "", "before": before ?? false, "after": item?.isEnabled ?? false]
         case "selection":   // e2e-chat-focus: what the window has selected (read only)
             guard let doc = document as? TalkDocument else { return nil }
             return ["selected": doc.model.selected.map(\.uuidString)]
