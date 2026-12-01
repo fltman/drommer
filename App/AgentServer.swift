@@ -203,6 +203,30 @@ final class AppAgentHost: AgentHost {
             return ["generated": pictures.map(\.id)]
         case "import-list":   // e2e-a11y: the import list on an invented presenter-2 folder, without the system's open panel
             return (NSApp.delegate as? AppDelegate)?.debugShowImportList()
+        case "key-tab", "key-backtab", "key-return", "key-escape":
+            // e2e-keyboard: one key as the keyboard gives it, to this app only: an NSEvent through NSApp.sendEvent to its
+            // key window (key equivalents, the default and cancel buttons, then the first responder), nothing system-wide.
+            guard let window = NSApp.keyWindow else { return ["sent": false] }
+            let (chars, code, flags): (String, UInt16, NSEvent.ModifierFlags) = switch name {
+            case "key-tab": ("\t", 48, [])
+            case "key-backtab": ("\u{19}", 48, [.shift])
+            case "key-return": ("\r", 36, [])
+            default: ("\u{1b}", 53, [])
+            }
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                if let e = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
+                                            windowNumber: window.windowNumber, context: nil, characters: chars,
+                                            charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code) {
+                    NSApp.sendEvent(e)
+                }
+            }
+            return ["sent": true, "window": window.title, "fullKeyboardAccess": NSApp.isFullKeyboardAccessEnabled]
+        case "key-state":   // e2e-keyboard: where the keys go now (read only)
+            let key = NSApp.keyWindow
+            return ["key": key?.title ?? "", "isSheet": key?.isSheet ?? false,
+                    "sheetOnMain": NSApp.mainWindow?.attachedSheet != nil,
+                    "responder": key?.firstResponder.map { String(describing: type(of: $0)) } ?? "",
+                    "fullKeyboardAccess": NSApp.isFullKeyboardAccessEnabled]
         case "pressure-relief":
             return DrommerTestHitchMeter.pressureRelief()
         case "duplicate":   // File › Duplicate (it goes through writeSafely too)

@@ -170,11 +170,27 @@ extension TalkDocument {
 
     func showSheet<V: View>(_ make: (@escaping () -> Void) -> V) {
         guard let window = windowControllers.first?.window, window.attachedSheet == nil else { return }
-        let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+        let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
         sheet.followsSystemAppearance()   // sheets follow the system (THEME.md), even on the dark talk window
-        sheet.contentViewController = NSHostingController(rootView: make { [weak window, weak sheet] in
+        let close = { [weak window, weak sheet] in
             if let sheet { window?.endSheet(sheet) }
-        })
+        }
+        sheet.onEscape = close
+        sheet.contentViewController = NSHostingController(rootView: make(close))
         window.beginSheet(sheet)
+    }
+}
+
+/// A talk's sheet, which Escape puts away like its Cancel, Close or Done (COMFORT 42) when nothing in it takes the key
+/// first: a Cancel button's own shortcut, or a field with an edit to undo. Found by the keyboard pass (2026-12-01):
+/// with Full Keyboard Access off the focus can only be in a field, and the field kept every Escape, so Talk Settings
+/// never closed with it.
+final class SheetWindow: NSWindow {
+    var onEscape: (() -> Void)?
+    override func cancelOperation(_ sender: Any?) { onEscape?() }
+
+    /// From a field that has nothing of its own to undo: Escape goes on to the sheet it is in, if it is in one.
+    static func escape() {
+        (NSApp.keyWindow as? SheetWindow)?.cancelOperation(nil)
     }
 }

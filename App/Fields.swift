@@ -42,7 +42,9 @@ struct CommitField: View {
             .focused($focused)
             .onSubmit { save() }
             .onChange(of: focused) { _, now in if !now { save() } }
-            .onExitCommand { draft = nil }
+            // Escape undoes a change typed here; with none (focusing the field makes a draft equal to the value), it goes
+            // on to the sheet, which closes (the keyboard pass, 2026-12-01).
+            .onExitCommand { let changed = draft.map { $0 != value } ?? false; draft = nil; if !changed { SheetWindow.escape() } }
             .onDisappear { save() }
             .accessibilityIdentifier(axID ?? "")
     }
@@ -117,7 +119,7 @@ struct CommitNumber: View {
             .focused($focused)
             .onSubmit { done() }
             .onChange(of: focused) { if !focused { done() } }
-            .onExitCommand { draft = nil }
+            .onExitCommand { let changed = draft.map { $0 != String(value) } ?? false; draft = nil; if !changed { SheetWindow.escape() } }
             .onKeyPress(.upArrow) { step(1); return .handled }
             .onKeyPress(.downArrow) { step(-1); return .handled }
     }

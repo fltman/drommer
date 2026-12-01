@@ -94,9 +94,9 @@ struct TalkSettingsView: View {
             .padding(16)
         }
         .frame(width: 560, height: 620)
-        // Esc closes it too (COMFORT 42): its changes are already undoable steps, so nothing is lost. No hidden
-        // button for it, which Full Keyboard Access would land on.
-        .onExitCommand { close() }
+        // Esc closes it too (COMFORT 42): its changes are already undoable steps, so nothing is lost. The sheet's
+        // window does it (SheetWindow), also from a field with nothing to undo; no hidden button for it, which Full
+        // Keyboard Access would land on.
     }
 
     func resetIntensity(_ a: DrommerCore.Appearance) {
