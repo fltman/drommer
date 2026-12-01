@@ -210,6 +210,7 @@ Kept out of the first version unless Anders says otherwise: the live agents demo
 **Run by automation** (coordinator 2026-11-25), **both passed 2026-11-25**:
 - `scripts/e2e-jammer.sh <jämmer guest pid> <port>` (≤4 min, against a Jämmer guest Jämmer's session starts): an agent's `captions_transcribe` job and its captions set with `captions_set`, then the window's Transcribe Again stopped from the footer while Jämmer works (a 4-minute invented `say` clip). **Passed 21:44** ("stopped: the captions are unchanged (89 cues)"), after the live run found Stop didn't reach Jämmer and 88b6e2c fixed it.
 - `scripts/e2e-paid.sh`, Generate Image / Describe Image: only the price question and Cancel, through the Debug-only paid stub (bae21de; nothing paid). **Passed 21:29.**
+- `scripts/e2e-keys.sh` (2026-12-01, Flimmer's bug): a key removed and saved in Settings reaches the open talk at once (the chat's line, the chat's and the footer's "needs a key"), with placeholder keys in memory through the paid stub (only "stub-" is taken; nothing leaves the Mac). **Passed 2026-12-01.**
 
 ## 7. Phase 7: the plan (planning only until Anders says yes)
 

@@ -1,6 +1,7 @@
 import DrommerAI
 import Foundation
 import Security
+import Synchronization
 
 /// Provider keys in the Keychain (PROVIDERS rule 1): service = this app's bundle id, account = the provider's slug.
 /// A key is read when a call is made and passed with it; it is never kept on a shared object, logged or written elsewhere.
@@ -33,21 +34,30 @@ enum Keys {
         return status == errSecSuccess || status == errSecInteractionNotAllowed
     }
 
-    @discardableResult
+    /// Saving or removing a key tells every open window at once (AIWatch): the chat's line, the notes that a key is
+    /// needed (Flimmer's bug, 2026-12-01: a key added in Settings reached an open project only when it was reopened).
+    @MainActor @discardableResult
     static func save(_ key: String, for slug: String) -> Bool {
+        defer { AIWatch.shared.changed() }
         #if DEBUG
-        if PaidStub.on { return false }
+        if PaidStub.on { return PaidStub.save(key, for: slug) }
         #endif
-        remove(slug)
+        deleteItem(slug)
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: slug,
                                 kSecValueData as String: Data(key.utf8), kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
         return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
     }
 
+    @MainActor
     static func remove(_ slug: String) {
+        defer { AIWatch.shared.changed() }
         #if DEBUG
-        if PaidStub.on { return }
+        if PaidStub.on { PaidStub.remove(slug); return }
         #endif
+        deleteItem(slug)
+    }
+
+    private static func deleteItem(_ slug: String) {
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: slug]
         SecItemDelete(q as CFDictionary)
     }
@@ -56,11 +66,19 @@ enum Keys {
 #if DEBUG
 /// Debug builds only, compiled out of Release (scripts/check-debug-only.py checks): `-DrommerTestPaidStub YES` makes a
 /// test copy believe an OpenRouter key is saved, so the price questions can be pictured, and swaps the provider for a
-/// local stub, so even a mistaken Generate never leaves the Mac. In this mode nothing touches the Keychain.
+/// local stub, so even a mistaken Generate never leaves the Mac. In this mode nothing touches the Keychain: the keys
+/// are placeholders in memory, which Settings can remove and save again (only a "stub-" placeholder is taken, so a
+/// real key typed by mistake is refused, never kept), and they are gone when the app quits.
 enum PaidStub {
     static var on: Bool { UserDefaults.standard.bool(forKey: "DrommerTestPaidStub") }
-    /// A placeholder for OpenRouter only; no other key exists in this mode.
-    static func key(_ slug: String) -> String? { slug == Provider.openRouter.id ? "stub-not-a-key" : nil }
+    private static let saved = Mutex<[String: String]>([Provider.openRouter.id: "stub-not-a-key"])
+    static func key(_ slug: String) -> String? { saved.withLock { $0[slug] } }
+    static func save(_ key: String, for slug: String) -> Bool {
+        guard key.hasPrefix("stub-") else { return false }
+        saved.withLock { $0[slug] = key }
+        return true
+    }
+    static func remove(_ slug: String) { _ = saved.withLock { $0.removeValue(forKey: slug) } }
     /// Every request to a paid or text service is answered here, refused: nothing is sent.
     static func answer(_ r: URLRequest) -> (Data, HTTPURLResponse) {
         let body = Data(#"{"error":{"code":503,"message":"Test stub: nothing left this Mac."}}"#.utf8)

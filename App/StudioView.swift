@@ -140,8 +140,8 @@ struct AssistantColumn: View {
             HStack {
                 Text(L10n.t("chat.assistant")).font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text(AIChoice.hasTextKey ? L10n.f("chat.runsOn", AIChoice.textProvider.name, AIChoice.chatModelID(AIChoice.textProvider)) : L10n.t("chat.noKeyShort"))
-                    .font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(AIWatch.shared.chatLine)
+                    .font(.caption).foregroundStyle(Theme.muted).lineLimit(1).accessibilityIdentifier("chatRunsOn")
                 Button { SettingsWindow.show(.services) } label: { Image(systemName: "gearshape") }
                     .buttonStyle(.plain).foregroundStyle(Theme.muted).hoverHighlight()
                     .accessibilityLabel(L10n.t("menu.app.settings"))
@@ -466,7 +466,7 @@ struct Footer: View {
                 ProgressView().controlSize(.mini).accessibilityHidden(true)
                 Text(L10n.t("footer.saving")).lineLimit(1)
             }
-            if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail) }
+            if let status = model.status { Text(status).lineLimit(1).truncationMode(.tail).accessibilityIdentifier("statusLine") }
             // The way to what changed out of sight (COMFORT 56): Show Library, Show (another talk).
             if let action = model.statusAction {
                 Button(action.title) { action.run() }.buttonStyle(.link).controlSize(.small).accessibilityIdentifier("statusAction")

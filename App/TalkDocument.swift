@@ -1,5 +1,6 @@
 import AppKit
 import DrommerAgent
+import DrommerAI
 import DrommerCore
 import DrommerSession
 import DrommerStage
@@ -25,6 +26,8 @@ final class TalkModel {
     var status: String? { didSet { if status != oldValue { statusAction = nil } } }
     /// The footer line's way on, when what it reports changed out of sight (COMFORT 56).
     var statusAction: StatusAction?
+    /// The service a footer line says needs a key, and that line (`needsKey`).
+    @ObservationIgnored var keyNeeded: (service: String, message: String)?
     /// The AI step this window is waiting for (Generate Image, Describe, Translate), with Stop in the footer.
     var aiWork: AIWork?
     @ObservationIgnored var aiTask: Task<Void, Never>?
@@ -60,11 +63,22 @@ extension TalkModel {
         Announce.say(status ?? "")
     }
 
-    /// A step that needs a key: the line says which, with Open Settings on the right tab (Settings opens too).
-    func needsKey(_ message: String) {
+    /// A step that needs a key: the line says which, with Open Settings on the right tab (Settings opens too). The
+    /// line goes by itself once that service's key is saved (`aiChoiceChanged`).
+    func needsKey(_ message: String, for service: Provider) {
         status = message
         statusAction = StatusAction(title: L10n.t("ai.openSettings")) { SettingsWindow.show(.services) }
+        keyNeeded = (service.id, message)
         SettingsWindow.show(.services)
+    }
+
+    /// The AI choices changed (AIWatch): a footer line that a key is needed goes once that key is there.
+    func aiChoiceChanged() {
+        guard let needed = keyNeeded else { return }
+        guard status == needed.message else { keyNeeded = nil; return }
+        guard let service = Provider.named(needed.service), AIWatch.shared.ready(service) else { return }
+        status = nil
+        keyNeeded = nil
     }
 
     /// A line in the footer for six seconds, read out by VoiceOver; with a way to what changed out of sight, twelve.
@@ -90,6 +104,12 @@ final class TalkDocument: NSDocument, AgentDocument {
     let model = TalkModel()
     /// This talk's editor chat.
     let chat = ChatController()
+
+    /// A key saved or removed, or a service or model chosen, in Settings (AIWatch): what this window says about it.
+    func aiChoiceChanged() {
+        model.aiChoiceChanged()
+        chat.aiChoiceChanged()
+    }
     /// The package's media files, by file name.
     private(set) var media: [String: FileWrapper] = [:]
     let agentID = UUID().uuidString

@@ -223,6 +223,10 @@ struct SuggestionsBar: View {
             }
         }
         .padding(.horizontal, 12)
+        // A key saved in Settings since this said one was needed: the line goes (AIWatch).
+        .onChange(of: AIWatch.shared.revision) {
+            if needsKey, AIWatch.shared.ready(AIChoice.textProvider) { needsKey = false; error = nil }
+        }
     }
 
     func suggest() {

@@ -53,8 +53,6 @@ struct SettingsView: View {
 struct ServicesTab: View {
     @State private var textID = AIChoice.textProvider.id
     @State private var imageID = AIChoice.imageProvider.id
-    /// Bumped when a key is saved or removed, so the choice above sees it.
-    @State private var keys = 0
 
     var body: some View {
         let p = Provider.named(textID) ?? .openRouter
@@ -65,8 +63,8 @@ struct ServicesTab: View {
                 }
                 ModelField(title: L10n.t("settings.model"), provider: p, read: AIChoice.textModelID, write: AIChoice.setTextModel).id("text-\(p.id)")
                 ModelField(title: L10n.t("settings.chatModel"), provider: p, read: AIChoice.chatModelID, write: AIChoice.setChatModel).id("chat-\(p.id)")
-                if AIChoice.key(p) == nil {
-                    Label(L10n.f("settings.needsKeyBelow", p.name), systemImage: "key").font(.caption).foregroundStyle(.secondary).id(keys)
+                if !AIWatch.shared.ready(p) {
+                    Label(L10n.f("settings.needsKeyBelow", p.name), systemImage: "key").font(.caption).foregroundStyle(.secondary)
                 }
             }
             Section(L10n.t("settings.imageService")) {
@@ -76,11 +74,11 @@ struct ServicesTab: View {
                 let ip = Provider.named(imageID) ?? .openRouter
                 ModelField(title: L10n.t("settings.imageModel"), provider: ip, read: AIChoice.imageModelID, write: AIChoice.setImageModel, listable: false).id("image-\(ip.id)")
                 Text(L10n.t("settings.imageHelp")).font(.caption).foregroundStyle(.secondary)
-                if AIChoice.key(ip) == nil {
-                    Label(L10n.f("settings.needsKeyBelow", ip.name), systemImage: "key").font(.caption).foregroundStyle(.secondary).id(keys)
+                if !AIWatch.shared.ready(ip) {
+                    Label(L10n.f("settings.needsKeyBelow", ip.name), systemImage: "key").font(.caption).foregroundStyle(.secondary)
                 }
             }
-            ForEach(Provider.all) { ProviderSection(provider: $0) { keys += 1 } }
+            ForEach(Provider.all) { ProviderSection(provider: $0) }
         }
         .formStyle(.grouped)
     }
@@ -141,7 +139,6 @@ struct ModelField: View {
 /// One service: its key (or that it's saved), what is true about it, its terms in short, and the text consent.
 struct ProviderSection: View {
     let provider: Provider
-    let changed: () -> Void
     @State private var draft = ""
     @State private var saved = false
     @State private var accepted = false
@@ -154,13 +151,14 @@ struct ProviderSection: View {
                 LabeledContent(L10n.t("settings.key")) {
                     HStack {
                         Label(L10n.t("settings.keySaved"), systemImage: "checkmark.circle")
-                        Button(L10n.t("settings.removeKey")) { Keys.remove(p.id); saved = false; changed() }
+                        Button(L10n.t("settings.removeKey")) { Keys.remove(p.id); saved = false }
                             .accessibilityLabel(L10n.f("settings.removeKeyFor", p.name))
                     }
                 }
             } else {
                 SecureField(L10n.f("settings.keyFor", p.name), text: $draft)
                     .onSubmit { save() }
+                    .accessibilityIdentifier("key-\(p.id)")
                 Button(L10n.t("settings.saveKey")) { save() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                     .accessibilityLabel(L10n.f("settings.saveKeyFor", p.name))
                 if let problem { StatusLine(.error, problem).font(.caption) }
@@ -188,7 +186,6 @@ struct ProviderSection: View {
         draft = ""
         problem = nil
         saved = true
-        changed()
     }
 }
 

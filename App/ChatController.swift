@@ -48,6 +48,13 @@ final class ChatController {
         func set() { lock.withLock { value = true } }
     }
 
+    /// A key saved in Settings since the chat said one was needed: that line is no longer true, so it goes.
+    func aiChoiceChanged() {
+        guard errorNeedsKey, AIWatch.shared.ready(AIChoice.textProvider) else { return }
+        error = nil
+        errorNeedsKey = false
+    }
+
     func stop() {
         canceled.set()
         task?.cancel()

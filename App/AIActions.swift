@@ -84,7 +84,7 @@ extension TalkDocument {
     /// Generate Image… : asks with the price, makes the image, puts it on the slide as one step (what was paid for stays).
     func generateImage(for id: UUID, prompt: String, fromCurrent: Bool) {
         let service = AIChoice.imageProvider, modelID = AIChoice.imageModelID(service)
-        guard let key = AIChoice.key(service) else { model.needsKey(L10n.f("ai.noKeyFor", service.name)); return }
+        guard let key = AIChoice.key(service) else { model.needsKey(L10n.f("ai.noKeyFor", service.name), for: service); return }
         // What leaves the Mac is said first (rule 7): Hedra keeps an uploaded picture in its file storage.
         let upload = fromCurrent && service.id == Provider.hedra.id ? " " + L10n.t("paid.hedraUpload") : ""
         guard PaidAsk.confirm(title: L10n.f("paid.imageTitle", service.name), what: L10n.f("paid.imageWhat", service.name, modelID) + upload,
@@ -106,7 +106,7 @@ extension TalkDocument {
 
     /// Describe with AI: the image goes to the service, so it asks every time.
     func describeImage(for id: UUID) {
-        guard let key = openRouterKey else { model.needsKey(L10n.t("ai.noKey")); return }
+        guard let key = openRouterKey else { model.needsKey(L10n.t("ai.noKey"), for: .openRouter); return }
         guard let data = model.talk.content(of: id)?.media?.assetID.flatMap(imageData(for:)) else { NSSound.beep(); return }
         guard PaidAsk.confirm(title: L10n.t("paid.describeTitle"), what: L10n.t("paid.describeWhat"), service: "openrouter-vision", button: L10n.t("paid.describe")) else { return }
         let language = model.talk.settings.language
@@ -135,7 +135,7 @@ extension TalkDocument {
             model.receipt(L10n.t("ai.translationKept"))
             return
         }
-        guard let textModel = AIChoice.textModel() else { model.needsKey(AIChoice.noKeyMessage); return }
+        guard let textModel = AIChoice.textModel() else { model.needsKey(AIChoice.noKeyMessage, for: AIChoice.textProvider); return }
         guard ChatNotice.accept() else { return }
         runAI("ai.translating", paid: true) { [self] in
             do throws(AIError) {

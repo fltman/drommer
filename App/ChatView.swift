@@ -30,10 +30,10 @@ struct ChatView: View {
                 // An error with its way on (COMFORT 50): the message is back in the field, so Try Again sends it again;
                 // a missing key opens Settings.
                 HStack {
-                    StatusLine(.error, e).font(.caption)
+                    StatusLine(.error, e).font(.caption).accessibilityIdentifier("chatError")
                     Spacer()
                     if chat.errorNeedsKey {
-                        Button(L10n.t("ai.openSettings")) { SettingsWindow.show(.services) }.controlSize(.small)
+                        Button(L10n.t("ai.openSettings")) { SettingsWindow.show(.services) }.controlSize(.small).accessibilityIdentifier("chatOpenSettings")
                     } else if !chat.running, !chat.draft.isEmpty {
                         Button(L10n.t("ai.tryAgain")) { chat.send() }.controlSize(.small)
                     }
