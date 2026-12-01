@@ -153,6 +153,8 @@ final class AppAgentHost: AgentHost {
             guard PresentationController.shared.isPresenting else { return ["allowAgentControl": false] }
             PresentationController.shared.allowAgentControl = true
             return ["allowAgentControl": true]
+        case "announced":   // what was last said to VoiceOver (read only)
+            return ["text": Announce.DrommerTestLast]
         case "menu-shortcuts":   // check-shortcuts.py: every menu item as the menu bar has it, with its key and modifiers
             NSApp.mainMenu?.update()
             var items: [[String: Any]] = []
@@ -301,10 +303,13 @@ final class AppAgentHost: AgentHost {
     func presentationCommand(_ command: SessionCommand, id: String?, requestedBy: String?) throws(SessionError) -> Bool {
         let c = PresentationController.shared
         guard c.allowAgentControl else { throw SessionError("agent_control_off", "The presenter hasn't allowed agent control.") }
+        // What the command changes and who asked, said as one announcement (PresentationController.collectedSpeech).
+        c.collectedSpeech = []
+        defer { c.collectedSpeech = nil }
         let ran = try c.command(command, id: id)
         if ran {
             c.lastRequest = L10n.f("status.requestedBy", requestedBy ?? L10n.t("presenter.anAgent"))
-            Announce.say(c.lastRequest ?? "")
+            Announce.say(PresentationController.sentences((c.collectedSpeech ?? []) + [c.lastRequest ?? ""]))
         }
         return ran
     }

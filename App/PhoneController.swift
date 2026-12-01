@@ -182,7 +182,20 @@ struct PhoneTab: View {
 final class PollController {
     static let shared = PollController()
 
-    private(set) var current: PollRound?
+    private(set) var current: PollRound? {
+        // The poll on the stage opening, closing, or showing or hiding its result, whoever did it: said to VoiceOver.
+        didSet {
+            let words = PollRound.spoken(from: oldValue, to: current).map { s -> String in
+                switch s {
+                case .open: L10n.t("poll.sayOpen")
+                case .closed: L10n.t("poll.closed")
+                case .shown: L10n.t("poll.sayShown")
+                case .hidden: L10n.t("poll.sayHidden")
+                }
+            }
+            if !words.isEmpty { Announce.say(PresentationController.sentences(words)) }
+        }
+    }
     private(set) var status = AudienceHost.Status(connected: false, code: "")
     private(set) var error: String?
     private(set) var opening = false

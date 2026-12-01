@@ -140,7 +140,14 @@ fi
 menu "$(tx menu.play)" "$(tx cmd.present.start)" >/dev/null && state "sheet: the preflight check" 1.5 || bad "the preflight check didn't open"
 press preflightPresent >/dev/null; sleep 2.5
 state "the presenter window and the stage, on the first slide"
-press "$(tx presenter.nextButton)" >/dev/null; sleep 0.6; press "$(tx presenter.nextButton)" >/dev/null
+# VoiceOver follows the talk, whatever moves it: the presenter's Next button, then an agent (Allow Agent Control on).
+said() { post /api/v1/debug/announced '{}' | j 'd["text"]'; }
+step_words() { python3 -I -c 'import sys; print(sys.argv[1].replace("%1$lld", sys.argv[2]).replace("%2$lld", sys.argv[3]).replace("%3$@", sys.argv[4]))' "$(tx presenter.sayStep)" "$@"; }
+press "$(tx presenter.nextButton)" >/dev/null; sleep 0.6
+[[ "$(said)" == "$(step_words 2 4 "The Sky")" ]] && ok "VoiceOver hears the step after Next: $(said)" || bad "VoiceOver heard “$(said)” after Next"
+dbg agent-control-on >/dev/null
+curl -s -X POST $H -H 'Content-Type: application/json' -d '{"command": "next"}' "$BASE/api/v1/presentation/commands" >/dev/null; sleep 0.6
+[[ "$(said)" == "$(step_words 3 4 "Which First?") "?* ]] && ok "VoiceOver hears the step an agent moved to: $(said)" || bad "VoiceOver heard “$(said)” after an agent's next"
 state "the presenter window and the stage, on the poll" 1.5
 menu "$(tx menu.play)" "$(tx cmd.present.phone)" >/dev/null && state "sheet: Connect Phone (its service out of reach)" 2.5 || bad "the phone sheet didn't open"
 press "$(tx common.done)" >/dev/null; sleep 0.6

@@ -687,3 +687,12 @@ omnibar.label	Change or command	Ändring eller kommando
 omnibar.hints	↩ run · ⌘↩ ask AI · ⌘K palette	↩ kör · ⌘↩ fråga AI · ⌘K palett
 chat.runsOn	%1$@ · %2$@	%1$@ · %2$@
 chat.noKeyShort	No key	Ingen nyckel
+presenter.sayStep	Step %1$lld of %2$lld: %3$@	Steg %1$lld av %2$lld: %3$@
+presenter.sayLibrarySlide	Library slide: %@	Slide från biblioteket: %@
+presenter.sayTimerStarted	Timer started	Tidtagningen startad
+presenter.sayTimerStopped	Timer stopped	Tidtagningen stoppad
+presenter.sayTwoMinutesLeft	Two minutes left of the planned time	Två minuter kvar av den planerade tiden
+presenter.sayTimeUp	The planned time is up	Den planerade tiden är slut
+poll.sayOpen	Voting is open.	Röstningen är öppen.
+poll.sayShown	The result is on the stage.	Resultatet visas på scenen.
+poll.sayHidden	The result is hidden.	Resultatet är dolt.

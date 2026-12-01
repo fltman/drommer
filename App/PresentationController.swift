@@ -190,6 +190,7 @@ final class PresentationController {
         show(s)
         allowAgentControl = false
         openWindows(on: Self.defaultStageScreen)
+        watchTerminal()   // after Continue too: a terminal intro moves on by itself, and the timer's cues are said
         afterChange()
     }
 
@@ -291,7 +292,39 @@ final class PresentationController {
             }
         }
         missingMedia = presenting.missing
+        // What the speaker can't see while looking at the audience, from any source: said to VoiceOver.
+        let spoken = PresenterSpeech.changes(from: session, to: s)
         if let animation { withAnimation(animation) { session = s } } else { session = s }
+        if !spoken.isEmpty {
+            if collectedSpeech != nil { collectedSpeech?.append(Self.words(spoken)) } else { Announce.say(Self.words(spoken)) }
+        }
+    }
+
+    /// While an agent's command runs, what show() would say is gathered here and said once with who asked: two
+    /// announcements in a row cut each other off (found 2026-12-01: "Requested by an agent" cut off the step).
+    @ObservationIgnored var collectedSpeech: [String]?
+
+    /// Several things to say as one announcement, each ending as a sentence.
+    static func sentences(_ parts: [String]) -> String {
+        let parts = parts.filter { !$0.isEmpty }
+        guard parts.count > 1 else { return parts.first ?? "" }
+        return parts.map { p in ".?!…".contains(p.last!) ? p : p + "." }.joined(separator: " ")
+    }
+
+    /// The words for what the speaker hears (PresenterSpeech), said as one announcement so one doesn't cut off another.
+    static func words(_ spoken: [PresenterSpoken]) -> String {
+        sentences(spoken.map { s -> String in
+            switch s {
+            case .step(let n, let count, let title):
+                title.isEmpty ? L10n.f("presenter.step", n, count) : L10n.f("presenter.sayStep", n, count, title)
+            case .librarySlide(let title): L10n.f("presenter.sayLibrarySlide", title)
+            case .held(let on): L10n.t(on ? "presenter.held" : "presenter.notHeld")
+            case .blackout(let on): L10n.t(on ? "presenter.black" : "presenter.notBlack")
+            case .timer(let running): L10n.t(running ? "presenter.sayTimerStarted" : "presenter.sayTimerStopped")
+            case .twoMinutesLeft: L10n.t("presenter.sayTwoMinutesLeft")
+            case .timeUp: L10n.t("presenter.sayTimeUp")
+            }
+        })
     }
 
     /// The presenting folder's files for these assets.
@@ -318,25 +351,30 @@ final class PresentationController {
 
     /// A terminal intro moves on by itself when it has typed, thought and held (presenter-2 `terminalShouldAdvance`).
     @ObservationIgnored private var terminalWatch: Task<Void, Never>?
+    /// The timer's value at the watch's last look, for the planned time's cues.
+    @ObservationIgnored private var timerSaid: Double?
     private func watchTerminal() {
         terminalWatch?.cancel()
+        timerSaid = nil
         terminalWatch = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(100))
                 guard let self, let s = self.session else { continue }
                 if s.terminalShouldAdvance(at: Date()) { _ = try? self.command(.next, id: "terminal-\(s.state.epoch)-\(s.state.step)") }
+                // The planned time's cues, said as the timer passes them (two minutes left, the time up).
+                let t = s.state.timer(at: Date())
+                if let before = self.timerSaid, s.state.runningSince != nil {
+                    let cues = PresenterSpeech.timeCues(from: before, to: t, plannedMinutes: s.talk.settings.duration)
+                    if !cues.isEmpty { Announce.say(Self.words(cues)) }
+                }
+                self.timerSaid = t
             }
         }
     }
 
-    /// The window's own commands never fail in a way worth more than a beep.
+    /// The window's own commands never fail in a way worth more than a beep. What they change is said in show().
     func tap(_ c: SessionCommand) {
-        let before = session?.state
-        do { try command(c) } catch { NSSound.beep(); Announce.say(error.message); return }
-        // What the speaker can't see while looking at the audience: said to VoiceOver.
-        guard let before, let now = session?.state else { return }
-        if now.held != before.held { Announce.say(L10n.t(now.held ? "presenter.held" : "presenter.notHeld")) }
-        if now.blackout != before.blackout { Announce.say(L10n.t(now.blackout ? "presenter.black" : "presenter.notBlack")) }
+        do { try command(c) } catch { NSSound.beep(); Announce.say(error.message) }
     }
 
     // MARK: Voice

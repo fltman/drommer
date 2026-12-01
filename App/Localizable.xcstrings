@@ -6204,6 +6204,57 @@
         }
       }
     },
+    "poll.sayHidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The result is hidden."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultatet är dolt."
+          }
+        }
+      }
+    },
+    "poll.sayOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voting is open."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röstningen är öppen."
+          }
+        }
+      }
+    },
+    "poll.sayShown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The result is on the stage."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultatet visas på scenen."
+          }
+        }
+      }
+    },
     "poll.showResult": {
       "extractionState": "manual",
       "localizations": {
@@ -7024,6 +7075,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tillbaka"
+          }
+        }
+      }
+    },
+    "presenter.sayLibrarySlide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library slide: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide från biblioteket: %@"
+          }
+        }
+      }
+    },
+    "presenter.sayStep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld of %2$lld: %3$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steg %1$lld av %2$lld: %3$@"
+          }
+        }
+      }
+    },
+    "presenter.sayTimeUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The planned time is up"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den planerade tiden är slut"
+          }
+        }
+      }
+    },
+    "presenter.sayTimerStarted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer started"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidtagningen startad"
+          }
+        }
+      }
+    },
+    "presenter.sayTimerStopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer stopped"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidtagningen stoppad"
+          }
+        }
+      }
+    },
+    "presenter.sayTwoMinutesLeft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two minutes left of the planned time"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Två minuter kvar av den planerade tiden"
           }
         }
       }

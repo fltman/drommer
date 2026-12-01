@@ -222,3 +222,18 @@ public actor AudienceHost {
 
     private func report() { changed(Status(connected: connected, code: code)) }
 }
+
+/// What the presenter hears through VoiceOver when the poll on the stage opens, closes, or shows or hides its result,
+/// from the presenter's buttons, the phone or an agent (2026-12-01). Moving to another poll slide says nothing here:
+/// the step itself is said.
+public enum PollSpoken: Equatable, Sendable { case open, closed, shown, hidden }
+
+extension PollRound {
+    public static func spoken(from old: PollRound?, to new: PollRound?) -> [PollSpoken] {
+        guard let old, let new, old.id == new.id else { return [] }
+        var out: [PollSpoken] = []
+        if old.open != new.open { out.append(new.open ? .open : .closed) }
+        if old.revealed != new.revealed { out.append(new.revealed ? .shown : .hidden) }
+        return out
+    }
+}

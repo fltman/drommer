@@ -188,3 +188,26 @@ import Testing
         #expect(inbox.messages == ["new one"])
     }
 }
+
+/// VoiceOver hears the poll on the stage open, close, show and hide its result (2026-12-01), and nothing when the talk
+/// moves to another poll.
+@Suite struct PollSpokenTests {
+    @Test func theSameRoundSaysWhatChanged() throws {
+        let r = try #require(PollRound(question: "Coffee or tea?", options: ["Coffee", "Tea"], language: "en"))
+        var open = r; open.open = true
+        var shown = open; shown.open = false; shown.revealed = true
+        #expect(PollRound.spoken(from: r, to: open) == [.open])
+        #expect(PollRound.spoken(from: open, to: shown) == [.closed, .shown])
+        #expect(PollRound.spoken(from: shown, to: r) == [.hidden])
+        #expect(PollRound.spoken(from: r, to: r).isEmpty)
+    }
+
+    @Test func anotherRoundOrNoneSaysNothing() throws {
+        let a = try #require(PollRound(question: "Coffee or tea?", options: ["Coffee", "Tea"], language: "en"))
+        var b = try #require(PollRound(question: "Cats or dogs?", options: ["Cats", "Dogs"], language: "en"))
+        b.open = true
+        #expect(PollRound.spoken(from: a, to: b).isEmpty)
+        #expect(PollRound.spoken(from: nil, to: b).isEmpty)
+        #expect(PollRound.spoken(from: b, to: nil).isEmpty)
+    }
+}
