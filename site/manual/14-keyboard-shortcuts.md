@@ -22,6 +22,7 @@
 | Slide › Move Down | ⌥⌘↓ |
 | Slide › Skip Slide | ⇧⌘H |
 | Play › Present | ⌥⌘P |
+| Play › Stop Presenting | ⌘. |
 | View › Show Sidebar (the slide list) | ⌃⌘S |
 | View › Show Inspector | ⌥⌘I |
 | View › Command Palette… | ⌘K |

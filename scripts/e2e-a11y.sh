@@ -129,6 +129,12 @@ for i in {1..40}; do "$TOOLS/safemenu/safemenu" --pid "$PID" --check "$(tx menu.
 # Every menu, walked: each item named.
 code=0; "$AUDIT" --pid "$PID" --menus --strict > "$OUT/menus.txt" 2>&1 || code=$?
 (( code == 0 )) && ok "the menus, walked ($(tail -1 "$OUT/menus.txt"))" || { bad "the menus:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$OUT/menus.txt" | sed 's/^/    /'; }
+# The manual's shortcuts page (English) against the menus as the app has them (scripts/check-shortcuts.py).
+if [[ $LANG_ == en ]]; then
+  dbg menu-shortcuts > "$OUT/shortcuts.json"
+  if report=$(python3 -I scripts/check-shortcuts.py site/manual/14-keyboard-shortcuts.md "$OUT/shortcuts.json"); then ok "$report"
+  else echo "$report" | sed 's/^/    /'; bad "the manual's shortcuts page differs from the menus (above)"; fi
+fi
 
 # Presenting: the preflight check, the presenter window with the stage in a window, the phone sheet.
 menu "$(tx menu.play)" "$(tx cmd.present.start)" >/dev/null && state "sheet: the preflight check" 1.5 || bad "the preflight check didn't open"

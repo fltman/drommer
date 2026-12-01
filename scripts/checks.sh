@@ -7,6 +7,7 @@ python3 -I scripts/check-snippets.py
 python3 -I scripts/check-relay.py
 python3 -I scripts/check-debug-only.py
 python3 -I scripts/check-a11y.py
+python3 -I scripts/check-shortcuts.py --selftest
 python3 -I scripts/check-title-case.py --selftest
 python3 -I scripts/check-title-case.py --source
 zsh scripts/check-quit-buttons.zsh

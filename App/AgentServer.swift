@@ -153,6 +153,22 @@ final class AppAgentHost: AgentHost {
             guard PresentationController.shared.isPresenting else { return ["allowAgentControl": false] }
             PresentationController.shared.allowAgentControl = true
             return ["allowAgentControl": true]
+        case "menu-shortcuts":   // check-shortcuts.py: every menu item as the menu bar has it, with its key and modifiers
+            NSApp.mainMenu?.update()
+            var items: [[String: Any]] = []
+            func walk(_ menu: NSMenu, _ path: [String]) {
+                menu.update()
+                for item in menu.items where !item.isSeparatorItem && !item.isHidden {
+                    let here = path + [item.title]
+                    if let sub = item.submenu { walk(sub, here); continue }
+                    let m = item.keyEquivalentModifierMask
+                    items.append(["path": here.joined(separator: " › "), "key": item.keyEquivalent, "alternate": item.isAlternate,
+                                  "mods": [(m.contains(.control), "control"), (m.contains(.option), "option"),
+                                           (m.contains(.shift), "shift"), (m.contains(.command), "command")].filter(\.0).map(\.1)])
+                }
+            }
+            for top in NSApp.mainMenu?.items ?? [] { if let sub = top.submenu { walk(sub, [top.title]) } }
+            return ["items": items]
         case "presenter-same-turn", "presenter-after-commit":   // e2e-present-frame's A/B, from the next Present on
             PresentationController.DrommerTestPresenterSameTurn = name == "presenter-same-turn"
             return ["sameTurn": name == "presenter-same-turn"]
