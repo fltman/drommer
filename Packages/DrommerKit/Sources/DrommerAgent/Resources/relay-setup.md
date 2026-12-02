@@ -35,6 +35,41 @@ only HTTPS through Caddy. A check (a command that only reads) may be run when th
 yes to its step. Every download in this guide is named with its source and its sum or digest:
 show them to the user before anything is fetched, and compare the sum after.
 
+## Quick start
+
+The whole setup in order, for a Linux server with Docker; each step is explained below, and a Mac
+without Docker is in [A Mac](#a-mac). Run each step only after the user's yes.
+
+1. **What the user needs:** a server their phones can reach over the internet, with ports 80 and
+   443 open to it, and a domain name whose A (and AAAA) record points at it. On the server:
+   `git`, `openssl`, Docker Engine and Docker Compose v2.24.0 or later.
+2. **Get relay/** from Drömmer's source, only that folder:
+
+   ```sh
+   git clone --depth 1 --filter=blob:none --sparse https://github.com/fltman/drommer.git drommer-src
+   git -C drommer-src sparse-checkout set relay
+   cp -R drommer-src/relay ~/drommer-relay && cd ~/drommer-relay
+   ```
+
+   Check: `ls` → `Caddyfile`, `README.md`, `compose.yml`, `package-lock.json`, `package.json`,
+   `public`, `server.mjs`, `test`. When the user's Drömmer version has a tag (`v` and the version
+   in Drömmer › About Drömmer), clone it with `--branch v<version>`.
+3. **Its one dependency**, with the official Node image, checked against the lock file:
+   `docker run --rm -v "$PWD":/relay -w /relay node:26.13.1-trixie-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc npm ci --omit=dev`
+   → `added 1 package`.
+4. **The secret and the domain**, as in [The secret](#the-secret): `.env` with `RELAY_SECRET` and
+   `RELAY_DOMAIN`, mode 600, never printed.
+5. **Start:** `docker compose up -d`, then `docker compose ps` → `relay` and `caddy` running.
+   Caddy gets the domain's certificate from Let's Encrypt.
+6. **Check**, from another computer: `curl -sS https://<your relay>/health` → `{"ok":true}`.
+7. **Connect Drömmer:** the user opens **Drömmer › Settings › Relay**, enters
+   `https://<your relay>`, pastes the key from the server's own screen
+   (`grep RELAY_SECRET .env | cut -d= -f2`), and presses **Test Connection**. Expect: "The relay
+   answers and takes this Mac's key". Drömmer takes the address and the key only there, typed by
+   the user: the API can't set them, so an agent can't point the user's phones at a relay, and the
+   key never passes through the agent. `GET /api/v1/requirements` says whether a relay is set up.
+8. **Audience SMS (optional):** see [Audience SMS](#audience-sms-optional).
+
 ## What this installs
 
 The same entries as Drömmer's install register (`GET /api/v1/requirements`):
@@ -81,7 +116,7 @@ echo "RELAY_DOMAIN=relay.example.com" >> .env
 Check: `stat -c %a .env` (Linux) or `stat -f %Lp .env` (Mac) → `600`; `cut -d= -f1 .env` →
 `RELAY_SECRET` and `RELAY_DOMAIN`, one a line. Never `cat .env`.
 
-The user copies the key into **Drömmer › Settings › Phone** themselves, from the server's own
+The user copies the key into **Drömmer › Settings › Relay** themselves, from the server's own
 terminal, so it never passes through the agent: `grep RELAY_SECRET .env | cut -d= -f2 | pbcopy`
 on a Mac, or read it on the server's screen. Drömmer keeps it in the Keychain.
 
@@ -202,7 +237,7 @@ incoming text to a web address (46elks does; it costs money: ask before they sig
    which Caddy never logs, so the key stays out of every log. Otherwise
    `https://relay.example.com/sms/in/<SMS_KEY>`. The relay takes the `message` field of a form post,
    as 46elks sends it, or of JSON.
-3. In **Drömmer › Settings › Phone**, under Audience SMS, **SMS bridge address**, the user enters
+3. In **Drömmer › Settings › Relay**, under Audience SMS, **SMS bridge address**, the user enters
    `https://relay.example.com/sms/next/<SMS_KEY>` themselves. Drömmer keeps it in the Keychain.
 
 The relay keeps only each message's text, never the sender's number, in memory only: at most 200,
@@ -229,7 +264,7 @@ address (compose keeps at most 10 MB of logs and rotates them). Check:
 
 ## Connect Drömmer
 
-In **Drömmer › Settings › Phone**, the user enters `https://relay.example.com` (https, no path)
+In **Drömmer › Settings › Relay**, the user enters `https://relay.example.com` (https, no path)
 and pastes the key. While presenting, **Play › Connect Phone…** shows a QR code; the window says
 when a phone is connected. Without a working relay Drömmer says so and the talk goes on.
 

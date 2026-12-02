@@ -9,14 +9,14 @@ import SwiftUI
 enum SettingsWindow {
     private static var window: NSWindow?
 
-    enum Tab: String { case services, voice, material, phone }
+    enum Tab: String { case services, voice, material, relay }
 
     /// Opens Settings on the tab that the asking feature needs (COMFORT 68): a missing key lands on AI Services, a
-    /// missing relay or SMS bridge on Phone.
+    /// missing relay or SMS bridge on Relay.
     static func show(_ tab: Tab? = nil) {
         if let tab { SettingsModel.shared.tab = tab }
         if window == nil {
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 460), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 580), styleMask: [.titled, .closable], backing: .buffered, defer: false)
             w.title = L10n.t("settings.windowTitle")
             w.isReleasedWhenClosed = false
             w.contentViewController = hostingController(SettingsView(), .system)
@@ -41,10 +41,10 @@ struct SettingsView: View {
             ServicesTab().tabItem { Label(L10n.t("settings.tabServices"), systemImage: "key") }.tag(SettingsWindow.Tab.services)
             VoiceTab().tabItem { Label(L10n.t("settings.tabVoice"), systemImage: "waveform") }.tag(SettingsWindow.Tab.voice)
             MaterialTab().tabItem { Label(L10n.t("settings.tabMaterial"), systemImage: "archivebox") }.tag(SettingsWindow.Tab.material)
-            PhoneTab().tabItem { Label(L10n.t("settings.tabPhone"), systemImage: "iphone") }.tag(SettingsWindow.Tab.phone)
+            RelayTab().tabItem { Label(L10n.t("settings.tabRelay"), systemImage: "antenna.radiowaves.left.and.right") }.tag(SettingsWindow.Tab.relay)
         }
         .padding(20)
-        .frame(width: 560, height: 460)
+        .frame(width: 560, height: 580)
     }
 }
 

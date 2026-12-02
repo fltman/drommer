@@ -116,7 +116,7 @@ reopen "Generated Pictures" press "$(tx generated.button)" && closes "Generated 
 
 # The other windows.
 menu "Drömmer" "$(tx menu.app.settings)" >/dev/null; sleep 1.2
-for tab in Services Voice Material Phone; do
+for tab in Services Voice Material Relay; do
   press "$(tx settings.tab$tab)" >/dev/null && walk "Settings › $(tx settings.tab$tab)" || bad "Settings › $tab didn't open"
 done
 menu "$(tx menu.file)" "$(tx menu.file.close)" >/dev/null; sleep 0.6

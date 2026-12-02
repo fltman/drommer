@@ -8,7 +8,7 @@ Your phone can show the current step's title and notes, what comes next, the tim
 
 The Mac and the phone both connect out to the relay, which forwards packets it can't read. The key that encrypts them is made on your Mac for each talk and travels only in the link you scan; the relay never sees it.
 
-1. In **Settings › Phone**, enter the relay's address (`https://…`, no path) and its server key. The key is kept in your Keychain.
+1. In **Settings › Relay**, enter the relay's address (`https://…`, no path) and its server key. The key is kept in your Keychain.
 2. While presenting, choose **Play › Connect Phone…** or press **Phone** in the presenter window.
 3. Scan the QR code with the phone's camera, or **Copy Link** and send it to yourself. The window says how many phones are connected (at most four).
 
@@ -29,7 +29,7 @@ The audience can text a question to a number you show; each message appears on t
 
 It needs an **SMS bridge** that hands out one waiting message per request. Your relay has one built in: turn it on with `SMS_KEY` (see the [relay guide](17-setting-up-the-phone-relay.md)), and an SMS provider such as 46elks posts each text to it. The relay keeps only the message text, never the sender's number, in memory only: at most 200 messages, each for an hour. A script of your own works too.
 
-1. In **Settings › Phone › Audience SMS**, enter the bridge's address (`https://<relay>/sms/next/<key>` for your relay; kept in the Keychain, since it carries a key) and the number people should text.
+1. In **Settings › Relay › Audience SMS**, enter the bridge's address (`https://<relay>/sms/next/<key>` for your relay; kept in the Keychain, since it carries a key) and the number people should text.
 2. While presenting, turn on **SMS** in the presenter window. The number shows on the stage. The line beside the switch says what it is doing (Waiting for messages, Answering…, On the stage, Paused, Trying again); **Skip** takes the current message down.
 
 Messages are fetched every two seconds while SMS is on and the stage isn't black (every five seconds after an error), and the time a card shows stops while the stage is black. Each message is saved on your Mac before it is answered, so a crash never loses or repeats one.

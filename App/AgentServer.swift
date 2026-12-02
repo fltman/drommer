@@ -330,7 +330,15 @@ final class AppAgentHost: AgentHost {
     }
 
     var presentation: PresentationInfo? { PresentationController.shared.info }
-    var installedRequirements: [String: Bool] { RequirementStatus.shared.installed }
+    /// Apple's speech models as Settings last saw them; the relay and its SMS bridge as set up in Settings › Relay (an
+    /// address and a key, a bridge address), whether or not the server answers now (2026-12-02: they were left out, so
+    /// an agent couldn't tell whether a relay was set up).
+    var installedRequirements: [String: Bool] {
+        var r = RequirementStatus.shared.installed
+        r["relay"] = PhoneController.origin != nil && PhoneController.secret != nil
+        r["sms-bridge"] = SMSController.bridge != nil
+        return r
+    }
 
     func presentationCommand(_ command: SessionCommand, id: String?, requestedBy: String?) throws(SessionError) -> Bool {
         let c = PresentationController.shared

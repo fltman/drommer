@@ -61,7 +61,7 @@ struct MenuPathTests {
             return out
         }
         let menus = ["en": tops("en"), "sv": tops("sv")]
-        #expect(menus["en"]?["Slide"]?.contains("Add Slide") == true && menus["sv"]?["Inställningar"]?.contains("Mobil") == true,
+        #expect(menus["en"]?["Slide"]?.contains("Add Slide") == true && menus["sv"]?["Inställningar"]?.contains("Relä") == true,
                 "the titles were read")
 
         // A third level ("Settings › Speech › Download Apple's … Speech Model", "File › Talk Settings… › Look") names a

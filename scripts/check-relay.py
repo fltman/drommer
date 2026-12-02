@@ -33,9 +33,19 @@ rules = ["1. Run no command without the user's yes for each step that changes th
 for r in rules: need(r in guide, f"the agent's rule isn't word for word: {r}")
 need("cat .env" in guide and "Never `cat .env`" in guide, "the guide doesn't forbid printing .env")
 need(".env" in read("relay/.gitignore"), ".env isn't ignored")
-# The guide's two copies: served by the app at GET /drommer/relay-setup, and the site manual's chapter.
-for copy in ["Packages/DrommerKit/Sources/DrommerAgent/Resources/relay-setup.md", "site/manual/17-setting-up-the-phone-relay.md"]:
-    need(read(copy) == guide, f"{copy} isn't the same as relay/README.md (copy it over)")
+# The guide's copy served by the app at GET /drommer/relay-setup is the guide itself.
+need(read("Packages/DrommerKit/Sources/DrommerAgent/Resources/relay-setup.md") == guide,
+     "Packages/DrommerKit/Sources/DrommerAgent/Resources/relay-setup.md isn't the same as relay/README.md (copy it over)")
+# The manual's chapter is the plain-words version for a person (2026-12-02): the same clone, image, check and place in
+# Settings as the guide's quick start, and a link to the full guide.
+manual = read("site/manual/17-setting-up-the-phone-relay.md")
+for phrase in ["git clone --depth 1 --filter=blob:none --sparse https://github.com/fltman/drommer.git drommer-src",
+               "git -C drommer-src sparse-checkout set relay", "Settings › Relay", "Test Connection", '{"ok":true}',
+               "https://github.com/fltman/drommer/blob/main/relay/README.md", "/drommer/relay-setup"]:
+    need(phrase in manual, f"the manual's chapter 17 doesn't have: {phrase}")
+    need(phrase in guide or phrase.startswith("https://github.com/fltman/drommer/blob") or phrase == "/drommer/relay-setup", f"the guide doesn't have what the manual says: {phrase}")
+for image in re.findall(r"node:\S+@sha256:\w+", manual):
+    need(image in guide, f"the manual's image {image} isn't the guide's")
 # The install register's entries say what the guide says: where it lives, how to remove it, how to check it
 # (compared with the guide's line breaks taken out).
 flat = " ".join(guide.split())

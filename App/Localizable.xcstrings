@@ -6261,13 +6261,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up a relay in Settings › Phone first."
+            "value": "Set up a relay in Settings › Relay first."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ställ först in ett relä under Inställningar › Mobil."
+            "value": "Ställ först in ett relä under Inställningar › Relä."
           }
         }
       }
@@ -6353,23 +6353,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Relä"
-          }
-        }
-      }
-    },
-    "phone.relayHelp": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your own relay (Drömmer's relay/, or presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ditt eget relä (Drömmers relay/ eller presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln skapas på den här Macen för varje föredrag och följer bara med i mobillänken."
           }
         }
       }
@@ -8405,6 +8388,244 @@
         }
       }
     },
+    "relay.agentText": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help me set up my own relay for Drömmer %1$@ (phone remote, audience polls, audience SMS). Read Drömmer's guide at %2$@ (the section \"Set up a Drömmer relay (quick start)\", and the full guide at %2$@/relay-setup), or %3$@. Show me each step and run it only after my yes. Never print or pass on the relay's key: I paste it into Drömmer › Settings › Relay myself. When it runs, tell me the relay's https address and check it with its /health."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hjälp mig att ställa in ett eget relä för Drömmer %1$@ (mobilen som fjärrkontroll, publikens omröstningar, publikens sms). Läs Drömmers guide på %2$@ (avsnittet \"Set up a Drömmer relay (quick start)\", och hela guiden på %2$@/relay-setup), eller %3$@. Visa mig varje steg och kör det först efter mitt ja. Skriv aldrig ut och skicka aldrig vidare reläets nyckel: jag klistrar själv in den i Drömmer › Inställningar › Relä. När det körs, berätta reläets https-adress och kontrollera det med dess /health."
+          }
+        }
+      }
+    },
+    "relay.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopierat"
+          }
+        }
+      }
+    },
+    "relay.copyForAgent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Instructions for an Agent"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera instruktioner till en agent"
+          }
+        }
+      }
+    },
+    "relay.howTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to Set Up a Relay"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Så ställer du in ett relä"
+          }
+        }
+      }
+    },
+    "relay.intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A relay is a small server you run yourself. Your phone as a remote, audience polls and audience SMS go through it: phones can't reach this Mac directly, not even on the same Wi-Fi. Everything else works without one: presenting, the stage, keys and clickers, listening and live insights, and agents on this Mac."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett relä är en liten server som du kör själv. Mobilen som fjärrkontroll, publikens omröstningar och publikens sms går genom det: mobiler kan inte nå den här Macen direkt, inte ens på samma wifi. Allt annat fungerar utan: att presentera, scenen, tangenter och klickare, lyssning och liveinsikter, och agenter på den här Macen."
+          }
+        }
+      }
+    },
+    "relay.keyRefused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The relay answers but refused this key. Paste the key from the relay's .env again (RELAY_SECRET)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reläet svarar men tog inte emot nyckeln. Klistra in nyckeln från reläets .env igen (RELAY_SECRET)."
+          }
+        }
+      }
+    },
+    "relay.noKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The relay answers. Paste its server key above to finish."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reläet svarar. Klistra in dess servernyckel ovan för att bli klar."
+          }
+        }
+      }
+    },
+    "relay.notARelay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something answered (HTTP %lld), but not as Drömmer's relay does. Check the address: https:// and the relay's own domain, no path."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Något svarade (HTTP %lld), men inte som Drömmers relä gör. Kontrollera adressen: https:// och reläets egen domän, ingen sökväg."
+          }
+        }
+      }
+    },
+    "relay.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The relay answers and takes this Mac's key: your phone, polls and SMS can use it."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reläet svarar och tar emot den här Macens nyckel: mobilen, omröstningar och sms kan använda det."
+          }
+        }
+      }
+    },
+    "relay.setUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setting Up a Relay"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Att ställa in ett relä"
+          }
+        }
+      }
+    },
+    "relay.setUpHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You need a computer your phones can reach over the internet (a small rented server, or one at home with ports 80 and 443 open) and a domain name for it. The manual walks through it step by step; an agent you run can do it with you."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du behöver en dator som mobilerna når över internet (en liten hyrd server, eller en hemma med portarna 80 och 443 öppna) och ett domännamn till den. Manualen går igenom det steg för steg; en agent som du kör kan göra det med dig."
+          }
+        }
+      }
+    },
+    "relay.test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test Connection"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testa anslutningen"
+          }
+        }
+      }
+    },
+    "relay.testing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing the relay"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testar reläet"
+          }
+        }
+      }
+    },
+    "relay.unreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing answered at that address (%@). Check the address, that the relay is running, and this Mac's network."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget svarade på den adressen (%@). Kontrollera adressen, att reläet körs och den här Macens nätverk."
+          }
+        }
+      }
+    },
     "settings.archive": {
       "extractionState": "manual",
       "localizations": {
@@ -9459,19 +9680,19 @@
         }
       }
     },
-    "settings.tabPhone": {
+    "settings.tabRelay": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phone"
+            "value": "Relay"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mobil"
+            "value": "Relä"
           }
         }
       }

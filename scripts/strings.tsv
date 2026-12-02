@@ -499,7 +499,7 @@ suggest.none	Nothing new to suggest.	Inget nytt att föreslå.
 cmd.present.phone	Connect Phone…	Anslut mobil…
 presenter.phone	Phone	Mobil
 presenter.phoneHelp	Use your phone as a remote: scan a code to see notes and move the talk.	Använd mobilen som fjärrkontroll: skanna en kod för att se anteckningar och styra föredraget.
-settings.tabPhone	Phone	Mobil
+settings.tabRelay	Relay	Relä
 phone.title	Connect Phone	Anslut mobil
 phone.qr	QR code for the phone link	QR-kod för mobillänken
 phone.connected	Phones connected: %d	Anslutna mobiler: %d
@@ -510,14 +510,13 @@ phone.newCodeHelp	Makes a new room and key; old links stop working.	Gör ett nyt
 phone.pairing	Connecting to the relay…	Ansluter till reläet…
 phone.tryAgain	Try Again	Försök igen
 phone.disconnect	Disconnect Phones	Koppla från mobiler
-phone.notConfigured	Set up a relay in Settings › Phone first.	Ställ först in ett relä under Inställningar › Mobil.
+phone.notConfigured	Set up a relay in Settings › Relay first.	Ställ först in ett relä under Inställningar › Relä.
 phone.badAddress	The relay address must be https:// with no path.	Reläets adress måste börja med https:// och sakna sökväg.
 phone.unreachable	The relay couldn't be reached. The talk goes on on this Mac.	Reläet gick inte att nå. Föredraget fortsätter på den här Macen.
 phone.notYet	That control isn't available in Drömmer yet.	Den kontrollen finns inte i Drömmer ännu.
 phone.relay	Relay	Relä
 phone.address	Relay address	Reläets adress
 phone.secret	Relay server key	Reläets servernyckel
-phone.relayHelp	Your own relay (Drömmer's relay/, or presenter-2's relay server). It forwards encrypted packets it can't read; the key is made on this Mac for each talk and only travels in the phone link.	Ditt eget relä (Drömmers relay/ eller presenter-2:s reläserver). Det vidarebefordrar krypterade paket som det inte kan läsa; nyckeln skapas på den här Macen för varje föredrag och följer bara med i mobillänken.
 poll.votes	Votes: %d	Röster: %d
 poll.openVoting	Open Voting	Öppna röstningen
 poll.closeVoting	Close Voting	Stäng röstningen
@@ -752,3 +751,17 @@ presenter.openInBrowser	Open in your browser on this screen	Öppna i webbläsare
 presenter.keepAwakeReason	Presenting a talk	Presenterar ett föredrag
 presenter.stageScreenGone	The stage’s screen is gone; the stage waits in a small window until it’s back.	Scenens skärm är borta; scenen väntar i ett litet fönster tills den är tillbaka.
 presenter.stageScreenBack	The stage is back on its screen.	Scenen är tillbaka på sin skärm.
+relay.intro	A relay is a small server you run yourself. Your phone as a remote, audience polls and audience SMS go through it: phones can't reach this Mac directly, not even on the same Wi-Fi. Everything else works without one: presenting, the stage, keys and clickers, listening and live insights, and agents on this Mac.	Ett relä är en liten server som du kör själv. Mobilen som fjärrkontroll, publikens omröstningar och publikens sms går genom det: mobiler kan inte nå den här Macen direkt, inte ens på samma wifi. Allt annat fungerar utan: att presentera, scenen, tangenter och klickare, lyssning och liveinsikter, och agenter på den här Macen.
+relay.test	Test Connection	Testa anslutningen
+relay.testing	Testing the relay	Testar reläet
+relay.ready	The relay answers and takes this Mac's key: your phone, polls and SMS can use it.	Reläet svarar och tar emot den här Macens nyckel: mobilen, omröstningar och sms kan använda det.
+relay.noKey	The relay answers. Paste its server key above to finish.	Reläet svarar. Klistra in dess servernyckel ovan för att bli klar.
+relay.unreachable	Nothing answered at that address (%@). Check the address, that the relay is running, and this Mac's network.	Inget svarade på den adressen (%@). Kontrollera adressen, att reläet körs och den här Macens nätverk.
+relay.notARelay	Something answered (HTTP %lld), but not as Drömmer's relay does. Check the address: https:// and the relay's own domain, no path.	Något svarade (HTTP %lld), men inte som Drömmers relä gör. Kontrollera adressen: https:// och reläets egen domän, ingen sökväg.
+relay.keyRefused	The relay answers but refused this key. Paste the key from the relay's .env again (RELAY_SECRET).	Reläet svarar men tog inte emot nyckeln. Klistra in nyckeln från reläets .env igen (RELAY_SECRET).
+relay.setUp	Setting Up a Relay	Att ställa in ett relä
+relay.setUpHelp	You need a computer your phones can reach over the internet (a small rented server, or one at home with ports 80 and 443 open) and a domain name for it. The manual walks through it step by step; an agent you run can do it with you.	Du behöver en dator som mobilerna når över internet (en liten hyrd server, eller en hemma med portarna 80 och 443 öppna) och ett domännamn till den. Manualen går igenom det steg för steg; en agent som du kör kan göra det med dig.
+relay.howTo	How to Set Up a Relay	Så ställer du in ett relä
+relay.copyForAgent	Copy Instructions for an Agent	Kopiera instruktioner till en agent
+relay.copied	Copied	Kopierat
+relay.agentText	Help me set up my own relay for Drömmer %1$@ (phone remote, audience polls, audience SMS). Read Drömmer's guide at %2$@ (the section "Set up a Drömmer relay (quick start)", and the full guide at %2$@/relay-setup), or %3$@. Show me each step and run it only after my yes. Never print or pass on the relay's key: I paste it into Drömmer › Settings › Relay myself. When it runs, tell me the relay's https address and check it with its /health.	Hjälp mig att ställa in ett eget relä för Drömmer %1$@ (mobilen som fjärrkontroll, publikens omröstningar, publikens sms). Läs Drömmers guide på %2$@ (avsnittet "Set up a Drömmer relay (quick start)", och hela guiden på %2$@/relay-setup), eller %3$@. Visa mig varje steg och kör det först efter mitt ja. Skriv aldrig ut och skicka aldrig vidare reläets nyckel: jag klistrar själv in den i Drömmer › Inställningar › Relä. När det körs, berätta reläets https-adress och kontrollera det med dess /health.

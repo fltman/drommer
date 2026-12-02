@@ -13,5 +13,5 @@ out=$(mktemp -d "${TMPDIR:-/tmp}/drommer-site.XXXXXX")
 cleanup() { case "$out" in "${TMPDIR:-/tmp}"/drommer-site.*) rm -rf -- "$out" ;; esac; }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
-node "$builder" --strict --out "$out/site" >/dev/null
+node "$builder" --strict --self drommer --out "$out/site" >/dev/null
 echo "check-site: the series site builds with Drömmer's site/, zero warnings"

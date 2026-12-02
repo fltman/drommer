@@ -148,9 +148,12 @@ menu "$(tx menu.file)" "$(tx menu.file.close)" >/dev/null; sleep 0.6
 
 # Settings, each tab.
 menu "Drömmer" "$(tx menu.app.settings)" >/dev/null; sleep 1.2
-for tab in Services Voice Material Phone; do
+for tab in Services Voice Material Relay; do
   press "$(tx settings.tab$tab)" >/dev/null && state "Settings › $(tx settings.tab$tab)" 1 || bad "Settings › $tab didn't open"
 done
+# Settings › Relay's Test Connection against the closed port the relay address points at (2026-12-02): it says plainly
+# that nothing answered, and the state is read again with that line in it.
+press "relayTest" >/dev/null && { sleep 2; state "Settings › Relay, tested: nothing answers" 0.5; said=$("$BIN/axvalue" "$PID" relayStatus); [[ "$said" == *"$(tx relay.unreachable | cut -c1-24)"* ]] && ok "Test Connection says nothing answered at the closed port: $said" || bad "Test Connection didn't say that nothing answered"; } || bad "Settings › Relay has no Test Connection"
 menu "$(tx menu.file)" "$(tx menu.file.close)" >/dev/null; sleep 0.6
 
 # Agent Access and the command palette.

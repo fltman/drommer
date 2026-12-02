@@ -1,4 +1,5 @@
 import AppKit
+import DrommerAgent
 import DrommerAI
 import DrommerCore
 import DrommerRemote
@@ -8,7 +9,7 @@ import Observation
 import SwiftUI
 
 /// The phone as a remote during a talk (PLAN §2.7): Drömmer hosts presenter-2's encrypted relay. The relay is optional
-/// and the person's own (Settings › Phone); without it the talk goes on on this Mac and the window says why.
+/// and the person's own (Settings › Relay); without it the talk goes on on this Mac and the window says why.
 @MainActor
 @Observable
 final class PhoneController {
@@ -37,7 +38,7 @@ final class PhoneController {
     /// Pairs a new room and shows its QR code. Old links stop working.
     func connect() {
         guard let origin = Self.origin, let secret = Self.secret else {
-            error = L10n.t("phone.notConfigured"); SettingsWindow.show(.phone); return
+            error = L10n.t("phone.notConfigured"); SettingsWindow.show(.relay); return
         }
         disconnect()
         pairing = true
@@ -134,30 +135,96 @@ struct PhoneView: View {
     }
 }
 
-/// Settings › Phone: the relay's address and its server key (the person's own relay; nothing of ours is needed).
-struct PhoneTab: View {
+/// Settings › Relay (2026-12-02, Anders: "Drömmer also depends on a relay server for audience interaction; that needs
+/// to be in Settings"): what a relay is for and what works without one, its address and server key (the Keychain), a
+/// test that says plainly whether it is there and takes the key, the manual's setup chapter, and the words to give an
+/// agent that sets one up. The SMS bridge, which lives in the same relay, below it.
+struct RelayTab: View {
     @State private var origin = UserDefaults.standard.string(forKey: PhoneController.relayKey) ?? ""
     @State private var secret = ""
     @State private var saved = Keys.has("relay")
     @State private var bad = false
+    @State private var checking = false
+    @State private var outcome: RelayCheck.Outcome?
+    @State private var copied = false
+
+    static let setupURL = URL(string: "https://drommer.brattoo.com/manual/17-setting-up-the-phone-relay.html")!
 
     var body: some View {
         Form {
-            Section(L10n.t("phone.relay")) {
+            Section {
+                Text(L10n.t("relay.intro")).font(.callout).fixedSize(horizontal: false, vertical: true)
                 TextField(L10n.t("phone.address"), text: $origin, prompt: Text(verbatim: RelayProtocol.httpsPrefix))
                     .onSubmit { saveOrigin() }
+                    .accessibilityIdentifier("relayAddress")
                 if bad { Label(L10n.t("phone.badAddress"), systemImage: "exclamationmark.triangle").font(.caption) }
                 if saved {
-                    HStack { Label(L10n.t("settings.keySaved"), systemImage: "checkmark.circle"); Button(L10n.t("settings.removeKey")) { Keys.remove("relay"); saved = false } }
+                    HStack { Label(L10n.t("settings.keySaved"), systemImage: "checkmark.circle"); Button(L10n.t("settings.removeKey")) { Keys.remove("relay"); saved = false; outcome = nil } }
                 } else {
                     SecureField(L10n.t("phone.secret"), text: $secret).onSubmit { saveSecret() }
+                        .accessibilityIdentifier("relayKey")
                     Button(L10n.t("settings.saveKey")) { saveSecret() }.disabled(secret.count < 32)
                 }
-                Text(L10n.t("phone.relayHelp")).font(.caption).foregroundStyle(Theme.secondary)
+                HStack(alignment: .firstTextBaseline) {
+                    Button(L10n.t("relay.test")) { test() }
+                        .disabled(checking || origin.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .accessibilityIdentifier("relayTest")
+                    if checking { ProgressView().controlSize(.small).accessibilityLabel(L10n.t("relay.testing")) }
+                    else if let outcome { status(outcome).accessibilityIdentifier("relayStatus") }
+                }
+            } header: {
+                Text(L10n.t("phone.relay"))
+            }
+            Section(L10n.t("relay.setUp")) {
+                Text(L10n.t("relay.setUpHelp")).font(.caption).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Button(L10n.t("relay.howTo")) { NSWorkspace.shared.open(Self.setupURL) }
+                        .accessibilityIdentifier("relayHowTo")
+                    Button(L10n.t(copied ? "relay.copied" : "relay.copyForAgent")) { copyForAgent() }
+                        .accessibilityIdentifier("relayCopyForAgent")
+                }
             }
             SMSSettings()
         }
         .formStyle(.grouped)
+    }
+
+    /// The test's answer in plain words, with what it means for the talk.
+    @ViewBuilder func status(_ o: RelayCheck.Outcome) -> some View {
+        switch o {
+        case .ready: StatusLine(.success, L10n.t("relay.ready"))
+        case .noKey: StatusLine(.warning, L10n.t("relay.noKey"))
+        case .badAddress: StatusLine(.error, L10n.t("phone.badAddress"))
+        case .unreachable(let why): StatusLine(.error, L10n.f("relay.unreachable", why))
+        case .notARelay(let status): StatusLine(.error, L10n.f("relay.notARelay", status))
+        case .keyRefused: StatusLine(.error, L10n.t("relay.keyRefused"))
+        }
+    }
+
+    func test() {
+        saveOrigin()
+        guard !bad else { return }
+        let o = origin.trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = secret.count >= 32 ? secret : PhoneController.secret
+        checking = true
+        outcome = nil
+        Task {
+            let r = await RelayCheck.run(origin: o, secret: key)
+            checking = false
+            outcome = r
+            Announce.say(VoiceOverWords.status(r))
+        }
+    }
+
+    /// What an agent the person runs needs to set a relay up with them: where the guide is, this Drömmer's version, and
+    /// that the key is pasted here by the person. Never the key itself.
+    func copyForAgent() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let text = L10n.f("relay.agentText", version, AgentServer.shared.port.map { "http://127.0.0.1:\($0)\(AgentAPI.guidePath)" } ?? "http://127.0.0.1:9004\(AgentAPI.guidePath)", Self.setupURL.absoluteString)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        copied = true
+        Task { try? await Task.sleep(for: .seconds(2)); copied = false }
     }
 
     func saveOrigin() {
@@ -172,6 +239,20 @@ struct PhoneTab: View {
         guard secret.count >= 32, Keys.save(secret, for: "relay") else { NSSound.beep(); return }
         secret = ""
         saved = true
+    }
+}
+
+/// The test's answer for VoiceOver, the same words the status line shows.
+enum VoiceOverWords {
+    static func status(_ o: RelayCheck.Outcome) -> String {
+        switch o {
+        case .ready: L10n.t("relay.ready")
+        case .noKey: L10n.t("relay.noKey")
+        case .badAddress: L10n.t("phone.badAddress")
+        case .unreachable(let why): L10n.f("relay.unreachable", why)
+        case .notARelay(let status): L10n.f("relay.notARelay", status)
+        case .keyRefused: L10n.t("relay.keyRefused")
+        }
     }
 }
 
@@ -393,7 +474,7 @@ final class SMSController {
 
     func setEnabled(_ on: Bool) {
         if on, desk == nil { desk = makeDesk() }
-        guard let desk else { NSSound.beep(); SettingsWindow.show(.phone); return }
+        guard let desk else { NSSound.beep(); SettingsWindow.show(.relay); return }
         let s = PresentationController.shared.session
         talk = s?.talk
         Task {
@@ -441,7 +522,7 @@ struct SMSControls: View {
     }
 }
 
-/// Settings › Phone, SMS part: the bridge's address (kept in the Keychain: it often carries a token) and the number.
+/// Settings › Relay, SMS part: the bridge's address (kept in the Keychain: it often carries a token) and the number.
 struct SMSSettings: View {
     @State private var saved = Keys.has("sms-bridge")
     @State private var address = ""

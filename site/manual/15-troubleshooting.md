@@ -44,9 +44,9 @@
 
 ## Phone, polls and SMS
 
-**Connect Phone says the relay couldn't be reached.** Check the relay's address and server key in Settings › Phone, and that the relay is running (`https://<your relay>/health` answers `{"ok":true}`). **Try Again** connects again. The talk goes on on this Mac either way; when the relay comes back the phone reconnects by itself.
+**Connect Phone says the relay couldn't be reached.** Check the relay's address and server key in Settings › Relay, and that the relay is running (`https://<your relay>/health` answers `{"ok":true}`). **Try Again** connects again. The talk goes on on this Mac either way; when the relay comes back the phone reconnects by itself.
 
-**Connect Phone says to set up a relay first.** Enter your relay in Settings › Phone; see [Your own relay](16-relay.md).
+**Connect Phone says to set up a relay first.** Enter your relay in Settings › Relay; see [Your own relay](16-relay.md).
 
 **The phone says the code isn't active, or the room is full.** Each talk, and each **New Code**, makes a new room; a room takes four phones. Scan the code in the window again.
 
@@ -54,7 +54,7 @@
 
 **A poll slide has no poll controls.** The question is over 180 characters, an answer over 80, or two answers are the same.
 
-**SMS says the bridge answered HTTP 401 (or another number), or returned a web page.** The bridge's address in Settings › Phone is wrong or lacks its key. Drömmer tries again every five seconds while SMS is on.
+**SMS says the bridge answered HTTP 401 (or another number), or returned a web page.** The bridge's address in Settings › Relay is wrong or lacks its key. Drömmer tries again every five seconds while SMS is on.
 
 **SMS shows messages without an answer.** Answers need a key for your text service and your yes to text requests. Without them the messages still show.
 

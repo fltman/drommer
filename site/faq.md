@@ -26,7 +26,7 @@ In your Mac's Keychain, never in a file, a log or a talk, and each is sent only 
 
 ## Do I need a server?
 
-No. Drömmer runs on its own. The phone remote and audience polls need a small relay that you run yourself (Settings › Phone), and audience SMS a bridge, which the same relay can be; without them everything else works, and the app says why those features are off. The relay and a step-by-step guide are in Drömmer's source, and the manual's chapter [Your own relay](manual/16-relay.html) explains it.
+No. Drömmer runs on its own. The phone remote and audience polls need a small relay that you run yourself (Settings › Relay), and audience SMS a bridge, which the same relay can be; without them everything else works, and the app says why those features are off. The relay and a step-by-step guide are in Drömmer's source, and the manual's chapter [Your own relay](manual/16-relay.html) explains it.
 
 ## How do agents drive it?
 

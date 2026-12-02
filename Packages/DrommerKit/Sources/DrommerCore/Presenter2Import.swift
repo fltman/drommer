@@ -164,7 +164,7 @@ public struct Presenter2Import: @unchecked Sendable {
                         .map { .video(asset: $0, autoplay: (m["autoplay"] as? Bool) ?? true, startLabel: (m["startLabel"] as? String) ?? "") }
                     // presenter-2's intro film (`opening`) moves on to the first slide when it ends (2026-12-02; dropped before).
                     c.nextWhenFilmEnds = c.media != nil && ((m["opening"] as? Bool) ?? false)
-                    if m["captions"] != nil { warnings.append("\"\(label)\": the film's captions aren't brought over yet (they come with phase 6).") }
+                    if m["captions"] != nil { warnings.append("\"\(label)\": the film's captions aren't brought over; make them again in the Media tab with Transcribe with Jämmer.") }
                 case "iframe": c.media = (m["src"] as? String).map { .web(url: $0) }
                 case "link": c.media = (m["url"] as? String).map { .link(url: $0) }
                 case "terminal": c.media = .terminal(prompt: (m["prompt"] as? String) ?? "", showThinking: (m["showThinking"] as? Bool) ?? true, autoAdvance: (m["autoAdvance"] as? Bool) ?? true)

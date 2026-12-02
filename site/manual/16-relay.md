@@ -21,14 +21,14 @@ walks through Linux or a VPS with Docker compose, or a Mac with launchd, with a 
 step. Your own agent can follow it with you: it runs nothing without your yes, never prints the
 relay's key, and never opens the relay's own port to the outside.
 
-When it runs, enter its address (`https://…`, no path) and its key in **Settings › Phone**.
+When it runs, enter its address (`https://…`, no path) and its key in **Settings › Relay**.
 `https://<your relay>/health` answers `{"ok":true}` when it is up.
 
 ## Safety
 
 - The key that encrypts the phone's packets is made on your Mac for each talk and travels only
   in the link you scan; the relay can't read what passes.
-- The relay's server key (in Settings › Phone) only lets your Drömmer open rooms. Keep it
+- The relay's server key (in Settings › Relay) only lets your Drömmer open rooms. Keep it
   secret; Drömmer keeps it in your Keychain.
 - A phone room takes at most four phones and ends when the talk ends, a minute after your Mac
   goes offline, or after six hours. A poll room takes at most 500 voters.
@@ -38,5 +38,5 @@ When it runs, enter its address (`https://…`, no path) and its key in **Settin
 With `SMS_KEY` set, the relay is also your SMS bridge: an SMS provider such as 46elks posts each
 incoming text to it, and Drömmer fetches one waiting text at a time. Only the message text is
 kept, never the sender's number, in memory only: at most 200 messages, each for an hour. Enter
-`https://<your relay>/sms/next/<key>` as the bridge's address in **Settings › Phone**. The
+`https://<your relay>/sms/next/<key>` as the bridge's address in **Settings › Relay**. The
 [setup guide](17-setting-up-the-phone-relay.md) has the steps.
