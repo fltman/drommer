@@ -454,7 +454,16 @@ final class PresentationController {
     // MARK: Windows
 
     private func openWindows(on screen: NSScreen?) {
+        player.onEnd = { [weak self] url in self?.filmEnded(url) }
         StepTimings.shared.measure("present.windows") { makeWindows(on: screen) }
+    }
+
+    /// A film played to its end on the stage: a slide set to Next When the Film Ends moves on (presenter-2's intro film),
+    /// once per step (the id carries the epoch, so a film ending again after Back doesn't count twice for one visit).
+    private func filmEnded(_ url: URL) {
+        guard let s = session, case .video(let asset, _, _)? = s.currentContent?.media, media.url(asset) == url,
+              s.movesOn(whenFilmEnds: asset) else { return }
+        _ = try? command(.next, id: "film-end-\(s.state.epoch)-\(s.state.step)")
     }
 
     private func makeWindows(on screen: NSScreen?) {

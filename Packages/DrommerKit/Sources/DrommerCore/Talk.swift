@@ -226,6 +226,8 @@ public struct SlideContent: Codable, Equatable, Sendable {
     public var transition: TransitionStyle?
     /// Which captions a film slide shows: nil none, "original", or a translation's language.
     public var captionTrack: String?
+    /// A film slide moves on to the next step by itself when its film ends (presenter-2's intro film, `opening`).
+    public var nextWhenFilmEnds: Bool
 
     // Private: the presenter view, the phone and AI only.
     public var notes: [String]
@@ -257,6 +259,7 @@ public struct SlideContent: Codable, Equatable, Sendable {
         self.videoBackdrop = videoBackdrop
         self.transition = transition
         self.captionTrack = nil
+        self.nextWhenFilmEnds = false
         self.notes = notes
         self.sourceText = sourceText
         self.sourceURL = sourceURL
@@ -270,7 +273,7 @@ public struct SlideContent: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case title, accent, showTitle, enabled, media, qr, fullscreenMedia, backgroundFilm, videoBackdrop, transition, captionTrack
+        case title, accent, showTitle, enabled, media, qr, fullscreenMedia, backgroundFilm, videoBackdrop, transition, captionTrack, nextWhenFilmEnds
         case notes, sourceText, sourceURL, mediaDescription, summary, points, question, cue, keywords, translations
     }
 
@@ -287,6 +290,7 @@ public struct SlideContent: Codable, Equatable, Sendable {
         videoBackdrop = try c.decode(Bool.self, forKey: .videoBackdrop, default: false)
         transition = try c.decodeIfPresent(TransitionStyle.self, forKey: .transition)
         captionTrack = try c.decodeIfPresent(String.self, forKey: .captionTrack)
+        nextWhenFilmEnds = try c.decode(Bool.self, forKey: .nextWhenFilmEnds, default: false)
         notes = try c.decode([String].self, forKey: .notes, default: [])
         sourceText = try c.decode(String.self, forKey: .sourceText, default: "")
         sourceURL = try c.decode(String.self, forKey: .sourceURL, default: "")

@@ -52,7 +52,7 @@ The inspector has four tabs. A text field saves when you press Return or leave i
 
 - **Nothing:** the stage shows the title and the live insight.
 - **Image:** Choose Image…, Fill the Stage, and the AI steps Generate Image…, Describe with AI and Edit in Glimmer.
-- **Film:** Choose Film…, Fill the Stage, Start by Itself, Blurred Copy Behind, Edit in Flimmer, the film's captions (Off, Original or a translation) with Transcribe with Jämmer, and a warning if the film may flash more than three times a second.
+- **Film:** Choose Film…, Fill the Stage, Start by Itself, Blurred Copy Behind, Next When the Film Ends, Edit in Flimmer, the film's captions (Off, Original or a translation) with Transcribe with Jämmer, and a warning if the film may flash more than three times a second.
 - **Web page:** the address of a page shown on the stage.
 - **Link:** an address you open from the presenter window; it isn't shown on the stage.
 - **Terminal:** the text typed on the stage, Show Thinking… After, and Go On by Itself (see [The stage](07-the-stage.md)).

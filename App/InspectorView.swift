@@ -172,6 +172,8 @@ struct InspectorView: View {
                 }))
                 Toggle(L10n.t("inspector.fullscreen"), isOn: bool(\.fullscreenMedia, "undo.fullscreen") { p, v in p.fullscreenMedia = v })
                 Toggle(L10n.t("inspector.backdrop"), isOn: bool(\.videoBackdrop, "undo.backdrop") { p, v in p.videoBackdrop = v })
+                Toggle(L10n.t("inspector.nextWhenFilmEnds"), isOn: bool(\.nextWhenFilmEnds, "undo.nextWhenFilmEnds") { p, v in p.nextWhenFilmEnds = v })
+                    .help(L10n.t("inspector.nextWhenFilmEndsHelp"))
                 FilmFlashNote(document: document, asset: a)
                 CaptionControls(document: document, slide: id, asset: a, track: content.captionTrack)
                 Button(L10n.t("cmd.media.editInFlimmer")) { LinkedEdits.shared.edit(document, slide: id, in: "flimmer") }

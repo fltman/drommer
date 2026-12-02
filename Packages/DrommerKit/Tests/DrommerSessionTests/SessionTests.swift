@@ -167,6 +167,32 @@ func presentedTalk() -> Talk {
         #expect(try s.apply(.next, id: "moved") == false, "a command already applied still doesn't run twice")
     }
 
+    /// Next When the Film Ends (presenter-2's intro film, 2026-12-02): only this step's own film, only when the slide asks,
+    /// and not while held, black, on a library slide, during the easter egg, or on the last step.
+    @Test func aFilmEndingMovesOnOnlyWhenTheSlideAsksAndNothingHoldsIt() throws {
+        let film = MediaAsset(id: "m-intro", kind: .video, name: "i.mp4", file: "i.mp4", bytes: 1, sha256: "i")
+        var intro = SlideContent(title: "Intro", media: .video(asset: "m-intro", autoplay: true, startLabel: ""))
+        intro.nextWhenFilmEnds = true
+        var last = SlideContent(title: "Last film", media: .video(asset: "m-intro", autoplay: true, startLabel: ""))
+        last.nextWhenFilmEnds = true
+        var s = Session(presenting: Talk(assets: [film], slides: [Slide(content: intro), Slide(content: SlideContent(title: "Two")), Slide(content: last)]))
+        #expect(s.movesOn(whenFilmEnds: "m-intro"))
+        #expect(!s.movesOn(whenFilmEnds: "m-other"), "another film's end")
+        try s.apply(.hold); #expect(!s.movesOn(whenFilmEnds: "m-intro")); try s.apply(.hold)
+        try s.apply(.blackout); #expect(!s.movesOn(whenFilmEnds: "m-intro")); try s.apply(.blackout)
+        try s.apply(.glitch); #expect(!s.movesOn(whenFilmEnds: "m-intro")); try s.apply(.glitchStop)
+        #expect(s.movesOn(whenFilmEnds: "m-intro"))
+        try s.apply(.goto(2))
+        #expect(!s.movesOn(whenFilmEnds: "m-intro"), "the last step has nowhere to go")
+        // A film slide that doesn't ask, and the field through the file format and back.
+        var plain = intro; plain.nextWhenFilmEnds = false
+        #expect(!Session(presenting: Talk(assets: [film], slides: [Slide(content: plain), Slide(content: SlideContent(title: "Two"))])).movesOn(whenFilmEnds: "m-intro"))
+        let back = try JSONDecoder().decode(SlideContent.self, from: JSONEncoder().encode(intro))
+        #expect(back.nextWhenFilmEnds)
+        let old = try JSONDecoder().decode(SlideContent.self, from: Data(#"{"title": "Before 2026-12-02"}"#.utf8))
+        #expect(!old.nextWhenFilmEnds)
+    }
+
     @Test func resumingMovesTheEpochAndStopsTheTimer() throws {
         var s = Session(presenting: presentedTalk())
         let t0 = Date(timeIntervalSince1970: 1_000)

@@ -21,6 +21,7 @@ public struct SlidePatch: Equatable, Sendable {
     public var videoBackdrop: Bool?
     public var transition: TransitionStyle??
     public var captionTrack: String??
+    public var nextWhenFilmEnds: Bool?
     public var notes: [String]?
     public var sourceText: String?
     public var sourceURL: String?
@@ -46,6 +47,7 @@ public struct SlidePatch: Equatable, Sendable {
         if let videoBackdrop { c.videoBackdrop = videoBackdrop }
         if let transition { c.transition = transition }
         if let captionTrack { c.captionTrack = captionTrack }
+        if let nextWhenFilmEnds { c.nextWhenFilmEnds = nextWhenFilmEnds }
         if let notes { c.notes = notes }
         if let sourceText { c.sourceText = sourceText }
         if let sourceURL { c.sourceURL = sourceURL }

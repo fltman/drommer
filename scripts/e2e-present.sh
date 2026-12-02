@@ -84,7 +84,7 @@ curl -s -X POST $H -H 'Content-Type: application/json' -d '{"steps": [
   {"op": "slide_add", "params": {"fields": {"title": "What if your next idea", "accent": "could take shape at once?", "notes": ["Open with an idea that never happened."]}}},
   {"op": "slide_add", "params": {"id": "'$P'", "fields": {"title": "Two peaks", "media": {"kind": "image", "asset": "'$IMG'"}, "notes": ["Point at the peaks."]}}},
   {"op": "slide_add", "params": {"parent": "'$P'", "fields": {"title": "The far one", "media": {"kind": "image", "asset": "'$IMG'"}, "showTitle": false}}},
-  {"op": "slide_add", "params": {"fields": {"title": "A film", "showTitle": false, "media": {"kind": "video", "asset": "'$VID'", "autoplay": false}}}},
+  {"op": "slide_add", "params": {"fields": {"title": "A film", "showTitle": false, "media": {"kind": "video", "asset": "'$VID'", "autoplay": false}, "nextWhenFilmEnds": true}}},
   {"op": "slide_add", "params": {"fields": {"title": "Next steps", "accent": "start with you.", "qr": {"url": "https://example.com"}}}}
 ]}' "$BASE/api/v1/documents/$ID/steps" | j 'd["document"]["slides"], d["document"]["subslides"]'
 
@@ -106,6 +106,9 @@ cmd '{"command": "next"}' | j 'd["step"], d["current"], "waits:", d["videoWaitin
 cmd '{"command": "next"}' | j '"after next:", d["step"], "playing:", d["videoPlaying"]'
 sleep 2; shot stage-film.png "Stage"; shot presenter.png "Presenter"
 sleep 3; shot presenter-film-later.png "Presenter"   # the film's place and time left, moving on (2026-12-02)
+# Next When the Film Ends (2026-12-02, presenter-2's intro film): the 6 s film ends and the talk moves on by itself.
+sleep 3
+[[ "$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')" == 4 ]] && echo "✔ the film moved on to the next step when it ended" || { echo "✘ the film ended and the talk stayed"; MENU_FAILED=1; }
 # The step menu (2026-12-01, presenter-2's story list): "Step 4 of 5" opens a menu of every step; choosing one goes
 # there, and back again.
 front

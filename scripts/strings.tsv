@@ -724,3 +724,6 @@ presenter.startOverMessage	The timer starts again from 0:00, and what was said, 
 presenter.startOverConfirm	Start Over	Börja om
 presenter.filmTime	Film %1$@ of %2$@, %3$@ left	Film %1$@ av %2$@, %3$@ kvar
 presenter.filmTimeUnknown	Reading the film's length…	Läser filmens längd…
+inspector.nextWhenFilmEnds	Next When the Film Ends	Nästa när filmen är slut
+inspector.nextWhenFilmEndsHelp	When presenting, the talk moves on to the next step by itself as the film ends, as an intro film does; not while held or black	När du presenterar går föredraget vidare till nästa steg av sig självt när filmen tar slut, som en introfilm; inte när det hålls kvar eller är svart
+undo.nextWhenFilmEnds	Change Next When the Film Ends	ändra nästa när filmen är slut

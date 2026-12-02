@@ -55,6 +55,28 @@ struct FakePresenter2 {
         #expect(p.entries.last?.slides == 5 && p.entries.last?.subslides == 1)
     }
 
+    /// presenter-2's intro film (`opening: true`) moves on to the first slide when it ends; the importer dropped the flag
+    /// until 2026-12-02. A film without it, and the flag on a film that couldn't be brought over, stay off.
+    @Test func anIntroFilmKeepsMovingOnWhenItEnds() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "p2-intro-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let local = root.appending(path: ".local")
+        try FileManager.default.createDirectory(at: local.appending(path: "legacy/slides/Intro"), withIntermediateDirectories: true)
+        try Data([0, 0, 0, 0x18] + Array("ftypisom".utf8) + [0, 0, 0, 0]).write(to: local.appending(path: "legacy/slides/Intro/intro.mp4"))
+        let film = String(repeating: "e", count: 64), gone = String(repeating: "f", count: 64)
+        let steps: [[String: Any]] = [
+            ["id": "s0", "title": "Intro", "media": ["type": "video", "src": "/media/\(film)", "opening": true]],
+            ["id": "s1", "title": "Plain film", "media": ["type": "video", "src": "/media/\(film)"]],
+            ["id": "s2", "title": "Gone", "media": ["type": "video", "src": "/media/\(gone)", "opening": true]],
+        ]
+        let library: [String: Any] = ["version": 1, "salt": "x", "assets": [film: "slides/Intro/intro.mp4"],
+                                      "decks": [["deck": ["id": "intro", "title": "Invented intro"], "steps": steps, "summary": ["id": "intro"]]]]
+        try JSONSerialization.data(withJSONObject: library).write(to: local.appending(path: "library.json"))
+        let t = try Presenter2Import(root: root).convert("intro").talk
+        #expect(t.slides.map(\.content.nextWhenFilmEnds) == [true, false, false])
+        #expect(t.slides[0].content.media != nil && t.slides[2].content.media == nil)
+    }
+
     @Test func convertsAnImportedTalk() throws {
         let f = try FakePresenter2()
         defer { try? FileManager.default.removeItem(at: f.root) }

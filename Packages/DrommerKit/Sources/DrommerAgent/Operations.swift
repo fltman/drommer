@@ -77,6 +77,7 @@ public enum Operations {
         .init("fullscreenMedia", .bool("The image or film fills the stage.")),
         .init("backgroundFilm", .string("A video asset played silently behind the slide. null removes it.", max: 64, nullable: true)),
         .init("videoBackdrop", .bool("Also show a film enlarged and blurred behind itself.")),
+        .init("nextWhenFilmEnds", .bool("A film slide moves on to the next step by itself when its film ends (an intro film).")),
         .init("transition", .string("This slide's entrance; null follows the talk.", max: 16, oneOf: TransitionStyle.allCases.map(\.rawValue), nullable: true)),
         .init("captionTrack", .string("A film slide's captions: \"original\" or a translation's language code; null shows none. The film must have captions (made in the app).", max: 16, nullable: true)),
         .init("notes", .strings("Speaker notes, private.", maxItems: Limits.notes, itemMax: Limits.noteLength)),
@@ -445,7 +446,7 @@ public enum Operations {
         let f = Params(d)
         var s = SlidePatch()
         s.title = f.string("title"); s.accent = f.string("accent"); s.showTitle = f.bool("showTitle"); s.enabled = f.bool("enabled")
-        s.fullscreenMedia = f.bool("fullscreenMedia"); s.videoBackdrop = f.bool("videoBackdrop")
+        s.fullscreenMedia = f.bool("fullscreenMedia"); s.videoBackdrop = f.bool("videoBackdrop"); s.nextWhenFilmEnds = f.bool("nextWhenFilmEnds")
         s.notes = f.strings("notes"); s.sourceText = f.string("sourceText"); s.mediaDescription = f.string("mediaDescription")
         s.summary = f.string("summary"); s.points = f.strings("points"); s.question = f.string("question"); s.cue = f.string("cue")
         s.keywords = f.strings("keywords")

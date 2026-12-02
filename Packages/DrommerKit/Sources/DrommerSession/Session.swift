@@ -325,6 +325,13 @@ public struct Session: Equatable, Sendable {
 
     public var current: StepRef? { steps.indices.contains(state.step) ? steps[state.step] : nil }
 
+    /// A film ended on the stage: true when that is this step's film and the slide moves on by itself (presenter-2's
+    /// intro film, `opening`). Not while held or black, during a library slide or the easter egg, nor on the last step.
+    public func movesOn(whenFilmEnds asset: String) -> Bool {
+        guard let c = currentContent, c.nextWhenFilmEnds, case .video(let a, _, _)? = c.media, a == asset else { return false }
+        return !state.held && !state.blackout && state.detour == nil && state.glitchStartedAt == nil && state.step < steps.count - 1
+    }
+
     /// Applies a command. Returns false when a command with the same id was already applied (nothing changes).
     @discardableResult
     public mutating func apply(_ command: SessionCommand, id: String? = nil, at now: Date = Date()) throws(SessionError) -> Bool {

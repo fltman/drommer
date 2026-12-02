@@ -230,6 +230,7 @@ extension SlidePatch {
         var p = SlidePatch()
         p.title = c.title; p.accent = c.accent; p.showTitle = c.showTitle; p.enabled = c.enabled; p.media = .some(c.media); p.qr = .some(c.qr)
         p.fullscreenMedia = c.fullscreenMedia; p.backgroundFilm = .some(c.backgroundFilm); p.videoBackdrop = c.videoBackdrop
+        p.nextWhenFilmEnds = c.nextWhenFilmEnds
         p.transition = .some(c.transition); p.notes = c.notes; p.sourceText = c.sourceText; p.sourceURL = c.sourceURL
         p.mediaDescription = c.mediaDescription; p.summary = c.summary; p.points = c.points; p.question = c.question; p.cue = c.cue; p.keywords = c.keywords
         return p

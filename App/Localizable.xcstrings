@@ -3205,6 +3205,40 @@
         }
       }
     },
+    "inspector.nextWhenFilmEnds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next When the Film Ends"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa när filmen är slut"
+          }
+        }
+      }
+    },
+    "inspector.nextWhenFilmEndsHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When presenting, the talk moves on to the next step by itself as the film ends, as an intro film does; not while held or black"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När du presenterar går föredraget vidare till nästa steg av sig självt när filmen tar slut, som en introfilm; inte när det hålls kvar eller är svart"
+          }
+        }
+      }
+    },
     "inspector.noMedia": {
       "extractionState": "manual",
       "localizations": {
@@ -11516,6 +11550,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "ändra bildbeskrivning"
+          }
+        }
+      }
+    },
+    "undo.nextWhenFilmEnds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change Next When the Film Ends"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ändra nästa när filmen är slut"
           }
         }
       }

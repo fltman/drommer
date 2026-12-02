@@ -28,7 +28,7 @@ The stage takes at most three changes a second however fast you move: press → 
 ## Pictures, films and web pages
 
 - A picture or film fills the whole stage with **Fill the Stage**.
-- A film plays with sound. Unless it starts by itself, it waits for Next (see [Presenting](06-presenting.md)). **Blurred Copy Behind** puts a soft, blurred copy of the film behind it.
+- A film plays with sound. Unless it starts by itself, it waits for Next (see [Presenting](06-presenting.md)). **Blurred Copy Behind** puts a soft, blurred copy of the film behind it. **Next When the Film Ends** moves the talk on to the next step by itself as the film ends, for an intro film; it waits instead while the talk is held or black. A presenter-2 intro film comes in with it on.
 - A background film plays silently behind any slide.
 - A web page loads on this Mac from its address when its slide is shown. If it can't load (no network, or the address is wrong), the stage shows the address with a globe instead of a white page.
 - A QR code sits in the corner you chose.

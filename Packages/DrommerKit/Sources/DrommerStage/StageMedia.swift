@@ -208,19 +208,33 @@ public enum QRImage {
 public final class StagePlayer {
     public let player = AVPlayer()
     public private(set) var url: URL?
+    /// Told when the film it shows plays to its end, with that film's file (an intro film moving the talk on).
+    @ObservationIgnored public var onEnd: (@MainActor (URL) -> Void)?
+    @ObservationIgnored private nonisolated(unsafe) var endWatch: NSObjectProtocol?
 
     public init() {
         player.actionAtItemEnd = .pause
         LiveObjects.shared.born("StagePlayer")
     }
 
-    deinit { LiveObjects.shared.died("StagePlayer") }
+    deinit {
+        if let endWatch { NotificationCenter.default.removeObserver(endWatch) }
+        LiveObjects.shared.died("StagePlayer")
+    }
 
     /// Shows this film (nil: none) and plays or pauses it. A new film starts from the beginning.
     public func sync(url: URL?, playing: Bool) {
         if url != self.url {
             self.url = url
-            player.replaceCurrentItem(with: url.map { AVPlayerItem(url: $0) })
+            let item = url.map { AVPlayerItem(url: $0) }
+            player.replaceCurrentItem(with: item)
+            if let endWatch { NotificationCenter.default.removeObserver(endWatch) }
+            endWatch = nil
+            if let item, let url {
+                endWatch = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.onEnd?(url) }
+                }
+            }
         }
         if playing, url != nil { player.play() } else { player.pause() }
     }
