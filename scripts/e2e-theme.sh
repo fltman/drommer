@@ -50,7 +50,7 @@ unset APP
 pictures after
 # The light pair: Settings and a sheet (the dark windows stay dark).
 OUT="$ROOT/build/e2e-theme/light"; source scripts/e2e-common.zsh; idle
-launch -DrommerTestAppearance aqua; findport || exit 1
+launch; findport || exit 1
 menu "Drömmer" "Settings…"; sleep 1.2; shot settings-light.png "Settings"
 menu "File" "Talk Settings…"; sleep 1.2; shotsheet talk-settings-light.png
 quitapp

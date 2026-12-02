@@ -39,7 +39,7 @@ print("%-40s CPU %4.1f %%   frames >50 ms: %d, worst %.0f ms   %s" % (label, 100
 ' "$1" "$2" "$c0" "$c1" | tee -a "$REPORT"
 }
 
-launch -DrommerTestHitchMeter YES -DrommerTestAppearance darkAqua; findport || { echo "no agent API" >&2; exit 1; }
+launch -DrommerTestHitchMeter YES; findport || { echo "no agent API" >&2; exit 1; }
 front
 D=$(post /api/v1/documents '{"name": "Agents at Work"}' | j 'd["document"]["id"]')
 up() { curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$ART/$1.png" "$BASE/api/v1/documents/$D/media?name=$1.png" | j 'd["asset"]["id"]'; }

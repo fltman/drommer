@@ -17,7 +17,7 @@ rm -f "$OUT"/*(N)
 python3 -I scripts/film-art/make-art.py "${OUT}-art" >/dev/null
 
 # Dark throughout (the presenter and the sheets follow the app's appearance, never the Mac's setting), and the paid stub.
-launch -DrommerTestPaidStub YES -DrommerTestAppearance darkAqua
+launch -DrommerTestPaidStub YES
 findport || { echo "no agent API" >&2; exit 1; }
 front
 D=$(post /api/v1/documents '{"name": "Agents at Work"}' | j 'd["document"]["id"]')

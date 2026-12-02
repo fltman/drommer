@@ -94,7 +94,7 @@ plain HTTP on 127.0.0.1 or the compose network only.
   or on a Mac `caddy_2.11.9_mac_arm64.tar.gz`, SHA-512
   `166a8fdd183dc597ebe3a12d71e2e8eb313ab673ae8d3e286cb92bb0078d04233c23347543f7d7e8285b44136416e6718b0d106afe973de8ede4d81b6809c6bb`
   (Caddy publishes SHA-512, not sha256).
-- **ws 8.21.3**, the relay's only dependency, pinned with its integrity in `package-lock.json`
+- **ws 8.23.1**, the relay's only dependency, pinned with its integrity in `package-lock.json`
   (`npm ci` refuses anything else). MIT.
 
 These are the versions the series' Flimmer server guide uses and checks. The relay itself has

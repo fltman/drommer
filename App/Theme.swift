@@ -46,9 +46,9 @@ extension NSWindow {
     }
 }
 
-/// A sheet follows the system (THEME.md), even on a dark window.
+/// A sheet or a question: dark, as every window is (Anders, 2026-12-02).
 extension NSWindow {
-    func followsSystemAppearance() { appearance = NSApp.appearance ?? NSAppearance(named: NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) ?? .aqua) }
+    func darkAppearance() { appearance = NSAppearance(named: .darkAqua) }
 }
 
 extension View {

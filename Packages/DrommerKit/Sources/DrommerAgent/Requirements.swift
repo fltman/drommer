@@ -60,11 +60,11 @@ public enum Requirements {
         Requirement(id: "relay", name: "Your own phone relay", kind: "tool",
                     neededBy: ["Connect Phone…", "audience polls (Open Voting)"], required: false,
                     license: ("MIT", "https://opensource.org/license/mit"),
-                    publisher: "Drömmer (relay/ in Drömmer's source)", url: "relay/README.md in Drömmer's source", version: "the relay of the same Drömmer version (Node.js 26.13.1, ws 8.21.3, Caddy 2.11.9)",
+                    publisher: "Drömmer (relay/ in Drömmer's source)", url: "relay/README.md in Drömmer's source", version: "the relay of the same Drömmer version (Node.js 26.13.1, ws 8.23.1, Caddy 2.11.9)",
                     checksum: nil, checksumNote: "the relay is built from Drömmer's own source at the same commit; its dependencies are pinned in relay/package-lock.json",
                     install: .byUser(steps: [
                         "Get relay/ from Drömmer's source, only that folder: `git clone --depth 1 --filter=blob:none --sparse https://github.com/fltman/drommer.git drommer-src`, then `git -C drommer-src sparse-checkout set relay`; follow its README (its Quick start; the same text is GET /drommer/relay-setup): Linux or a VPS with compose, or a Mac with launchd; Node.js 26.13.1 and Caddy 2.11.9, each checked against its published sum or image digest.",
-                        "Copy relay/ to the server and run `npm ci --omit=dev` in it: the lock file allows only ws 8.21.3.",
+                        "Copy relay/ to the server and run `npm ci --omit=dev` in it: the lock file allows only ws 8.23.1.",
                         "Make .env with RELAY_SECRET from `openssl rand -hex 32` (mode 600, never printed) and RELAY_DOMAIN, then start it behind Caddy; the relay's own port 4320 is never opened to the outside.",
                         "In Drömmer › Settings › Relay, the user enters the relay's https address, pastes the key themselves and presses Test Connection.",
                     ], check: "curl -sS https://<your relay>/health   →   {\"ok\":true}"),

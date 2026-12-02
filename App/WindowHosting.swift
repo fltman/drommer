@@ -35,7 +35,8 @@ enum Chrome {
     /// The always-dark windows: Nattblå (5.7 : 1 on the panel). A control that puts white text on it (a segmented
     /// control) takes the fill itself, where it is drawn.
     case dark
-    /// Settings, sheets and questions, which follow the system: the fill (4.9 : 1 on white; white on it 4.8 : 1).
+    /// Settings, sheets and questions, on the system's dark grey (always dark since 2026-12-02): Nattblå, as the dark
+    /// windows; a control that puts white text on it takes the fill itself.
     case system
     /// The stage: the talk's own design, untouched.
     case stage
@@ -45,7 +46,7 @@ extension View {
     @ViewBuilder func chromeTint(_ chrome: Chrome) -> some View {
         switch chrome {
         case .dark: tint(Theme.accent)
-        case .system: tint(Theme.accentFill)
+        case .system: tint(Theme.accent)
         case .stage: self
         }
     }

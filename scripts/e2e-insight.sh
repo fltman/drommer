@@ -23,7 +23,7 @@ dbg() { post /api/v1/debug/$1 '{}' >/dev/null; }
 cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/api/v1/presentation/commands" >/dev/null; }
 at() { local w; w=$(python3 -I -c "import time; print(max(0, $1 - (time.time() - $T0)))"); sleep $w; shot "$2" "Stage"; }
 
-launch -DrommerTestAppearance darkAqua -DrommerTestPaidStub YES -DrommerTestInsightStub YES -TextNoticeAccepted.openrouter YES; findport || { echo "no agent API" >&2; exit 1; }
+launch -DrommerTestPaidStub YES -DrommerTestInsightStub YES -TextNoticeAccepted.openrouter YES; findport || { echo "no agent API" >&2; exit 1; }
 front
 D=$(post /api/v1/documents '{"name": "Agents at Work"}' | j 'd["document"]["id"]')
 HAND=$(curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$ART/handover.png" "$BASE/api/v1/documents/$D/media?name=handover.png" | j 'd["asset"]["id"]')

@@ -138,11 +138,11 @@ Nothing is needed to build or present a talk. Some features need one of these; `
 ### `relay`: Your own phone relay
 
 - Needed by: Connect Phone…, audience polls (Open Voting) (optional).
-- Source: Drömmer (relay/ in Drömmer's source), relay/README.md in Drömmer's source, the relay of the same Drömmer version (Node.js 26.13.1, ws 8.21.3, Caddy 2.11.9). Licence: MIT (https://opensource.org/license/mit).
+- Source: Drömmer (relay/ in Drömmer's source), relay/README.md in Drömmer's source, the relay of the same Drömmer version (Node.js 26.13.1, ws 8.23.1, Caddy 2.11.9). Licence: MIT (https://opensource.org/license/mit).
 - Checksum: none (the relay is built from Drömmer's own source at the same commit; its dependencies are pinned in relay/package-lock.json).
 - Install (the user does this; show the steps and run nothing without their yes):
   1. Get relay/ from Drömmer's source, only that folder: `git clone --depth 1 --filter=blob:none --sparse https://github.com/fltman/drommer.git drommer-src`, then `git -C drommer-src sparse-checkout set relay`; follow its README (its Quick start; the same text is GET /drommer/relay-setup): Linux or a VPS with compose, or a Mac with launchd; Node.js 26.13.1 and Caddy 2.11.9, each checked against its published sum or image digest.
-  2. Copy relay/ to the server and run `npm ci --omit=dev` in it: the lock file allows only ws 8.21.3.
+  2. Copy relay/ to the server and run `npm ci --omit=dev` in it: the lock file allows only ws 8.23.1.
   3. Make .env with RELAY_SECRET from `openssl rand -hex 32` (mode 600, never printed) and RELAY_DOMAIN, then start it behind Caddy; the relay's own port 4320 is never opened to the outside.
   4. In Drömmer › Settings › Relay, the user enters the relay's https address, pastes the key themselves and presses Test Connection.
 - Check: `curl -sS https://<your relay>/health   →   {"ok":true}`
@@ -168,11 +168,11 @@ The phone remote, audience polls and audience SMS need a small server the user r
 
 ### Set up a Drömmer relay (quick start)
 
-For a Linux server with Docker. Each step, its check and why are in `GET /drommer/relay-setup`; run each only after the user's yes.
+For a Linux server with Docker. Each step, its check and why are in `GET /drommer/relay-setup`; run each only after the user's yes. Tried from a fresh clone on 2026-12-02 without Docker (steps 2, 4, 6 with plain HTTP on 127.0.0.1, and 7); the compose path runs the same relay in the same pinned image, and Caddy's TLS needs a real domain, so those two weren't tried here.
 
 1. **Ask first:** "Do you want your phone as a remote, or audience polls or SMS, during your talks?" No: stop, nothing to install. Yes: the user needs a server their phones reach over the internet (ports 80 and 443 open), a domain whose A (and AAAA) record points at it, and on it `git`, `openssl`, Docker Engine and Docker Compose v2.24.0 or later. Ask before anything that costs money (a server, a domain).
 2. **Get relay/** (only that folder): `git clone --depth 1 --filter=blob:none --sparse https://github.com/fltman/drommer.git drommer-src`, `git -C drommer-src sparse-checkout set relay`, `cp -R drommer-src/relay ~/drommer-relay && cd ~/drommer-relay`. With a tag for the user's Drömmer version (`v` and the version from `GET /api/v1/status`), add `--branch v<version>`.
-3. **Its one dependency:** `docker run --rm -v "$PWD":/relay -w /relay node:26.13.1-trixie-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc npm ci --omit=dev` → `added 1 package` (ws 8.21.3, pinned in the lock file).
+3. **Its one dependency:** `docker run --rm -v "$PWD":/relay -w /relay node:26.13.1-trixie-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc npm ci --omit=dev` → `added 1 package` (ws 8.23.1, pinned in the lock file).
 4. **The secret and the domain:** `( umask 077; echo "RELAY_SECRET=$(openssl rand -hex 32)" > .env; chmod 600 .env )`, then `echo "RELAY_DOMAIN=<domain>" >> .env`. Never print `.env`; check with `cut -d= -f1 .env`.
 5. **Start:** `docker compose up -d`; `docker compose ps` → `relay` and `caddy` running. The relay's own port 4320 is never published; Caddy serves HTTPS with a Let's Encrypt certificate.
 6. **Check** from another computer: `curl -sS https://<domain>/health` → `{"ok":true}`.

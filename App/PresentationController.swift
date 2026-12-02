@@ -535,7 +535,7 @@ final class PresentationController {
     func showPhone() {
         guard let window = presenterWindow, window.attachedSheet == nil else { return }
         let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
-        sheet.followsSystemAppearance()
+        sheet.darkAppearance()
         sheet.contentViewController = hostingController(PhoneView { [weak window, weak sheet] in
             if let sheet { window?.endSheet(sheet) }
         }, .system)

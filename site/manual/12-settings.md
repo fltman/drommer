@@ -1,6 +1,6 @@
 # Settings
 
-**Drömmer › Settings…** (⌘,) has four tabs: AI Services, Speech, Material and Phone.
+**Drömmer › Settings…** (⌘,) has four tabs: AI Services, Speech, Material and Relay.
 
 ## AI Services
 
@@ -29,12 +29,16 @@ Which engine would listen for each language, and why one isn't there: this Mac's
 - **LinkedIn Archive:** **Choose Archive Folder…** picks the folder with your archive from linkedinexporter. Drömmer only reads it, where it lies, and only your own posts and articles. **Forget** removes it from Drömmer.
 - **Paid Steps:** the ticks that say you understand an image's or a picture description's price can't be shown before it is made, for the image service chosen now. Every paid step still asks each time; Cancel is always the default.
 
-## Phone
+## Relay
 
-- **Relay:** the address (`https://…`, no path) and server key of your own relay, for the phone remote and audience polls. The key is kept in the Keychain.
+- **Relay:** what a relay is for (your phone as a remote, audience polls and audience SMS) and what works without one; the address (`https://…`, no path) and server key of your own relay, the key kept in the Keychain; **Test Connection**, which says whether the relay answers and takes the key; **How to Set Up a Relay** (the manual's chapter) and **Copy Instructions for an Agent** (what an agent you run needs to set one up with you, never the key).
 - **Audience SMS:** your SMS bridge's address (kept in the Keychain, since it carries a key) and the number the audience texts.
 
-See [Phone and audience](08-phone-and-audience.md) and [Your own relay](16-relay.md).
+See [Setting up your relay](17-setting-up-the-phone-relay.md), [Phone and audience](08-phone-and-audience.md) and [Your own relay](16-relay.md).
+
+## Always dark
+
+Every Drömmer window is dark (Settings, sheets and questions too), whatever the Mac's own appearance is; the stage shows the talk's own design.
 
 ## The language of the app
 

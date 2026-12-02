@@ -36,7 +36,7 @@ if (( ${DROMMER_FILM:-0} )); then
     -filter_complex "[0:v]split[c0][c1];[c0]crop=1920:972:0:108[ct];[c1]crop=1920:108:0:972,vflip[cb];[ct][cb]vstack[chart];$(zp chart a);$(zp 1 b);$(zp 2 c);[a][b]xfade=transition=fade:duration=0.6:offset=4.2[ab];[ab][c]xfade=transition=fade:duration=0.6:offset=8.6[v]" \
     -map "[v]" -map 3:a -c:v libx264 -pix_fmt yuv420p -r 30 -c:a aac -b:a 160k -shortest "$OUT/film.mp4"
   echo "film: $(( $(stat -f %z "$OUT/film.mp4") / 1024 )) KB, $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/film.mp4") s"
-  launch -DrommerTestAppearance darkAqua; findport || { echo "no agent API" >&2; exit 1; }
+  launch; findport || { echo "no agent API" >&2; exit 1; }
   front
   D=$(post /api/v1/documents '{"name": "Agents at Work"}' | j 'd["document"]["id"]')
   post /api/v1/documents/$D/steps '{"steps": [{"op": "talk_set", "params": {"title": "Agents at Work", "duration": 20, "spokenLanguage": "en", "language": "en"}},

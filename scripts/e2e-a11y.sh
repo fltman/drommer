@@ -13,20 +13,19 @@
 #   ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
 #   UI_LANG=sv ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
 #
-# The contrast run (2026-12-01): CONTRAST=aqua or CONTRAST=darkAqua also measures every text in every state as drawn
-# (scripts/axcontrast.swift: the app's own windows pictured, WCAG 2.1 ratios), with the test app alone in that
-# appearance (-DrommerTestAppearance; the Mac's own setting is never touched). The stage is the talk's own design and
-# is left out. Run both:
+# The contrast run (2026-12-01): CONTRAST=darkAqua also measures every text in every state as drawn
+# (scripts/axcontrast.swift: the app's own windows pictured, WCAG 2.1 ratios). Drömmer is always dark since 2026-12-02
+# (Anders), so dark is the one appearance there is; the Mac's own setting is never touched. The stage is the talk's own
+# design and is left out.
 # The same run gives the test app a purple system accent of its own (-AppleAccentColor 5, the argument domain; the Mac's
 # setting is never touched) and fails where that purple shows: Drömmer's accent holds whatever the user chose (Anders,
 # 2026-12-01). The windows measured go onto a contact sheet, $OUT/contact-sheet.png.
-#   CONTRAST=aqua ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
 #   CONTRAST=darkAqua ~/Projekt/the-apps/tools/with-gui-lock.sh drommer -- scripts/e2e-a11y.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
 LANG_="${UI_LANG:-en}"
 CONTRAST="${CONTRAST:-}"
-[[ -z "$CONTRAST" || "$CONTRAST" == aqua || "$CONTRAST" == darkAqua ]] || { echo "CONTRAST is aqua or darkAqua" >&2; exit 2; }
+[[ -z "$CONTRAST" || "$CONTRAST" == darkAqua ]] || { echo "CONTRAST is darkAqua (Drömmer is always dark since 2026-12-02)" >&2; exit 2; }
 OUT="$PWD/build/e2e-a11y-$LANG_${CONTRAST:+-$CONTRAST}"
 source scripts/e2e-common.zsh
 [[ -x "$BIN/axtitles" ]] || { echo "Build the helper tools first: scripts/build-tools.sh (no $BIN/axtitles)" >&2; exit 1; }
@@ -40,6 +39,7 @@ unfunction TRAPZERR   # a finding is not an error here: every state is read, and
 tx() { awk -F'\t' -v k="$1" -v c=$([[ $LANG_ == sv ]] && echo 3 || echo 2) '$1 == k { print $c; exit }' scripts/strings.tsv; }
 fails=0; n=0
 TITLES="$OUT/titles.txt"; : > "$TITLES"
+DARK_SEEN=0
 ok() { echo "✔ $1"; }
 bad() { echo "✘ $1"; fails=$((fails + 1)); }
 # state <name> [seconds]: audits every window of the app as it is now, reads the titles, and checks the app survived.
@@ -52,6 +52,9 @@ state() {
   "$BIN/axtitles" "$PID" >> "$TITLES" 2>/dev/null
   if (( code == 0 )); then ok "$1 ($(tail -1 "$file"))"
   else bad "$1:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$file" | sed 's/^/    /'; fi
+  # Every window that is open now is dark (Anders, 2026-12-02: always dark, sheets and questions too).
+  local light; light=$(dbg appearances | j '", ".join(w["title"] or "(untitled)" for w in d["windows"] if not w["dark"])')
+  [[ -z "$light" ]] && DARK_SEEN=$((DARK_SEEN + 1)) || bad "$1: not dark: $light"
   # An if, not &&: as the last line, a run without CONTRAST would return 1 and every caller's || would say "didn't
   # open" after a pass (2026-12-02).
   if [[ -n "$CONTRAST" ]]; then contrast "$1"; fi
@@ -90,7 +93,7 @@ magick -size 1600x900 gradient:'#0b1a3a'-'#5b8cff' "$OUT/sky.png"
 magick -size 1600x900 gradient:'#3a1a0b'-'#ffb35b' "$OUT/dawn.png"
 # The contrast run's app also has a purple system accent of its own (the argument domain: the Mac's setting is never
 # touched), and axcontrast fails on that purple wherever it shows: Drömmer's accent must hold whatever the user chose.
-LOOK=(); [[ -n "$CONTRAST" ]] && LOOK=(-DrommerTestAppearance "$CONTRAST" -AppleAccentColor 5 -AppleHighlightColor "0.968627 0.831373 1.000000 Purple")
+LOOK=(); [[ -n "$CONTRAST" ]] && LOOK=(-AppleAccentColor 5 -AppleHighlightColor "0.968627 0.831373 1.000000 Purple")
 launch -DrommerTestPaidStub YES -DrommerTestChatStub YES -RelayOrigin "$NOWHERE" -DrommerTestSMSBridge "$NOWHERE/fetch" "${LOOK[@]}"
 findport || { echo "no agent API" >&2; exit 1; }
 D=$(post /api/v1/documents '{"name": "Invented Accessibility Talk"}' | j 'd["document"]["id"]')
@@ -217,4 +220,5 @@ quitapp >/dev/null
 cleanguest; echo "drömmer guest cleaned"
 echo "Language: $LANG_. Each state's full read: $OUT."
 (( ${#SHEET} )) && "$BIN/contactsheet" --out "$OUT/contact-sheet.png" --columns 4 "${SHEET[@]}" >/dev/null && echo "contact sheet: $OUT/contact-sheet.png"
+(( DARK_SEEN > 10 )) && ok "every window was dark in all $DARK_SEEN states read" || bad "only $DARK_SEEN states were seen dark"
 if (( fails == 0 )); then echo "e2e-a11y: all passed"; else echo "e2e-a11y: $fails check(s) failed"; exit 1; fi

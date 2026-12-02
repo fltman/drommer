@@ -29,7 +29,7 @@ waitfor() {  # waitfor <python expression on d> <seconds>
 # DROMMER_FILM=1: the series film's look (the-apps film/PLAN.md): the film's talk, its designed pictures, dark
 # throughout and one window size; the checks are the same.
 FILM=${DROMMER_FILM:-0}
-extra=(); (( FILM )) && extra=(-DrommerTestAppearance darkAqua)
+extra=()   # always dark since 2026-12-02
 launch -RelayOrigin "http://127.0.0.1:$RPORT" -DrommerTestRelaySecret "$SECRET" -DrommerTestSMSBridge "http://127.0.0.1:$SPORT/fetch" "${extra[@]}"
 findport || { echo "no agent API" >&2; exit 1; }
 echo "app pid $PID at $BASE; relay :$RPORT; bridge :$SPORT"

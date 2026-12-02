@@ -27,7 +27,7 @@ here() { "$BIN/axmove" "$PID" "$1" "${2:-40}" "${3:-60}" >/dev/null || echo "win
 closeif() { "$BIN/axfocused" "$PID" "$1" && menu "File" "Close" >/dev/null 2>&1; sleep 0.5; true; }
 cmd() { curl -s -X POST $H -H 'Content-Type: application/json' -d "$1" "$BASE/api/v1/presentation/commands"; }
 
-launch -DrommerTestAppearance darkAqua -DrommerTestPaidStub YES -DrommerTestInsightStub YES -TextNoticeAccepted.openrouter YES
+launch -DrommerTestPaidStub YES -DrommerTestInsightStub YES -TextNoticeAccepted.openrouter YES
 findport || { echo "no agent API" >&2; exit 1; }
 front
 D=$(post /api/v1/documents '{"name": "Agents at Work"}' | j 'd["document"]["id"]')

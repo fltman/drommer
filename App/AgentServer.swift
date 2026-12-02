@@ -159,6 +159,10 @@ final class AppAgentHost: AgentHost {
             doc.dropFiles(urls, as: .onSlide(id))
             try? FileManager.default.removeItem(at: folder)
             return ["dropped": urls.count]
+        case "appearances":   // e2e-a11y: every visible window and whether it is dark (always dark since 2026-12-02)
+            return ["windows": NSApp.windows.filter(\.isVisible).map { w -> [String: Any] in
+                ["title": w.title, "dark": w.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua]
+            }]
         case "stage-tuck":   // e2e-present: the stage window wholly under the presenter's
             return PresentationController.shared.debugTuckStage()
         case "film-state":   // e2e-present: the stage's film player as it is now, to find a film that doesn't start

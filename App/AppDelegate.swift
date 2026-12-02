@@ -10,15 +10,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build(target: self)
+        // Always dark, every window: Settings, sheets, alerts, the Continue question, the import list and the phone
+        // sheet too, as the series' other apps (Anders, 2026-12-02). The Mac's own light or dark setting doesn't change it.
+        NSApp.appearance = NSAppearance(named: .darkAqua)
         #if DEBUG
-        // A test copy can see the light pair of Settings, sheets and alerts without touching the Mac's own setting:
-        // -DrommerTestAppearance aqua (the dark windows stay dark), or darkAqua: everything dark, for the film's shots
-        // (the presenter and the sheets follow the Mac, which a test never changes).
-        switch UserDefaults.standard.string(forKey: "DrommerTestAppearance") {
-        case "aqua": NSApp.appearance = NSAppearance(named: .aqua)
-        case "darkAqua": NSApp.appearance = NSAppearance(named: .darkAqua)
-        default: break
-        }
         // A performance run's frame-gap counter (scripts/e2e-perf.sh): -DrommerTestHitchMeter YES.
         if DrommerTestHitchMeter.wanted { DrommerTestHitchMeter.shared.start() }
         #endif

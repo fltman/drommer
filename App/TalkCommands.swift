@@ -173,7 +173,7 @@ extension TalkDocument {
     func showSheet<V: View>(_ make: (@escaping () -> Void) -> V) {
         guard let window = windowControllers.first?.window, window.attachedSheet == nil else { return }
         let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
-        sheet.followsSystemAppearance()   // sheets follow the system (THEME.md), even on the dark talk window
+        sheet.darkAppearance()
         let close = { [weak window, weak sheet] in
             if let sheet { window?.endSheet(sheet) }
         }

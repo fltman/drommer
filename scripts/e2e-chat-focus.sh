@@ -14,7 +14,7 @@ trap cleanguest EXIT INT TERM
 idle
 rm -f "$OUT"/*(N)
 
-launch -DrommerTestChatStub YES -DrommerTestAppearance darkAqua
+launch -DrommerTestChatStub YES
 findport || { echo "no agent API" >&2; exit 1; }
 front
 D=$(post /api/v1/documents '{"name": "Agents at Work"}' | j 'd["document"]["id"]')

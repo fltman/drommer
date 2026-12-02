@@ -36,7 +36,7 @@ your hand as a remote, or the audience to vote or text questions from their phon
 
 ## Doing it yourself
 
-On the server (Linux, with Docker installed from your distribution's packages):
+On the server (Linux, with Docker installed from your distribution's packages). These steps were tried from a fresh copy on a Mac without Docker, connecting Drömmer to the relay directly; the Docker and HTTPS parts run the same relay in the same pinned image, and need a real server and domain to try.
 
 1. **Get the relay**, only its folder from Drömmer's source:
 
