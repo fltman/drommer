@@ -29,6 +29,12 @@ public enum PresenterKeys {
     /// filling his second screen there was no way out but Force Quit). A text field keeps its Esc.
     public static func endsPresenting(keyCode: UInt16, focus: Focus) -> Bool { keyCode == 53 && focus != .text }
 
+    /// While the easter egg runs, Esc stops the egg instead (presenter-2's "Avbryt påskägget (Esc)", 2026-12-02); the
+    /// next Esc ends presenting as before.
+    public static func stopsGlitch(keyCode: UInt16, focus: Focus, glitchRunning: Bool) -> Bool {
+        glitchRunning && endsPresenting(keyCode: keyCode, focus: focus)
+    }
+
     /// A held key gives one step, not the system's key repeat (12–30 a second): Next, Back and Black change the whole
     /// picture, and the audience must never see it change more than three times a second (FLASH-AND-STOP-REVIEW F1;
     /// the stage's pacer covers the phone, a clicker and agents). The repeats are taken and dropped, not passed on.

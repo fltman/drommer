@@ -51,7 +51,7 @@ With the presenter window or the stage in front:
 | 1 | The easter egg |
 | Esc or ⌘. | Stop presenting |
 
-The same commands are in the Play menu while presenting (Next Step, Previous Step, Hold, Black Stage, Start or Stop Timer, Play or Pause Film, Listen); the menu shows no single-letter shortcut there, so the letters never leave a text field.
+While the easter egg runs, Esc stops the egg; the next Esc stops presenting. The same commands are in the Play menu while presenting (Next Step, Previous Step, Hold, Black Stage, Start or Stop Timer, Play or Pause Film, Listen); the menu shows no single-letter shortcut there, so the letters never leave a text field.
 
 ## Without a shortcut
 

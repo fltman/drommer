@@ -141,6 +141,15 @@ if [[ "$(dbg key-state | j 'd["isSheet"]')" == True ]]; then
   key escape; [[ "$(dbg key-state | j 'd["isSheet"]')" == False ]] && ok "Escape closes Connect Phone" || { bad "Escape doesn't close Connect Phone"; press "$(tx common.done)" >/dev/null; }
 else bad "Connect Phone didn't open"; fi
 
+# Esc during the easter egg stops the egg, not the talk (2026-12-02, presenter-2's "Avbryt påskägget (Esc)").
+for i in 1 2 3 4 5; do [[ "$(dbg key-state | j 'd["responder"]')" == *TextField* || "$(dbg key-state | j 'd["responder"]')" == *TextView* ]] || break; key tab; done
+key 1; sleep 1
+glitch() { curl -s "$BASE/api/v1/presentation" | j 'd.get("audience", {}).get("glitch"), d["presenting"]'; }
+if [[ "$(glitch)" == "True True" ]]; then
+  key escape; sleep 0.8
+  [[ "$(glitch)" == "False True" ]] && ok "Esc stops the easter egg and the talk goes on" || bad "Esc during the easter egg: $(glitch) (glitch, presenting)"
+else bad "1 didn't start the easter egg: $(glitch) (glitch, presenting); key state $(dbg key-state | tr -d '\n ')"; fi
+
 # Continue the Talk after quitting mid-talk: walked, and Return continues.
 quitapp >/dev/null
 kill -0 "$PID" 2>/dev/null && { bad "the app didn't quit mid-talk"; exit 1; }

@@ -39,7 +39,7 @@ Choose **Play › Present** (⌥⌘P), or the **Present** chip. A short check co
 | 1 | The easter egg (see [The stage](07-the-stage.md)) |
 | Esc or ⌘. | Stop presenting |
 
-The keys work with the presenter window or the stage in front. A key held down moves once, not again and again. A focused field keeps every key; a focused button keeps Space, and a slider or a segmented control keeps the arrows; a clicker's Page Down and Page Up always move the talk. The same commands are in the **Play** menu while presenting (Next Step, Previous Step, Hold, Black Stage, Start or Stop Timer, Play or Pause Film, Listen); the menu shows no single-letter shortcut there, so the letters never leave a text field.
+The keys work with the presenter window or the stage in front. While the easter egg runs, Esc stops the egg; the next Esc stops presenting. A key held down moves once, not again and again. A focused field keeps every key; a focused button keeps Space, and a slider or a segmented control keeps the arrows; a clicker's Page Down and Page Up always move the talk. The same commands are in the **Play** menu while presenting (Next Step, Previous Step, Hold, Black Stage, Start or Stop Timer, Play or Pause Film, Listen); the menu shows no single-letter shortcut there, so the letters never leave a text field.
 
 ## Films
 

@@ -44,6 +44,14 @@ struct PresenterKeysManualTests {
         }
     }
 
+    /// Esc stops a running easter egg first (2026-12-02); otherwise it ends presenting, and a text field keeps it.
+    @Test func escStopsTheEasterEggBeforeItStopsPresenting() {
+        #expect(PresenterKeys.stopsGlitch(keyCode: 53, focus: .none, glitchRunning: true))
+        #expect(!PresenterKeys.stopsGlitch(keyCode: 53, focus: .none, glitchRunning: false))
+        #expect(!PresenterKeys.stopsGlitch(keyCode: 53, focus: .text, glitchRunning: true))
+        #expect(!PresenterKeys.stopsGlitch(keyCode: 49, focus: .none, glitchRunning: true))
+    }
+
     @Test("Every key on the page does what the page says")
     func pageToCode() throws {
         let rows = try Self.rows()

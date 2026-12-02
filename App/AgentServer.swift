@@ -228,7 +228,7 @@ final class AppAgentHost: AgentHost {
             return ["generated": pictures.map(\.id)]
         case "import-list":   // e2e-a11y: the import list on an invented presenter-2 folder, without the system's open panel
             return (NSApp.delegate as? AppDelegate)?.debugShowImportList()
-        case "key-tab", "key-backtab", "key-return", "key-escape":
+        case "key-tab", "key-backtab", "key-return", "key-escape", "key-1":
             // e2e-keyboard: one key as the keyboard gives it, to this app only: an NSEvent through NSApp.sendEvent to its
             // key window (key equivalents, the default and cancel buttons, then the first responder), nothing system-wide.
             guard let window = NSApp.keyWindow else { return ["sent": false] }
@@ -236,6 +236,7 @@ final class AppAgentHost: AgentHost {
             case "key-tab": ("\t", 48, [])
             case "key-backtab": ("\u{19}", 48, [.shift])
             case "key-return": ("\r", 36, [])
+            case "key-1": ("1", 18, [])   // the presenter's easter egg key
             default: ("\u{1b}", 53, [])
             }
             for type in [NSEvent.EventType.keyDown, .keyUp] {

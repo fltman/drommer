@@ -569,6 +569,8 @@ final class PresentationController {
                 case is NSButton, is NSPopUpButton, is NSSwitch: .button
                 default: .none
                 }
+                let glitching = c.session?.state.glitchStartedAt.map { Date().timeIntervalSince($0) < Glitch.duration } ?? false
+                if PresenterKeys.stopsGlitch(keyCode: event.keyCode, focus: focus, glitchRunning: glitching) { c.tap(.glitchStop); return true }
                 if PresenterKeys.endsPresenting(keyCode: event.keyCode, focus: focus) { c.stop(); return true }
                 let command = PresenterKeys.command(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers, focus: focus)
                 guard let command else { return false }
