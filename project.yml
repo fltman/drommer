@@ -13,8 +13,8 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "27.0"
     ARCHS: arm64
     # The site guide test (RegisterTests.siteVersion) follows this.
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.9.0"
+    CURRENT_PROJECT_VERSION: "2"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
 packages:

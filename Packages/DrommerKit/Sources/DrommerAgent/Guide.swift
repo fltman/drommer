@@ -172,6 +172,7 @@ public enum Guide {
 
         ## Changes
 
+        - 2026-12-02 (0.9.0, the first release): a slide's `nextWhenFilmEnds` (a film slide moves on by itself when its film ends, as an intro film); `GET /api/v1/requirements` says whether the relay and its SMS bridge are set up in Settings › Relay; "Set up a Drömmer relay (quick start)" above. The relay and its key are set only in Settings › Relay, never through this API.
         - 2026-11-27: more AI services, from one register as in the other apps (OpenAI, Anthropic, xAI, Google Gemini, Berget, Grunden beside OpenRouter for text; OpenAI, Google Gemini, fal and Hedra beside OpenRouter for images): `GET /api/v1/status` fills `providerKeys`, the guide lists the services, and `generate_image` runs on the image service the person chose.
         - 2026-11-27: a failed job's `error` has `reason` (the same word as its `code`), as an up-front refusal does. A call to a talk that isn't open is checked first for its own shape: a wrong request is answered `400`, not `404`.
         - 2026-11-25: `generate_image` and `describe_image`, paid, with `allowPaid` and `allowUnknownPrice`, as jobs.

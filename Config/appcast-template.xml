@@ -14,7 +14,7 @@
     <language>en</language>
     <item>
       <title>Version 0.9.0</title>
-      <sparkle:version>BUILD NUMBER</sparkle:version>
+      <sparkle:version>2</sparkle:version>
       <sparkle:shortVersionString>0.9.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
       <sparkle:releaseNotesLink>https://drommer.brattoo.com/releases/notes/0.9.0.en.html</sparkle:releaseNotesLink>
