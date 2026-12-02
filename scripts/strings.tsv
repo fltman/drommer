@@ -731,3 +731,4 @@ voice.microphone	Microphone	Mikrofon
 voice.microphoneDefault	System Microphone	Systemets mikrofon
 voice.microphoneGone	%@ (not connected)	%@ (inte ansluten)
 voice.microphoneHelp	Which microphone Listen uses: the system's, or one you choose; one that isn't connected leaves the system's in its place	Vilken mikrofon Lyssna använder: systemets, eller en du väljer; en som inte är ansluten ger systemets i stället
+inspector.tryNoStepBefore	It comes first or is skipped, so there is no step before it to enter from.	Den kommer först eller hoppas över, så det finns inget steg före att komma in från.

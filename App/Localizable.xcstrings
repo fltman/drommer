@@ -3800,6 +3800,23 @@
         }
       }
     },
+    "inspector.tryNoStepBefore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It comes first or is skipped, so there is no step before it to enter from."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den kommer först eller hoppas över, så det finns inget steg före att komma in från."
+          }
+        }
+      }
+    },
     "inspector.url": {
       "extractionState": "manual",
       "localizations": {

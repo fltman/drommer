@@ -46,7 +46,7 @@ Under the slide is a field that says **Describe a change, or type a command…**
 
 The inspector has four tabs. A text field saves when you press Return or leave it; Esc lets your typing go. Switching slides never loses what you typed. Each change is one step in Edit › Undo, named after what it changed.
 
-**Slide:** the title and second line, **Show Title on the Stage**, **Skip When Presenting**, the slide's own entrance (or *Follow the Talk*), and a QR code with its address and corner.
+**Slide:** the title and second line, **Show Title on the Stage**, **Skip When Presenting**, the slide's own entrance (or *Follow the Talk*) with **Try**, which plays it from the step before, as presenting will, and a QR code with its address and corner.
 
 **Media:** what the slide shows (**Shows**):
 

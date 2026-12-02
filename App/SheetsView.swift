@@ -259,42 +259,66 @@ final class PDFMaker: NSObject, WKNavigationDelegate {
     }
 }
 
-/// Try the talk's entrance between two of its own slides (pictures first), as the stage will play it.
+/// Try an entrance as the stage will play it: the talk's, between two of its own slides (pictures first), in Talk
+/// Settings; or one slide's own, from the step before it, in the inspector (presenter-2's per-slide try, 2026-12-02).
 struct TransitionTryout: View {
+    /// The step before and the slide to enter, and whether they are one slide's steps and the slide's chapter.
+    struct Pair { var from: SlideContent; var to: SlideContent; var sameSlide: Bool; var chapter: Int }
+
     let document: TalkDocument
     let talk: Talk
+    /// nil: two of the talk's own slides, with the talk's entrance.
+    var slidePair: Pair? = nil
+    /// Narrow (the inspector): the picture above the button and the caption.
+    var stacked = false
+    var axID = "tryTransition"
     @State private var second = false
     @State private var player = StagePlayer()
 
-    var pair: [Slide] {
+    var pair: Pair? {
+        if let slidePair { return slidePair }
         let enabled = talk.slides.filter(\.content.enabled)
         let pictures = enabled.filter { if case .image? = $0.content.media { true } else { false } }
-        return Array((pictures.count >= 2 ? pictures : enabled).prefix(2))
+        let two = Array((pictures.count >= 2 ? pictures : enabled).prefix(2))
+        return two.count == 2 ? Pair(from: two[0].content, to: two[1].content, sameSlide: false, chapter: 1) : nil
     }
 
     var body: some View {
-        let p = pair
-        if p.count == 2 {
-            let to = second ? 1 : 0
-            let effect = Transitions.resolve(style: talk.appearance.transition, from: p[1 - to].content, to: p[to].content, sameSlide: false, chapter: to)
-            let stage = StageState(step: to, count: 2, epoch: 0, version: 0, blackout: false, insight: "", slide: StageSlide(p[to].content),
+        if let p = pair {
+            // There and back: the entrance into `to` when it comes in, and back to `from` the other way.
+            let (shown, other) = second ? (p.to, p.from) : (p.from, p.to)
+            let effect = Transitions.resolve(style: p.to.transition ?? talk.appearance.transition, from: other, to: shown,
+                                             sameSlide: p.sameSlide, chapter: second ? p.chapter : max(0, p.chapter - 1))
+            let stage = StageState(step: second ? 1 : 0, count: 2, epoch: 0, version: 0, blackout: false, insight: "", slide: StageSlide(shown),
                                    videoPlaying: false, videoWaiting: false, background: talk.appearance.background, transition: effect)
-            HStack(alignment: .center, spacing: 12) {
-                StageView(stage: stage, transition: effect, media: document.stageMedia(for: stage), player: player, compact: true)
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .frame(height: 126)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                    .accessibilityHidden(true)   // the caption beside it says what it plays
-                VStack(alignment: .leading, spacing: 6) {
-                    Button(L10n.t("settings.tryTransition")) {
-                        withAnimation(.easeInOut(duration: StageView.duration(effect))) { second.toggle() }
-                    }
-                    .accessibilityIdentifier("tryTransition")
-                    Text(L10n.f("settings.tryBetween", p[0].content.title, p[1].content.title)).font(.caption).foregroundStyle(Theme.secondary)
+            let picture = StageView(stage: stage, transition: effect, media: document.stageMedia(for: stage), player: player, compact: true)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .frame(height: 126)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .accessibilityHidden(true)   // the caption beside it says what it plays
+            let controls = VStack(alignment: .leading, spacing: 6) {
+                Button(L10n.t("settings.tryTransition")) {
+                    withAnimation(.easeInOut(duration: StageView.duration(effect))) { second.toggle() }
+                }
+                .accessibilityIdentifier(axID)
+                Text(L10n.f("settings.tryBetween", p.from.title, p.to.title)).font(.caption).foregroundStyle(Theme.secondary)
+            }
+            Group {
+                if stacked {
+                    VStack(alignment: .leading, spacing: 8) { picture; controls }
+                } else {
+                    HStack(alignment: .center, spacing: 12) { picture; controls }
                 }
             }
+            // A film side shows its first frame, paused, as the Studio's slide does.
+            .onAppear { showFilm(of: shown) }
+            .onChange(of: second) { showFilm(of: second ? p.to : p.from) }
         } else {
             Text(L10n.t("settings.tryNeedsTwo")).font(.caption).foregroundStyle(Theme.secondary)
         }
+    }
+
+    private func showFilm(of content: SlideContent) {
+        if case .video(let a, _, _)? = content.media { player.sync(url: document.mediaURL(for: a), playing: false) } else { player.stop() }
     }
 }

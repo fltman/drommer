@@ -1,5 +1,6 @@
 import AppKit
 import DrommerCore
+import DrommerSession
 import DrommerStage
 import SwiftUI
 import UniformTypeIdentifiers
@@ -95,6 +96,15 @@ struct InspectorView: View {
 
     // MARK: Slide
 
+    /// The step before this slide in presenting order, for trying its entrance; nil when it comes first or is skipped.
+    var entrancePair: TransitionTryout.Pair? {
+        let steps = StepRef.steps(of: talk)
+        guard let i = steps.firstIndex(where: { ($0.subslide ?? $0.slide) == id }), i > 0,
+              let from = talk.content(of: steps[i - 1].subslide ?? steps[i - 1].slide) else { return nil }
+        return .init(from: from, to: content, sameSlide: steps[i - 1].slide == steps[i].slide,
+                     chapter: talk.slides.firstIndex { $0.id == steps[i].slide } ?? 0)
+    }
+
     @ViewBuilder var slideSection: some View {
         Section {
             CommitField(label: L10n.t("inspector.title"), value: content.title, axID: "inspectorTitle") { v in document.update(id, "undo.title") { $0.title = v } }
@@ -108,6 +118,12 @@ struct InspectorView: View {
             })) {
                 Text(L10n.t("inspector.followTalk")).tag("")
                 ForEach(TransitionStyle.allCases, id: \.self) { Text(L10n.t("transition.\($0.rawValue)")).tag($0.rawValue) }
+            }
+            // This slide's entrance from the step before it, as presenting plays it (2026-12-02).
+            if let pair = entrancePair {
+                TransitionTryout(document: document, talk: talk, slidePair: pair, stacked: true, axID: "tryTransitionSlide")
+            } else {
+                Text(L10n.t("inspector.tryNoStepBefore")).font(.caption).foregroundStyle(Theme.secondary)
             }
         }
         Section(header: SmallCaps(L10n.t("inspector.qr"))) {

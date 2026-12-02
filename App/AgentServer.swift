@@ -203,10 +203,10 @@ final class AppAgentHost: AgentHost {
             guard let doc = document as? TalkDocument else { return nil }
             doc.autosave(withImplicitCancellability: true) { _ in }
             return ["asked": true]
-        case "select-first":   // e2e-chat-focus: the first slide selected, as a click would
-            guard let doc = document as? TalkDocument, let first = doc.model.talk.slides.first else { return nil }
-            doc.model.selection = first.id
-            return ["selected": first.id.uuidString]
+        case "select-first", "select-last":   // e2e-chat-focus, e2e-stage: the first or last slide selected, as a click would
+            guard let doc = document as? TalkDocument, let s = name == "select-first" ? doc.model.talk.slides.first : doc.model.talk.slides.last else { return nil }
+            doc.model.selection = s.id
+            return ["selected": s.id.uuidString]
         case "menu-state":   // the Slide menu's Save Slide to Library as AppKit last left it, and after a validation now
             let item = NSApp.mainMenu?.items.lazy.compactMap(\.submenu).flatMap(\.items)
                 .first { $0.representedObject as? String == "slide.saveToLibrary" }

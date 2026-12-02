@@ -39,6 +39,13 @@ for t in glide portal prism cinema particles dissolve morph; do
   sleep 1
 done
 press "Done"; sleep 0.5
+# One slide's own entrance tried in the inspector (2026-12-02): the film slide enters with Prism from "Dusk".
+post /api/v1/documents/$D/steps '{"steps": [{"op": "appearance_set", "params": {"transition": "dissolve"}}]}' >/dev/null
+FILM=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides"][-1]["id"]')
+post /api/v1/documents/$D/steps '{"steps": [{"op": "slide_update", "params": {"id": "'$FILM'", "fields": {"transition": "prism"}}}]}' >/dev/null
+post /api/v1/debug/select-last '{"document": "'$D'"}' >/dev/null; sleep 0.8
+front
+press "tryTransitionSlide" && { sleep 0.45; shot inspector-try.png "Invented Stage Talk"; sleep 1.2; shot inspector-tried.png "Invented Stage Talk"; } || { echo "✘ no Try in the inspector"; CLICK_FAILED=1; }
 
 # Help › Agent Access: the splash with the line for an agent (Copy is not pressed: the clipboard is Anders's).
 menu "Help" "Agent Access"; sleep 1.2
