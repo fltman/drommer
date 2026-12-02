@@ -93,6 +93,10 @@ targets:
         # The menu bar shows CFBundleName: "Drömmer" for people; the executable and bundle id stay ASCII (like Jämmer).
         CFBundleName: Drömmer
         CFBundleDisplayName: Drömmer
+        # The version from the settings above (2026-12-02: without these xcodegen wrote 1.0 and 1, found in the signed
+        # 0.9.0 before notarization).
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, sv]
         LSApplicationCategoryType: public.app-category.productivity

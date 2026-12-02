@@ -18,6 +18,8 @@ need("DROMMER_FETCH_ALLOWED" in fetch, "fetch-sparkle.sh doesn't wait for Anders
 need("Packages/DrommerKit/Vendor/" in read(".gitignore"), "the vendored Sparkle isn't ignored by git")
 need(re.search(r"- framework: Packages/DrommerKit/Vendor/Sparkle/Sparkle\.framework\s+embed: true\s+codeSign: true", yml), "project.yml doesn't embed and sign Sparkle.framework")
 need("Sparkle-LICENSE.txt" in yml, "Sparkle's licence isn't copied into the app")
+need("CFBundleShortVersionString: $(MARKETING_VERSION)" in yml and "CFBundleVersion: $(CURRENT_PROJECT_VERSION)" in yml,
+     "Info.plist doesn't take its version from MARKETING_VERSION and CURRENT_PROJECT_VERSION (Sparkle compares them)")
 need("SUFeedURL: https://drommer.brattoo.com/appcast.xml" in yml, "SUFeedURL isn't https://drommer.brattoo.com/appcast.xml")
 need("SUEnableInstallerLauncherService: true" in yml, "a sandboxed app needs Sparkle's installer launcher (SUEnableInstallerLauncherService)")
 need("$(PRODUCT_BUNDLE_IDENTIFIER)-spks" in yml and "$(PRODUCT_BUNDLE_IDENTIFIER)-spki" in yml, "the entitlements lack Sparkle's two mach-lookup names")
