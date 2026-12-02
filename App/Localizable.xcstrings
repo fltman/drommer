@@ -6970,6 +6970,40 @@
         }
       }
     },
+    "presenter.filmTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film %1$@ of %2$@, %3$@ left"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film %1$@ av %2$@, %3$@ kvar"
+          }
+        }
+      }
+    },
+    "presenter.filmTimeUnknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the film's length…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser filmens längd…"
+          }
+        }
+      }
+    },
     "presenter.filmWaits": {
       "extractionState": "manual",
       "localizations": {

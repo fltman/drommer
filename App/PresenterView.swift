@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import DrommerCore
 import DrommerSession
 import DrommerStage
@@ -258,6 +259,35 @@ struct StageChoices: View {
     }
 }
 
+/// Where a film slide's film is, and how long is left (presenter-2 showed its length, 2026-12-02): read from the stage's
+/// own player once a second, only while a film slide is shown.
+struct FilmTime: View {
+    let player: AVPlayer
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            let total = player.currentItem?.duration.seconds ?? .nan
+            if total.isFinite, total > 0 {
+                // Whole seconds, so the place and what is left add up to the length (0:04 of 0:06, 0:02 left).
+                let now = player.currentTime().seconds
+                let length = Int(total.rounded())
+                let at = min(Int(max(0, now.isFinite ? now : 0)), length)
+                Text(L10n.f("presenter.filmTime", Self.clock(at), Self.clock(length), Self.clock(length - at)))
+            } else {
+                Text(L10n.t("presenter.filmTimeUnknown"))
+            }
+        }
+        .font(.callout.monospacedDigit())
+        .foregroundStyle(Theme.secondary)
+        .lineLimit(1)
+        .fixedSize()
+    }
+
+    static func clock(_ seconds: Int) -> String {
+        Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
+    }
+}
+
 struct Controls: View {
     let session: Session
     let controller: PresentationController
@@ -273,6 +303,7 @@ struct Controls: View {
             chip(session.state.runningSince == nil ? "presenter.timerStart" : "presenter.timerStop", "timer", "T", on: session.state.runningSince != nil) { controller.tap(.timer) }
             if case .video = session.currentContent?.media {
                 chip(session.videoPlaying ? "presenter.pauseFilm" : "presenter.playFilm", "playpause", "K", on: session.videoPlaying) { controller.tap(.video) }
+                FilmTime(player: controller.player.player)
             }
             Spacer()
             let nextKey = session.videoWaiting ? "presenter.startFilm" : "presenter.nextButton"

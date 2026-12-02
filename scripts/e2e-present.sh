@@ -105,6 +105,7 @@ cmd '{"command": "next"}' | j 'd["step"], d["current"]'
 cmd '{"command": "next"}' | j 'd["step"], d["current"], "waits:", d["videoWaiting"]'
 cmd '{"command": "next"}' | j '"after next:", d["step"], "playing:", d["videoPlaying"]'
 sleep 2; shot stage-film.png "Stage"; shot presenter.png "Presenter"
+sleep 3; shot presenter-film-later.png "Presenter"   # the film's place and time left, moving on (2026-12-02)
 # The step menu (2026-12-01, presenter-2's story list): "Step 4 of 5" opens a menu of every step; choosing one goes
 # there, and back again.
 front

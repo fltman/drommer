@@ -722,3 +722,5 @@ presenter.startOverHelp	Start the rehearsal over from the first step, without le
 presenter.startOverQuestion	Start over from the first step?	Börja om från första steget?
 presenter.startOverMessage	The timer starts again from 0:00, and what was said, suggested or held is forgotten. Timer on Stage and Calm Motion stay as they are.	Tiden börjar om från 0:00, och det som sagts, föreslagits eller hållits kvar glöms. Tiden på scenen och Lugn rörelse står kvar.
 presenter.startOverConfirm	Start Over	Börja om
+presenter.filmTime	Film %1$@ of %2$@, %3$@ left	Film %1$@ av %2$@, %3$@ kvar
+presenter.filmTimeUnknown	Reading the film's length…	Läser filmens längd…

@@ -376,7 +376,9 @@ final class PresentationController {
 
     /// The window's own commands never fail in a way worth more than a beep. What they change is said in show().
     func tap(_ c: SessionCommand) {
-        do { try command(c) } catch { NSSound.beep(); Announce.say(error.message) }
+        // The presenter acted: "Requested by" in the top bar was about the last move made by someone else (2026-12-02:
+        // it stayed after the presenter's own Start Over).
+        do { if try command(c) { lastRequest = nil } } catch { NSSound.beep(); Announce.say(error.message) }
     }
 
     // MARK: Voice
