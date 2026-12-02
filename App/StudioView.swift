@@ -163,7 +163,7 @@ struct Omnibar: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "sparkles").foregroundStyle(Theme.accent).accessibilityHidden(true)
-            TextField(L10n.t("omnibar.prompt"), text: $text)
+            TextField(L10n.t("omnibar.prompt"), text: $text).followsAccessibilityValue($text)
                 .textFieldStyle(.plain)
                 .accessibilityLabel(L10n.t("omnibar.label"))   // the placeholder goes once something is typed (axaudit WEAK)
                 .accessibilityIdentifier("omnibar")

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import DrommerStage
 
 /// The editor chat (PLAN §2.10): the conversation, what each turn changed, Stop while it works, and the message field
 /// (Return sends, ⇧Return a new line; a message that couldn't be sent stays here).
@@ -42,7 +43,7 @@ struct ChatView: View {
             }
             Divider()
             HStack(alignment: .bottom, spacing: 8) {
-                TextField(L10n.t("chat.prompt"), text: $chat.draft, axis: .vertical)
+                TextField(L10n.t("chat.prompt"), text: $chat.draft, axis: .vertical).followsAccessibilityValue($chat.draft)
                     .lineLimit(1...6)
                     .textFieldStyle(.plain)
                     .onSubmit { chat.send() }

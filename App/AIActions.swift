@@ -3,6 +3,7 @@ import DrommerAgent
 import DrommerAI
 import DrommerCore
 import SwiftUI
+import DrommerStage
 
 /// A paid step never starts without a question that shows the price — here always "not known in advance", with the
 /// rule and the source — and the person's own yes (SIBLINGS "Betalt kräver alltid en fråga", "Okänt pris"). Cancel is
@@ -202,7 +203,7 @@ struct GenerateImageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.t("ai.imageSheetTitle")).font(.title2.bold())
-            TextField(L10n.t("ai.imagePrompt"), text: $prompt, axis: .vertical).lineLimit(3...8)
+            TextField(L10n.t("ai.imagePrompt"), text: $prompt, axis: .vertical).followsAccessibilityValue($prompt).lineLimit(3...8)
                 .accessibilityLabel(L10n.t("ai.imagePromptLabel"))
                 .accessibilityIdentifier("imagePrompt")
                 .focused($promptFocused)

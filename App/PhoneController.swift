@@ -154,14 +154,14 @@ struct RelayTab: View {
         Form {
             Section {
                 Text(L10n.t("relay.intro")).font(.callout).fixedSize(horizontal: false, vertical: true)
-                TextField(L10n.t("phone.address"), text: $origin, prompt: Text(verbatim: RelayProtocol.httpsPrefix))
+                TextField(L10n.t("phone.address"), text: $origin, prompt: Text(verbatim: RelayProtocol.httpsPrefix)).followsAccessibilityValue($origin)
                     .onSubmit { saveOrigin() }
                     .accessibilityIdentifier("relayAddress")
                 if bad { Label(L10n.t("phone.badAddress"), systemImage: "exclamationmark.triangle").font(.caption) }
                 if saved {
                     HStack { Label(L10n.t("settings.keySaved"), systemImage: "checkmark.circle"); Button(L10n.t("settings.removeKey")) { Keys.remove("relay"); saved = false; outcome = nil } }
                 } else {
-                    SecureField(L10n.t("phone.secret"), text: $secret).onSubmit { saveSecret() }
+                    SecureField(L10n.t("phone.secret"), text: $secret).followsAccessibilityValue($secret).onSubmit { saveSecret() }
                         .accessibilityIdentifier("relayKey")
                     Button(L10n.t("settings.saveKey")) { saveSecret() }.disabled(secret.count < 32)
                 }
@@ -533,10 +533,10 @@ struct SMSSettings: View {
             if saved {
                 HStack { Label(L10n.t("sms.bridgeSaved"), systemImage: "checkmark.circle"); Button(L10n.t("settings.removeKey")) { Keys.remove("sms-bridge"); saved = false } }
             } else {
-                SecureField(L10n.t("sms.bridge"), text: $address).onSubmit { save() }
+                SecureField(L10n.t("sms.bridge"), text: $address).followsAccessibilityValue($address).onSubmit { save() }
                 Button(L10n.t("settings.saveKey")) { save() }.disabled(SMSBridge.validURL(address) == nil)
             }
-            TextField(L10n.t("sms.phone"), text: $phone).onSubmit { UserDefaults.standard.set(phone, forKey: SMSController.phoneKey) }
+            TextField(L10n.t("sms.phone"), text: $phone).followsAccessibilityValue($phone).onSubmit { UserDefaults.standard.set(phone, forKey: SMSController.phoneKey) }
                 .onChange(of: phone) { UserDefaults.standard.set(phone, forKey: SMSController.phoneKey) }
             Text(L10n.t("sms.help")).font(.caption).foregroundStyle(Theme.secondary)
         }

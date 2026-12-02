@@ -8,6 +8,8 @@ python3 -I scripts/check-relay.py
 python3 -I scripts/check-sparkle.py
 python3 -I scripts/check-debug-only.py
 python3 -I scripts/check-a11y.py
+python3 -I scripts/check-ax-follow.py --selftest
+python3 -I scripts/check-ax-follow.py
 python3 -I scripts/check-colours.py --selftest
 python3 -I scripts/check-colours.py
 python3 -I scripts/check-shortcuts.py --selftest

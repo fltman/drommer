@@ -1,6 +1,7 @@
 import AppKit
 import DrommerCore
 import SwiftUI
+import DrommerStage
 
 /// View › Command Palette… (⌘K, COMFORT 5): every command in the menu bar, found by typing. It reads the menus
 /// themselves, so it reaches every command they have, with the same validation and the same reason when one is off,
@@ -105,7 +106,7 @@ private struct PaletteView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TextField(L10n.t("palette.placeholder"), text: $query)
+            TextField(L10n.t("palette.placeholder"), text: $query).followsAccessibilityValue($query)
                 .textFieldStyle(.plain)
                 .font(.title2)
                 .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 10)

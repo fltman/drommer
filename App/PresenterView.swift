@@ -505,7 +505,7 @@ struct VoiceBar: View {
             .help(L10n.t("voice.modeHelp"))
             Toggle(L10n.t("voice.live"), isOn: Binding(get: { voice.liveAnalysis }, set: { voice.setLiveAnalysis($0) }))
                 .help(L10n.t("voice.liveHelp"))
-            TextField(L10n.t("voice.typeLine"), text: $line)
+            TextField(L10n.t("voice.typeLine"), text: $line).followsAccessibilityValue($line)
                 .frame(width: 240)
                 .onSubmit { if voice.typed(line) { line = "" } }
                 .help(L10n.t("voice.typeHelp"))

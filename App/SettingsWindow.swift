@@ -3,6 +3,7 @@ import DrommerCore
 import DrommerAI
 import DrommerVoice
 import SwiftUI
+import DrommerStage
 
 /// Drömmer › Settings… (⌘,): the AI services and their keys, and the speech engines.
 @MainActor
@@ -101,7 +102,7 @@ struct ModelField: View {
     var body: some View {
         LabeledContent(title) {
             HStack {
-                TextField(title, text: $text).labelsHidden()
+                TextField(title, text: $text).followsAccessibilityValue($text).labelsHidden()
                     .onSubmit { write(text.trimmingCharacters(in: .whitespaces), provider) }
                 if !listable {
                     EmptyView()
@@ -156,7 +157,7 @@ struct ProviderSection: View {
                     }
                 }
             } else {
-                SecureField(L10n.f("settings.keyFor", p.name), text: $draft)
+                SecureField(L10n.f("settings.keyFor", p.name), text: $draft).followsAccessibilityValue($draft)
                     .onSubmit { save() }
                     .accessibilityIdentifier("key-\(p.id)")
                 Button(L10n.t("settings.saveKey")) { save() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)

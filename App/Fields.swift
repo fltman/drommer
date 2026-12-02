@@ -1,4 +1,5 @@
 import AppKit
+import DrommerStage
 import SwiftUI
 
 /// A text field that edits a draft and commits it as one named undo step when you press Return or leave the field
@@ -37,7 +38,8 @@ struct CommitField: View {
     }
 
     private var field: some View {
-        TextField(label, text: Binding(get: { draft ?? value }, set: { draft = $0 }), prompt: prompt.isEmpty ? nil : Text(prompt), axis: axis)
+        let text = Binding(get: { draft ?? value }, set: { draft = $0 })
+        return TextField(label, text: text, prompt: prompt.isEmpty ? nil : Text(prompt), axis: axis).followsAccessibilityValue(text)
             .lineLimit(axis == .vertical ? 2...12 : 1...1)
             .focused($focused)
             .onSubmit { save() }
@@ -112,7 +114,8 @@ struct CommitNumber: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField(label, text: Binding(get: { draft ?? String(value) }, set: { draft = $0 }))
+        let text = Binding(get: { draft ?? String(value) }, set: { draft = $0 })
+        return TextField(label, text: text).followsAccessibilityValue(text)
             .labelsHidden()
             .multilineTextAlignment(.trailing)
             .monospacedDigit()
