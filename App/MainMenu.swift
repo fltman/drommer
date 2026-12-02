@@ -11,6 +11,10 @@ enum MainMenu {
 
         let appMenu = submenu(main, appName)
         appMenu.addItem(item("menu.app.about", #selector(NSApplication.orderFrontStandardAboutPanel(_:))))
+        // Sparkle (a release with the update key; off, and greyed, in Debug and test copies).
+        let updates = item("menu.app.checkForUpdates", #selector(Updates.checkForUpdates(_:)))
+        updates.target = Updates.shared
+        appMenu.addItem(updates)
         appMenu.addItem(.separator())
         let settings = item("menu.app.settings", #selector(AppDelegate.showSettings(_:)), ",")
         settings.target = target

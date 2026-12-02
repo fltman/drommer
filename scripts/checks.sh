@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 python3 -I scripts/check-strings.py
 python3 -I scripts/check-snippets.py
 python3 -I scripts/check-relay.py
+python3 -I scripts/check-sparkle.py
 python3 -I scripts/check-debug-only.py
 python3 -I scripts/check-a11y.py
 python3 -I scripts/check-colours.py --selftest

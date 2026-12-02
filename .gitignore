@@ -9,3 +9,4 @@ Drommer.xcodeproj/
 .build/
 .swiftpm/
 Packages/DrommerKit/.build/
+Packages/DrommerKit/Vendor/

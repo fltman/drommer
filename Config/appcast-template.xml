@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drömmer's appcast, to be published at https://drommer.brattoo.com/appcast.xml (Info.plist SUFeedURL).
+     Not uploaded from here: it goes up with a release, after releases/ and the site (the-apps' publish-site.sh). One
+     <item> per version, newest first. The signature is made by Sparkle's sign_update with the key in Anders's Keychain:
+       Packages/DrommerKit/Vendor/Sparkle/bin/sign_update with the account drommer, on Drömmer-0.9.0.zip
+       (written so here because an XML comment may not hold two hyphens in a row),
+     which prints the sparkle:edSignature and length attributes for the enclosure below. The file's name is written
+     percent-encoded from NFC UTF-8 (Drömmer → Dr%C3%B6mmer), as the web server and Sparkle see it. -->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Drömmer</title>
+    <link>https://drommer.brattoo.com/appcast.xml</link>
+    <description>Updates for Drömmer</description>
+    <language>en</language>
+    <item>
+      <title>Version 0.9.0</title>
+      <sparkle:version>BUILD NUMBER</sparkle:version>
+      <sparkle:shortVersionString>0.9.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>https://drommer.brattoo.com/releases/notes/0.9.0.en.html</sparkle:releaseNotesLink>
+      <sparkle:releaseNotesLink xml:lang="sv">https://drommer.brattoo.com/releases/notes/0.9.0.sv.html</sparkle:releaseNotesLink>
+      <pubDate>RELEASE DATE, RFC 822</pubDate>
+      <enclosure url="https://drommer.brattoo.com/releases/Dr%C3%B6mmer-0.9.0.zip"
+                 sparkle:edSignature="FROM sign_update"
+                 length="FROM sign_update"
+                 type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>

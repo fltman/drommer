@@ -4436,6 +4436,23 @@
         }
       }
     },
+    "menu.app.checkForUpdates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sök efter uppdateringar…"
+          }
+        }
+      }
+    },
     "menu.app.hide": {
       "extractionState": "manual",
       "localizations": {

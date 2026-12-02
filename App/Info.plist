@@ -52,6 +52,10 @@
 	<string>Drömmer listens while you present, only after you turn listening on, to show live insights and suggest the next step.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://drommer.brattoo.com/appcast.xml</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

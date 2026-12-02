@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         OutputDevice.shared.watch()   // the sound output's name for the check before presenting, read off the main thread
         Microphone.shared.watch()     // the inputs for the voice bar's microphone menu, read off the main thread (no permission)
         AgentServer.shared.start()
+        Updates.shared.start()   // Sparkle: a release build with the update key only
         RequirementStatus.shared.refresh()
         offerToContinue()
         // After a crash the Continue question comes first; the splash waits until it is answered, so Return and

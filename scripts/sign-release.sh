@@ -9,8 +9,8 @@
 # signed again with its own entitlements, without get-task-allow (Apple won't notarize a program that has it); then
 # checked: codesign --verify --deep --strict, every program in the bundle signed by the team with the hardened
 # runtime, no get-task-allow anywhere, the test hooks absent (scripts/check-release-binary.sh), and what Gatekeeper
-# would say ("rejected … Unnotarized" until notarized). When Sparkle comes in, its nested programs are signed first,
-# from the inside out, as Jämmer's script does.
+# would say ("rejected … Unnotarized" until notarized). Sparkle's nested programs are signed first, from the inside out,
+# as Jämmer's script does.
 set -eu
 # One heavy build at a time across the series' sessions (the build lock), taken here so no caller can forget it.
 if [ -z "${DROMMER_BUILD_LOCKED:-}" ] && [ -x "$HOME/Projekt/the-apps/tools/with-build-lock.sh" ]; then
@@ -31,8 +31,17 @@ xcodebuild -project Drommer.xcodeproj -scheme Drommer -configuration Release -de
   OTHER_CODE_SIGN_FLAGS="--timestamp --options runtime" build > "$log" 2>&1 || { tail -20 "$log"; echo "sign-release: the build failed ($log)" >&2; exit 1; }
 app="$out/dd/Build/Products/Release/Drommer.app"
 sign() { codesign --force --sign "$id" --options runtime --timestamp "$@"; }
-# Anything nested (frameworks, helpers) first, from the inside out; Drömmer has none yet.
-while IFS= read -r f; do sign "$f"; done < <(find "$app/Contents/Frameworks" "$app/Contents/PlugIns" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" -o -name "*.appex" -o -name "*.xpc" \) 2>/dev/null | sort -r)
+# Sparkle, from the inside out, as its documentation asks for Developer ID distribution and as Jämmer signs it ("Sandboxing
+# and code signing": the Downloader keeps its own entitlements).
+fw="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
+[[ -d "$fw" ]] || { echo "sign-release: no Sparkle in the build (scripts/fetch-sparkle.sh first)" >&2; exit 1; }
+sign "$fw/XPCServices/Installer.xpc"
+sign --preserve-metadata=entitlements "$fw/XPCServices/Downloader.xpc"
+sign "$fw/Autoupdate"
+sign "$fw/Updater.app"
+sign "$app/Contents/Frameworks/Sparkle.framework"
+# Anything else nested (none today), from the inside out.
+while IFS= read -r f; do sign "$f"; done < <(find "$app/Contents/Frameworks" "$app/Contents/PlugIns" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" -o -name "*.appex" -o -name "*.xpc" \) ! -name "Sparkle.framework" 2>/dev/null | sort -r)
 # The app over everything, with the entitlements Xcode gave it, minus get-task-allow.
 ent="$out/entitlements.plist"
 codesign -d --entitlements :- "$app" > "$ent" 2>/dev/null

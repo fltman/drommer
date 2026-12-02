@@ -42,6 +42,10 @@ targets:
         product: DrommerAI
       - package: DrommerKit
         product: DrommerRemote
+      # Sparkle (updates), from scripts/fetch-sparkle.sh (not committed); embedded and signed with the app.
+      - framework: Packages/DrommerKit/Vendor/Sparkle/Sparkle.framework
+        embed: true
+        codeSign: true
     settings:
       base:
         # ASCII in every technical name; "Drömmer" only in CFBundleDisplayName (PLAN §2.12).
@@ -58,6 +62,14 @@ targets:
         # items, so tests never touch the real Drömmer.
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.brattoo.drommer.debug
+    postBuildScripts:
+      # Sparkle's licence (MIT, with bsdiff's and SUSignatureVerifier's BSD-2 notices, which ask to be reproduced with
+      # the binary) goes in the app beside the framework.
+      - name: Sparkle licence
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          cp "$SRCROOT/Packages/DrommerKit/Vendor/Sparkle/LICENSE" "$BUILT_PRODUCTS_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Sparkle-LICENSE.txt"
     entitlements:
       path: App/Drommer.entitlements
       properties:
@@ -71,6 +83,10 @@ targets:
         com.apple.security.files.bookmarks.app-scope: true
         # The microphone, only when the presenter turns listening on in the presenter window (never for an agent).
         com.apple.security.device.audio-input: true
+        # Sparkle in a sandboxed app (its "Sandboxing" guide): the installer it launches is reached by these two names.
+        com.apple.security.temporary-exception.mach-lookup.global-name:
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spks
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spki
     info:
       path: App/Info.plist
       properties:
@@ -83,6 +99,10 @@ targets:
         NSHumanReadableCopyright: © 2026 Brattoo AB. MIT License.
         NSPrincipalClass: NSApplication
         NSMicrophoneUsageDescription: Drömmer listens while you present, only after you turn listening on, to show live insights and suggest the next step.
+        # Sparkle: the appcast (the series' one server of ours) and, for a sandboxed app, its installer launcher. The
+        # public half of the update key (SUPublicEDKey) comes with the release, from Anders's Keychain (account drommer).
+        SUFeedURL: https://drommer.brattoo.com/appcast.xml
+        SUEnableInstallerLauncherService: true
         CFBundleDocumentTypes:
           - CFBundleTypeName: Drömmer Talk
             CFBundleTypeRole: Editor
