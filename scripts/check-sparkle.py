@@ -21,6 +21,7 @@ need("Sparkle-LICENSE.txt" in yml, "Sparkle's licence isn't copied into the app"
 need("SUFeedURL: https://drommer.brattoo.com/appcast.xml" in yml, "SUFeedURL isn't https://drommer.brattoo.com/appcast.xml")
 need("SUEnableInstallerLauncherService: true" in yml, "a sandboxed app needs Sparkle's installer launcher (SUEnableInstallerLauncherService)")
 need("$(PRODUCT_BUNDLE_IDENTIFIER)-spks" in yml and "$(PRODUCT_BUNDLE_IDENTIFIER)-spki" in yml, "the entitlements lack Sparkle's two mach-lookup names")
+need(re.search(r"SUPublicEDKey: [A-Za-z0-9+/]{43}=", yml), "Info.plist lacks the update key's public half (SUPublicEDKey, 32 bytes in base64)")
 need(re.search(r"#if DEBUG\s+false\s+#else", updates), "the updater must never start in a Debug build")
 need("SUPublicEDKey" in updates, "the updater must start only with the update key")
 need("Updates.shared.start()" in read("App/AppDelegate.swift"), "the app never starts the updater")

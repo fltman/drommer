@@ -99,9 +99,11 @@ targets:
         NSHumanReadableCopyright: © 2026 Brattoo AB. MIT License.
         NSPrincipalClass: NSApplication
         NSMicrophoneUsageDescription: Drömmer listens while you present, only after you turn listening on, to show live insights and suggest the next step.
-        # Sparkle: the appcast (the series' one server of ours) and, for a sandboxed app, its installer launcher. The
-        # public half of the update key (SUPublicEDKey) comes with the release, from Anders's Keychain (account drommer).
+        # Sparkle: the appcast (the series' one server of ours) and, for a sandboxed app, its installer launcher.
         SUFeedURL: https://drommer.brattoo.com/appcast.xml
+        # The public half of the EdDSA key (made 2026-12-02 in Anders's Keychain, account "drommer", on his yes; the
+        # private half never leaves it).
+        SUPublicEDKey: 3vw+RtJQc95kftxraUEIBrCsnoBsnQyWQ8r8gIECyp4=
         SUEnableInstallerLauncherService: true
         CFBundleDocumentTypes:
           - CFBundleTypeName: Drömmer Talk
