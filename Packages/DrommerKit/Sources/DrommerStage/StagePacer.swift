@@ -109,18 +109,32 @@ public final class PacedStage {
     @ObservationIgnored private var pacer = StagePacer<StageFrame>(counts: StageFrame.counts)
     @ObservationIgnored private var wake: Task<Void, Never>?
     @ObservationIgnored public var onShow: ((StageFrame) -> Void)?
+    /// The last events, newest last (2026-12-02, a film told to play that didn't: Debug's film-state reads them).
+    public static private(set) var trail: [String] = []
 
     public init() { LiveObjects.shared.born("PacedStage") }
     deinit { LiveObjects.shared.died("PacedStage") }
 
     public func offer(_ frame: StageFrame) {
-        if let f = pacer.offer(frame, at: Date()) { show(f) }
+        let f = pacer.offer(frame, at: Date())
+        note("offer", frame, f == nil ? "waits" : "shows")
+        if let f { show(f) }
         schedule()
     }
 
     private func show(_ f: StageFrame) {
         shown = f
+        note("show", f, onShow == nil ? "no listener" : "")
         onShow?(f)
+    }
+
+    private func note(_ what: String, _ f: StageFrame, _ more: String) {
+        #if DEBUG
+        let t = Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 100)
+        let film = f.film.map { $0.playing ? "film playing" : "film paused" } ?? "no film"
+        Self.trail.append(String(format: "%.3f %@ step %d %@ %@", t, what, f.stage.step, film, more))
+        if Self.trail.count > 16 { Self.trail.removeFirst() }
+        #endif
     }
 
     /// The stage window is gone: the wake ends and the callback is let go, so nothing it captured (a view holding
@@ -137,7 +151,9 @@ public final class PacedStage {
         wake = Task { [weak self] in
             try? await Task.sleep(for: .seconds(max(0, at.timeIntervalSinceNow)))
             guard !Task.isCancelled, let self else { return }
-            if let f = self.pacer.tick(at: Date()) { self.show(f) }
+            let f = self.pacer.tick(at: Date())
+            if let f { self.note("tick", f, "") }
+            if let f { self.show(f) }
             self.schedule()
         }
     }

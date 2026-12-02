@@ -107,7 +107,11 @@ sleep 1; shot stage-image.png "Stage"
 cmd '{"command": "next"}' | j 'd["step"], d["current"]'
 cmd '{"command": "next"}' | j 'd["step"], d["current"], "waits:", d["videoWaiting"]'
 cmd '{"command": "next"}' | j '"after next:", d["step"], "playing:", d["videoPlaying"]'
-sleep 2; shot stage-film.png "Stage"; shot presenter.png "Presenter"
+# The stage's film player, once a second (2026-12-02: once in five runs a film told to play stayed at 0:00).
+for i in 1 2 3; do sleep 0.65; curl -s -X POST $H -H 'Content-Type: application/json' -d '{}' "$BASE/api/v1/debug/film-state" | j '"film-state:", {k: v for k, v in d.items() if k != "trail"}'; done
+# What the paced stage did around Start Film, when the film didn't start.
+curl -s -X POST $H -H 'Content-Type: application/json' -d '{}' "$BASE/api/v1/debug/film-state" | j '"\n".join("  pacer " + t for t in d["trail"]) if not d["cue"] or not d["cue"]["playing"] else "film cue playing"'
+sleep 0.05; shot stage-film.png "Stage"; shot presenter.png "Presenter"
 sleep 3; shot presenter-film-later.png "Presenter"   # the film's place and time left, moving on (2026-12-02)
 # Next When the Film Ends (2026-12-02, presenter-2's intro film): the 6 s film ends and the talk moves on by itself.
 sleep 3

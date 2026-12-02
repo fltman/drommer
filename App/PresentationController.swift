@@ -25,6 +25,8 @@ final class PresentationController {
     /// The last change a sibling or agent made, for the presenter window.
     var lastRequest: String?
     let player = StagePlayer()
+    /// The film cue the paced stage last showed (Debug's film-state reads it, with the player's own state).
+    @ObservationIgnored private(set) var lastFilmCue: FilmCue?
     /// The presenter's next-step preview's player: one, never playing. NextPreview made a new StagePlayer (an AVPlayer)
     /// at every drawing, and memory grew 10–28 MB with each Present/Stop.
     let previewPlayer = StagePlayer()
@@ -615,6 +617,7 @@ final class PresentationController {
     /// is on the stage, and a film step skipped while a change waited never sounds.
     func stageShows(_ frame: StageFrame) {
         let cue = frame.film
+        lastFilmCue = cue
         StepTimings.shared.measure("player") { player.sync(url: cue.flatMap { media.url($0.asset) }, playing: cue?.playing ?? false) }
     }
 
