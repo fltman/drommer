@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         OutputDevice.shared.watch()   // the sound output's name for the check before presenting, read off the main thread
+        Microphone.shared.watch()     // the inputs for the voice bar's microphone menu, read off the main thread (no permission)
         AgentServer.shared.start()
         RequirementStatus.shared.refresh()
         offerToContinue()

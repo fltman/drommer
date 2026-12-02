@@ -12251,6 +12251,74 @@
         }
       }
     },
+    "voice.microphone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon"
+          }
+        }
+      }
+    },
+    "voice.microphoneDefault": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Microphone"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systemets mikrofon"
+          }
+        }
+      }
+    },
+    "voice.microphoneGone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (not connected)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (inte ansluten)"
+          }
+        }
+      }
+    },
+    "voice.microphoneHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which microphone Listen uses: the system's, or one you choose; one that isn't connected leaves the system's in its place"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilken mikrofon Lyssna använder: systemets, eller en du väljer; en som inte är ansluten ger systemets i stället"
+          }
+        }
+      }
+    },
     "voice.mode": {
       "extractionState": "manual",
       "localizations": {

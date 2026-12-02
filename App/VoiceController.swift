@@ -1,5 +1,7 @@
 import AppKit
+import AudioToolbox
 import AVFoundation
+import CoreAudio
 import DrommerAI
 import DrommerCore
 import DrommerSession
@@ -74,6 +76,11 @@ final class VoiceController {
         guard allowed else { listening = .failed(L10n.t("voice.noPermission")); return }
         let e = AVAudioEngine()
         let input = e.inputNode
+        // The microphone chosen in the voice bar, while it is connected; otherwise the system's default input.
+        if let device = Microphone.shared.forListening, let unit = input.audioUnit {
+            var id = device
+            AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &id, UInt32(MemoryLayout<AudioDeviceID>.size))
+        }
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: AudioTurn.sampleRate, channels: 1, interleaved: false),
               let converter = AVAudioConverter(from: format, to: target) else {

@@ -6,6 +6,8 @@ While you present, Drömmer can listen and help: a short **live insight** on the
 
 Press **Listen** in the presenter window. Only you can turn the microphone on; an agent or another app never can. The first time, macOS asks whether Drömmer may use the microphone; if you said no, Drömmer says where to allow it (System Settings › Privacy & Security › Microphone).
 
+The menu beside Listen says which microphone it uses: **System Microphone** (the one chosen in System Settings › Sound) or one of the Mac's inputs, such as a headset. Drömmer remembers your choice; while that microphone isn't connected, the menu says so and Listen uses the system's. Choosing another while listening starts listening again on it.
+
 The bar says which engine listens ("Listening: …"), and a small level beside it moves with your voice, so you can see the microphone hears you. **Stop Listening** turns it off; nothing you said after that is used.
 
 ## Who listens

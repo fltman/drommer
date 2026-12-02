@@ -429,6 +429,39 @@ struct PreflightView: View {
 // MARK: Voice
 
 /// The microphone, which engine listens, the mode, live analysis, and a line to type for rehearsing.
+/// Which microphone Listen takes (presenter-2's picker, 2026-12-02): the system's default or one of the Mac's inputs.
+/// Choosing another while listening starts listening again on it.
+struct MicrophoneMenu: View {
+    let voice: VoiceController
+    @State private var mic = Microphone.shared
+
+    var body: some View {
+        Menu {
+            Picker(L10n.t("voice.microphone"), selection: Binding(get: { mic.chosen }, set: { uid in
+                mic.choose(uid)
+                if case .listening = voice.listening { voice.stop(); Task { await voice.start() } }
+            })) {
+                Text(L10n.t("voice.microphoneDefault")).tag("")
+                ForEach(mic.inputs, id: \.uid) { Text(verbatim: $0.name).tag($0.uid) }
+                if mic.chosenIsGone { Text(L10n.f("voice.microphoneGone", mic.chosenName)).tag(mic.chosen) }
+            }
+            .pickerStyle(.inline).labelsHidden()
+        } label: {
+            Text(verbatim: label).lineLimit(1)
+        }
+        .menuStyle(.borderlessButton).menuIndicator(.visible).fixedSize()
+        .help(L10n.t("voice.microphoneHelp"))
+        .accessibilityLabel(L10n.t("voice.microphone"))
+        .accessibilityValue(Text(verbatim: label))
+        .accessibilityIdentifier("microphone")
+    }
+
+    var label: String {
+        if mic.chosen.isEmpty { return L10n.t("voice.microphoneDefault") }
+        return mic.chosenIsGone ? L10n.f("voice.microphoneGone", mic.chosenName) : mic.chosenName
+    }
+}
+
 struct VoiceBar: View {
     let session: Session
     @State private var voice = VoiceController.shared
@@ -440,6 +473,7 @@ struct VoiceBar: View {
                 Label(L10n.t(listening ? "voice.stop" : "voice.listen"), systemImage: listening ? "mic.fill" : "mic")
             }
             .help(L10n.t("voice.listenHelp"))
+            MicrophoneMenu(voice: voice)
             switch voice.listening {
             case .listening:
                 MicLevel()

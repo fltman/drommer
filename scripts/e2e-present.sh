@@ -133,6 +133,11 @@ sleep 1.2; shot presenter-calm.png "Presenter"
 cmd '{"command": "next"}' | j '"calm, next to:", d["step"]'
 front
 "$BIN/axpress" --pid "$PID" "calmMotion" || MENU_FAILED=1
+# The microphone menu beside Listen (2026-12-02): opened, and System Microphone chosen; Listen itself is never pressed.
+front
+"$BIN/axpress" --pid "$PID" "microphone" || MENU_FAILED=1; sleep 0.8
+"$BIN/axpress" --pid "$PID" --in-menu "System Microphone" && echo "✔ the microphone menu offers System Microphone" || { echo "✘ the microphone menu"; MENU_FAILED=1; }
+sleep 0.5
 # Start Over (2026-12-02, presenter-2's reset): asked first, then the first step and the timer from 0:00.
 "$BIN/axpress" --pid "$PID" "startOver" || MENU_FAILED=1; sleep 1
 "$BIN/axpress" --pid "$PID" "startOverConfirm" || MENU_FAILED=1; sleep 1.2

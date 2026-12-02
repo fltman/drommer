@@ -727,3 +727,7 @@ presenter.filmTimeUnknown	Reading the film's length…	Läser filmens längd…
 inspector.nextWhenFilmEnds	Next When the Film Ends	Nästa när filmen är slut
 inspector.nextWhenFilmEndsHelp	When presenting, the talk moves on to the next step by itself as the film ends, as an intro film does; not while held or black	När du presenterar går föredraget vidare till nästa steg av sig självt när filmen tar slut, som en introfilm; inte när det hålls kvar eller är svart
 undo.nextWhenFilmEnds	Change Next When the Film Ends	ändra nästa när filmen är slut
+voice.microphone	Microphone	Mikrofon
+voice.microphoneDefault	System Microphone	Systemets mikrofon
+voice.microphoneGone	%@ (not connected)	%@ (inte ansluten)
+voice.microphoneHelp	Which microphone Listen uses: the system's, or one you choose; one that isn't connected leaves the system's in its place	Vilken mikrofon Lyssna använder: systemets, eller en du väljer; en som inte är ansluten ger systemets i stället
