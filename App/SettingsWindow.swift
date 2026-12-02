@@ -158,6 +158,7 @@ struct ProviderSection: View {
                 }
             } else {
                 SecureField(L10n.f("settings.keyFor", p.name), text: $draft).followsAccessibilityValue($draft)
+                    .accessibilityLabel(L10n.f("settings.keyFor", p.name))   // a grouped form gives it no name of its own
                     .onSubmit { save() }
                     .accessibilityIdentifier("key-\(p.id)")
                 Button(L10n.t("settings.saveKey")) { save() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)

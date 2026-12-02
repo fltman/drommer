@@ -50,6 +50,10 @@ state() {
   "$AUDIT" --pid "$PID" --strict --all > "$file" 2>&1 || code=$?
   kill -0 "$PID" 2>/dev/null || { bad "$1: the app is gone after being read"; exit 1; }
   "$BIN/axtitles" "$PID" >> "$TITLES" 2>/dev/null
+  # Every text field has a title or a label (axaudit passes one without: Talk Settings' Title, Subtitle and Speaker had
+  # none, 2026-12-02), so VoiceOver can say it and Voice Control can find it by name.
+  local nameless; nameless=$("$BIN/axtitles" --fields "$PID" 2>/dev/null)
+  if [[ -n "$nameless" ]]; then bad "$1: a text field without a title or label:"; echo "$nameless" | sed 's/^/    /'; fi
   if (( code == 0 )); then ok "$1 ($(tail -1 "$file"))"
   else bad "$1:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$file" | sed 's/^/    /'; fi
   # Every window that is open now is dark (Anders, 2026-12-02: always dark, sheets and questions too).

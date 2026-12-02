@@ -48,6 +48,9 @@ struct CommitField: View {
             // on to the sheet, which closes (the keyboard pass, 2026-12-01).
             .onExitCommand { let changed = draft.map { $0 != value } ?? false; draft = nil; if !changed { SheetWindow.escape() } }
             .onDisappear { save() }
+            // Its name for VoiceOver and Voice Control: a grouped form draws the label beside the field and gives the
+            // field none (e2e-a11y, 2026-12-02: Talk Settings' Title, Subtitle and Speaker were unnamed).
+            .accessibilityLabel(label)
             .accessibilityIdentifier(axID ?? "")
     }
 
