@@ -62,6 +62,9 @@ menuis on "Play" "Stop Presenting"; menuis on "Play" "Next Step"; menuis on "Pla
 shot stage-terminal.png "Stage"
 waitfor 'd["step"] == 1' 8
 echo "the terminal intro moved on by itself"
+# Its quiet key clicks (2026-12-02, PLAN §2.4): one for each look that added letters, so a dozen or more for its prompt.
+CLICKS=$(post /api/v1/debug/terminal-clicks '{}' | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("clicks", 0))')
+(( CLICKS >= 10 )) && echo "✔ the terminal clicked as it typed ($CLICKS clicks)" || { echo "✘ the terminal typed with $CLICKS clicks"; CLICK_FAILED=1; }
 press "allowAgentControl"; sleep 0.3
 cmd '{"command": "next", "id": "e2e-stage-next-1"}' >/dev/null; sleep 0.4
 shot stage-particles.png "Stage"
@@ -76,3 +79,4 @@ quitapp
 echo "e2e-stage: done"
 # The guest's own container goes again.
 cleanguest
+[[ -z "${CLICK_FAILED:-}" ]] || exit 1

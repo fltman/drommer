@@ -35,7 +35,7 @@ The stage takes at most three changes a second however fast you move: press → 
 
 ## The terminal intro
 
-A slide whose media is a **terminal** shows a prompt being typed in green phosphor, 20 letters a second in lines that a room can read, with any part between `<mark>` and `</mark>` highlighted. Then it shows "Thinking" for five seconds (or holds one second when **Show Thinking… After** is off) and moves on to the next step by itself, unless **Go On by Itself** is off. It waits while the talk is held or the stage is black. Reduce Motion shows whole lines at the same pace.
+A slide whose media is a **terminal** shows a prompt being typed in green phosphor, 20 letters a second in lines that a room can read, with any part between `<mark>` and `</mark>` highlighted. Then it shows "Thinking" for five seconds (or holds one second when **Show Thinking… After** is off) and moves on to the next step by itself, unless **Go On by Itself** is off. It waits while the talk is held or the stage is black. As it types, the Mac plays a quiet key click, made by Drömmer itself, not a recording; it is silent while the talk is held or black, and with Reduce Motion or Calm Motion. Reduce Motion shows whole lines at the same pace.
 
 ## Film captions
 

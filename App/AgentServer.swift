@@ -143,6 +143,8 @@ final class AppAgentHost: AgentHost {
         case "prefetch-off", "prefetch-on":
             PresentationController.DrommerTestPrefetchOff = name == "prefetch-off"
             return ["prefetch": name == "prefetch-on"]
+        case "terminal-clicks":   // e2e-stage: the terminal intro's key clicks played so far
+            return ["clicks": PresentationController.shared.terminalClicks]
         case "phone-off", "phone-on":   // e2e-probe's bisect: the phone, polls, SMS and credits, from the next Present on
             PresentationController.DrommerTestNoPhone = name == "phone-off"
             return ["phone": name == "phone-on"]

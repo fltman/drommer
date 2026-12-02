@@ -203,6 +203,8 @@ final class PresentationController {
         CreditsController.shared.stop()
         terminalWatch?.cancel()
         terminalWatch = nil
+        terminalSound.stop()
+        typedSeen = nil
         // Clear everything first: closing the presenter window calls back here (its delegate), and must find nothing to do.
         let stage = stageWindow, presenter = presenterWindow
         stageWindow = nil
@@ -355,6 +357,10 @@ final class PresentationController {
     @ObservationIgnored private var terminalWatch: Task<Void, Never>?
     /// The timer's value at the watch's last look, for the planned time's cues.
     @ObservationIgnored private var timerSaid: Double?
+    /// The terminal intro's key clicks (PLAN §2.4), and how far it had typed at the watch's last look on which visit.
+    @ObservationIgnored private let terminalSound = TerminalSound()
+    var terminalClicks: Int { terminalSound.clicks }
+    @ObservationIgnored private var typedSeen: (visit: String, typed: Int)?
     private func watchTerminal() {
         terminalWatch?.cancel()
         timerSaid = nil
@@ -363,6 +369,7 @@ final class PresentationController {
                 try? await Task.sleep(for: .milliseconds(100))
                 guard let self, let s = self.session else { continue }
                 if s.terminalShouldAdvance(at: Date()) { _ = try? self.command(.next, id: "terminal-\(s.state.epoch)-\(s.state.step)") }
+                self.clickTerminal(s)
                 // The planned time's cues, said as the timer passes them (two minutes left, the time up).
                 let t = s.state.timer(at: Date())
                 if let before = self.timerSaid, s.state.runningSince != nil {
@@ -371,6 +378,27 @@ final class PresentationController {
                 }
                 self.timerSaid = t
             }
+        }
+    }
+
+    /// A quiet click as the terminal intro types (presenter-2: for each frame that adds a letter that isn't a space), up
+    /// to two a look 50 ms apart, as the letters come. Not while held or black, nor with Reduce Motion or Calm Motion
+    /// (presenter-2's `reduced`), and only while this visit's typing goes on.
+    private func clickTerminal(_ s: Session) {
+        guard case .terminal(let prompt, let thinking, _)? = s.currentContent?.media, let started = s.state.terminalStartedAt,
+              !s.state.held, !s.state.blackout, s.state.calmMotion != true, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        else { typedSeen = nil; return }
+        let typed = Terminal.frame(prompt, elapsed: Date().timeIntervalSince(started), thinking: thinking).typed
+        let visit = "\(s.state.epoch)-\(s.state.step)"
+        defer { typedSeen = (visit, typed) }
+        guard let seen = typedSeen, seen.visit == visit, typed > seen.typed else { return }
+        let text = Array(Terminal.formatted(prompt).text)
+        let added = text[min(seen.typed, text.count)..<min(typed, text.count)]
+        let letters = added.filter { !$0.isWhitespace }.count
+        guard letters > 0 else { return }
+        terminalSound.click()
+        if letters > 1 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.terminalSound.click() }
         }
     }
 
