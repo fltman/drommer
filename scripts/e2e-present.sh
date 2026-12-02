@@ -129,6 +129,11 @@ sleep 1.2; shot presenter-calm.png "Presenter"
 cmd '{"command": "next"}' | j '"calm, next to:", d["step"]'
 front
 "$BIN/axpress" --pid "$PID" "calmMotion" || MENU_FAILED=1
+# Start Over (2026-12-02, presenter-2's reset): asked first, then the first step and the timer from 0:00.
+"$BIN/axpress" --pid "$PID" "startOver" || MENU_FAILED=1; sleep 1
+"$BIN/axpress" --pid "$PID" "startOverConfirm" || MENU_FAILED=1; sleep 1.2
+curl -s "$BASE/api/v1/presentation" | python3 -I -c "import json,sys; d=json.load(sys.stdin); ok = d['step'] == 0 and d['timer'] < 4; print(('✔ Start Over went to step 1 with the timer at %s s' if ok else '✘ Start Over left step %s, timer %%s s' % d['step']) % d['timer']); sys.exit(0 if ok else 1)" || MENU_FAILED=1
+sleep 1; shot presenter-start-over.png "Presenter"
 if [[ -z "${SKIP_CRASH:-}" ]]; then  # SKIP_CRASH=1: the crash and Continue part, once it is shown
 STEP=$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')
 

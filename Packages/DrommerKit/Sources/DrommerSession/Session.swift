@@ -126,6 +126,10 @@ public enum SessionCommand: Equatable, Sendable {
     case timerOnStage(Bool)
     /// Calm Motion on or off (the presenter's choice; not in the API).
     case calmMotion(Bool)
+    /// Starts a rehearsal over without leaving presenting (presenter-2 `reset`): the first step, the timer from 0:00
+    /// and running, and nothing said, suggested, held or blacked out; the presenter's choices for the stage (Timer on
+    /// Stage, Calm Motion) and the navigation mode stay. The presenter's own; not in the API.
+    case startOver
     case clearInsight
     /// Plays or pauses the current slide's film; a film waiting for its start begins.
     case video
@@ -360,6 +364,17 @@ public struct Session: Equatable, Sendable {
             state.timerOnStage = on
         case .calmMotion(let on):
             state.calmMotion = on
+        case .startOver:
+            var fresh = SessionState(talkID: talk.id)
+            fresh.id = state.id
+            fresh.version = state.version
+            fresh.epoch = state.epoch + 1
+            fresh.recentCommands = state.recentCommands
+            fresh.mode = state.mode
+            fresh.timerOnStage = state.timerOnStage
+            fresh.calmMotion = state.calmMotion
+            fresh.runningSince = now
+            state = fresh
         case .clearInsight:
             state.insight = ""
         case .video:

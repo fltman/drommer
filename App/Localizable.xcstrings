@@ -7436,6 +7436,91 @@
         }
       }
     },
+    "presenter.startOver": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Over"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja om"
+          }
+        }
+      }
+    },
+    "presenter.startOverConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Over"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja om"
+          }
+        }
+      }
+    },
+    "presenter.startOverHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the rehearsal over from the first step, without leaving presenting"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja om repetitionen från första steget, utan att sluta presentera"
+          }
+        }
+      }
+    },
+    "presenter.startOverMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The timer starts again from 0:00, and what was said, suggested or held is forgotten. Timer on Stage and Calm Motion stay as they are."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiden börjar om från 0:00, och det som sagts, föreslagits eller hållits kvar glöms. Tiden på scenen och Lugn rörelse står kvar."
+          }
+        }
+      }
+    },
+    "presenter.startOverQuestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start over from the first step?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja om från första steget?"
+          }
+        }
+      }
+    },
     "presenter.step": {
       "extractionState": "manual",
       "localizations": {

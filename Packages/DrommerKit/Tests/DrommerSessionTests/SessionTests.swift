@@ -145,6 +145,28 @@ func presentedTalk() -> Talk {
         #expect(!s.stage.calm)
     }
 
+    /// Start Over (presenter-2 `reset`, 2026-12-02): the first step, the timer from 0:00 and running, nothing said or
+    /// shown on top; the presenter's stage choices, the mode and the commands already seen stay.
+    @Test func startOverBeginsTheRehearsalAgainAndKeepsThePresentersChoices() throws {
+        let t0 = Date(timeIntervalSince1970: 1_000)
+        var s = Session(presenting: presentedTalk(), timerFrom: t0)
+        try s.apply(.goto(2), id: "moved")
+        try s.apply(.hold)
+        try s.apply(.blackout)
+        try s.apply(.timerOnStage(true))
+        try s.apply(.calmMotion(true))
+        try s.apply(.mode(.manual))
+        s.state.insight = "Something said"
+        s.state.coach = "SECRET-COACH"
+        let id = s.state.id, epoch = s.state.epoch, version = s.state.version
+        try s.apply(.startOver, at: t0.addingTimeInterval(300))
+        #expect(s.state.step == 0 && !s.state.held && !s.state.blackout && s.state.insight.isEmpty && s.state.coach.isEmpty)
+        #expect(s.state.runningSince == t0.addingTimeInterval(300) && s.state.elapsed == 0)
+        #expect(s.state.timerOnStage == true && s.state.calmMotion == true && s.state.mode == .manual)
+        #expect(s.state.id == id && s.state.epoch == epoch + 1 && s.state.version == version + 1)
+        #expect(try s.apply(.next, id: "moved") == false, "a command already applied still doesn't run twice")
+    }
+
     @Test func resumingMovesTheEpochAndStopsTheTimer() throws {
         var s = Session(presenting: presentedTalk())
         let t0 = Date(timeIntervalSince1970: 1_000)

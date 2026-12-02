@@ -73,6 +73,7 @@ struct PresenterView: View {
 struct TopBar: View {
     let session: Session
     @Bindable var controller: PresentationController
+    @State private var askStartOver = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -113,6 +114,19 @@ struct TopBar: View {
             .accessibilityIdentifier("allowAgentControl")
             Button(L10n.t("presenter.phone"), systemImage: "iphone") { controller.showPhone() }
                 .help(L10n.t("presenter.phoneHelp"))
+            // Start a rehearsal over without leaving presenting (presenter-2's "Börja om repetitionen", 2026-12-02); asked
+            // first, since the time and what was said go.
+            Button(L10n.t("presenter.startOver"), systemImage: "arrow.counterclockwise") { askStartOver = true }
+                .labelStyle(.iconOnly)
+                .help(L10n.t("presenter.startOverHelp"))
+                .accessibilityIdentifier("startOver")
+                .confirmationDialog(L10n.t("presenter.startOverQuestion"), isPresented: $askStartOver) {
+                    Button(L10n.t("presenter.startOverConfirm")) { controller.tap(.startOver) }
+                        .accessibilityIdentifier("startOverConfirm")
+                    Button(L10n.t("common.cancel"), role: .cancel) {}
+                } message: {
+                    Text(L10n.t("presenter.startOverMessage"))
+                }
             Button(L10n.t("presenter.stop")) { controller.stop() }
                 .help(L10n.t("presenter.stopHelp"))
         }

@@ -717,3 +717,8 @@ presenter.clockHelp	The time of day	Klockan just nu
 presenter.onStage	On the Stage	På scenen
 presenter.calmMotion	Calm Motion	Lugn rörelse
 presenter.calmMotionHelp	The stage moves as with Reduce Motion for the rest of the talk: plain changes between slides, still backgrounds and background films	Scenen rör sig som med Minska rörelse resten av föredraget: enkla byten mellan bilder, stilla bakgrunder och bakgrundsfilmer
+presenter.startOver	Start Over	Börja om
+presenter.startOverHelp	Start the rehearsal over from the first step, without leaving presenting	Börja om repetitionen från första steget, utan att sluta presentera
+presenter.startOverQuestion	Start over from the first step?	Börja om från första steget?
+presenter.startOverMessage	The timer starts again from 0:00, and what was said, suggested or held is forgotten. Timer on Stage and Calm Motion stay as they are.	Tiden börjar om från 0:00, och det som sagts, föreslagits eller hållits kvar glöms. Tiden på scenen och Lugn rörelse står kvar.
+presenter.startOverConfirm	Start Over	Börja om
