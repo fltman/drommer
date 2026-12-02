@@ -306,6 +306,9 @@ public enum Operations {
         Command(id: "library.show", menu: "window", operation: nil, key: "l", modifiers: [.command, .shift]),
         // Keynote's Show Inspector is ⌥⌘I. A view, never an undo step (COMFORT 11).
         Command(id: "view.inspector", menu: "view", operation: nil, key: "i", modifiers: [.command, .option]),
+        // The main slides large, to see and order the story (presenter-2's slide sorter, 2026-12-02); a view, its moves
+        // are slide_move.
+        Command(id: "view.overview", menu: "view", operation: nil, key: nil, modifiers: []),
         // Every command in the menus, found by typing (COMFORT 5).
         Command(id: "app.palette", menu: "view", operation: nil, key: "k", modifiers: [.command]),
         // The line to give an AI agent (the splash), and the guide it fetches (GET /drommer).

@@ -169,7 +169,7 @@ The phone remote, audience polls and audience SMS need a small server the user r
 ## What the window does that you can't, and why
 
 - **audience_or_device** (`present.listen`, `present.phone`, `present.start`, `present.stop`, `presenter.allowAgentControl`, `presenter.liveAnalysis`, `presenter.poll`, `presenter.sms`, `presenter.typedLine`, `presenter.voice`, `presenter.voiceMode`, `studio.chipPresent`): It reaches the audience or a device, which stays the speaker's: start or stop presenting, the phone, the microphone and voice, polls, SMS, Allow Agent Control itself. While a talk runs, presentation_command moves it, only with Allow Agent Control on.
-- **view_only** (`app.palette`, `generated.show`, `help.agentAccess`, `inspector.section`, `splash.showAtLaunch`, `studio.chipInspector`, `studio.chipPalette`, `studio.chipSlides`, `talkSettings.tryTransition`, `view.inspector`): A view only; nothing changes that you work with.
+- **view_only** (`app.palette`, `generated.show`, `help.agentAccess`, `inspector.section`, `splash.showAtLaunch`, `studio.chipInspector`, `studio.chipPalette`, `studio.chipSlides`, `talkSettings.tryTransition`, `view.inspector`, `view.overview`): A view only; nothing changes that you work with.
 - **keys** (`settings.keys`): Keys never go through the API.
 - **person_picks_files** (`file.importPresenter2`, `settings.archiveFolder`): A folder or file the person picks in a panel (Drömmer is sandboxed; the API never takes a path).
 - **assistant** (`chat`, `chat.applyOffered`, `studio.chipChat`, `studio.omnibar`): The editor chat: you are the assistant.

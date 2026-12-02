@@ -127,6 +127,18 @@ menu "$(tx menu.file)" "$(tx cmd.talk.settings)" >/dev/null && state "sheet: Tal
 press "$(tx common.done)" >/dev/null; slide_menu_back "Talk Settings closed"
 menu "$(tx menu.file)" "$(tx cmd.file.share)" >/dev/null && state "sheet: Share with Audience" 1.2 || bad "Share didn't open"
 press "$(tx common.close)" >/dev/null; slide_menu_back "Share closed"
+# View › Slide Overview (2026-12-02): read, then the first slide moved one later with its arrow, and back with undo.
+ORDER() { curl -s "$BASE/api/v1/documents/$D" | j '[s["content"]["title"] for s in d["document"]["talk"]["slides"]]'; }
+BEFORE=$(ORDER)
+menu "$(tx menu.view)" "$(tx cmd.view.overview)" >/dev/null && state "sheet: Slide Overview" 1.5 || bad "Slide Overview didn't open"
+press "overviewLater1" >/dev/null; sleep 0.6
+AFTER=$(ORDER)
+[[ "$AFTER" != "$BEFORE" ]] && ok "Slide Overview's arrow moved the first slide later ($AFTER)" || bad "Slide Overview's arrow moved nothing ($AFTER)"
+press "$(tx common.done)" >/dev/null; slide_menu_back "Slide Overview closed"
+# The order put back for the states below (the poll's step), through the API.
+IDS=($(curl -s "$BASE/api/v1/documents/$D" | j '" ".join(s["id"] for s in d["document"]["talk"]["slides"][:2])'))
+post /api/v1/documents/$D/steps '{"steps": [{"op": "slide_move", "params": {"id": "'${IDS[2]}'", "before": "'${IDS[1]}'"}}]}' >/dev/null
+[[ "$(ORDER)" == "$BEFORE" ]] || bad "the order didn't come back after Slide Overview: $(ORDER)"
 
 # The library, with a slide saved to it.
 menu "$(tx menu.slide)" "$(tx cmd.slide.saveToLibrary)" >/dev/null || bad "Slide › Save Slide to Library didn't run"

@@ -48,6 +48,7 @@ public enum Coverage {
         "media.editInFlimmer": .reason(.siblingWindow),
         "library.show": .operation("library_search"),
         "view.inspector": .reason(.viewOnly),
+        "view.overview": .reason(.viewOnly),
         "app.palette": .reason(.viewOnly),
         "help.agentAccess": .reason(.viewOnly),
         "help.agentGuide": .operation("guide"),

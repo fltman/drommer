@@ -26,6 +26,8 @@ Under the slide is a field that says **Describe a change, or type a command…**
 - Type part of a command's name and press **Return**: Drömmer runs the command that matches best, the same search as ⌘K ("add slide", "present", "settings"). If none matches, it says so.
 - Describe a change and press **⌘Return**: it goes to the assistant, which opens on the right, as if you had typed it there.
 
+**View › Slide Overview** shows the main slides large, in a grid you can size, to see the whole story at once. Drag a slide onto another to put it there, or use the arrows under it; its subslides go with it, and each move can be undone. A skipped slide is dimmed. Click a slide to open it in the Studio.
+
 **View › Command Palette…** (⌘K) finds any command in the menus by typing, forgiving typos. Return runs it, Esc closes it, and a command that can't run now says why.
 
 ## The slide list

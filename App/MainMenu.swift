@@ -93,7 +93,7 @@ enum MainMenu {
 
     /// A register command: the talk's own go to its window (and document), the app's to the app delegate.
     private static func command(_ c: Command, target: AppDelegate) -> NSMenuItem {
-        let windowLevel = ["present.start", "talk.settings", "file.share", "view.inspector"].contains(c.id)
+        let windowLevel = ["present.start", "talk.settings", "file.share", "view.inspector", "view.overview"].contains(c.id)
         let mi = NSMenuItem(title: L10n.t(c.titleKey),
                             action: windowLevel ? #selector(TalkWindowController.performCommand(_:)) : #selector(AppDelegate.performAppCommand(_:)),
                             keyEquivalent: c.key ?? "")

@@ -45,6 +45,8 @@ FILM=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides"][
 post /api/v1/documents/$D/steps '{"steps": [{"op": "slide_update", "params": {"id": "'$FILM'", "fields": {"transition": "prism"}}}]}' >/dev/null
 post /api/v1/debug/select-last '{"document": "'$D'"}' >/dev/null; sleep 0.8
 front
+# View › Slide Overview (2026-12-02), pictured.
+menu "View" "Slide Overview"; sleep 1.5; shotsheet overview.png; press "Done"; sleep 0.5
 press "tryTransitionSlide" && { sleep 0.45; shot inspector-try.png "Invented Stage Talk"; sleep 1.2; shot inspector-tried.png "Invented Stage Talk"; } || { echo "✘ no Try in the inspector"; CLICK_FAILED=1; }
 
 # Help › Agent Access: the splash with the line for an agent (Copy is not pressed: the clipboard is Anders's).

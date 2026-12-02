@@ -25,7 +25,7 @@ extension TalkDocument {
         let one = chosen.count == 1 ? chosen.first : nil
         let location = one.flatMap(talk.locate)
         switch id {
-        case "slide.add", "talk.settings", "file.share", "view.inspector": return .on
+        case "slide.add", "talk.settings", "file.share", "view.inspector", "view.overview": return .on
         case "present.start":
             if PresentationController.shared.isPresenting { return .off("reason.alreadyPresenting") }
             return StepRef.steps(of: talk).isEmpty ? .off("reason.nothingToPresent") : .on
@@ -68,6 +68,8 @@ extension TalkDocument {
                 showPreflight()
             case "talk.settings":
                 showTalkSettings()
+            case "view.overview":
+                showSheet { close in SlideOverview(document: self, model: self.model, close: close) }
             case "file.share":
                 showShare()
             case "media.editInGlimmer", "media.editInFlimmer":

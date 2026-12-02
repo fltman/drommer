@@ -732,3 +732,18 @@ voice.microphoneDefault	System Microphone	Systemets mikrofon
 voice.microphoneGone	%@ (not connected)	%@ (inte ansluten)
 voice.microphoneHelp	Which microphone Listen uses: the system's, or one you choose; one that isn't connected leaves the system's in its place	Vilken mikrofon Lyssna använder: systemets, eller en du väljer; en som inte är ansluten ger systemets i stället
 inspector.tryNoStepBefore	It comes first or is skipped, so there is no step before it to enter from.	Den kommer först eller hoppas över, så det finns inget steg före att komma in från.
+cmd.view.overview	Slide Overview	Översikt över slides
+overview.title	Slide Overview	Översikt över slides
+overview.counts	Slides: %1$lld · steps: %2$lld	Slides: %1$lld · steg: %2$lld
+overview.size	Size	Storlek
+overview.hint	Drag a slide onto another to put it there, or use its arrows; its subslides go with it. Click a slide to open it.	Dra en slide till en annan för att lägga den där, eller använd pilarna; dess subslides följer med. Klicka på en slide för att öppna den.
+overview.empty	No slides yet.	Inga slides än.
+overview.openHelp	Open this slide in the Studio	Öppna sliden i studion
+overview.slide	Slide %1$lld, “%2$@”	Slide %1$lld, ”%2$@”
+overview.subslides	Subslides: %lld	Subslides: %lld
+overview.earlier	Move Earlier	Flytta tidigare
+overview.later	Move Later	Flytta senare
+overview.moveEarlier	Move “%@” Earlier	Flytta ”%@” tidigare
+overview.moveLater	Move “%@” Later	Flytta ”%@” senare
+overview.skipped	Skipped	Hoppas över
+overview.sizeValue	%lld points wide	%lld punkter bred
