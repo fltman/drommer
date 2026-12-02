@@ -41,6 +41,12 @@ except ET.ParseError as e:
 if channel is not None:
     items = channel.findall("item")
     need(items, "the appcast has no item")
+    # The newest item is the app as it is built now: its version and build number.
+    mv = re.search(r'MARKETING_VERSION: "([^"]+)"', yml); bv = re.search(r'CURRENT_PROJECT_VERSION: "([^"]+)"', yml)
+    if items and mv and bv:
+        top = items[0]
+        need(top.findtext("sparkle:shortVersionString", namespaces=ns) == mv.group(1), f"the appcast's newest item isn't {mv.group(1)}")
+        need(top.findtext("sparkle:version", namespaces=ns) == bv.group(1), f"the appcast's newest build isn't {bv.group(1)}")
     name = unicodedata.normalize("NFC", "Drömmer")
     for it in items:
         v = it.findtext("sparkle:shortVersionString", namespaces=ns) or ""

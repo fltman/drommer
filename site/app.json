@@ -4,7 +4,7 @@
   "tagline": "Talks that follow your thought, on your Mac.",
   "summary": "Drömmer is a native Mac app for giving talks. Build a talk of slides and subslides, or let an AI agent build it with you. Present it on a stage screen with a presenter view, live insights from what you say, your phone as a remote, and audience polls. It's free and open source, and it runs on your Mac.",
   "kind": "presentation",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "requires": "macOS 27 or later, Apple silicon",
   "hero": "screens/hero.webp",
   "video": "https://youtu.be/3QLKz1Y1Uhg",
@@ -62,5 +62,6 @@
       "title": "From presenter-2",
       "text": "Import presenter-2's talks with their pictures and films, and keep using its phone relay unchanged."
     }
-  ]
+  ],
+  "download": "https://drommer.brattoo.com/releases/Dr%C3%B6mmer-0.9.0.zip"
 }
