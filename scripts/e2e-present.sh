@@ -78,6 +78,8 @@ ID=$(curl -s -X POST $H -H 'Content-Type: application/json' -d '{"name": "Invent
 IMG=$(curl -s -X POST $H -H 'Content-Type: image/png' --data-binary @"$OUT/invented.png" "$BASE/api/v1/documents/$ID/media?name=peaks.png" | j 'd["asset"]["id"]')
 VID=$(curl -s -X POST $H -H 'Content-Type: video/mp4' --data-binary @"$OUT/invented.mp4" "$BASE/api/v1/documents/$ID/media?name=pattern.mp4" | j 'd["asset"]["id"]')
 P=6F9619FF-8B86-D011-B42D-00C04FC964FF
+# A web slide's page points at a closed port on this Mac (2026-12-02): nothing leaves it.
+NOWHERE="http://127.0.0.1:$(python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
 curl -s -X POST $H -H 'Content-Type: application/json' -d '{"steps": [
   {"op": "talk_set", "params": {"title": "Invented Rehearsal", "duration": 10}},
   {"op": "appearance_set", "params": {"background": "aurora", "intensity": 45}},
@@ -85,7 +87,8 @@ curl -s -X POST $H -H 'Content-Type: application/json' -d '{"steps": [
   {"op": "slide_add", "params": {"id": "'$P'", "fields": {"title": "Two peaks", "media": {"kind": "image", "asset": "'$IMG'"}, "notes": ["Point at the peaks."]}}},
   {"op": "slide_add", "params": {"parent": "'$P'", "fields": {"title": "The far one", "media": {"kind": "image", "asset": "'$IMG'"}, "showTitle": false}}},
   {"op": "slide_add", "params": {"fields": {"title": "A film", "showTitle": false, "media": {"kind": "video", "asset": "'$VID'", "autoplay": false}, "nextWhenFilmEnds": true}}},
-  {"op": "slide_add", "params": {"fields": {"title": "Next steps", "accent": "start with you.", "qr": {"url": "https://example.com"}}}}
+  {"op": "slide_add", "params": {"fields": {"title": "Next steps", "accent": "start with you.", "qr": {"url": "https://example.com"}}}},
+  {"op": "slide_add", "params": {"fields": {"title": "A page", "media": {"kind": "web", "url": "'$NOWHERE'/page"}}}}
 ]}' "$BASE/api/v1/documents/$ID/steps" | j 'd["document"]["slides"], d["document"]["subslides"]'
 
 idle() { "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders came back; stopping here." >&2; exit 75; }; }
@@ -143,6 +146,9 @@ sleep 0.5
 "$BIN/axpress" --pid "$PID" "startOverConfirm" || MENU_FAILED=1; sleep 1.2
 curl -s "$BASE/api/v1/presentation" | python3 -I -c "import json,sys; d=json.load(sys.stdin); ok = d['step'] == 0 and d['timer'] < 4; print(('✔ Start Over went to step 1 with the timer at %s s' if ok else '✘ Start Over left step %s, timer %%s s' % d['step']) % d['timer']); sys.exit(0 if ok else 1)" || MENU_FAILED=1
 sleep 1; shot presenter-start-over.png "Presenter"
+# The web slide: its page to open in the browser, under the notes (2026-12-02, presenter-2's "Öppna webbinnehållet").
+cmd '{"command": "goto", "step": 5}' | j '"web slide:", d["step"], d["current"]'
+sleep 1.2; shot presenter-web.png "Presenter"
 if [[ -z "${SKIP_CRASH:-}" ]]; then  # SKIP_CRASH=1: the crash and Continue part, once it is shown
 STEP=$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')
 

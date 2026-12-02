@@ -192,6 +192,14 @@ struct StateBadge: View {
 struct Notes: View {
     let content: SlideContent?
 
+    static func openable(_ media: Media?) -> (String, String)? {
+        switch media {
+        case .link(let url)?: (url, "link")
+        case .web(let url)?: (url, "globe")
+        default: nil
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -201,8 +209,11 @@ struct Notes: View {
                     }
                     ForEach(Array(c.notes.enumerated()), id: \.offset) { _, n in Text(n).font(.title3) }
                     if !c.question.isEmpty { Label(c.question, systemImage: "questionmark.bubble").font(.title3).foregroundStyle(Theme.secondary) }
-                    if case .link(let url) = c.media, let u = URL(string: url) {
-                        Link(destination: u) { Label(url, systemImage: "link") }
+                    // A link slide's address, and a web slide's page (presenter-2's "Öppna webbinnehållet", 2026-12-02), to
+                    // open in the browser on this screen; web addresses only.
+                    if let (url, symbol) = Self.openable(c.media), let u = URL(string: url), ["http", "https"].contains(u.scheme?.lowercased() ?? "") {
+                        Link(destination: u) { Label(url, systemImage: symbol) }
+                            .help(L10n.t("presenter.openInBrowser"))
                     }
                 }
             }

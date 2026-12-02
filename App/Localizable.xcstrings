@@ -7555,6 +7555,23 @@
         }
       }
     },
+    "presenter.openInBrowser": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in your browser on this screen"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna i webbläsaren på den här skärmen"
+          }
+        }
+      }
+    },
     "presenter.pauseFilm": {
       "extractionState": "manual",
       "localizations": {

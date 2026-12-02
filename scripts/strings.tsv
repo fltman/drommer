@@ -748,3 +748,4 @@ overview.moveLater	Move “%@” Later	Flytta ”%@” senare
 overview.skipped	Skipped	Hoppas över
 overview.sizeValue	%lld points wide	%lld punkter bred
 undo.dropSubslides	Add Pictures as Subslides	lägg till bilder som subslides
+presenter.openInBrowser	Open in your browser on this screen	Öppna i webbläsaren på den här skärmen
