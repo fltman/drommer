@@ -159,13 +159,15 @@ final class AppAgentHost: AgentHost {
             doc.dropFiles(urls, as: .onSlide(id))
             try? FileManager.default.removeItem(at: folder)
             return ["dropped": urls.count]
+        case "stage-tuck":   // e2e-present: the stage window wholly under the presenter's
+            return PresentationController.shared.debugTuckStage()
         case "film-state":   // e2e-present: the stage's film player as it is now, to find a film that doesn't start
             let c = PresentationController.shared, p = c.player.player
             let wait: String = switch p.timeControlStatus { case .paused: "paused"; case .waitingToPlayAtSpecifiedRate: "waiting"; case .playing: "playing"; @unknown default: "?" }
             let item: String = switch p.currentItem?.status { case .readyToPlay?: "ready"; case .failed?: "failed"; case .unknown?: "unknown"; default: "none" }
             return ["rate": Double(p.rate), "control": wait, "reason": p.reasonForWaitingToPlay?.rawValue ?? "", "item": item,
                     "error": p.currentItem?.error?.localizedDescription ?? "", "time": p.currentTime().seconds.isFinite ? p.currentTime().seconds : -1,
-                    "file": c.player.url?.lastPathComponent ?? "", "cue": c.lastFilmCue.map { ["asset": $0.asset, "playing": $0.playing] as [String: Any] } ?? NSNull(), "trail": PacedStage.trail]
+                    "file": c.player.url?.lastPathComponent ?? "", "cue": c.lastFilmCue.map { ["asset": $0.asset, "playing": $0.playing] as [String: Any] } ?? NSNull(), "trail": PacedStage.trail, "stageVisible": c.debugStageVisible]
         case "terminal-clicks":   // e2e-stage: the terminal intro's key clicks played so far
             return ["clicks": PresentationController.shared.terminalClicks]
         case "phone-off", "phone-on":   // e2e-probe's bisect: the phone, polls, SMS and credits, from the next Present on

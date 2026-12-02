@@ -25,8 +25,26 @@ final class PresentationController {
     /// The last change a sibling or agent made, for the presenter window.
     var lastRequest: String?
     let player = StagePlayer()
+    /// The stage's paced frames (F1). Offered here, from the session itself, at every change: when the stage window
+    /// offered them from its own drawing, a film started within a step change's animation sometimes never reached the
+    /// player (2026-12-02, caught by the pacer's trail: the start frame was never offered), and the film stayed at 0:00.
+    let paced = PacedStage()
+    @ObservationIgnored private var pollWatched = false
     /// The film cue the paced stage last showed (Debug's film-state reads it, with the player's own state).
     @ObservationIgnored private(set) var lastFilmCue: FilmCue?
+
+    #if DEBUG
+    /// Debug (e2e-present): the stage window tucked wholly under the presenter window, as when rehearsing in a window
+    /// behind it; and whether macOS counts it as visible.
+    func debugTuckStage() -> [String: Any] {
+        guard let stage = stageWindow, let presenter = presenterWindow else { return ["tucked": false] }
+        let p = presenter.frame
+        stage.setFrame(NSRect(x: p.midX - 240, y: p.midY - 135, width: 480, height: 270), display: true)
+        stage.order(.below, relativeTo: presenter.windowNumber)
+        return ["tucked": true]
+    }
+    var debugStageVisible: Bool { stageWindow?.occlusionState.contains(.visible) ?? false }
+    #endif
     /// The presenter's next-step preview's player: one, never playing. NextPreview made a new StagePlayer (an AVPlayer)
     /// at every drawing, and memory grew 10–28 MB with each Present/Stop.
     let previewPlayer = StagePlayer()
@@ -152,6 +170,7 @@ final class PresentationController {
         try? journal.writeSource(document.fileURL.flatMap {
             try? $0.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess], includingResourceValuesForKeys: nil, relativeTo: nil)
         })
+        beginPacing()
         show(Session(presenting: talk, timerFrom: Date()))   // the timer starts with the talk, as in presenter-2
         allowAgentControl = false
         lastRequest = nil
@@ -189,6 +208,7 @@ final class PresentationController {
         }
         let s = Session(resuming: entry)
         presenting.resume(entry.talk, sources: resumedPackage.map { [$0.appending(path: TalkPackage.mediaFolder)] } ?? [], at: s)
+        beginPacing()
         show(s)
         allowAgentControl = false
         openWindows(on: Self.defaultStageScreen)
@@ -212,6 +232,8 @@ final class PresentationController {
         stageWindow = nil
         presenterWindow = nil
         session = nil
+        paced.stop()
+        paced.reset()
         allowAgentControl = false
         player.stop()
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
@@ -298,9 +320,33 @@ final class PresentationController {
         missingMedia = presenting.missing
         // What the speaker can't see while looking at the audience, from any source: said to VoiceOver.
         let spoken = PresenterSpeech.changes(from: session, to: s)
-        if let animation { withAnimation(animation) { session = s } } else { session = s }
+        // The stage's frame goes to the pacer in the same transaction, so its entrance animates as the session's change.
+        if let animation { withAnimation(animation) { session = s; offerStage() } } else { session = s; offerStage() }
         if !spoken.isEmpty {
             if collectedSpeech != nil { collectedSpeech?.append(Self.words(spoken)) } else { Announce.say(Self.words(spoken)) }
+        }
+    }
+
+    /// The stage's frame now, to the pacer (which shows it at once or within a third of a second, and tells the player).
+    private func offerStage() {
+        guard let s = session else { return }
+        paced.offer(StageFrame(stage: s.stage, transition: transition, poll: PollController.shared.stage))
+    }
+
+    /// A new talk on the stage: the pacer starts empty and tells the film player what it shows; a poll's plate changing
+    /// is offered too (once watched, for the app's life).
+    private func beginPacing() {
+        paced.reset()
+        paced.onShow = { PresentationController.shared.stageShows($0) }
+        if !pollWatched { pollWatched = true; watchPollForStage() }
+    }
+
+    private func watchPollForStage() {
+        withObservationTracking { _ = PollController.shared.stage } onChange: {
+            Task { @MainActor in
+                PresentationController.shared.offerStage()
+                PresentationController.shared.watchPollForStage()
+            }
         }
     }
 
@@ -659,27 +705,17 @@ final class PresenterWindowDelegate: NSObject, NSWindowDelegate {
 /// than three changes a second (PacedStage, F1); the presenter window shows every press unpaced.
 struct StageWindowView: View {
     @State private var controller = PresentationController.shared
-    @State private var paced = PacedStage()
 
     var body: some View {
         if let s = controller.session {
-            let live = StageFrame(stage: s.stage, transition: controller.transition, poll: PollController.shared.stage)
-            let f = paced.shown ?? live
+            // What the controller's pacer has shown (it is offered every change by the controller, not by this view).
+            let f = controller.paced.shown ?? StageFrame(stage: s.stage, transition: controller.transition, poll: PollController.shared.stage)
             StageView(stage: f.stage, transition: f.transition, media: controller.media, player: controller.player,
                       poll: f.poll, sms: SMSController.shared.stage)
                 .environment(\.stageWords, .app)
                 .ignoresSafeArea()
                 .onHover { inside in if inside { NSCursor.setHiddenUntilMouseMoves(true) } }
-                .onAppear {
-                    // Not `controller` (a @State of this view): the closure would capture the view and with it the
-                    // @State box holding `paced`, so the pacer held itself and lived on after every Stop (e2e-probe:
-                    // one more PacedStage alive per Present/Stop, 11 MB a cycle). The shared controller holds nothing.
-                    paced.onShow = { PresentationController.shared.stageShows($0) }
-                    paced.offer(live)
-                    controller.windowAppeared("present.stageAppeared")
-                }
-                .onChange(of: live) { _, new in paced.offer(new) }
-                .onDisappear { paced.stop() }
+                .onAppear { controller.windowAppeared("present.stageAppeared") }
         } else {
             Color.black
         }

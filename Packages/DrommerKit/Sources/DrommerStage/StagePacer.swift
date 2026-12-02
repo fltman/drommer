@@ -145,6 +145,14 @@ public final class PacedStage {
         onShow = nil
     }
 
+    /// A new talk: nothing shown, nothing waiting.
+    public func reset() {
+        wake?.cancel()
+        wake = nil
+        pacer = StagePacer<StageFrame>(counts: StageFrame.counts)
+        shown = nil
+    }
+
     private func schedule() {
         wake?.cancel()
         guard let at = pacer.wakeAt else { wake = nil; return }

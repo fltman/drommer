@@ -153,6 +153,14 @@ sleep 1; shot presenter-start-over.png "Presenter"
 # The web slide: its page to open in the browser, under the notes (2026-12-02, presenter-2's "Öppna webbinnehållet").
 cmd '{"command": "goto", "step": 5}' | j '"web slide:", d["step"], d["current"]'
 sleep 1.2; shot presenter-web.png "Presenter"
+# A film started while the stage window lies wholly under the presenter's (2026-12-02: rehearsing in a window behind
+# it). The film must still start: the player follows the session's paced frames, not the window's drawing.
+dpost() { curl -s -X POST $H -H 'Content-Type: application/json' -d '{}' "$BASE/api/v1/debug/$1"; }
+cmd '{"command": "goto", "step": 3}' >/dev/null; sleep 1.5
+dpost stage-tuck | j '"stage tucked:", d["tucked"]'; front; sleep 1.5
+cmd '{"command": "next"}' | j '"film under the presenter, playing:", d["videoPlaying"]'; sleep 1.5
+dpost film-state | j '"film-state (tucked):", {k: v for k, v in d.items() if k != "trail"}'
+[[ "$(dpost film-state | j 'bool(d["cue"] and d["cue"]["playing"] and d["rate"] > 0)')" == True ]] && echo "✔ the film starts with the stage window under the presenter's" || { echo "✘ the film didn't start with the stage window under the presenter's"; dpost film-state | j '"\n".join("  pacer " + t for t in d["trail"])'; MENU_FAILED=1; }
 if [[ -z "${SKIP_CRASH:-}" ]]; then  # SKIP_CRASH=1: the crash and Continue part, once it is shown
 STEP=$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')
 
