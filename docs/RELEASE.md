@@ -29,6 +29,19 @@ Anders** = waits on his yes or his hand; **saknas** = not there yet (what it nee
 | 17. Signed-app smoke test | Väntar på Anders | After step 5: launch, the splash, a talk from the agent API, present in a window. |
 | 18. His manual checks | Klart till största delen | 2026-11-28, points 1–11 and Present→Esc: all ok after two fixes found in the round (Esc ends presenting and the presenter window never opens under the stage; the inspector's cut-off buttons and wrapped labels). Still to see: Delete in the library, the rehearsal line, the microphone level, Show for an agent's change out of sight; 12–15 (his talks, his key, the phone, the film). |
 
+## 0.9.0 (build 2), 2026-12-02
+
+| Step | |
+|---|---|
+| Release branch | `release/0.9.0`: 4be72c3 (version, app.json version and download, agents.md, the appcast template, the notes), ccabfec (Info.plist's version from the build settings: it said 1.0 (1) until then) |
+| The gate | `scripts/test.sh` and the commit gate green on the branch; `check-sparkle` holds the appcast's newest item to 0.9.0 (2) |
+| Built and signed | Developer ID Application: Brattoo AB (V783A2L763), on Anders's yes; Sparkle signed inside out; hardened runtime everywhere, no get-task-allow; `check-release-binary.sh`: no Debug-only hooks (33 debug actions read from the source) |
+| Notarized | on Anders's yes, profile `brattoo-notary`: Accepted (submission 8e6dc204-c39c-435f-aa75-d1adabe863aa), stapled, Gatekeeper "Notarized Developer ID" |
+| The archive | `build/release-signed/Drömmer-0.9.0.zip` (NFC name), 5,646,887 bytes; unzipped fresh: Gatekeeper accepted, `codesign --verify --deep --strict` and `stapler validate` pass |
+| Appcast | `sign_update --account drommer` on the zip (on Anders's yes); verified with `sign_update --verify`, a changed signature refused; 0.9.0 (2), length 5646887, Wed, 02 Dec 2026 08:45:20 GMT |
+| Smoke test of the signed app | from the zip: launched in front with the splash; version 0.9.0 and bundle id com.brattoo.drommer over the agent API, no debug block, the debug route 404, the 0.9.0 guide served; a two-slide talk from the agent API; Play › Present, the preflight, presenting in a window; Stop Presenting; Quit with the talk thrown away |
+| Anders's own checks | asked in the window; not answered, so recorded as not done (his to waive): Listen with Live Analysis, one Generate Image, the phone through a relay, one of his presenter-2 talks, Delete in the library, the rehearsal line, the microphone level, Show for an agent's change |
+
 ## Release readiness, 2026-12-02 (Anders: "then I think we finish the apps"; no new features)
 
 What still stands between today's main and a signed, notarized Drömmer a stranger can download and use, most

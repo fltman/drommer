@@ -19,10 +19,10 @@
       <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
       <sparkle:releaseNotesLink>https://drommer.brattoo.com/releases/notes/0.9.0.en.html</sparkle:releaseNotesLink>
       <sparkle:releaseNotesLink xml:lang="sv">https://drommer.brattoo.com/releases/notes/0.9.0.sv.html</sparkle:releaseNotesLink>
-      <pubDate>RELEASE DATE, RFC 822</pubDate>
+      <pubDate>Wed, 02 Dec 2026 08:45:20 GMT</pubDate>
       <enclosure url="https://drommer.brattoo.com/releases/Dr%C3%B6mmer-0.9.0.zip"
-                 sparkle:edSignature="FROM sign_update"
-                 length="FROM sign_update"
+                 sparkle:edSignature="vwk11CYv+L6yTpGQR27VV7lpo+KDpi3/QZHqpNUutS63iPw1hCape3CQ96VcvJuOpxiafxhYUHCjccyDIJ33Dw=="
+                 length="5646887"
                  type="application/octet-stream"/>
     </item>
   </channel>

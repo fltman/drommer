@@ -21,4 +21,12 @@ status=0
 xcodebuild -project Drommer.xcodeproj -scheme Drommer -configuration "$config" -derivedDataPath build/dd build >"$log" 2>&1 || status=$?
 grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" "$log" | grep -v "appintentsmetadataprocessor" | sort -u || true
 [ "$status" -eq 0 ] || { echo "build failed (full log: $log)" >&2; exit "$status"; }
-echo "build/dd/Build/Products/$config/Drommer.app"
+# The built app reports the build settings' version (2026-12-02: Info.plist never read them, and every build said 1.0
+# (1), found in the signed 0.9.0): CFBundleShortVersionString is MARKETING_VERSION, CFBundleVersion CURRENT_PROJECT_VERSION.
+app="build/dd/Build/Products/$config/Drommer.app"
+want_v=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' project.yml | head -1)
+want_b=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: "\(.*\)"/\1/p' project.yml | head -1)
+got_v=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist" 2>/dev/null)
+got_b=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist" 2>/dev/null)
+[ -n "$want_v" ] && [ "$got_v" = "$want_v" ] && [ "$got_b" = "$want_b" ] || { echo "the built app says $got_v ($got_b), project.yml $want_v ($want_b)" >&2; exit 1; }
+echo "$app"
