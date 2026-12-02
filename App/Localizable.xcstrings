@@ -7793,6 +7793,40 @@
         }
       }
     },
+    "presenter.stageScreenBack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stage is back on its screen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scenen är tillbaka på sin skärm."
+          }
+        }
+      }
+    },
+    "presenter.stageScreenGone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stage’s screen is gone; the stage waits in a small window until it’s back."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scenens skärm är borta; scenen väntar i ett litet fönster tills den är tillbaka."
+          }
+        }
+      }
+    },
     "presenter.startFilm": {
       "extractionState": "manual",
       "localizations": {

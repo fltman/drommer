@@ -33,6 +33,10 @@ final class PresentationController {
     /// The Mac's display stays awake while a talk is presented (Keynote's way; 2026-12-02: without it, a speaker talking
     /// on one slide past the display's sleep time, with nothing pressed, had the stage go dark). Also keeps App Nap off.
     @ObservationIgnored private var awake: NSObjectProtocol?
+    /// The screen the stage fills (its display number), the one it lost mid-talk, and the watch on the Mac's screens.
+    @ObservationIgnored private var stageDisplay: UInt32?
+    @ObservationIgnored private var lostDisplay: UInt32?
+    @ObservationIgnored private var screensWatch: NSObjectProtocol?
     /// The film cue the paced stage last showed (Debug's film-state reads it, with the player's own state).
     @ObservationIgnored private(set) var lastFilmCue: FilmCue?
 
@@ -245,6 +249,10 @@ final class PresentationController {
         keyMonitor = nil
         for o in screenWatch { NotificationCenter.default.removeObserver(o) }
         screenWatch = []
+        screensWatch.map { NotificationCenter.default.removeObserver($0) }
+        screensWatch = nil
+        stageDisplay = nil
+        lostDisplay = nil
         NSCursor.unhide()
         stage?.close()
         presenter?.close()
@@ -562,6 +570,12 @@ final class PresentationController {
             w.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 1)
             w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
             w.setFrame(screen.frame, display: true)
+            stageDisplay = Self.displayNumber(screen)
+            lostDisplay = nil
+            screensWatch.map { NotificationCenter.default.removeObserver($0) }
+            screensWatch = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { PresentationController.shared.screensChanged() }
+            }
         } else {
             // One screen: the stage in a window beside the presenter's, for rehearsing.
             w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: 540), styleMask: [.titled, .closable, .resizable, .miniaturizable],
@@ -592,6 +606,41 @@ final class PresentationController {
         afterNextCommit { [weak self, weak w] in
             guard let self, self.isPresenting, let w, w === self.stageWindow, self.presenterWindow == nil else { return }
             StepTimings.shared.measure("present.presenterWindow") { self.makePresenterWindow(stageScreen: screen) }
+        }
+    }
+
+    static func displayNumber(_ screen: NSScreen) -> UInt32? {
+        (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+    }
+
+    /// The Mac's screens changed during a talk (StageScreens): the stage's own screen gone, it steps aside into a small
+    /// window behind the presenter's, so the speaker keeps the presenter window; that screen back, it fills it again.
+    private func screensChanged() {
+        guard isPresenting, let w = stageWindow else { return }
+        let screens = NSScreen.screens
+        switch StageScreens.change(filling: stageDisplay, waitingFor: lostDisplay, screens: screens.compactMap(Self.displayNumber)) {
+        case .none: return
+        case .lost:
+            lostDisplay = stageDisplay
+            stageDisplay = nil
+            w.level = .normal
+            w.collectionBehavior = []
+            let area = (presenterWindow?.screen ?? NSScreen.main ?? screens.first)?.visibleFrame ?? .zero
+            w.setFrame(NSRect(x: area.minX + 24, y: area.minY + 24, width: 480, height: 270), display: true)
+            if let p = presenterWindow { w.order(.below, relativeTo: p.windowNumber); p.makeKeyAndOrderFront(nil) }
+            lastRequest = L10n.t("presenter.stageScreenGone")
+            Announce.say(L10n.t("presenter.stageScreenGone"))
+        case .back:
+            guard let screen = screens.first(where: { Self.displayNumber($0) == lostDisplay }) else { return }
+            stageDisplay = lostDisplay
+            lostDisplay = nil
+            w.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 1)
+            w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            w.setFrame(screen.frame, display: true)
+            w.orderFront(nil)
+            StagePictures.follow(screen)
+            lastRequest = L10n.t("presenter.stageScreenBack")
+            Announce.say(L10n.t("presenter.stageScreenBack"))
         }
     }
 
