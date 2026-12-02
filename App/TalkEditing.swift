@@ -184,40 +184,32 @@ extension TalkDocument {
 
     enum DropTarget { case onSlide(UUID), newSlides }
 
-    /// Image and film files dropped on the canvas become that slide's media; dropped on the list, each becomes a new
-    /// slide after the selection. One step either way; a file that isn't an image or film is said (COMFORT 22, 71).
+    /// Image and film files dropped: on the list, each a new slide after the selection; on the slide, the first its
+    /// media and the rest its subslides (MediaDropPlan). One step either way; a file that isn't an image or film is said
+    /// (COMFORT 22, 71).
     func dropFiles(_ urls: [URL], as target: DropTarget) {
-        var edits: [TalkEdit] = []
-        var talk = model.talk
+        let talk = model.talk
         var refused = 0
-        var newIDs: [UUID] = []
-        let anchor: UUID? = model.selection.flatMap(talk.locate).map { l in switch l { case .slide(let i), .subslide(let i, _): talk.slides[i].id } }
-        var place: Placement = anchor.map { .after($0) } ?? .end
+        var files: [MediaDropPlan.File] = []
         for url in urls {
             guard let data = try? Data(contentsOf: url, options: .mappedIfSafe), let asset = try? TalkPackage.asset(for: data, name: url.lastPathComponent) else { refused += 1; continue }
             storeMedia(data, file: asset.file)
-            if talk.asset(asset.id) == nil { edits.append(.addAsset(asset)); talk.assets.append(asset) }
-            let media: Media = asset.kind == .image ? .image(asset: asset.id) : .video(asset: asset.id, autoplay: true, startLabel: "")
-            var p = SlidePatch()
-            p.media = .some(media)
-            switch target {
-            case .onSlide(let id):
-                edits.append(.updateSlide(id: id, patch: p))
-            case .newSlides:
-                let id = UUID()
-                p.title = url.deletingPathExtension().lastPathComponent
-                p.showTitle = false
-                edits.append(.addSlide(id: id, parent: nil, placement: place, patch: p))
-                place = .after(id)
-                newIDs.append(id)
-            }
-            if case .onSlide = target { break }
+            files.append(.init(asset: asset, title: url.deletingPathExtension().lastPathComponent))
         }
         if refused > 0 { model.status = L10n.count("status.notMedia", refused) }
-        guard !edits.isEmpty else { NSSound.beep(); return }
+        let anchor: UUID? = model.selection.flatMap(talk.locate).map { l in switch l { case .slide(let i), .subslide(let i, _): talk.slides[i].id } }
+        let plan = MediaDropPlan.edits(files, target: { switch target {
+            case .onSlide(let id): .onSlide(id)
+            case .newSlides: .newSlides(after: anchor)
+        } }(), in: talk)
+        guard !plan.edits.isEmpty else { NSSound.beep(); return }
+        let name: String = switch target {
+        case .newSlides: L10n.t("op.slide_add")
+        case .onSlide: L10n.t(plan.added.isEmpty ? "undo.chooseImage" : "undo.dropSubslides")
+        }
         do {
-            try apply(edits, actionName: L10n.t(newIDs.isEmpty ? "undo.chooseImage" : "op.slide_add"), separate: false)
-            if !newIDs.isEmpty { model.selected = Set(newIDs) }
+            try apply(plan.edits, actionName: name, separate: false)
+            if case .newSlides = target, !plan.added.isEmpty { model.selected = Set(plan.added) }
         } catch {
             model.status = L10n.f("status.refused", error.message)
         }

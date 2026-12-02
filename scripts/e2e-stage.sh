@@ -84,6 +84,11 @@ waitfor 'd["current"] == "A film"' 3
 
 menu "Play" "Stop Presenting"; sleep 1
 menuis off "Play" "Next Step"
+# Several pictures dropped on a slide (2026-12-02): the first is its picture, the rest its subslides, one undo step.
+post /api/v1/debug/select-last '{"document": "'$D'"}' >/dev/null; sleep 0.3
+post /api/v1/debug/drop-on-selected '{"document": "'$D'"}' >/dev/null; sleep 0.5
+DROPPED=$(curl -s "$BASE/api/v1/documents/$D" | j 'd["document"]["talk"]["slides"][-1]["content"]["media"]["kind"], [x["content"]["title"] for x in d["document"]["talk"]["slides"][-1]["subslides"]]')
+[[ "$DROPPED" == "image ['second', 'third']" ]] && echo "✔ three pictures dropped on a slide: its picture and two subslides" || { echo "✘ the drop on a slide gave $DROPPED"; CLICK_FAILED=1; }
 quitapp
 echo "e2e-stage: done"
 # The guest's own container goes again.

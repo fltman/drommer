@@ -41,7 +41,7 @@ Under the slide is a field that says **Describe a change, or type a command…**
 ## Dropping files
 
 - Drop image or film files on the list, the inspector, the chat or the window's margins: each becomes a new slide, titled with the file's name (the title hidden on the stage).
-- Drop one on the slide in the middle: it becomes that slide's picture or film. If you drop several there, the first is used.
+- Drop one on the slide in the middle: it becomes that slide's picture or film. If you drop several there, the first becomes its picture or film and the rest its subslides, right after it, in the order you dropped them; it is one step to undo.
 - A file Drömmer can't use shows the not-allowed pointer, and nothing changes. When some of the dropped files can't be used, the status band says how many.
 
 ## The inspector

@@ -11673,6 +11673,23 @@
         }
       }
     },
+    "undo.dropSubslides": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Pictures as Subslides"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lägg till bilder som subslides"
+          }
+        }
+      }
+    },
     "undo.duration": {
       "extractionState": "manual",
       "localizations": {

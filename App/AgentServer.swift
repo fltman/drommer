@@ -143,6 +143,21 @@ final class AppAgentHost: AgentHost {
         case "prefetch-off", "prefetch-on":
             PresentationController.DrommerTestPrefetchOff = name == "prefetch-off"
             return ["prefetch": name == "prefetch-on"]
+        case "drop-on-selected":   // e2e-stage: three invented pictures dropped on the chosen slide, as a drag from Finder ends
+            guard let doc = document as? TalkDocument, let id = doc.model.selection else { return nil }
+            let folder = FileManager.default.temporaryDirectory.appending(path: "drop-\(UUID().uuidString)")
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let urls = ["first", "second", "third"].enumerated().compactMap { i, name -> URL? in
+                let image = NSImage(size: NSSize(width: 64, height: 36), flipped: false) { r in
+                    NSColor(hue: CGFloat(i) / 3, saturation: 0.6, brightness: 0.8, alpha: 1).setFill(); r.fill(); return true
+                }
+                guard let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else { return nil }
+                let url = folder.appending(path: "\(name).png")
+                return (try? png.write(to: url)) != nil ? url : nil
+            }
+            doc.dropFiles(urls, as: .onSlide(id))
+            try? FileManager.default.removeItem(at: folder)
+            return ["dropped": urls.count]
         case "terminal-clicks":   // e2e-stage: the terminal intro's key clicks played so far
             return ["clicks": PresentationController.shared.terminalClicks]
         case "phone-off", "phone-on":   // e2e-probe's bisect: the phone, polls, SMS and credits, from the next Present on

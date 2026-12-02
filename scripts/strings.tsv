@@ -747,3 +747,4 @@ overview.moveEarlier	Move “%@” Earlier	Flytta ”%@” tidigare
 overview.moveLater	Move “%@” Later	Flytta ”%@” senare
 overview.skipped	Skipped	Hoppas över
 overview.sizeValue	%lld points wide	%lld punkter bred
+undo.dropSubslides	Add Pictures as Subslides	lägg till bilder som subslides
