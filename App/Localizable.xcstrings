@@ -6885,6 +6885,40 @@
         }
       }
     },
+    "presenter.clock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The time is %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klockan är %@"
+          }
+        }
+      }
+    },
+    "presenter.clockHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The time of day"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klockan just nu"
+          }
+        }
+      }
+    },
     "presenter.end": {
       "extractionState": "manual",
       "localizations": {
@@ -6915,6 +6949,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filmen väntar på Nästa."
+          }
+        }
+      }
+    },
+    "presenter.goto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to Step"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gå till steg"
+          }
+        }
+      }
+    },
+    "presenter.gotoHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to any step of the talk"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gå till valfritt steg i föredraget"
           }
         }
       }
@@ -7334,6 +7402,23 @@
         }
       }
     },
+    "presenter.stepItem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld  %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld  %2$@"
+          }
+        }
+      }
+    },
     "presenter.stop": {
       "extractionState": "manual",
       "localizations": {
@@ -7368,6 +7453,23 @@
         }
       }
     },
+    "presenter.subStepItem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "      %1$lld  %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "      %1$lld  %2$@"
+          }
+        }
+      }
+    },
     "presenter.time": {
       "extractionState": "manual",
       "localizations": {
@@ -7381,6 +7483,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld:%2$02lld av %3$lld min"
+          }
+        }
+      }
+    },
+    "presenter.timerOnStage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer on Stage"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiden på scenen"
+          }
+        }
+      }
+    },
+    "presenter.timerOnStageHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the timer to the audience too, in the stage's lower left corner"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa tiden för publiken också, i scenens nedre vänstra hörn"
           }
         }
       }

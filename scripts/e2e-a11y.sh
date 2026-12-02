@@ -52,7 +52,10 @@ state() {
   "$BIN/axtitles" "$PID" >> "$TITLES" 2>/dev/null
   if (( code == 0 )); then ok "$1 ($(tail -1 "$file"))"
   else bad "$1:"; grep -E "^(UNNAMED|WEAK|OPAQUE|VALUE|SILENT|SAMEID)" "$file" | sed 's/^/    /'; fi
-  [[ -n "$CONTRAST" ]] && contrast "$1"
+  # An if, not &&: as the last line, a run without CONTRAST would return 1 and every caller's || would say "didn't
+  # open" after a pass (2026-12-02).
+  if [[ -n "$CONTRAST" ]]; then contrast "$1"; fi
+  return 0
 }
 # contrast <name>: every text of every window but the stage, measured as drawn in this appearance; the window measured
 # goes onto the run's contact sheet ($OUT/contact-sheet.png).

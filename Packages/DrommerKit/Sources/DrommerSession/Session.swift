@@ -34,6 +34,9 @@ public struct SessionState: Codable, Equatable, Sendable {
     public var runningSince: Date?
     /// Seconds the timer ran before `runningSince`.
     public var elapsed: Double
+    /// The timer is shown on the stage for the audience too (presenter-2 `timerPublic`). Nil in a journal from before
+    /// 2026-12-02: not shown.
+    public var timerOnStage: Bool?
     /// The live insight on the stage (empty: none).
     public var insight: String
     /// How the insight relates to what was said; nil in a journal from before 2026-12-01 (read as `.insight`).
@@ -76,6 +79,7 @@ public struct SessionState: Codable, Equatable, Sendable {
         blackout = false
         runningSince = nil
         elapsed = 0
+        timerOnStage = nil
         insight = ""
         insightKind = nil
         shownInsights = nil
@@ -114,6 +118,8 @@ public enum SessionCommand: Equatable, Sendable {
     case blackout
     /// Starts or stops the timer.
     case timer
+    /// Shows the timer on the stage, or takes it away (the presenter's choice; not in the API).
+    case timerOnStage(Bool)
     case clearInsight
     /// Plays or pauses the current slide's film; a film waiting for its start begins.
     case video
@@ -283,10 +289,13 @@ public struct Session: Equatable, Sendable {
     public private(set) var steps: [StepRef]
     public var state: SessionState
 
-    public init(presenting talk: Talk) {
+    /// `timerFrom`: the timer runs from then (the presenter's start, as presenter-2 starts it with the talk); nil
+    /// leaves it stopped.
+    public init(presenting talk: Talk, timerFrom: Date? = nil) {
         self.talk = talk
         steps = StepRef.steps(of: talk)
         state = SessionState(talkID: talk.id)
+        state.runningSince = timerFrom
     }
 
     /// Picks up a journal after a crash or a restart. The epoch moves on, so commands and suggestions made
@@ -341,6 +350,8 @@ public struct Session: Equatable, Sendable {
             } else {
                 state.runningSince = now
             }
+        case .timerOnStage(let on):
+            state.timerOnStage = on
         case .clearInsight:
             state.insight = ""
         case .video:
@@ -477,6 +488,11 @@ public struct Session: Equatable, Sendable {
         return current.flatMap { talk.content(of: $0.subslide ?? $0.slide) }
     }
 
+    /// A step's own content (the talk's, never a library slide's): the presenter's step menu lists them all.
+    public func content(ofStep i: Int) -> SlideContent? {
+        steps.indices.contains(i) ? talk.content(of: steps[i].subslide ?? steps[i].slide) : nil
+    }
+
     /// The assets of the current step and the next `ahead` steps (and of a detour's steps): what the stage must have
     /// as files now, while the presenting folder fills in the background.
     public func assetIDs(ahead: Int = 2) -> [String] {
@@ -519,7 +535,9 @@ public struct Session: Equatable, Sendable {
                    insight: state.insight, slide: currentContent.map { StageSlide($0, talk: talk) }, videoPlaying: videoPlaying,
                    videoWaiting: videoWaiting, background: talk.appearance.background, transition: talk.appearance.transition,
                    glitchStartedAt: state.glitchStartedAt, terminalStartedAt: state.terminalStartedAt,
-                   insightKind: state.insight.isEmpty ? .insight : state.insightKind ?? .insight)
+                   insightKind: state.insight.isEmpty ? .insight : state.insightKind ?? .insight,
+                   timer: state.timerOnStage == true
+                       ? StageTimer(elapsed: state.elapsed, runningSince: state.runningSince, plannedMinutes: talk.settings.duration) : nil)
     }
 }
 
@@ -543,10 +561,13 @@ public struct StageState: Codable, Equatable, Sendable {
     public var glitchStartedAt: Date?
     /// A terminal step types from this moment (nil: not started yet, shown empty with its cursor).
     public var terminalStartedAt: Date?
+    /// The talk's timer, when the presenter shows it on the stage.
+    public var timer: StageTimer?
 
     public init(step: Int, count: Int, epoch: Int, version: Int, blackout: Bool, insight: String, slide: StageSlide?,
                 videoPlaying: Bool, videoWaiting: Bool, background: Background, transition: TransitionStyle, glitchStartedAt: Date? = nil,
-                terminalStartedAt: Date? = nil, insightKind: InsightKind = .insight) {
+                terminalStartedAt: Date? = nil, insightKind: InsightKind = .insight, timer: StageTimer? = nil) {
+        self.timer = timer
         self.insightKind = insightKind
         self.glitchStartedAt = glitchStartedAt
         self.terminalStartedAt = terminalStartedAt
@@ -562,6 +583,27 @@ public struct StageState: Codable, Equatable, Sendable {
         self.background = background
         self.transition = transition
     }
+}
+
+/// The timer as the audience may see it (presenter-2 `PublicTimer`): how long the talk has run and its planned length.
+public struct StageTimer: Codable, Equatable, Sendable {
+    /// Seconds the timer ran before `runningSince`.
+    public var elapsed: Double
+    /// Running since then; nil: stopped.
+    public var runningSince: Date?
+    /// The planned length in minutes; 0: none.
+    public var plannedMinutes: Int
+
+    public init(elapsed: Double, runningSince: Date?, plannedMinutes: Int) {
+        self.elapsed = elapsed
+        self.runningSince = runningSince
+        self.plannedMinutes = plannedMinutes
+    }
+
+    public func seconds(at now: Date) -> Double { elapsed + (runningSince.map { max(0, now.timeIntervalSince($0)) } ?? 0) }
+
+    /// Past the planned length.
+    public func over(at now: Date) -> Bool { plannedMinutes > 0 && seconds(at: now) > Double(plannedMinutes * 60) }
 }
 
 /// The public part of a slide: what the audience sees, and nothing else.

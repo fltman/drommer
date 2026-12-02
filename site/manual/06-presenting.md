@@ -19,11 +19,11 @@ Choose **Play › Present** (⌥⌘P), or the **Present** chip. A short check co
 
 ![The presenter window during a poll slide: the step and the time at the top, the poll's controls under them, the voice bar with Listen, the current slide large, the next one on the right, the notes below, and Back, Hold, Black, Start Timer and Next along the bottom](../screens/polls.webp)
 
-- **At the top:** the step ("Step 4 of 5"), the time against the talk's planned length, who moved the talk last if it wasn't you, **Allow Agent Control**, **Phone** and **Stop Presenting**. A poll slide adds its own row (see [Phone and audience](08-phone-and-audience.md)).
+- **At the top:** the step ("Step 4 of 5"), which is also a menu of every step: choose one to go straight there (a subslide is indented under its slide, the step you are on has a checkmark), the time against the talk's planned length (the timer starts with the talk; **T** stops and starts it), the time of day, who moved the talk last if it wasn't you, **Allow Agent Control**, **Phone** and **Stop Presenting**. A poll slide adds its own row (see [Phone and audience](08-phone-and-audience.md)).
 - **The voice bar:** **Listen**, the Manual or Assisted mode, **Live Analysis**, and a field to type a line when you rehearse (see [Voice and transcription](09-voice.md)). After Listen, a *Heard:* or *Typed:* line shows what was taken in.
 - **In the middle:** what the audience sees now, large, and the next step on the right. A link slide's address is there to open.
 - **Under it:** the slide's private notes and question.
-- **At the bottom:** **Back**, **Hold**, **Black** and the timer as chips (lit while they are on), a **Play/Pause Film** chip on a film slide, and **Next**, the large blue button on the right. While a film waits, Next reads **Start Film**. During a library slide you asked for, **Back to the Talk** appears. Each button says its key when you hold the pointer over it.
+- **At the bottom:** **Back**, **Hold**, **Black**, the timer and **Timer on Stage** as chips (lit while they are on), a **Play/Pause Film** chip on a film slide, and **Next**, the large blue button on the right. While a film waits, Next reads **Start Film**. During a library slide you asked for, **Back to the Talk** appears. Each button says its key when you hold the pointer over it. **Timer on Stage** shows the audience the time too, in the stage's lower left corner, with the planned length after it; it has a pause sign while the timer is stopped and turns red past the planned time.
 
 ## Keys
 

@@ -92,7 +92,7 @@ idle() { "$TOOLS/user-idle.sh" --atleast 90 >/dev/null || { echo "Anders came ba
 idle; front
 "$TOOLS/safemenu/safemenu" --pid "$PID" "Play" "Present"
 sleep 1
-"$BIN/axpress" --pid "$PID" "Present"
+"$BIN/axpress" --pid "$PID" "preflightPresent"   # by identifier: "Present" is also the toolbar chip's name
 sleep 2
 curl -s "$BASE/api/v1/presentation" | j 'd["presenting"], d["step"], d["count"], d["current"], d["allowAgentControl"]'
 cmd '{"command": "next"}' | j 'd["error"]["reason"]'
@@ -105,6 +105,23 @@ cmd '{"command": "next"}' | j 'd["step"], d["current"]'
 cmd '{"command": "next"}' | j 'd["step"], d["current"], "waits:", d["videoWaiting"]'
 cmd '{"command": "next"}' | j '"after next:", d["step"], "playing:", d["videoPlaying"]'
 sleep 2; shot stage-film.png "Stage"; shot presenter.png "Presenter"
+# The step menu (2026-12-01, presenter-2's story list): "Step 4 of 5" opens a menu of every step; choosing one goes
+# there, and back again.
+front
+"$BIN/axpress" --pid "$PID" "gotoStep" || true; sleep 0.8
+"$BIN/axpress" --pid "$PID" --in-menu "2  Two peaks" || true; sleep 1.2
+[[ "$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')" == 1 ]] && echo "✔ the step menu went to step 2" || { echo "✘ the step menu didn't go to step 2"; MENU_FAILED=1; }
+"$BIN/axpress" --pid "$PID" "gotoStep" || true; sleep 0.8
+"$BIN/axpress" --pid "$PID" --in-menu "4  A film" || true; sleep 1.2
+[[ "$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')" == 3 ]] && echo "✔ and back to step 4" || { echo "✘ the step menu didn't go back to step 4"; MENU_FAILED=1; }
+# The timer starts with the talk, and Timer on Stage shows it to the audience (2026-12-02, presenter-2 parity).
+T=$(curl -s "$BASE/api/v1/presentation" | j 'd["timer"]')
+python3 -I -c "import sys; sys.exit(0 if float('$T') > 2 else 1)" && echo "✔ the timer runs from the start ($T s)" || { echo "✘ the timer didn't start with the talk ($T s)"; MENU_FAILED=1; }
+front
+"$BIN/axpress" --pid "$PID" "timerOnStage" || MENU_FAILED=1
+sleep 1.5; shot stage-timer.png "Stage"
+front
+"$BIN/axpress" --pid "$PID" "timerOnStage" || MENU_FAILED=1
 if [[ -z "${SKIP_CRASH:-}" ]]; then  # SKIP_CRASH=1: the crash and Continue part, once it is shown
 STEP=$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')
 
@@ -130,5 +147,6 @@ for i in {1..20}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
 kill -0 $PID 2>/dev/null && echo "the app didn't quit from the menu" || echo "quit from the menu"
 rm -f "$PIDFILE"
 echo "e2e-present: done"
+[[ -z "${MENU_FAILED:-}" ]] || { scripts/guest-clean.sh >/dev/null 2>&1; exit 1; }
 # The guest's own container goes again.
 scripts/guest-clean.sh >/dev/null 2>&1 || echo "guest not cleaned (still running?)"

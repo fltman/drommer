@@ -89,6 +89,10 @@ presenter.now	What the audience sees now	Det publiken ser nu
 presenter.next	Next	Nästa
 presenter.end	This is the last step.	Det här är sista steget.
 presenter.step	Step %1$lld of %2$lld	Steg %1$lld av %2$lld
+presenter.goto	Go to Step	Gå till steg
+presenter.gotoHelp	Go to any step of the talk	Gå till valfritt steg i föredraget
+presenter.stepItem	%1$lld  %2$@	%1$lld  %2$@
+presenter.subStepItem	      %1$lld  %2$@	      %1$lld  %2$@
 presenter.time	%1$lld:%2$02lld of %3$lld min	%1$lld:%2$02lld av %3$lld min
 presenter.held	Held	Hålls kvar
 presenter.black	Black stage	Svart scen
@@ -706,3 +710,7 @@ voice.insightLine	%1$@ on the stage: %2$@	%1$@ på scenen: %2$@
 insightKind.quote	Quote	Citat
 insightKind.statement	Statement	Påstående
 insightKind.insight	Insight	Insikt
+presenter.timerOnStage	Timer on Stage	Tiden på scenen
+presenter.timerOnStageHelp	Show the timer to the audience too, in the stage's lower left corner	Visa tiden för publiken också, i scenens nedre vänstra hörn
+presenter.clock	The time is %@	Klockan är %@
+presenter.clockHelp	The time of day	Klockan just nu

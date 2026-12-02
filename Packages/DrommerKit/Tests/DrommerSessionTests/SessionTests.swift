@@ -15,6 +15,18 @@ func presentedTalk() -> Talk {
 }
 
 @Suite struct SessionTests {
+    /// The presenter's step menu (2026-12-01): every step's own content in presenting order, skipped ones left out,
+    /// and choosing one is `goto`, which leaves a library slide shown by voice.
+    @Test func everyStepsContentForTheStepMenuAndGoingThere() throws {
+        var s = Session(presenting: presentedTalk())
+        #expect((0..<s.steps.count).map { s.content(ofStep: $0)?.title } == ["One", "Two", "Two a", "Four"])
+        #expect(s.content(ofStep: 4) == nil && s.content(ofStep: -1) == nil)
+        try s.openDetour(Detour(librarySlide: UUID(), title: "Team", query: "the team", steps: [SlideContent(title: "Team")]))
+        #expect(s.content(ofStep: 0)?.title == "One")   // the talk's own, not the library slide on top
+        try s.apply(.goto(2))
+        #expect(s.state.step == 2 && s.state.detour == nil && s.currentContent?.title == "Two a")
+    }
+
     /// What the stage needs as files now (heavy point #3: the presenting folder fills in the background, and a step
     /// change puts these there at once).
     @Test func theAssetsOfThisStepAndTheNextOnes() throws {
@@ -83,6 +95,38 @@ func presentedTalk() -> Talk {
         #expect(s.state.timer(at: t0.addingTimeInterval(110)) == 40)
     }
 
+    /// presenter-2 parity (2026-12-02): the timer starts with the talk, and the presenter may show it on the stage, where
+    /// only its numbers arrive; a journal from before the switch reads as not shown.
+    @Test func theTimerStartsWithTheTalkAndCanBeShownOnTheStage() throws {
+        let t0 = Date(timeIntervalSince1970: 1_000)
+        var talk = presentedTalk()
+        talk.settings.duration = 20
+        var s = Session(presenting: talk, timerFrom: t0)
+        #expect(s.state.runningSince == t0 && s.state.timer(at: t0.addingTimeInterval(12)) == 12)
+        #expect(Session(presenting: talk).state.runningSince == nil, "without a start time it stays stopped")
+        #expect(s.stage.timer == nil, "not on the stage until the presenter asks")
+        let v = s.state.version, e = s.state.epoch
+        try s.apply(.timerOnStage(true))
+        #expect(s.stage.timer == StageTimer(elapsed: 0, runningSince: t0, plannedMinutes: 20))
+        #expect(s.state.version == v + 1 && s.state.epoch == e, "showing the timer moves nothing")
+        try s.apply(.timer, at: t0.addingTimeInterval(90))
+        #expect(s.stage.timer == StageTimer(elapsed: 90, runningSince: nil, plannedMinutes: 20))
+        #expect(s.stage.timer?.seconds(at: t0.addingTimeInterval(500)) == 90 && s.stage.timer?.over(at: t0) == false)
+        #expect(StageTimer(elapsed: 1201, runningSince: nil, plannedMinutes: 20).over(at: t0))
+        #expect(!StageTimer(elapsed: 5000, runningSince: nil, plannedMinutes: 0).over(at: t0), "no planned time, never over")
+        try s.apply(.timerOnStage(false))
+        #expect(s.stage.timer == nil)
+        // A journal written before the switch existed.
+        try s.apply(.timerOnStage(true))
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(s.state)) as! [String: Any]
+        json.removeValue(forKey: "timerOnStage")
+        let old = try JSONDecoder().decode(SessionState.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.timerOnStage == nil)
+        // The stage's timer has exactly these fields.
+        #expect(Set(Mirror(reflecting: StageTimer(elapsed: 0, runningSince: nil, plannedMinutes: 0)).children.compactMap(\.label))
+                == ["elapsed", "runningSince", "plannedMinutes"])
+    }
+
     @Test func resumingMovesTheEpochAndStopsTheTimer() throws {
         var s = Session(presenting: presentedTalk())
         let t0 = Date(timeIntervalSince1970: 1_000)
@@ -123,10 +167,11 @@ func presentedTalk() -> Talk {
         // The stage's slide type has exactly the public fields; a new field has to be added here on purpose.
         let keys = Set(Mirror(reflecting: StageSlide(SlideContent())).children.compactMap(\.label))
         #expect(keys == ["title", "accent", "showTitle", "media", "qr", "fullscreenMedia", "backgroundFilm", "videoBackdrop", "transition", "captions"])
-        // And the stage's state likewise (insightKind 2026-12-01: how the public insight is drawn).
+        // And the stage's state likewise (insightKind 2026-12-01: how the public insight is drawn; timer 2026-12-02: the
+        // talk's time when the presenter shows it).
         let state = Set(Mirror(reflecting: s.stage).children.compactMap(\.label))
         #expect(state == ["step", "count", "epoch", "version", "blackout", "insight", "insightKind", "slide", "videoPlaying", "videoWaiting",
-                          "background", "transition", "glitchStartedAt", "terminalStartedAt"])
+                          "background", "transition", "glitchStartedAt", "terminalStartedAt", "timer"])
     }
 }
 

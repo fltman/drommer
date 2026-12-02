@@ -76,14 +76,23 @@ struct TopBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: 16) {
-            Text(L10n.f("presenter.step", session.state.step + 1, session.steps.count)).font(.title3.monospaced())
+            StepMenu(session: session, controller: controller)
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
+              HStack(alignment: .firstTextBaseline, spacing: 14) {
                 let t = Int(session.state.timer(at: ctx.date))
                 let planned = session.talk.settings.duration
                 Text(L10n.f("presenter.time", t / 60, t % 60, planned))
                     .font(.system(.title, design: .monospaced).weight(.medium))
                     .foregroundStyle(session.state.runningSince == nil ? Theme.secondary : .primary)
                     .accessibilityValue(L10n.t(session.state.runningSince == nil ? "presenter.timerStopped" : "presenter.timerRunning"))
+                // The time of day beside the talk's time (presenter-2's clock, 2026-12-02), in the user's own format.
+                let clock = ctx.date.formatted(date: .omitted, time: .shortened)
+                Label { Text(verbatim: clock).font(.title3.monospacedDigit()) } icon: { Image(systemName: "clock").accessibilityHidden(true) }
+                    .foregroundStyle(Theme.secondary)
+                    .help(L10n.t("presenter.clockHelp"))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(L10n.f("presenter.clock", clock))
+              }
             }
             if session.state.held { StateBadge(symbol: "pause.circle", key: "presenter.held") }
             if session.state.blackout { StateBadge(symbol: "moon.fill", key: "presenter.black") }
@@ -121,6 +130,36 @@ struct TopBar: View {
             .padding(.bottom, 10)
         }
         }
+    }
+}
+
+/// "Step 3 of 12" is also a menu of every step (presenter-2's story list, 2026-12-01): choosing one goes there, as
+/// Back and Next do (the paced stage, the journal, VoiceOver). A subslide is indented under its slide; the current
+/// step has the checkmark.
+struct StepMenu: View {
+    let session: Session
+    let controller: PresentationController
+
+    var body: some View {
+        Menu {
+            Picker(L10n.t("presenter.goto"), selection: Binding(get: { session.state.step }, set: { controller.tap(.goto($0)) })) {
+                ForEach(session.steps.indices, id: \.self) { i in
+                    let title = session.content(ofStep: i)?.title ?? ""
+                    Text(verbatim: L10n.f(session.steps[i].subslide == nil ? "presenter.stepItem" : "presenter.subStepItem", i + 1,
+                                          title.isEmpty ? L10n.t("studio.untitledSlide") : title))
+                        .tag(i)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            Text(L10n.f("presenter.step", session.state.step + 1, session.steps.count)).font(.title3.monospaced())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.visible)
+        .fixedSize()
+        .help(L10n.t("presenter.gotoHelp"))
+        .accessibilityIdentifier("gotoStep")
     }
 }
 
@@ -194,6 +233,12 @@ struct Controls: View {
             chip("presenter.hold", "pause.circle", "H", on: session.state.held) { controller.tap(.hold) }
             chip("presenter.blackout", "moon", "B", on: session.state.blackout) { controller.tap(.blackout) }
             chip(session.state.runningSince == nil ? "presenter.timerStart" : "presenter.timerStop", "timer", "T", on: session.state.runningSince != nil) { controller.tap(.timer) }
+            // The timer for the audience too, in the stage's lower left corner (presenter-2's "Visa för publiken").
+            let onStage = session.state.timerOnStage == true
+            ChromeChip(title: L10n.t("presenter.timerOnStage"), systemImage: "eye", isOn: onStage) { controller.tap(.timerOnStage(!onStage)) }
+                .help(L10n.t("presenter.timerOnStageHelp"))
+                .accessibilityValue(onStage ? L10n.t("a11y.on") : L10n.t("a11y.off"))
+                .accessibilityIdentifier("timerOnStage")
             if case .video = session.currentContent?.media {
                 chip(session.videoPlaying ? "presenter.pauseFilm" : "presenter.playFilm", "playpause", "K", on: session.videoPlaying) { controller.tap(.video) }
             }

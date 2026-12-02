@@ -107,6 +107,12 @@ public struct StageView: View {
                         .id("insight-\(stage.insight)")
                 }
                 if let sms { SMSOverlay(sms: sms, scale: scale) }
+                if let timer = stage.timer {
+                    // Above the number to text when that is in the same corner.
+                    StageTimerBadge(timer: timer, scale: scale)
+                        .padding(.bottom, sms.map { $0.question == nil && !$0.phone.isEmpty } == true ? 90 * scale : 0)
+                        .transition(.opacity)
+                }
                 if let started = stage.glitchStartedAt {
                     GlitchOverlay(startedAt: started, reduceMotion: reduceMotion).allowsHitTesting(false)
                 }
@@ -433,6 +439,43 @@ struct SMSOverlay: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .animation(.easeInOut(duration: reduceMotion ? 0.2 : 0.5), value: sms)
+    }
+}
+
+/// The talk's time for the audience, when the presenter shows it (presenter-2 `AudienceTimer`): minutes and seconds,
+/// the planned length after a slash, a pause sign while stopped, and a warm colour once past the planned length.
+/// Numbers only, so the stage needs no words for it.
+struct StageTimerBadge: View {
+    let timer: StageTimer
+    let scale: CGFloat
+    /// Past the planned time: presenter-2's warm red, 5.4 : 1 even where the badge sits on a white picture (white text 9.2).
+    static let over = Color(.sRGB, red: 0xFF / 255.0, green: 0xB4 / 255.0, blue: 0xA3 / 255.0)
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            let t = Int(timer.seconds(at: ctx.date))
+            HStack(spacing: 10 * scale) {
+                if timer.runningSince == nil { Image(systemName: "pause.fill").font(.system(size: 22 * scale)) }
+                Text(verbatim: Self.clock(t)).foregroundStyle(timer.over(at: ctx.date) ? Self.over : .white)
+                if timer.plannedMinutes > 0 {
+                    // 0.75 white on the badge: 6 : 1 even where the badge sits on a white picture.
+                    Text(verbatim: "/ " + Self.clock(timer.plannedMinutes * 60)).foregroundStyle(.white.opacity(0.75))
+                }
+            }
+            .font(.system(size: 30 * scale, weight: .semibold, design: .monospaced).monospacedDigit())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 18 * scale).padding(.vertical, 10 * scale)
+            .background(RoundedRectangle(cornerRadius: 12 * scale).fill(.black.opacity(0.72)))
+        }
+        .padding(40 * scale)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .allowsHitTesting(false)
+    }
+
+    /// "4:07", "62:30": minutes and seconds, as presenter-2's stage and the presenter's own timer show it.
+    static func clock(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        return "\(s / 60):" + (s % 60 < 10 ? "0" : "") + "\(s % 60)"
     }
 }
 

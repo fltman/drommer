@@ -150,7 +150,7 @@ final class PresentationController {
         try? journal.writeSource(document.fileURL.flatMap {
             try? $0.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess], includingResourceValuesForKeys: nil, relativeTo: nil)
         })
-        show(Session(presenting: talk))
+        show(Session(presenting: talk, timerFrom: Date()))   // the timer starts with the talk, as in presenter-2
         allowAgentControl = false
         lastRequest = nil
         transition = .dissolve
