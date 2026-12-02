@@ -7,7 +7,10 @@ public struct StageBackground: View {
     public var background: Background
     public var paused: Bool
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    /// Calm Motion from the presenter counts as Reduce Motion on the stage.
+    @Environment(\.stageCalm) private var calm
+    private var reduceMotion: Bool { systemReduceMotion || calm }
     @Environment(\.stageBackgroundLayers) private var layers
 
     public init(background: Background, paused: Bool) {

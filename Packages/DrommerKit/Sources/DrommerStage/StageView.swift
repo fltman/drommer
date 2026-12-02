@@ -28,7 +28,10 @@ public struct StageView: View {
     public var sms: StageSMS?
 
     @Namespace private var morph
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    /// Calm Motion from the presenter counts as Reduce Motion on the stage.
+    @Environment(\.stageCalm) private var calm
+    private var reduceMotion: Bool { systemReduceMotion || calm || stage.calm }
     /// The scene leaving while the next one enters (every effect but Morph runs on two layers driven by one progress).
     @State private var outgoing: Outgoing?
     @State private var shown: Outgoing?
@@ -122,6 +125,7 @@ public struct StageView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .clipped()
+            .environment(\.stageCalm, calm || stage.calm)
         }
         .background(Color.black)
         .onAppear { shown = stage.slide.map { Outgoing(slide: $0, step: stage.step, videoPlaying: stage.videoPlaying) } }
@@ -187,6 +191,8 @@ struct SlideScene: View {
     /// film, 2026-11-28).
     var pollRevealed = false
     var isPoll: Bool { if case .poll = slide.media { true } else { false } }
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(\.stageCalm) private var calm
 
     var hasVisual: Bool {
         switch slide.media {
@@ -198,7 +204,8 @@ struct SlideScene: View {
     var body: some View {
         ZStack {
             if let film = slide.backgroundFilm.flatMap(media.url) {
-                BackgroundFilm(url: film, playing: true).opacity(0.55)
+                // Still with Reduce Motion or Calm Motion (presenter-2 stops it when motion is off): its first frame stays.
+                BackgroundFilm(url: film, playing: !(systemReduceMotion || calm)).opacity(0.55)
             }
             VStack(spacing: 30 * scale) {
                 if slide.showTitle, !(slide.title.isEmpty && slide.accent.isEmpty), !slide.fullscreenMedia {
@@ -410,7 +417,10 @@ public struct StageSMS: Equatable, Sendable {
 struct SMSOverlay: View {
     let sms: StageSMS
     let scale: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    /// Calm Motion from the presenter counts as Reduce Motion on the stage.
+    @Environment(\.stageCalm) private var calm
+    private var reduceMotion: Bool { systemReduceMotion || calm }
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -565,6 +575,8 @@ public struct StageWords: Sendable, Equatable {
 
 extension EnvironmentValues {
     @Entry public var stageWords = StageWords(thinking: "")
+    /// Calm Motion is on for this talk: the stage's views move as with Reduce Motion.
+    @Entry public var stageCalm = false
 }
 
 /// The terminal intro (presenter-2 `TerminalIntro`): green phosphor, a chevron, the prompt typed 50 ms a letter with
@@ -576,7 +588,10 @@ struct TerminalScene: View {
     let startedAt: Date?
     let preview: Bool
     let scale: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    /// Calm Motion from the presenter counts as Reduce Motion on the stage.
+    @Environment(\.stageCalm) private var calm
+    private var reduceMotion: Bool { systemReduceMotion || calm }
     @Environment(\.stageWords) private var words
 
     static let green = Color(red: 0.55, green: 1, blue: 0.68)

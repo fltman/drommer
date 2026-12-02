@@ -6885,6 +6885,40 @@
         }
       }
     },
+    "presenter.calmMotion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm Motion"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lugn rörelse"
+          }
+        }
+      }
+    },
+    "presenter.calmMotionHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stage moves as with Reduce Motion for the rest of the talk: plain changes between slides, still backgrounds and background films"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scenen rör sig som med Minska rörelse resten av föredraget: enkla byten mellan bilder, stilla bakgrunder och bakgrundsfilmer"
+          }
+        }
+      }
+    },
     "presenter.clock": {
       "extractionState": "manual",
       "localizations": {
@@ -7160,6 +7194,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Det publiken ser nu"
+          }
+        }
+      }
+    },
+    "presenter.onStage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the Stage"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På scenen"
           }
         }
       }

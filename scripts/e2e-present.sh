@@ -122,6 +122,13 @@ front
 sleep 1.5; shot stage-timer.png "Stage"
 front
 "$BIN/axpress" --pid "$PID" "timerOnStage" || MENU_FAILED=1
+# Calm Motion (2026-12-02): on, a step on the calm stage, and the presenter pictured with both choices; then off.
+"$BIN/axpress" --pid "$PID" "calmMotion" || MENU_FAILED=1
+cmd '{"command": "prev"}' | j '"calm, back to:", d["step"]'
+sleep 1.2; shot presenter-calm.png "Presenter"
+cmd '{"command": "next"}' | j '"calm, next to:", d["step"]'
+front
+"$BIN/axpress" --pid "$PID" "calmMotion" || MENU_FAILED=1
 if [[ -z "${SKIP_CRASH:-}" ]]; then  # SKIP_CRASH=1: the crash and Continue part, once it is shown
 STEP=$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')
 

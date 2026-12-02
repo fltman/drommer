@@ -37,6 +37,9 @@ public struct SessionState: Codable, Equatable, Sendable {
     /// The timer is shown on the stage for the audience too (presenter-2 `timerPublic`). Nil in a journal from before
     /// 2026-12-02: not shown.
     public var timerOnStage: Bool?
+    /// Calm Motion (presenter-2 `motion: false`): the stage moves as with Reduce Motion for the rest of the talk,
+    /// whatever the Mac's setting. Nil in a journal from before 2026-12-02: off.
+    public var calmMotion: Bool?
     /// The live insight on the stage (empty: none).
     public var insight: String
     /// How the insight relates to what was said; nil in a journal from before 2026-12-01 (read as `.insight`).
@@ -80,6 +83,7 @@ public struct SessionState: Codable, Equatable, Sendable {
         runningSince = nil
         elapsed = 0
         timerOnStage = nil
+        calmMotion = nil
         insight = ""
         insightKind = nil
         shownInsights = nil
@@ -120,6 +124,8 @@ public enum SessionCommand: Equatable, Sendable {
     case timer
     /// Shows the timer on the stage, or takes it away (the presenter's choice; not in the API).
     case timerOnStage(Bool)
+    /// Calm Motion on or off (the presenter's choice; not in the API).
+    case calmMotion(Bool)
     case clearInsight
     /// Plays or pauses the current slide's film; a film waiting for its start begins.
     case video
@@ -352,6 +358,8 @@ public struct Session: Equatable, Sendable {
             }
         case .timerOnStage(let on):
             state.timerOnStage = on
+        case .calmMotion(let on):
+            state.calmMotion = on
         case .clearInsight:
             state.insight = ""
         case .video:
@@ -537,7 +545,8 @@ public struct Session: Equatable, Sendable {
                    glitchStartedAt: state.glitchStartedAt, terminalStartedAt: state.terminalStartedAt,
                    insightKind: state.insight.isEmpty ? .insight : state.insightKind ?? .insight,
                    timer: state.timerOnStage == true
-                       ? StageTimer(elapsed: state.elapsed, runningSince: state.runningSince, plannedMinutes: talk.settings.duration) : nil)
+                       ? StageTimer(elapsed: state.elapsed, runningSince: state.runningSince, plannedMinutes: talk.settings.duration) : nil,
+                   calm: state.calmMotion == true)
     }
 }
 
@@ -563,10 +572,13 @@ public struct StageState: Codable, Equatable, Sendable {
     public var terminalStartedAt: Date?
     /// The talk's timer, when the presenter shows it on the stage.
     public var timer: StageTimer?
+    /// Calm Motion: the stage moves as with Reduce Motion (plain changes, still backgrounds and background films).
+    public var calm: Bool
 
     public init(step: Int, count: Int, epoch: Int, version: Int, blackout: Bool, insight: String, slide: StageSlide?,
                 videoPlaying: Bool, videoWaiting: Bool, background: Background, transition: TransitionStyle, glitchStartedAt: Date? = nil,
-                terminalStartedAt: Date? = nil, insightKind: InsightKind = .insight, timer: StageTimer? = nil) {
+                terminalStartedAt: Date? = nil, insightKind: InsightKind = .insight, timer: StageTimer? = nil, calm: Bool = false) {
+        self.calm = calm
         self.timer = timer
         self.insightKind = insightKind
         self.glitchStartedAt = glitchStartedAt

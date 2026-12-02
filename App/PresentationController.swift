@@ -345,7 +345,8 @@ final class PresentationController {
         let moved = s.state.step != before
         if moved { transition = s.transition(from: before, to: s.state.step) }
         let effect = transition
-        show(s, animation: moved && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? .easeInOut(duration: StageView.duration(effect)) : nil)
+        let calm = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || s.state.calmMotion == true
+        show(s, animation: moved && !calm ? .easeInOut(duration: StageView.duration(effect)) : nil)
         afterChange()
         return true
     }

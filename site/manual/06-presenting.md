@@ -23,7 +23,8 @@ Choose **Play › Present** (⌥⌘P), or the **Present** chip. A short check co
 - **The voice bar:** **Listen**, the Manual or Assisted mode, **Live Analysis**, and a field to type a line when you rehearse (see [Voice and transcription](09-voice.md)). After Listen, a *Heard:* or *Typed:* line shows what was taken in.
 - **In the middle:** what the audience sees now, large, and the next step on the right. A link slide's address is there to open.
 - **Under it:** the slide's private notes and question.
-- **At the bottom:** **Back**, **Hold**, **Black**, the timer and **Timer on Stage** as chips (lit while they are on), a **Play/Pause Film** chip on a film slide, and **Next**, the large blue button on the right. While a film waits, Next reads **Start Film**. During a library slide you asked for, **Back to the Talk** appears. Each button says its key when you hold the pointer over it. **Timer on Stage** shows the audience the time too, in the stage's lower left corner, with the planned length after it; it has a pause sign while the timer is stopped and turns red past the planned time.
+- **At the bottom:** **Back**, **Hold**, **Black** and the timer as chips (lit while they are on), a **Play/Pause Film** chip on a film slide, and **Next**, the large blue button on the right. While a film waits, Next reads **Start Film**. During a library slide you asked for, **Back to the Talk** appears. Each button says its key when you hold the pointer over it.
+- **On the Stage**, under the next step: **Timer on Stage** shows the audience the time too, in the stage's lower left corner, with the planned length after it; it has a pause sign while the timer is stopped and turns red past the planned time. **Calm Motion** makes the stage move as with Reduce Motion for the rest of the talk, whatever the Mac is set to: slides change plainly, and backgrounds and background films stand still. Both last until you stop presenting, and through Continue the Talk.
 
 ## Keys
 

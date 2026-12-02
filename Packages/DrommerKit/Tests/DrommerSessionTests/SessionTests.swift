@@ -127,6 +127,24 @@ func presentedTalk() -> Talk {
                 == ["elapsed", "runningSince", "plannedMinutes"])
     }
 
+    /// Calm Motion (presenter-2 `motion`, 2026-12-02): the presenter's switch reaches the stage as `calm`, moves nothing
+    /// else, survives a restart through the journal, and an older journal reads as off.
+    @Test func calmMotionReachesTheStageAndTheJournal() throws {
+        var s = Session(presenting: presentedTalk())
+        #expect(!s.stage.calm)
+        let step = s.state.step, e = s.state.epoch
+        try s.apply(.calmMotion(true))
+        #expect(s.stage.calm && s.state.step == step && s.state.epoch == e)
+        let r = Session(resuming: JournalEntry(documentName: "Invented", talk: s.talk, state: s.state))
+        #expect(r.stage.calm, "still calm after Continue the Talk")
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(s.state)) as! [String: Any]
+        json.removeValue(forKey: "calmMotion")
+        let old = try JSONDecoder().decode(SessionState.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.calmMotion == nil)
+        try s.apply(.calmMotion(false))
+        #expect(!s.stage.calm)
+    }
+
     @Test func resumingMovesTheEpochAndStopsTheTimer() throws {
         var s = Session(presenting: presentedTalk())
         let t0 = Date(timeIntervalSince1970: 1_000)
@@ -171,7 +189,7 @@ func presentedTalk() -> Talk {
         // talk's time when the presenter shows it).
         let state = Set(Mirror(reflecting: s.stage).children.compactMap(\.label))
         #expect(state == ["step", "count", "epoch", "version", "blackout", "insight", "insightKind", "slide", "videoPlaying", "videoWaiting",
-                          "background", "transition", "glitchStartedAt", "terminalStartedAt", "timer"])
+                          "background", "transition", "glitchStartedAt", "terminalStartedAt", "timer", "calm"])
     }
 }
 

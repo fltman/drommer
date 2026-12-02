@@ -51,6 +51,7 @@ struct PresenterView: View {
                         Divider()
                         SupportCard(session: s)
                         Spacer(minLength: 0)
+                        StageChoices(session: s, controller: controller)
                     }
                     .frame(width: 320)
                 }
@@ -220,6 +221,29 @@ struct NextPreview: View {
 }
 
 /// Large, fixed buttons that don't move when text changes (IMPROVEMENTS §2), each with its key in the help text.
+/// How the stage looks for the rest of the talk, the presenter's choices (presenter-2's "Visa för publiken" and "Lugn
+/// rörelse", 2026-12-02): the timer for the audience too, and Calm Motion. Checkboxes in the side column, so the row of
+/// controls keeps its width at the window's narrowest.
+struct StageChoices: View {
+    let session: Session
+    let controller: PresentationController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L10n.t("presenter.onStage")).font(.headline).foregroundStyle(Theme.secondary)
+            Toggle(L10n.t("presenter.timerOnStage"), isOn: Binding(get: { session.state.timerOnStage == true },
+                                                                    set: { controller.tap(.timerOnStage($0)) }))
+                .help(L10n.t("presenter.timerOnStageHelp"))
+                .accessibilityIdentifier("timerOnStage")
+            Toggle(L10n.t("presenter.calmMotion"), isOn: Binding(get: { session.state.calmMotion == true },
+                                                                  set: { controller.tap(.calmMotion($0)) }))
+                .help(L10n.t("presenter.calmMotionHelp"))
+                .accessibilityIdentifier("calmMotion")
+        }
+        .toggleStyle(.checkbox)
+    }
+}
+
 struct Controls: View {
     let session: Session
     let controller: PresentationController
@@ -233,12 +257,6 @@ struct Controls: View {
             chip("presenter.hold", "pause.circle", "H", on: session.state.held) { controller.tap(.hold) }
             chip("presenter.blackout", "moon", "B", on: session.state.blackout) { controller.tap(.blackout) }
             chip(session.state.runningSince == nil ? "presenter.timerStart" : "presenter.timerStop", "timer", "T", on: session.state.runningSince != nil) { controller.tap(.timer) }
-            // The timer for the audience too, in the stage's lower left corner (presenter-2's "Visa för publiken").
-            let onStage = session.state.timerOnStage == true
-            ChromeChip(title: L10n.t("presenter.timerOnStage"), systemImage: "eye", isOn: onStage) { controller.tap(.timerOnStage(!onStage)) }
-                .help(L10n.t("presenter.timerOnStageHelp"))
-                .accessibilityValue(onStage ? L10n.t("a11y.on") : L10n.t("a11y.off"))
-                .accessibilityIdentifier("timerOnStage")
             if case .video = session.currentContent?.media {
                 chip(session.videoPlaying ? "presenter.pauseFilm" : "presenter.playFilm", "playpause", "K", on: session.videoPlaying) { controller.tap(.video) }
             }

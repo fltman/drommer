@@ -714,3 +714,6 @@ presenter.timerOnStage	Timer on Stage	Tiden på scenen
 presenter.timerOnStageHelp	Show the timer to the audience too, in the stage's lower left corner	Visa tiden för publiken också, i scenens nedre vänstra hörn
 presenter.clock	The time is %@	Klockan är %@
 presenter.clockHelp	The time of day	Klockan just nu
+presenter.onStage	On the Stage	På scenen
+presenter.calmMotion	Calm Motion	Lugn rörelse
+presenter.calmMotionHelp	The stage moves as with Reduce Motion for the rest of the talk: plain changes between slides, still backgrounds and background films	Scenen rör sig som med Minska rörelse resten av föredraget: enkla byten mellan bilder, stilla bakgrunder och bakgrundsfilmer
