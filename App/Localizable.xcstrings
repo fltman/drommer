@@ -7395,6 +7395,23 @@
         }
       }
     },
+    "presenter.keepAwakeReason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presenting a talk"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presenterar ett föredrag"
+          }
+        }
+      }
+    },
     "presenter.missingMedia": {
       "extractionState": "manual",
       "localizations": {

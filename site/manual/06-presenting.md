@@ -47,7 +47,7 @@ A film that doesn't start by itself waits on its slide without controls: the fir
 
 ## Stopping, and continuing after a crash
 
-**Stop Presenting** (Esc or ⌘. with the stage or the presenter window in front, the button, or closing the presenter window) closes the stage and ends the talk. In a text field, such as the rehearsal line, Esc only leaves the field.
+While you present, the Mac's display doesn't go to sleep or start the screen saver, however long you stay on one slide; that ends when you stop. **Stop Presenting** (Esc or ⌘. with the stage or the presenter window in front, the button, or closing the presenter window) closes the stage and ends the talk. In a text field, such as the rehearsal line, Esc only leaves the field.
 
 If Drömmer stops while presenting (it crashes, the Mac restarts, or you quit it), the next start asks in a small window whether to **Continue the Talk**: the stage opens on the same step, the timer is stopped at its time (counting the time Drömmer was away, if it was running), and a film waits for you before it plays again. Its images and films come from the saved talk; if that talk has been moved or deleted since, the slides whose media can't be found show without it, and the presenter window says how many. **Start Over** forgets it, and starting another talk puts the question away. The menus keep working while it is open.
 

@@ -125,6 +125,7 @@ front
 "$BIN/axpress" --pid "$PID" "gotoStep" || true; sleep 0.8
 "$BIN/axpress" --pid "$PID" --in-menu "4  A film" || true; sleep 1.2
 [[ "$(curl -s "$BASE/api/v1/presentation" | j 'd["step"]')" == 3 ]] && echo "✔ and back to step 4" || { echo "✘ the step menu didn't go back to step 4"; MENU_FAILED=1; }
+pmset -g assertions 2>/dev/null | grep -E "pid $PID\(" | grep -q "PreventUserIdleDisplaySleep" && echo "✔ the display is held awake while presenting" || { echo "✘ no display-awake assertion while presenting"; MENU_FAILED=1; }
 # The timer starts with the talk, and Timer on Stage shows it to the audience (2026-12-02, presenter-2 parity).
 T=$(curl -s "$BASE/api/v1/presentation" | j 'd["timer"]')
 python3 -I -c "import sys; sys.exit(0 if float('$T') > 2 else 1)" && echo "✔ the timer runs from the start ($T s)" || { echo "✘ the timer didn't start with the talk ($T s)"; MENU_FAILED=1; }
@@ -179,6 +180,9 @@ front
 sleep 1
 curl -s "$BASE/api/v1/presentation" | j '"after stop:", d["presenting"]'
 [[ -f "$JOURNAL" ]] && echo "journal still there (wrong)" || echo "journal cleared"
+# The display stays awake while presenting, and no longer after Stop (2026-12-02); pmset only reads the assertions.
+awake() { pmset -g assertions 2>/dev/null | grep -E "pid $PID\(" | grep -c "PreventUserIdleDisplaySleep"; }
+[[ "$(awake)" == 0 ]] && echo "✔ no display-awake assertion after Stop" || { echo "✘ the display is still held awake after Stop"; MENU_FAILED=1; }
 # Close through the menu; the trap stops exactly this pid only if it is still running.
 front
 "$TOOLS/safemenu/safemenu" --pid "$PID" "Drömmer" "Quit Drömmer" || true

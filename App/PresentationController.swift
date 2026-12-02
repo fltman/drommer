@@ -30,6 +30,9 @@ final class PresentationController {
     /// player (2026-12-02, caught by the pacer's trail: the start frame was never offered), and the film stayed at 0:00.
     let paced = PacedStage()
     @ObservationIgnored private var pollWatched = false
+    /// The Mac's display stays awake while a talk is presented (Keynote's way; 2026-12-02: without it, a speaker talking
+    /// on one slide past the display's sleep time, with nothing pressed, had the stage go dark). Also keeps App Nap off.
+    @ObservationIgnored private var awake: NSObjectProtocol?
     /// The film cue the paced stage last showed (Debug's film-state reads it, with the player's own state).
     @ObservationIgnored private(set) var lastFilmCue: FilmCue?
 
@@ -234,6 +237,8 @@ final class PresentationController {
         session = nil
         paced.stop()
         paced.reset()
+        if let awake { ProcessInfo.processInfo.endActivity(awake) }
+        awake = nil
         allowAgentControl = false
         player.stop()
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
@@ -336,6 +341,9 @@ final class PresentationController {
     /// A new talk on the stage: the pacer starts empty and tells the film player what it shows; a poll's plate changing
     /// is offered too (once watched, for the app's life).
     private func beginPacing() {
+        if awake == nil {
+            awake = ProcessInfo.processInfo.beginActivity(options: [.idleDisplaySleepDisabled, .userInitiated], reason: L10n.t("presenter.keepAwakeReason"))
+        }
         paced.reset()
         paced.onShow = { PresentationController.shared.stageShows($0) }
         if !pollWatched { pollWatched = true; watchPollForStage() }

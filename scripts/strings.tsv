@@ -749,3 +749,4 @@ overview.skipped	Skipped	Hoppas över
 overview.sizeValue	%lld points wide	%lld punkter bred
 undo.dropSubslides	Add Pictures as Subslides	lägg till bilder som subslides
 presenter.openInBrowser	Open in your browser on this screen	Öppna i webbläsaren på den här skärmen
+presenter.keepAwakeReason	Presenting a talk	Presenterar ett föredrag
