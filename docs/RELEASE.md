@@ -22,12 +22,44 @@ Anders** = waits on his yes or his hand; **saknas** = not there yet (what it nee
 | 10. Version | Klart | 0.1.0 (build 1), never published. |
 | 11. Release notes | Utkast | `docs/release-notes/NEXT.en.md` and `NEXT.sv.md`, with `<VERSION>` for the number. |
 | 12. Licences | Klart | Drömmer: MIT (`LICENSE`). Nothing vendored in the app. The relay (`relay/`, run on the user's own server, not bundled) depends on `ws` 8.23.1 (MIT) and Node. Apple's speech models are fetched by macOS. Sparkle (MIT) is the one planned addition. AI services are the user's own, under their terms (Settings shows them, PROVIDERS rule 8). |
-| 13. Strings | Klart | 667 keys, each in English and Swedish (`check-strings`). |
+| 13. Strings | Klart | 750 keys (2026-12-02), each in English and Swedish (`check-strings`). |
 | 14. Entitlements | Klart | Sandbox, microphone, app-scoped bookmarks, user-selected files read-write, network client and server (the agent API on 127.0.0.1). No get-task-allow in a release (step 3 checks the signed app). |
 | 15. Manual and FAQ | Klart | 16 chapters and the FAQ; the guide (`site/agents.md`) is generated from the register; the providers' table is held to the register (`check-providers-manual`). |
 | 16. The film | Väntar på Anders | FILMS.md: his voice and his track (both his yes), and his look at the shots. |
 | 17. Signed-app smoke test | Väntar på Anders | After step 5: launch, the splash, a talk from the agent API, present in a window. |
 | 18. His manual checks | Klart till största delen | 2026-11-28, points 1–11 and Present→Esc: all ok after two fixes found in the round (Esc ends presenting and the presenter window never opens under the stage; the inspector's cut-off buttons and wrapped labels). Still to see: Delete in the library, the rehearsal line, the microphone level, Show for an agent's change out of sight; 12–15 (his talks, his key, the phone, the film). |
+
+## Release readiness, 2026-12-02 (Anders: "then I think we finish the apps"; no new features)
+
+What still stands between today's main and a signed, notarized Drömmer a stranger can download and use, most
+important first. Each waits for Anders; nothing here is started without his word in this window.
+
+1. **Updates: Sparkle and the appcast** (rows 6–7). Without them a stranger never hears of 0.1.1. Needs the package
+   fetched and pinned as Glimmer and Jämmer pin it, an EdDSA key in his Keychain, `SUFeedURL` and `SUPublicEDKey`.
+   Or his decision to ship 0.1.0 without updates.
+2. **The release itself** (rows 2–5, 17): the Release build, `check-release-binary.sh` on it (it now reads all 33
+   debug actions from the source; the Debug build fails it, as it must), Developer ID signing, notarization and
+   stapling, then the signed-app smoke test. Scripts ready; his keys and yes.
+3. **Publication**: the GitHub release with the notarized zip, the site's download link in place of "Download coming
+   soon", the appcast; push of what is local. His word.
+4. **The AI services**: only OpenRouter has worked from Drömmer with a real call; nine are built after their
+   documentation and say so in Settings. Try them with his keys (paid), or ship them labelled as they are.
+5. **His remaining checks** (row 18): Delete in the library, the rehearsal line, the microphone level, Show for an
+   agent's change out of sight; his own presenter-2 talks; a minute of Listen with Live Analysis and one Generate
+   Image on his key; the phone through a relay.
+6. **Untried on real hardware**: the stage stepping aside when its screen goes (c4ac980; a second screen and two
+   minutes), and the relay's compose and HTTPS path on a real server and domain (the quick start was proved from a
+   fresh clone without Docker, 07609be).
+7. **The package's name** (PLAN §6: `Drömmer.app` like Jämmer, or `Drommer.app`), asked when the release nears.
+8. **The film**: his voice and his track. It doesn't hold back the app.
+
+Done without a decision since 2026-11-28 (see git log): a film that sometimes didn't start (fa056e1), the display
+kept awake while presenting (18c2fb1), the stage stepping aside when its screen goes (c4ac980), the relay in Settings
+with Test Connection, a quick start and plain words in the manual (07609be), always dark and ws 8.23.1 for the
+relay's high-severity advisory (6184d62), the release notes brought up to date.
+
+Small, not blocking: the microphone's permission text is English only (no Swedish InfoPlist.strings); the presenter-2
+importer's warnings are English only (the package has no catalogue).
 
 ## Anders's manual checks (about 20 minutes, the Debug build, any invented talk of 3+ slides)
 

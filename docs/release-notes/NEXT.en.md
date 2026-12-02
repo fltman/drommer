@@ -8,15 +8,22 @@ source (MIT). Requires macOS 27 or later on Apple silicon.
 
 - **Talks with slides and subslides.** A slide list with subslides you can show or skip, a canvas, an inspector,
   pictures, films, web pages, QR codes and polls, six moving backgrounds, and transitions from Dream Light to
-  Particle Swirl. A slide library keeps slides to reuse in other talks.
+  Particle Swirl, each one tried in place before you present. A slide library keeps slides to reuse in other talks,
+  and a Slide Overview shows the whole story large, to put it in order. Drop several pictures on a slide and the rest
+  become its subslides.
 - **Present on a second screen.** The stage on its own screen (or in a window, for rehearsing), the presenter's
-  window with the slide, the next one, your notes and the timer; keys and clickers; hold and blackout. If the Mac
-  restarts mid-talk, Continue the Talk picks up where you were.
+  window with the slide, the next one, your notes, the timer (it starts with the talk) and the time of day; any step
+  one choice away; keys and clickers; hold and blackout. Show the timer to the audience, calm the stage's motion, or
+  start a rehearsal over without leaving it; a film shows where it is and how long is left, and an intro film moves on
+  by itself. The Mac's display stays awake while you present, and if the projector's cable comes out, the stage steps
+  aside so you keep your notes, and returns when it's back. If the Mac restarts mid-talk, Continue the Talk picks up
+  where you were.
 - **Listen while you talk.** Your Mac transcribes (Apple's on-device speech, or Jämmer for Swedish); assisted
   navigation suggests the next step and you confirm; big live insights in your own words on the stage, and private
   support that only you see.
 - **The audience joins from their phones**, through a relay you run yourself: the phone as a remote, polls with live
-  results, and questions by SMS, shown on the stage with a short AI answer.
+  results, and questions by SMS, shown on the stage with a short AI answer. Settings › Relay tests your relay and
+  says plainly what works; the manual walks through setting one up, and an agent you run can do it with you.
 - **An editor chat and AI help.** Build or change a talk by asking (every answer is one undo step), suggestions from
   your library and your own LinkedIn archive, translation, picture descriptions, and Generate Image. Text runs on the
   service you choose (OpenRouter, OpenAI, Anthropic, xAI, Google Gemini, Berget or Grunden), images on OpenRouter,
@@ -34,4 +41,4 @@ source (MIT). Requires macOS 27 or later on Apple silicon.
 - Services other than OpenRouter are built after their documentation and say so in Settings until a real call from
   Drömmer has worked.
 - Local models in Ollama are offered only once one passes Drömmer's own test in Swedish and with tools; none has yet.
-- English and Swedish; Drömmer follows your Mac's language.
+- English and Swedish; Drömmer follows your Mac's language. Every window is dark, whatever your Mac's appearance.
