@@ -16,7 +16,7 @@
     },
     {
       "title": "A stage and a presenter view",
-      "text": "The stage on its own screen; your notes, the next step and the timer in the presenter window. Keys and clickers work, VoiceOver says each step and the timer's cues whoever moved the talk, and a crash never loses your place: Continue the Talk picks up on the same step.",
+      "text": "The stage on its own screen; your notes, the next step, the timer and the time of day in the presenter window, where any step is one choice away. Show the timer to the audience, calm the stage's motion, or start a rehearsal over without leaving it. Keys and clickers work, VoiceOver says each step and the timer's cues whoever moved the talk, and a crash never loses your place: Continue the Talk picks up on the same step.",
       "screen": "screens/presenter.webp"
     },
     {
