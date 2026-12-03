@@ -42,6 +42,7 @@ a name, with e2e-a11y failing one without (7d52e18).
 | The archive | `build/release-signed/Drömmer-0.9.1.zip` (NFC name), 5,671,893 bytes; unzipped fresh: Gatekeeper accepted (Notarized Developer ID), `codesign --verify --deep --strict` and `stapler validate` pass, 0.9.1 (3) |
 | Appcast | `sign_update --account drommer` on the zip; verified with `sign_update --verify`, a changed signature refused; 0.9.1 (3), length 5671893, Thu, 03 Dec 2026 01:19:27 GMT, first; 0.9.0 (2) unchanged below |
 | Smoke test of the signed app | from the zip: launched in front; 0.9.1 and com.brattoo.drommer over the agent API, no debug block, the debug route 404; the splash; a two-slide talk from the agent API; Play › Present, the preflight, presenting in a window; Stop Presenting; Quit with the talk thrown away |
+| Publish folder | `build/publish-0.9.1`: `appcast.xml` (0.9.1 first, 0.9.0 unchanged from v0.9.0), `releases/Drömmer-0.9.1.zip` (identical to the notarized one), `releases/notes/0.9.1.en.html` and `.sv.html`, and `site/` (52 files) built from release/0.9.1 with `--prod --strict --self drommer --src` (no warnings; the download is Dr%C3%B6mmer-0.9.1.zip). Not published: the coordinator publishes on Anders's word |
 
 ## 0.9.0 (build 2), 2026-12-02
 
