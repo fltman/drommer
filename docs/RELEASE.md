@@ -36,6 +36,12 @@ a name, with e2e-a11y failing one without (7d52e18).
 | Step | |
 |---|---|
 | Release branch | `release/0.9.1` from main: version 0.9.1 (3), app.json version and download, agents.md, the appcast with 0.9.1 first and 0.9.0 unchanged, the notes |
+| The gate | `scripts/test.sh` and the commit gate green on the branch (b698fe0); `check-sparkle` holds the newest item to 0.9.1 (3) |
+| Built and signed | Developer ID Application: Brattoo AB (V783A2L763), on Anders's yes in this window (2026-12-03: "Yes, all three": signing, notarization, the appcast's signature); hardened runtime everywhere, no get-task-allow; `check-release-binary.sh`: no Debug-only hooks (33 debug actions read from the source); the app says 0.9.1 (3) |
+| Notarized | profile `brattoo-notary`: Accepted (submission 4edac87f-2980-4a14-9023-167f99493fce), stapled, Gatekeeper "Notarized Developer ID" |
+| The archive | `build/release-signed/Drömmer-0.9.1.zip` (NFC name), 5,671,893 bytes; unzipped fresh: Gatekeeper accepted (Notarized Developer ID), `codesign --verify --deep --strict` and `stapler validate` pass, 0.9.1 (3) |
+| Appcast | `sign_update --account drommer` on the zip; verified with `sign_update --verify`, a changed signature refused; 0.9.1 (3), length 5671893, Thu, 03 Dec 2026 01:19:27 GMT, first; 0.9.0 (2) unchanged below |
+| Smoke test of the signed app | from the zip: launched in front; 0.9.1 and com.brattoo.drommer over the agent API, no debug block, the debug route 404; the splash; a two-slide talk from the agent API; Play › Present, the preflight, presenting in a window; Stop Presenting; Quit with the talk thrown away |
 
 ## 0.9.0 (build 2), 2026-12-02
 
