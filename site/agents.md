@@ -1,6 +1,6 @@
 # Drömmer: guide for agents
 
-Drömmer 0.9.0 is a native macOS app for talks: build a talk of slides and subslides, and present it on a stage screen with a presenter view, the person's phone as a remote and audience polls. This page tells an agent how to drive the running app through its local HTTP API. Everything here works today. Any agent the user runs themselves can use it (Claude Code, Codex, or another that can make HTTP requests on this Mac): Drömmer doesn't start agents and never sees an agent's login.
+Drömmer 0.9.1 is a native macOS app for talks: build a talk of slides and subslides, and present it on a stage screen with a presenter view, the person's phone as a remote and audience polls. This page tells an agent how to drive the running app through its local HTTP API. Everything here works today. Any agent the user runs themselves can use it (Claude Code, Codex, or another that can make HTTP requests on this Mac): Drömmer doesn't start agents and never sees an agent's login.
 
 - Base URL: `http://127.0.0.1:9004` (this Mac only; the server listens on loopback). Before you change anything, check that `app.name` in `GET /api/v1/status` is exactly `"Drommer"` (ASCII, no ö); `app.bundleID` is `com.brattoo.drommer`, or `com.brattoo.drommer.debug` for a development build. The window says "Drömmer"; it's the same app. Glimmer, Flimmer and Jämmer run similar APIs on nearby ports.
 - Every request that isn't a GET needs the header **`X-Drommer-Agent: 1`**. Without it you get `403 forbidden`.

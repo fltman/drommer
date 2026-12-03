@@ -29,6 +29,14 @@ Anders** = waits on his yes or his hand; **saknas** = not there yet (what it nee
 | 17. Signed-app smoke test | Väntar på Anders | After step 5: launch, the splash, a talk from the agent API, present in a window. |
 | 18. His manual checks | Klart till största delen | 2026-11-28, points 1–11 and Present→Esc: all ok after two fixes found in the round (Esc ends presenting and the presenter window never opens under the stage; the inspector's cut-off buttons and wrapped labels). Still to see: Delete in the library, the rehearsal line, the microphone level, Show for an agent's change out of sight; 12–15 (his talks, his key, the phone, the film). |
 
+## 0.9.1 (build 3), 2026-12-03
+Anders, 2026-12-03 (in the coordinator's chat): release the series' four bug-fix versions. Two fixes since 0.9.0,
+nothing else: text set through accessibility (Voice Control) reaches every field (9769741), and every text field has
+a name, with e2e-a11y failing one without (7d52e18).
+| Step | |
+|---|---|
+| Release branch | `release/0.9.1` from main: version 0.9.1 (3), app.json version and download, agents.md, the appcast with 0.9.1 first and 0.9.0 unchanged, the notes |
+
 ## 0.9.0 (build 2), 2026-12-02
 
 | Step | |

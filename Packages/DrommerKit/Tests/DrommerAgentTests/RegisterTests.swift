@@ -81,7 +81,7 @@ import Testing
 }
 
 /// The version in project.yml (MARKETING_VERSION); the test above fails if they drift.
-let siteVersion = "0.9.0"
+let siteVersion = "0.9.1"
 
 @Suite struct SiblingTests {
     @Test func sameKindOnly() {
